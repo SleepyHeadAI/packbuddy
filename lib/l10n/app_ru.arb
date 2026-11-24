@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Поиск страны или города (напр.: Италия, Токио, Париж)...",
   "noMatchingCountry": "Страна не найдена",
   "activeStatus": "АКТИВНО",
-  "authSubtitleSignIn": "Ваш премиальный помощник в путешествиях • Войти",
-  "authSubtitleSignUp": "Начните новое приключение • Создать аккаунт",
+  "authSubtitleSignIn": "Продолжайте с того места, где остановились.",
+  "authSubtitleSignUp": "Планируйте, собирайтесь и следите за поездками в одном месте.",
   "authSignIn": "Войти",
   "authSignUp": "Регистрация",
   "authEmail": "Адрес эл. почты",
@@ -807,5 +807,9 @@
   "paidByName": "Оплатил(а): {name}",
   "paidByAndAddedBy": "Оплатил(а): {payer} • Добавил(а): {creator}",
   "payerBreakdown": "По плательщикам",
-  "lockedExchangeRate": "Курс при вводе: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Курс при вводе: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "С возвращением",
+  "authHeadlineSignUp": "Создайте аккаунт",
+  "authPasswordHint": "Введите пароль",
+  "authChangeLanguage": "Сменить язык"
 }

@@ -910,10 +910,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get activeStatus => 'AKTIF';
 
   @override
-  String get authSubtitleSignIn => 'Pendamping perjalanan mewah Anda • Masuk';
+  String get authSubtitleSignIn =>
+      'Lanjutkan perjalanan Anda dari titik terakhir.';
 
   @override
-  String get authSubtitleSignUp => 'Mulai petualangan baru • Buat akun';
+  String get authSubtitleSignUp =>
+      'Rencanakan, kemas, dan pantau semua perjalanan di satu tempat.';
 
   @override
   String get authSignIn => 'Masuk';
@@ -2644,4 +2646,16 @@ class AppLocalizationsId extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Kurs saat dicatat: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Selamat datang kembali';
+
+  @override
+  String get authHeadlineSignUp => 'Buat akun Anda';
+
+  @override
+  String get authPasswordHint => 'Masukkan kata sandi Anda';
+
+  @override
+  String get authChangeLanguage => 'Ubah bahasa';
 }

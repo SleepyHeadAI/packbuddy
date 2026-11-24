@@ -291,8 +291,8 @@
   "searchCountryOrCity": "ابحث عن دولة أو مدينة (مثال: إيطاليا، طوكيو، باريس)...",
   "noMatchingCountry": "لم يتم العثور على دولة مطابقة",
   "activeStatus": "مفعل",
-  "authSubtitleSignIn": "رفيقك الفاخر في السفر • تسجيل الدخول",
-  "authSubtitleSignUp": "ابدأ مغامرة جديدة • إنشاء حساب",
+  "authSubtitleSignIn": "تابع رحلاتك من حيث توقفت.",
+  "authSubtitleSignUp": "خطّط لكل رحلاتك وجهّزها وتابعها في مكان واحد.",
   "authSignIn": "تسجيل الدخول",
   "authSignUp": "إنشاء حساب",
   "authEmail": "البريد الإلكتروني",
@@ -807,5 +807,9 @@
   "paidByName": "دفع: {name}",
   "paidByAndAddedBy": "دفع: {payer} • أضاف: {creator}",
   "payerBreakdown": "حسب الدافع",
-  "lockedExchangeRate": "سعر الصرف عند الإدخال: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "سعر الصرف عند الإدخال: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "مرحبًا بعودتك",
+  "authHeadlineSignUp": "أنشئ حسابك",
+  "authPasswordHint": "أدخل كلمة المرور",
+  "authChangeLanguage": "تغيير اللغة"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/l10n/l10n.dart';
 import 'package:packbuddy/core/l10n/locale_provider.dart';
+import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
 /// Displays the interactive modal bottom sheet to switch between the 20 supported languages
@@ -25,7 +26,7 @@ void showLanguageSelectorSheet(BuildContext context, WidgetRef ref, Locale curre
       return RepaintBoundary(
         child: Material(
           color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: AppRadius.sheetRadius,
           clipBehavior: Clip.antiAlias,
           child: Container(
             constraints: BoxConstraints(
@@ -85,7 +86,10 @@ void showLanguageSelectorSheet(BuildContext context, WidgetRef ref, Locale curre
               ),
               const Divider(height: 1),
               Expanded(
-                child: ListView.separated(
+                // useSafeArea only guards the top; keep the last rows above the gesture bar.
+                child: SafeArea(
+                  top: false,
+                  child: ListView.separated(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   itemCount: sortedLocales.length,
                   separatorBuilder: (context, index) => const Divider(height: 1, indent: 64),
@@ -119,6 +123,7 @@ void showLanguageSelectorSheet(BuildContext context, WidgetRef ref, Locale curre
                       },
                     );
                   },
+                  ),
                 ),
               ),
             ],

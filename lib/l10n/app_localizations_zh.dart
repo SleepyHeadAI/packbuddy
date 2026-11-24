@@ -883,10 +883,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activeStatus => '已激活';
 
   @override
-  String get authSubtitleSignIn => '您的尊贵旅行助手 • 登录';
+  String get authSubtitleSignIn => '从上次中断的地方继续您的旅程。';
 
   @override
-  String get authSubtitleSignUp => '开启全新的旅行旅程 • 注册账号';
+  String get authSubtitleSignUp => '在一个地方规划、打包并跟踪每一次旅行。';
 
   @override
   String get authSignIn => '登录';
@@ -2525,4 +2525,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return '录入时汇率：1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => '欢迎回来';
+
+  @override
+  String get authHeadlineSignUp => '创建您的账户';
+
+  @override
+  String get authPasswordHint => '请输入密码';
+
+  @override
+  String get authChangeLanguage => '切换语言';
 }

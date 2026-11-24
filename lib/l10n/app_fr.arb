@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Rechercher pays ou ville (ex : Italie, Tokyo, Paris)...",
   "noMatchingCountry": "Aucun pays correspondant trouvé",
   "activeStatus": "ACTIF",
-  "authSubtitleSignIn": "Votre compagnon de voyage de luxe • Se connecter",
-  "authSubtitleSignUp": "Commencez une nouvelle aventure • Créer un compte",
+  "authSubtitleSignIn": "Reprenez vos voyages là où vous les avez laissés.",
+  "authSubtitleSignUp": "Planifiez, préparez et suivez tous vos voyages au même endroit.",
   "authSignIn": "Connexion",
   "authSignUp": "S'inscrire",
   "authEmail": "Adresse e-mail",
@@ -807,5 +807,9 @@
   "paidByName": "Payé par {name}",
   "paidByAndAddedBy": "Payé par {payer} • Ajouté par {creator}",
   "payerBreakdown": "Par payeur",
-  "lockedExchangeRate": "Taux à la saisie : 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Taux à la saisie : 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Bon retour parmi nous",
+  "authHeadlineSignUp": "Créez votre compte",
+  "authPasswordHint": "Saisissez votre mot de passe",
+  "authChangeLanguage": "Changer de langue"
 }

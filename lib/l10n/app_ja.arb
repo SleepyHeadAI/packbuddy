@@ -291,8 +291,8 @@
   "searchCountryOrCity": "国または都市を検索 (例: イタリア、東京、パリ)...",
   "noMatchingCountry": "該当する国が見つかりません",
   "activeStatus": "有効",
-  "authSubtitleSignIn": "ラグジュアリーな旅のパートナー • ログイン",
-  "authSubtitleSignUp": "新しい冒険を始めましょう • アカウント登録",
+  "authSubtitleSignIn": "前回の続きから旅の準備を再開できます。",
+  "authSubtitleSignUp": "すべての旅の計画・荷造り・管理をひとつの場所で。",
   "authSignIn": "ログイン",
   "authSignUp": "新規登録",
   "authEmail": "メールアドレス",
@@ -807,5 +807,9 @@
   "paidByName": "支払者：{name}",
   "paidByAndAddedBy": "支払者：{payer} • 追加者：{creator}",
   "payerBreakdown": "支払者別",
-  "lockedExchangeRate": "入力時のレート：1 {from} = {rate} {to}"
+  "lockedExchangeRate": "入力時のレート：1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "おかえりなさい",
+  "authHeadlineSignUp": "アカウントを作成しましょう",
+  "authPasswordHint": "パスワードを入力",
+  "authChangeLanguage": "言語を変更"
 }

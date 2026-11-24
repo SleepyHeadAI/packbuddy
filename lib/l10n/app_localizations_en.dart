@@ -906,10 +906,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activeStatus => 'ACTIVE';
 
   @override
-  String get authSubtitleSignIn => 'Your Luxury Travel Companion • Sign In';
+  String get authSubtitleSignIn =>
+      'Pick up your trips right where you left off.';
 
   @override
-  String get authSubtitleSignUp => 'Begin a New Journey • Create Account';
+  String get authSubtitleSignUp =>
+      'Plan, pack and track every trip in one place.';
 
   @override
   String get authSignIn => 'Sign In';
@@ -2634,4 +2636,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Entry-time rate: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Welcome back';
+
+  @override
+  String get authHeadlineSignUp => 'Create your account';
+
+  @override
+  String get authPasswordHint => 'Enter your password';
+
+  @override
+  String get authChangeLanguage => 'Change language';
 }

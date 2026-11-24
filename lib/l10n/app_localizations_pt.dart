@@ -911,11 +911,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get activeStatus => 'ATIVO';
 
   @override
-  String get authSubtitleSignIn =>
-      'Seu companheiro de viagem exclusivo • Entrar';
+  String get authSubtitleSignIn => 'Retome suas viagens de onde parou.';
 
   @override
-  String get authSubtitleSignUp => 'Comece uma nova jornada • Criar conta';
+  String get authSubtitleSignUp =>
+      'Planeje, organize e acompanhe todas as viagens em um só lugar.';
 
   @override
   String get authSignIn => 'Entrar';
@@ -2666,4 +2666,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Câmbio no registro: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Olá de novo';
+
+  @override
+  String get authHeadlineSignUp => 'Crie sua conta';
+
+  @override
+  String get authPasswordHint => 'Digite sua senha';
+
+  @override
+  String get authChangeLanguage => 'Alterar idioma';
 }

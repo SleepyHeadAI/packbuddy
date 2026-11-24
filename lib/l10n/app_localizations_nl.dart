@@ -904,11 +904,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activeStatus => 'ACTIEF';
 
   @override
-  String get authSubtitleSignIn => 'Jouw exclusieve reisgezel • Inloggen';
+  String get authSubtitleSignIn =>
+      'Ga verder met je reizen waar je was gebleven.';
 
   @override
   String get authSubtitleSignUp =>
-      'Begin een nieuw avontuur • Account aanmaken';
+      'Plan, pak in en volg al je reizen op één plek.';
 
   @override
   String get authSignIn => 'Inloggen';
@@ -2641,4 +2642,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Koers bij invoer: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Welkom terug';
+
+  @override
+  String get authHeadlineSignUp => 'Maak je account aan';
+
+  @override
+  String get authPasswordHint => 'Voer je wachtwoord in';
+
+  @override
+  String get authChangeLanguage => 'Taal wijzigen';
 }

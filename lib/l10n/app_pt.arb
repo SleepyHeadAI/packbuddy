@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Pesquisar país ou cidade (ex: Itália, Tóquio, Paris)...",
   "noMatchingCountry": "Nenhum país correspondente encontrado",
   "activeStatus": "ATIVO",
-  "authSubtitleSignIn": "Seu companheiro de viagem exclusivo • Entrar",
-  "authSubtitleSignUp": "Comece uma nova jornada • Criar conta",
+  "authSubtitleSignIn": "Retome suas viagens de onde parou.",
+  "authSubtitleSignUp": "Planeje, organize e acompanhe todas as viagens em um só lugar.",
   "authSignIn": "Entrar",
   "authSignUp": "Cadastrar",
   "authEmail": "Endereço de e-mail",
@@ -807,5 +807,9 @@
   "paidByName": "Pago por {name}",
   "paidByAndAddedBy": "Pago por {payer} • Adicionado por {creator}",
   "payerBreakdown": "Por pagador",
-  "lockedExchangeRate": "Câmbio no registro: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Câmbio no registro: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Olá de novo",
+  "authHeadlineSignUp": "Crie sua conta",
+  "authPasswordHint": "Digite sua senha",
+  "authChangeLanguage": "Alterar idioma"
 }

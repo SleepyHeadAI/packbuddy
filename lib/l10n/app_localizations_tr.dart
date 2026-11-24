@@ -911,10 +911,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activeStatus => 'AKTİF';
 
   @override
-  String get authSubtitleSignIn => 'Lüks Seyahat Asistanınız • Giriş Yapın';
+  String get authSubtitleSignIn =>
+      'Seyahatlerinize kaldığınız yerden devam edin.';
 
   @override
-  String get authSubtitleSignUp => 'Yeni Bir Maceraya Başlayın • Kayıt Olun';
+  String get authSubtitleSignUp =>
+      'Tüm seyahatlerinizi tek yerden planlayın ve yönetin.';
 
   @override
   String get authSignIn => 'Giriş Yap';
@@ -2649,4 +2651,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Giriş anındaki sabit kur: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Tekrar hoş geldiniz';
+
+  @override
+  String get authHeadlineSignUp => 'Hesabınızı oluşturun';
+
+  @override
+  String get authPasswordHint => 'Şifrenizi girin';
+
+  @override
+  String get authChangeLanguage => 'Dili değiştir';
 }

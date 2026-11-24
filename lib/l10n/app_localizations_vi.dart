@@ -905,10 +905,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get activeStatus => 'ĐANG HOẠT ĐỘNG';
 
   @override
-  String get authSubtitleSignIn => 'Trợ lý du lịch cao cấp của bạn • Đăng nhập';
+  String get authSubtitleSignIn =>
+      'Tiếp tục các chuyến đi từ nơi bạn đã dừng lại.';
 
   @override
-  String get authSubtitleSignUp => 'Bắt đầu hành trình mới • Tạo tài khoản';
+  String get authSubtitleSignUp =>
+      'Lên kế hoạch, chuẩn bị và theo dõi mọi chuyến đi tại một nơi.';
 
   @override
   String get authSignIn => 'Đăng nhập';
@@ -2639,4 +2641,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Tỷ giá lúc nhập: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Chào mừng trở lại';
+
+  @override
+  String get authHeadlineSignUp => 'Tạo tài khoản của bạn';
+
+  @override
+  String get authPasswordHint => 'Nhập mật khẩu của bạn';
+
+  @override
+  String get authChangeLanguage => 'Đổi ngôn ngữ';
 }

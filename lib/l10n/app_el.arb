@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Αναζήτηση χώρας ή πόλης (π.χ. Ιταλία, Τόκιο, Παρίσι)...",
   "noMatchingCountry": "Δεν βρέθηκε αντίστοιχη χώρα",
   "activeStatus": "ΕΝΕΡΓΟ",
-  "authSubtitleSignIn": "Ο πολυτελής ταξιδιωτικός σας βοηθός • Σύνδεση",
-  "authSubtitleSignUp": "Ξεκινήστε μια νέα περιπέτεια • Δημιουργία λογαριασμού",
+  "authSubtitleSignIn": "Συνεχίστε τα ταξίδια σας από εκεί που σταματήσατε.",
+  "authSubtitleSignUp": "Σχεδιάστε, ετοιμάστε και παρακολουθήστε κάθε ταξίδι σε ένα μέρος.",
   "authSignIn": "Σύνδεση",
   "authSignUp": "Εγγραφή",
   "authEmail": "Διεύθυνση email",
@@ -807,5 +807,9 @@
   "paidByName": "Πλήρωσε: {name}",
   "paidByAndAddedBy": "Πλήρωσε: {payer} • Πρόσθεσε: {creator}",
   "payerBreakdown": "Ανά πληρωτή",
-  "lockedExchangeRate": "Ισοτιμία καταχώρισης: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Ισοτιμία καταχώρισης: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Καλώς ήρθατε ξανά",
+  "authHeadlineSignUp": "Δημιουργήστε τον λογαριασμό σας",
+  "authPasswordHint": "Εισαγάγετε τον κωδικό πρόσβασης",
+  "authChangeLanguage": "Αλλαγή γλώσσας"
 }

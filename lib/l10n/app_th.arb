@@ -291,8 +291,8 @@
   "searchCountryOrCity": "ค้นหาประเทศหรือเมือง (เช่น อิตาลี, โตเกียว, ปารีส)...",
   "noMatchingCountry": "ไม่พบประเทศที่ตรงกัน",
   "activeStatus": "เปิดใช้งาน",
-  "authSubtitleSignIn": "ผู้ช่วยการเดินทางระดับพรีเมียมของคุณ • เข้าสู่ระบบ",
-  "authSubtitleSignUp": "เริ่มต้นการผจญภัยครั้งใหม่ • สร้างบัญชี",
+  "authSubtitleSignIn": "กลับมาวางแผนการเดินทางต่อจากที่ค้างไว้",
+  "authSubtitleSignUp": "วางแผน จัดกระเป๋า และติดตามทุกทริปได้ในที่เดียว",
   "authSignIn": "เข้าสู่ระบบ",
   "authSignUp": "ลงทะเบียน",
   "authEmail": "ที่อยู่อีเมล",
@@ -807,5 +807,9 @@
   "paidByName": "ผู้จ่าย: {name}",
   "paidByAndAddedBy": "ผู้จ่าย: {payer} • ผู้เพิ่ม: {creator}",
   "payerBreakdown": "ตามผู้จ่าย",
-  "lockedExchangeRate": "อัตราแลกเปลี่ยนตอนบันทึก: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "อัตราแลกเปลี่ยนตอนบันทึก: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "ยินดีต้อนรับกลับมา",
+  "authHeadlineSignUp": "สร้างบัญชีของคุณ",
+  "authPasswordHint": "กรอกรหัสผ่านของคุณ",
+  "authChangeLanguage": "เปลี่ยนภาษา"
 }

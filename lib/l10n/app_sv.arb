@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Sök land eller stad (t.ex. Italien, Tokyo, Paris)...",
   "noMatchingCountry": "Inget matchande land hittades",
   "activeStatus": "AKTIV",
-  "authSubtitleSignIn": "Din exklusiva reseassistent • Logga in",
-  "authSubtitleSignUp": "Börja ett nytt äventyr • Skapa konto",
+  "authSubtitleSignIn": "Fortsätt med dina resor där du slutade.",
+  "authSubtitleSignUp": "Planera, packa och följ alla dina resor på ett ställe.",
   "authSignIn": "Logga in",
   "authSignUp": "Skapa konto",
   "authEmail": "E-postadress",
@@ -807,5 +807,9 @@
   "paidByName": "Betald av {name}",
   "paidByAndAddedBy": "Betald av {payer} • Tillagd av {creator}",
   "payerBreakdown": "Per betalare",
-  "lockedExchangeRate": "Kurs vid registrering: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Kurs vid registrering: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Välkommen tillbaka",
+  "authHeadlineSignUp": "Skapa ditt konto",
+  "authPasswordHint": "Ange ditt lösenord",
+  "authChangeLanguage": "Byt språk"
 }

@@ -883,10 +883,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get activeStatus => '有効';
 
   @override
-  String get authSubtitleSignIn => 'ラグジュアリーな旅のパートナー • ログイン';
+  String get authSubtitleSignIn => '前回の続きから旅の準備を再開できます。';
 
   @override
-  String get authSubtitleSignUp => '新しい冒険を始めましょう • アカウント登録';
+  String get authSubtitleSignUp => 'すべての旅の計画・荷造り・管理をひとつの場所で。';
 
   @override
   String get authSignIn => 'ログイン';
@@ -2535,4 +2535,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return '入力時のレート：1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'おかえりなさい';
+
+  @override
+  String get authHeadlineSignUp => 'アカウントを作成しましょう';
+
+  @override
+  String get authPasswordHint => 'パスワードを入力';
+
+  @override
+  String get authChangeLanguage => '言語を変更';
 }

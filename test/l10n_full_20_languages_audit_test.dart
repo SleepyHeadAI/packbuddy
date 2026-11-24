@@ -23,6 +23,7 @@ import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
+import 'package:packbuddy/features/auth/auth_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/legal_consent_screen.dart';
 import 'package:packbuddy/features/budget/domain/city_localization.dart';
@@ -544,6 +545,9 @@ void main() {
     final cases = <String, Widget Function(String lang)>{
       'PaywallSheet': (l) => scope(lang: l, home: const Scaffold(body: PaywallSheet())),
       'LegalConsentScreen': (l) => scope(lang: l, home: const LegalConsentScreen(isMandatoryGate: true)),
+      // Long labels: auth headline/subtitle, "Forgot Password?", Google button, language chip
+      'AuthScreen (sign in)': (l) => scope(lang: l, home: const AuthScreen()),
+      'AuthScreen (sign up)': (l) => scope(lang: l, home: const AuthScreen(initialMode: AuthMode.signUp)),
       'WorldMapProfileCard (own)': (l) => scope(
             lang: l,
             home: Scaffold(

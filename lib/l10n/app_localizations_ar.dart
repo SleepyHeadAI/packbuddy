@@ -894,10 +894,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activeStatus => 'مفعل';
 
   @override
-  String get authSubtitleSignIn => 'رفيقك الفاخر في السفر • تسجيل الدخول';
+  String get authSubtitleSignIn => 'تابع رحلاتك من حيث توقفت.';
 
   @override
-  String get authSubtitleSignUp => 'ابدأ مغامرة جديدة • إنشاء حساب';
+  String get authSubtitleSignUp =>
+      'خطّط لكل رحلاتك وجهّزها وتابعها في مكان واحد.';
 
   @override
   String get authSignIn => 'تسجيل الدخول';
@@ -2621,4 +2622,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'سعر الصرف عند الإدخال: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'مرحبًا بعودتك';
+
+  @override
+  String get authHeadlineSignUp => 'أنشئ حسابك';
+
+  @override
+  String get authPasswordHint => 'أدخل كلمة المرور';
+
+  @override
+  String get authChangeLanguage => 'تغيير اللغة';
 }

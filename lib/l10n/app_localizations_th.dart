@@ -903,11 +903,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get activeStatus => 'เปิดใช้งาน';
 
   @override
-  String get authSubtitleSignIn =>
-      'ผู้ช่วยการเดินทางระดับพรีเมียมของคุณ • เข้าสู่ระบบ';
+  String get authSubtitleSignIn => 'กลับมาวางแผนการเดินทางต่อจากที่ค้างไว้';
 
   @override
-  String get authSubtitleSignUp => 'เริ่มต้นการผจญภัยครั้งใหม่ • สร้างบัญชี';
+  String get authSubtitleSignUp =>
+      'วางแผน จัดกระเป๋า และติดตามทุกทริปได้ในที่เดียว';
 
   @override
   String get authSignIn => 'เข้าสู่ระบบ';
@@ -2627,4 +2627,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'อัตราแลกเปลี่ยนตอนบันทึก: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'ยินดีต้อนรับกลับมา';
+
+  @override
+  String get authHeadlineSignUp => 'สร้างบัญชีของคุณ';
+
+  @override
+  String get authPasswordHint => 'กรอกรหัสผ่านของคุณ';
+
+  @override
+  String get authChangeLanguage => 'เปลี่ยนภาษา';
 }

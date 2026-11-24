@@ -883,10 +883,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get activeStatus => '활성';
 
   @override
-  String get authSubtitleSignIn => '프리미엄 여행 동반자 • 로그인';
+  String get authSubtitleSignIn => '중단한 곳부터 여행 준비를 이어가세요.';
 
   @override
-  String get authSubtitleSignUp => '새로운 여정을 시작하세요 • 회원가입';
+  String get authSubtitleSignUp => '모든 여행을 한곳에서 계획하고 준비하고 관리하세요.';
 
   @override
   String get authSignIn => '로그인';
@@ -2539,4 +2539,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return '입력 시 환율: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => '다시 오신 것을 환영합니다';
+
+  @override
+  String get authHeadlineSignUp => '계정을 만들어 보세요';
+
+  @override
+  String get authPasswordHint => '비밀번호를 입력하세요';
+
+  @override
+  String get authChangeLanguage => '언어 변경';
 }

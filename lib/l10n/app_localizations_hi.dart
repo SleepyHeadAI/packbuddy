@@ -895,10 +895,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get activeStatus => 'सक्रिय';
 
   @override
-  String get authSubtitleSignIn => 'आपका लक्जरी यात्रा साथी • साइन इन करें';
+  String get authSubtitleSignIn =>
+      'अपनी यात्राएँ वहीं से जारी रखें जहाँ आपने छोड़ी थीं।';
 
   @override
-  String get authSubtitleSignUp => 'एक नया रोमांच शुरू करें • खाता बनाएं';
+  String get authSubtitleSignUp =>
+      'हर यात्रा की योजना, पैकिंग और ट्रैकिंग एक ही जगह करें।';
 
   @override
   String get authSignIn => 'साइन इन करें';
@@ -2628,4 +2630,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'दर्ज करते समय की दर: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'फिर से स्वागत है';
+
+  @override
+  String get authHeadlineSignUp => 'अपना खाता बनाएँ';
+
+  @override
+  String get authPasswordHint => 'अपना पासवर्ड दर्ज करें';
+
+  @override
+  String get authChangeLanguage => 'भाषा बदलें';
 }

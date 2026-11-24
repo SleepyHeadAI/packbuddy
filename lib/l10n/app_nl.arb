@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Zoek land of stad (bijv. Italië, Tokio, Parijs)...",
   "noMatchingCountry": "Geen overeenkomend land gevonden",
   "activeStatus": "ACTIEF",
-  "authSubtitleSignIn": "Jouw exclusieve reisgezel • Inloggen",
-  "authSubtitleSignUp": "Begin een nieuw avontuur • Account aanmaken",
+  "authSubtitleSignIn": "Ga verder met je reizen waar je was gebleven.",
+  "authSubtitleSignUp": "Plan, pak in en volg al je reizen op één plek.",
   "authSignIn": "Inloggen",
   "authSignUp": "Aanmelden",
   "authEmail": "E-mailadres",
@@ -807,5 +807,9 @@
   "paidByName": "Betaald door {name}",
   "paidByAndAddedBy": "Betaald door {payer} • Toegevoegd door {creator}",
   "payerBreakdown": "Per betaler",
-  "lockedExchangeRate": "Koers bij invoer: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Koers bij invoer: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Welkom terug",
+  "authHeadlineSignUp": "Maak je account aan",
+  "authPasswordHint": "Voer je wachtwoord in",
+  "authChangeLanguage": "Taal wijzigen"
 }

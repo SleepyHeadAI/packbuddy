@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Tìm quốc gia hoặc thành phố (vd: Ý, Tokyo, Paris)...",
   "noMatchingCountry": "Không tìm thấy quốc gia phù hợp",
   "activeStatus": "ĐANG HOẠT ĐỘNG",
-  "authSubtitleSignIn": "Trợ lý du lịch cao cấp của bạn • Đăng nhập",
-  "authSubtitleSignUp": "Bắt đầu hành trình mới • Tạo tài khoản",
+  "authSubtitleSignIn": "Tiếp tục các chuyến đi từ nơi bạn đã dừng lại.",
+  "authSubtitleSignUp": "Lên kế hoạch, chuẩn bị và theo dõi mọi chuyến đi tại một nơi.",
   "authSignIn": "Đăng nhập",
   "authSignUp": "Đăng ký",
   "authEmail": "Địa chỉ email",
@@ -807,5 +807,9 @@
   "paidByName": "Người trả: {name}",
   "paidByAndAddedBy": "Người trả: {payer} • Người thêm: {creator}",
   "payerBreakdown": "Theo người trả",
-  "lockedExchangeRate": "Tỷ giá lúc nhập: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Tỷ giá lúc nhập: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Chào mừng trở lại",
+  "authHeadlineSignUp": "Tạo tài khoản của bạn",
+  "authPasswordHint": "Nhập mật khẩu của bạn",
+  "authChangeLanguage": "Đổi ngôn ngữ"
 }

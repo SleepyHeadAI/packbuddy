@@ -291,8 +291,8 @@
   "searchCountryOrCity": "देश या शहर खोजें (उदा: इटली, टोक्यो, पेरिस)...",
   "noMatchingCountry": "कोई मेल खाता देश नहीं मिला",
   "activeStatus": "सक्रिय",
-  "authSubtitleSignIn": "आपका लक्जरी यात्रा साथी • साइन इन करें",
-  "authSubtitleSignUp": "एक नया रोमांच शुरू करें • खाता बनाएं",
+  "authSubtitleSignIn": "अपनी यात्राएँ वहीं से जारी रखें जहाँ आपने छोड़ी थीं।",
+  "authSubtitleSignUp": "हर यात्रा की योजना, पैकिंग और ट्रैकिंग एक ही जगह करें।",
   "authSignIn": "साइन इन करें",
   "authSignUp": "साइन अप करें",
   "authEmail": "ईमेल पता",
@@ -807,5 +807,9 @@
   "paidByName": "भुगतान: {name}",
   "paidByAndAddedBy": "भुगतान: {payer} • जोड़ा: {creator}",
   "payerBreakdown": "भुगतानकर्ता अनुसार",
-  "lockedExchangeRate": "दर्ज करते समय की दर: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "दर्ज करते समय की दर: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "फिर से स्वागत है",
+  "authHeadlineSignUp": "अपना खाता बनाएँ",
+  "authPasswordHint": "अपना पासवर्ड दर्ज करें",
+  "authChangeLanguage": "भाषा बदलें"
 }

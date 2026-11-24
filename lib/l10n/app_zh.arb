@@ -291,8 +291,8 @@
   "searchCountryOrCity": "搜索国家或城市（例：意大利、东京、巴黎）...",
   "noMatchingCountry": "未找到匹配的国家",
   "activeStatus": "已激活",
-  "authSubtitleSignIn": "您的尊贵旅行助手 • 登录",
-  "authSubtitleSignUp": "开启全新的旅行旅程 • 注册账号",
+  "authSubtitleSignIn": "从上次中断的地方继续您的旅程。",
+  "authSubtitleSignUp": "在一个地方规划、打包并跟踪每一次旅行。",
   "authSignIn": "登录",
   "authSignUp": "注册",
   "authEmail": "电子邮箱",
@@ -807,5 +807,9 @@
   "paidByName": "付款人：{name}",
   "paidByAndAddedBy": "付款人：{payer} • 添加者：{creator}",
   "payerBreakdown": "按付款人",
-  "lockedExchangeRate": "录入时汇率：1 {from} = {rate} {to}"
+  "lockedExchangeRate": "录入时汇率：1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "欢迎回来",
+  "authHeadlineSignUp": "创建您的账户",
+  "authPasswordHint": "请输入密码",
+  "authChangeLanguage": "切换语言"
 }

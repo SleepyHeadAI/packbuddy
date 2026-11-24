@@ -912,11 +912,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authSubtitleSignIn =>
-      'Votre compagnon de voyage de luxe • Se connecter';
+      'Reprenez vos voyages là où vous les avez laissés.';
 
   @override
   String get authSubtitleSignUp =>
-      'Commencez une nouvelle aventure • Créer un compte';
+      'Planifiez, préparez et suivez tous vos voyages au même endroit.';
 
   @override
   String get authSignIn => 'Connexion';
@@ -2670,4 +2670,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Taux à la saisie : 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Bon retour parmi nous';
+
+  @override
+  String get authHeadlineSignUp => 'Créez votre compte';
+
+  @override
+  String get authPasswordHint => 'Saisissez votre mot de passe';
+
+  @override
+  String get authChangeLanguage => 'Changer de langue';
 }

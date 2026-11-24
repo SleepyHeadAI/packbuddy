@@ -1883,13 +1883,13 @@ abstract class AppLocalizations {
   /// Subtitle on Auth screen during sign in
   ///
   /// In en, this message translates to:
-  /// **'Your Luxury Travel Companion • Sign In'**
+  /// **'Pick up your trips right where you left off.'**
   String get authSubtitleSignIn;
 
   /// Subtitle on Auth screen during sign up
   ///
   /// In en, this message translates to:
-  /// **'Begin a New Journey • Create Account'**
+  /// **'Plan, pack and track every trip in one place.'**
   String get authSubtitleSignUp;
 
   /// Tab/button label for sign in
@@ -4981,6 +4981,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entry-time rate: 1 {from} = {rate} {to}'**
   String lockedExchangeRate(String from, String rate, String to);
+
+  /// Large headline on the auth screen in sign-in mode
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authHeadlineSignIn;
+
+  /// Large headline on the auth screen in sign-up mode
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get authHeadlineSignUp;
+
+  /// Placeholder of the password fields on the auth screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get authPasswordHint;
+
+  /// Accessibility label/tooltip of the language chip on the auth screen
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get authChangeLanguage;
 }
 
 class _AppLocalizationsDelegate

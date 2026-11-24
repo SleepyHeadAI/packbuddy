@@ -916,11 +916,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get authSubtitleSignIn =>
-      'Ο πολυτελής ταξιδιωτικός σας βοηθός • Σύνδεση';
+      'Συνεχίστε τα ταξίδια σας από εκεί που σταματήσατε.';
 
   @override
   String get authSubtitleSignUp =>
-      'Ξεκινήστε μια νέα περιπέτεια • Δημιουργία λογαριασμού';
+      'Σχεδιάστε, ετοιμάστε και παρακολουθήστε κάθε ταξίδι σε ένα μέρος.';
 
   @override
   String get authSignIn => 'Σύνδεση';
@@ -2669,4 +2669,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Ισοτιμία καταχώρισης: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Καλώς ήρθατε ξανά';
+
+  @override
+  String get authHeadlineSignUp => 'Δημιουργήστε τον λογαριασμό σας';
+
+  @override
+  String get authPasswordHint => 'Εισαγάγετε τον κωδικό πρόσβασης';
+
+  @override
+  String get authChangeLanguage => 'Αλλαγή γλώσσας';
 }

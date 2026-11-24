@@ -904,10 +904,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get activeStatus => 'AKTIV';
 
   @override
-  String get authSubtitleSignIn => 'Din exklusiva reseassistent • Logga in';
+  String get authSubtitleSignIn => 'Fortsätt med dina resor där du slutade.';
 
   @override
-  String get authSubtitleSignUp => 'Börja ett nytt äventyr • Skapa konto';
+  String get authSubtitleSignUp =>
+      'Planera, packa och följ alla dina resor på ett ställe.';
 
   @override
   String get authSignIn => 'Logga in';
@@ -2632,4 +2633,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Kurs vid registrering: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Välkommen tillbaka';
+
+  @override
+  String get authHeadlineSignUp => 'Skapa ditt konto';
+
+  @override
+  String get authPasswordHint => 'Ange ditt lösenord';
+
+  @override
+  String get authChangeLanguage => 'Byt språk';
 }

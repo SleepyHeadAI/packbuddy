@@ -905,11 +905,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authSubtitleSignIn =>
-      'Ваш премиальный помощник в путешествиях • Войти';
+      'Продолжайте с того места, где остановились.';
 
   @override
   String get authSubtitleSignUp =>
-      'Начните новое приключение • Создать аккаунт';
+      'Планируйте, собирайтесь и следите за поездками в одном месте.';
 
   @override
   String get authSignIn => 'Войти';
@@ -2645,4 +2645,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Курс при вводе: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'С возвращением';
+
+  @override
+  String get authHeadlineSignUp => 'Создайте аккаунт';
+
+  @override
+  String get authPasswordHint => 'Введите пароль';
+
+  @override
+  String get authChangeLanguage => 'Сменить язык';
 }

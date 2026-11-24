@@ -909,10 +909,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authSubtitleSignIn =>
-      'Il tuo compagno di viaggio esclusivo • Accedi';
+      'Riprendi i tuoi viaggi da dove li avevi lasciati.';
 
   @override
-  String get authSubtitleSignUp => 'Inizia una nuova avventura • Crea account';
+  String get authSubtitleSignUp =>
+      'Pianifica, prepara e segui ogni viaggio in un unico posto.';
 
   @override
   String get authSignIn => 'Accedi';
@@ -2655,4 +2656,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String lockedExchangeRate(String from, String rate, String to) {
     return 'Cambio all\'inserimento: 1 $from = $rate $to';
   }
+
+  @override
+  String get authHeadlineSignIn => 'Ciao di nuovo';
+
+  @override
+  String get authHeadlineSignUp => 'Crea il tuo account';
+
+  @override
+  String get authPasswordHint => 'Inserisci la password';
+
+  @override
+  String get authChangeLanguage => 'Cambia lingua';
 }

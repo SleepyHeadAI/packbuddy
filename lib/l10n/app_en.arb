@@ -1164,11 +1164,11 @@
   "@activeStatus": {
     "description": "Active subscription status badge"
   },
-  "authSubtitleSignIn": "Your Luxury Travel Companion • Sign In",
+  "authSubtitleSignIn": "Pick up your trips right where you left off.",
   "@authSubtitleSignIn": {
     "description": "Subtitle on Auth screen during sign in"
   },
-  "authSubtitleSignUp": "Begin a New Journey • Create Account",
+  "authSubtitleSignUp": "Plan, pack and track every trip in one place.",
   "@authSubtitleSignUp": {
     "description": "Subtitle on Auth screen during sign up"
   },
@@ -3090,5 +3090,21 @@
         "example": "TRY"
       }
     }
+  },
+  "authHeadlineSignIn": "Welcome back",
+  "@authHeadlineSignIn": {
+    "description": "Large headline on the auth screen in sign-in mode"
+  },
+  "authHeadlineSignUp": "Create your account",
+  "@authHeadlineSignUp": {
+    "description": "Large headline on the auth screen in sign-up mode"
+  },
+  "authPasswordHint": "Enter your password",
+  "@authPasswordHint": {
+    "description": "Placeholder of the password fields on the auth screen"
+  },
+  "authChangeLanguage": "Change language",
+  "@authChangeLanguage": {
+    "description": "Accessibility label/tooltip of the language chip on the auth screen"
   }
 }

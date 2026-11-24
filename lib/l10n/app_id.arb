@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Cari negara atau kota (contoh: Italia, Tokyo, Paris)...",
   "noMatchingCountry": "Tidak ada negara yang cocok",
   "activeStatus": "AKTIF",
-  "authSubtitleSignIn": "Pendamping perjalanan mewah Anda • Masuk",
-  "authSubtitleSignUp": "Mulai petualangan baru • Buat akun",
+  "authSubtitleSignIn": "Lanjutkan perjalanan Anda dari titik terakhir.",
+  "authSubtitleSignUp": "Rencanakan, kemas, dan pantau semua perjalanan di satu tempat.",
   "authSignIn": "Masuk",
   "authSignUp": "Daftar",
   "authEmail": "Alamat Email",
@@ -807,5 +807,9 @@
   "paidByName": "Dibayar oleh {name}",
   "paidByAndAddedBy": "Dibayar oleh {payer} • Ditambahkan oleh {creator}",
   "payerBreakdown": "Per Pembayar",
-  "lockedExchangeRate": "Kurs saat dicatat: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Kurs saat dicatat: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Selamat datang kembali",
+  "authHeadlineSignUp": "Buat akun Anda",
+  "authPasswordHint": "Masukkan kata sandi Anda",
+  "authChangeLanguage": "Ubah bahasa"
 }

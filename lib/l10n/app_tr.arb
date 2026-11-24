@@ -291,8 +291,8 @@
   "searchCountryOrCity": "Ülke veya şehir ara (örn: İtalya, Tokyo, Paris)...",
   "noMatchingCountry": "Eşleşen ülke bulunamadı",
   "activeStatus": "AKTİF",
-  "authSubtitleSignIn": "Lüks Seyahat Asistanınız • Giriş Yapın",
-  "authSubtitleSignUp": "Yeni Bir Maceraya Başlayın • Kayıt Olun",
+  "authSubtitleSignIn": "Seyahatlerinize kaldığınız yerden devam edin.",
+  "authSubtitleSignUp": "Tüm seyahatlerinizi tek yerden planlayın ve yönetin.",
   "authSignIn": "Giriş Yap",
   "authSignUp": "Kayıt Ol",
   "authEmail": "E-posta Adresi",
@@ -807,5 +807,9 @@
   "paidByName": "Ödeyen: {name}",
   "paidByAndAddedBy": "Ödeyen: {payer} • Ekleyen: {creator}",
   "payerBreakdown": "Harcayan Kişi",
-  "lockedExchangeRate": "Giriş anındaki sabit kur: 1 {from} = {rate} {to}"
+  "lockedExchangeRate": "Giriş anındaki sabit kur: 1 {from} = {rate} {to}",
+  "authHeadlineSignIn": "Tekrar hoş geldiniz",
+  "authHeadlineSignUp": "Hesabınızı oluşturun",
+  "authPasswordHint": "Şifrenizi girin",
+  "authChangeLanguage": "Dili değiştir"
 }
