@@ -87,39 +87,7 @@ class LiveLocationService {
       debugPrint('[LiveLocationService] HTTPS IP geolocation note: $e');
     }
 
-    // 2. Second fallback endpoint: ip-api.com (returns country, code, city)
-    try {
-      final client = HttpClient();
-      client.connectionTimeout = const Duration(seconds: 2);
-      final uri = Uri.parse('http://ip-api.com/json/?fields=status,country,countryCode,city');
-      final request = await client.getUrl(uri).timeout(const Duration(seconds: 2));
-      final response = await request.close().timeout(const Duration(seconds: 2));
-
-      if (response.statusCode == 200) {
-        final body = await response.transform(utf8.decoder).join();
-        final data = jsonDecode(body);
-        if (data is Map && data['status'] == 'success') {
-          final code = (data['countryCode'] as String? ?? '').toUpperCase().trim();
-          final name = (data['country'] as String? ?? '').trim();
-          final city = (data['city'] as String? ?? '').trim();
-          if (code.isNotEmpty) {
-            final result = LiveLocationResult(
-              countryCode: code,
-              countryName: name.isNotEmpty ? name : (Country.findByCode(code)?.name ?? code),
-              city: city,
-              source: 'live_ip',
-            );
-            _cachedLocation = result;
-            _persistDetectedLocation(result);
-            client.close();
-            return result;
-          }
-        }
-      }
-      client.close();
-    } catch (_) {}
-
-    // 3. Third fallback endpoint: api.country.is
+    // 2. HTTPS-only fallback: api.country.is (country code only). Plaintext HTTP lookups are not used.
     try {
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 2);
@@ -150,7 +118,7 @@ class LiveLocationService {
       client.close();
     } catch (_) {}
 
-    // 4. Fallback to device system locale via CountryDetector
+    // 3. Fallback to device system locale via CountryDetector
     final fallback = CountryDetector.detectCountry();
     final result = LiveLocationResult(
       countryCode: fallback.code,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
@@ -786,7 +787,7 @@ void main() {
 
       expect(find.text('Barış Yıldız'), findsOneWidget);
       expect(find.text('@baris_y'), findsOneWidget);
-      expect(find.byType(CustomPaint), findsWidgets);
+      expect(find.byType(QrImageView), findsOneWidget);
       expect(find.text('Kopyala'), findsOneWidget);
     });
 

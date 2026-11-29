@@ -1387,7 +1387,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'दस्तावेज़ AES-256 एन्क्रिप्शन के साथ संग्रहीत होते हैं और डिवाइसों के बीच सिंक तथा पुनर्प्राप्ति के लिए क्लाउड पर बैकअप किए जाते हैं।';
+      'दस्तावेज़ AES-256 एन्क्रिप्शन के साथ संग्रहीत होते हैं और डिवाइसों के बीच सिंक व रिकवरी के लिए क्लाउड पर बैकअप किए जाते हैं। तकनीकी सहायता या समस्या निवारण के लिए आवश्यक होने पर एक अधिकृत सिस्टम एडमिनिस्ट्रेटर इन्हें एक्सेस कर सकता है; हर एक्सेस ऑडिट लॉग में दर्ज होता है।';
 
   @override
   String get deleteAccountTitle => 'खाता हटाएं';
@@ -2125,7 +2125,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'यहां जोड़ी गई तस्वीरें मुख्य वॉल्ट से छिपी रहती हैं और अतिरिक्त एन्क्रिप्टेड होती हैं।';
+      'यहाँ जोड़ी गई फ़ोटो मुख्य वॉल्ट में छिपी रहती हैं और आपके अन्य वॉल्ट दस्तावेज़ों की तरह एन्क्रिप्ट करके रखी जाती हैं।';
 
   @override
   String get lockAndExit => 'लॉक करें और बाहर निकलें';
@@ -2642,4 +2642,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'भाषा बदलें';
+
+  @override
+  String get marketingNotificationsTitle => 'ऑफ़र और कैंपेन सूचनाएँ';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'वैकल्पिक। छूट और प्रमोशन पाएँ। आप इसे कभी भी बंद कर सकते हैं।';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'आपकी सुरक्षा के लिए, नया वॉल्ट PIN सेट करने से पहले अपने खाते के पासवर्ड से अपनी पहचान की पुष्टि करें।';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'आपकी सुरक्षा के लिए, नया वॉल्ट PIN सेट करने से पहले Google से दोबारा साइन इन करके अपनी पहचान की पुष्टि करें।';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'आपके खाते की पुष्टि नहीं हो सकी। दोबारा साइन इन करें और वॉल्ट PIN रीसेट करने का फिर से प्रयास करें।';
+
+  @override
+  String get buddyQrScanTitle => 'QR कोड स्कैन करें';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'किसी दोस्त का PackBuddy QR स्कैन करके उसे जोड़ें';
+
+  @override
+  String get buddyQrScanHint => 'कैमरे को PackBuddy QR कोड की ओर रखें';
+
+  @override
+  String get buddyQrInvalid => 'यह मान्य PackBuddy QR कोड नहीं है।';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'कैमरा एक्सेस बंद है। QR कोड स्कैन करने के लिए डिवाइस सेटिंग्स में PackBuddy को कैमरा अनुमति दें।';
+
+  @override
+  String get buddyQrCameraUnavailable => 'इस डिवाइस पर कैमरा शुरू नहीं हो सका।';
+
+  @override
+  String get buddyQrNoUsername =>
+      'अपना निजी QR कोड पाने के लिए प्रोफ़ाइल में एक यूज़रनेम चुनें।';
 }

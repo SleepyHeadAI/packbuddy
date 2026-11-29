@@ -1394,7 +1394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Documents are stored with AES-256 encryption and backed up to the cloud for cross-device sync and recovery.';
+      'Documents are stored with AES-256 encryption and backed up to the cloud for cross-device sync and recovery. If technical support or troubleshooting requires it, an authorized system administrator can access them; every access is recorded in an audit log.';
 
   @override
   String get deleteAccountTitle => 'Delete Account';
@@ -2130,7 +2130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Photos added here are hidden from the main vault and extra encrypted.';
+      'Photos added here are hidden from the main vault and stored encrypted, like your other vault documents.';
 
   @override
   String get lockAndExit => 'Lock & Exit';
@@ -2648,4 +2648,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Change language';
+
+  @override
+  String get marketingNotificationsTitle => 'Offers & campaign notifications';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Optional. Get discounts and promotions. You can turn this off at any time.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'For your security, confirm it\'s you with your account password before setting a new vault PIN.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'For your security, sign in with Google again to confirm it\'s you before setting a new vault PIN.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Couldn\'t verify your account. Sign in again and retry resetting your vault PIN.';
+
+  @override
+  String get buddyQrScanTitle => 'Scan QR Code';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Add a buddy by scanning their PackBuddy QR';
+
+  @override
+  String get buddyQrScanHint => 'Point your camera at a PackBuddy QR code';
+
+  @override
+  String get buddyQrInvalid => 'This isn\'t a valid PackBuddy QR code.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Camera access is off. Allow camera permission for PackBuddy in your device settings to scan QR codes.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'The camera couldn\'t be started on this device.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Choose a username in your profile to get your personal QR code.';
 }

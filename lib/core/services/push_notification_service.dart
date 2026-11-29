@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -110,9 +111,39 @@ class PushNotificationService {
   PushNotificationService._();
   static final PushNotificationService instance = PushNotificationService._();
 
+  /// FCM topic for discounts/campaigns. Only joined after explicit marketing opt-in.
+  static const String marketingTopic = 'promotions';
+
   bool _initialized = false;
   String? _fcmToken;
   String? get fcmToken => _fcmToken;
+
+  @visibleForTesting
+  FirebaseMessaging? messagingOverride;
+  @visibleForTesting
+  FirebaseFirestore? firestoreOverride;
+  @visibleForTesting
+  String? Function()? currentUidOverride;
+
+  FirebaseMessaging get _messaging => messagingOverride ?? FirebaseMessaging.instance;
+
+  FirebaseFirestore? get _firestore {
+    if (firestoreOverride != null) return firestoreOverride;
+    try {
+      return Firebase.apps.isEmpty ? null : FirebaseFirestore.instance;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _currentUid() {
+    if (currentUidOverride != null) return currentUidOverride!();
+    try {
+      return Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Initializes FCM listeners, requests permissions, and subscribes to broadcast topics.
   Future<void> initialize() async {
@@ -127,7 +158,7 @@ class PushNotificationService {
         return;
       }
 
-      final messaging = FirebaseMessaging.instance;
+      final messaging = _messaging;
 
       // 1. Request notification permissions (Android 13+ / iOS)
       final settings = await messaging.requestPermission(
@@ -151,14 +182,8 @@ class PushNotificationService {
       // 3. Register top-level background handler
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-      // 4. Subscribe to global broadcast & campaign topics
-      try {
-        await messaging.subscribeToTopic('all_users');
-        await messaging.subscribeToTopic('announcements');
-        await messaging.subscribeToTopic('promotions');
-      } catch (e) {
-        debugPrint('[PushNotificationService] Topic subscription notice: $e');
-      }
+      // 4. Service broadcast topics; marketing only with explicit opt-in
+      await syncTopicSubscriptions();
 
       // 5. Fetch device FCM Token
       try {
@@ -168,9 +193,9 @@ class PushNotificationService {
         debugPrint('[PushNotificationService] getToken notice: $e');
       }
 
-      // 6. Listen to token refreshes
+      // 6. Listen to token refreshes and persist the rotated token for the signed-in user
       messaging.onTokenRefresh.listen((newToken) {
-        _fcmToken = newToken;
+        onTokenRefreshed(newToken).catchError((_) {});
       });
 
       // 7. Foreground message handling
@@ -205,14 +230,67 @@ class PushNotificationService {
   Future<void> syncUserFcmToken(String uid) async {
     if (uid.isEmpty || _fcmToken == null || _fcmToken!.isEmpty) return;
     try {
-      if (Firebase.apps.isEmpty) return;
-      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+      final firestore = _firestore;
+      if (firestore == null) return;
+      await firestore.collection('users').doc(uid).set({
         'fcmToken': _fcmToken,
         'fcmTokens': FieldValue.arrayUnion([_fcmToken]),
         'lastFcmTokenUpdate': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('[PushNotificationService] syncUserFcmToken notice: $e');
+    }
+  }
+
+  /// FCM rotated the device token: keep it and write it to the signed-in user's profile.
+  @visibleForTesting
+  Future<void> onTokenRefreshed(String newToken) async {
+    _fcmToken = newToken;
+    final uid = _currentUid();
+    if (uid != null) await syncUserFcmToken(uid);
+  }
+
+  /// Joins the service topics and the marketing topic only when opted in. Leaving the topic
+  /// otherwise also cleans up installs that were auto-subscribed by older versions.
+  Future<void> syncTopicSubscriptions() async {
+    try {
+      final messaging = _messaging;
+      await messaging.subscribeToTopic('all_users');
+      await messaging.subscribeToTopic('announcements');
+      if (PreferencesService.instance.isMarketingNotificationsOptIn()) {
+        await messaging.subscribeToTopic(marketingTopic);
+      } else {
+        await messaging.unsubscribeFromTopic(marketingTopic);
+      }
+    } catch (e) {
+      debugPrint('[PushNotificationService] Topic subscription notice: $e');
+    }
+  }
+
+  /// Records the user's marketing push choice on the device, applies it to the FCM topic and,
+  /// when signed in, stores it with a server timestamp as proof of consent (ETK/KVKK).
+  Future<void> setMarketingOptIn(bool optIn) async {
+    await PreferencesService.instance.setMarketingNotificationsOptIn(optIn);
+    try {
+      final messaging = _messaging;
+      if (optIn) {
+        await messaging.subscribeToTopic(marketingTopic);
+      } else {
+        await messaging.unsubscribeFromTopic(marketingTopic);
+      }
+    } catch (e) {
+      debugPrint('[PushNotificationService] Marketing topic notice: $e');
+    }
+    final uid = _currentUid();
+    final firestore = _firestore;
+    if (uid == null || firestore == null) return;
+    try {
+      await firestore.collection('users').doc(uid).set({
+        'marketingNotificationsOptIn': optIn,
+        'marketingConsentUpdatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('[PushNotificationService] Marketing consent record notice: $e');
     }
   }
 

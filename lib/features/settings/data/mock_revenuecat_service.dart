@@ -275,14 +275,35 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       if (response.error != null) {
         debugPrint('[SubscriptionService] queryProductDetails error: ${response.error}');
       }
-      final map = <String, ProductDetails>{};
-      for (final p in response.productDetails) {
-        map[p.id] = p;
-      }
-      state = state.copyWith(products: map);
+      state = state.copyWith(products: selectStoreProducts(response.productDetails));
     } catch (e) {
       debugPrint('[SubscriptionService] queryProductDetails error: $e');
     }
+  }
+
+  /// Google Play returns one entry per base plan and offer of a subscription, all with the same
+  /// product id. A plain `map[p.id] = p` kept whichever came last (often a trial/intro offer),
+  /// so the paywall could show the trial price and buy with the trial's offerToken. Keep the
+  /// auto-renewing base plan instead: its offerToken charges, and its price shows, the real price.
+  @visibleForTesting
+  static Map<String, ProductDetails> selectStoreProducts(List<ProductDetails> details) {
+    final map = <String, ProductDetails>{};
+    for (final p in details) {
+      final current = map[p.id];
+      if (current == null || _storeOfferRank(p) < _storeOfferRank(current)) map[p.id] = p;
+    }
+    return map;
+  }
+
+  /// 0: auto-renewing base plan (no offer id), 1: other base plan (e.g. prepaid), 2: offer.
+  static int _storeOfferRank(ProductDetails p) {
+    if (p is! GooglePlayProductDetails || p.subscriptionIndex == null) return 0;
+    final offer = p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
+    if (offer.offerId != null) return 2;
+    return offer.pricingPhases.length == 1 &&
+            offer.pricingPhases.single.recurrenceMode == RecurrenceMode.infiniteRecurring
+        ? 0
+        : 1;
   }
 
   void _completeRestore(bool result) {

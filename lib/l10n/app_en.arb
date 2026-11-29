@@ -1796,7 +1796,7 @@
   "@templateCityDesc": {
     "description": "Localization key for templateCityDesc"
   },
-  "vaultCloudBackupNotice": "Documents are stored with AES-256 encryption and backed up to the cloud for cross-device sync and recovery.",
+  "vaultCloudBackupNotice": "Documents are stored with AES-256 encryption and backed up to the cloud for cross-device sync and recovery. If technical support or troubleshooting requires it, an authorized system administrator can access them; every access is recorded in an audit log.",
   "@vaultCloudBackupNotice": {
     "description": "Compliance notice for vault cloud backup"
   },
@@ -2411,7 +2411,7 @@
   "privatePhotosReason": "Verify fingerprint or Face ID to view private photos",
   "addPrivatePhoto": "Add Private Photo",
   "noPrivatePhotosYet": "No private photos yet",
-  "noPrivatePhotosDesc": "Photos added here are hidden from the main vault and extra encrypted.",
+  "noPrivatePhotosDesc": "Photos added here are hidden from the main vault and stored encrypted, like your other vault documents.",
   "lockAndExit": "Lock & Exit",
   "setPinFirstForPrivatePhotos": "Please set a PIN first to protect your private photos",
   "secureVaultBannerTitle": "Secure Vault Unprotected",
@@ -3106,5 +3106,53 @@
   "authChangeLanguage": "Change language",
   "@authChangeLanguage": {
     "description": "Accessibility label/tooltip of the language chip on the auth screen"
+  },
+  "marketingNotificationsTitle": "Offers & campaign notifications",
+  "@marketingNotificationsTitle": {
+    "description": "Settings switch: opt-in to marketing push notifications"
+  },
+  "marketingNotificationsSubtitle": "Optional. Get discounts and promotions. You can turn this off at any time.",
+  "@marketingNotificationsSubtitle": {
+    "description": "Subtitle of the marketing push opt-in switch"
+  },
+  "vaultPinResetPasswordDesc": "For your security, confirm it's you with your account password before setting a new vault PIN.",
+  "@vaultPinResetPasswordDesc": {
+    "description": "Vault PIN reset: re-authenticate with account password"
+  },
+  "vaultPinResetGoogleDesc": "For your security, sign in with Google again to confirm it's you before setting a new vault PIN.",
+  "@vaultPinResetGoogleDesc": {
+    "description": "Vault PIN reset: re-authenticate with Google sign-in"
+  },
+  "vaultPinResetSignInRequired": "Couldn't verify your account. Sign in again and retry resetting your vault PIN.",
+  "@vaultPinResetSignInRequired": {
+    "description": "Vault PIN reset: account could not be verified"
+  },
+  "buddyQrScanTitle": "Scan QR Code",
+  "@buddyQrScanTitle": {
+    "description": "Title/button for the in-app buddy QR scanner"
+  },
+  "buddyQrScanSubtitle": "Add a buddy by scanning their PackBuddy QR",
+  "@buddyQrScanSubtitle": {
+    "description": "Subtitle of the scan tile in the add-friend sheet"
+  },
+  "buddyQrScanHint": "Point your camera at a PackBuddy QR code",
+  "@buddyQrScanHint": {
+    "description": "Hint shown over the camera preview"
+  },
+  "buddyQrInvalid": "This isn't a valid PackBuddy QR code.",
+  "@buddyQrInvalid": {
+    "description": "Scanned code is not a PackBuddy buddy QR"
+  },
+  "buddyQrCameraDenied": "Camera access is off. Allow camera permission for PackBuddy in your device settings to scan QR codes.",
+  "@buddyQrCameraDenied": {
+    "description": "Camera permission denied for the QR scanner"
+  },
+  "buddyQrCameraUnavailable": "The camera couldn't be started on this device.",
+  "@buddyQrCameraUnavailable": {
+    "description": "Camera could not be started for the QR scanner"
+  },
+  "buddyQrNoUsername": "Choose a username in your profile to get your personal QR code.",
+  "@buddyQrNoUsername": {
+    "description": "Shown instead of the QR when the user has no username"
   }
 }

@@ -154,6 +154,10 @@ class FriendsController extends StateNotifier<FriendsState> {
   }
 }
 
+/// Username from a buddy deep link (QR scanned by the system camera) waiting for the signed-in
+/// shell, which opens the add-friend flow for it and clears it.
+final pendingBuddyHandleProvider = StateProvider<String?>((ref) => null);
+
 /// Global Riverpod provider for Friends network
 final friendsControllerProvider =
     StateNotifierProvider<FriendsController, FriendsState>((ref) {

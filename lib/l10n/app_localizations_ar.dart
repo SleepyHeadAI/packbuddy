@@ -1383,7 +1383,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'تُخزَّن المستندات مشفّرة بمعيار AES-256 ويتم نسخها احتياطيًا إلى السحابة للمزامنة بين الأجهزة والاستعادة.';
+      'تُحفظ المستندات بتشفير AES-256 ويتم نسخها احتياطيًا إلى السحابة للمزامنة بين الأجهزة والاستعادة. إذا تطلّب الدعم الفني أو حل مشكلة ذلك، يمكن لمسؤول نظام مخوَّل الوصول إليها، ويُسجَّل كل وصول في سجل تدقيق.';
 
   @override
   String get deleteAccountTitle => 'حذف الحساب';
@@ -2117,7 +2117,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'الصور المضافة هنا تكون مخفية عن الخزينة الرئيسية ومشفرة بأمان إضافي.';
+      'الصور المضافة هنا مخفية عن الخزنة الرئيسية ومحفوظة بشكل مشفّر، مثل باقي مستندات الخزنة.';
 
   @override
   String get lockAndExit => 'قفل وخروج';
@@ -2634,4 +2634,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'تغيير اللغة';
+
+  @override
+  String get marketingNotificationsTitle => 'إشعارات العروض والحملات';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'اختياري. احصل على الخصومات والعروض. يمكنك إيقافه في أي وقت.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'لأمانك، أكّد هويتك بكلمة مرور حسابك قبل تعيين رمز PIN جديد للخزنة.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'لأمانك، سجّل الدخول مرة أخرى باستخدام Google لتأكيد هويتك قبل تعيين رمز PIN جديد للخزنة.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'تعذّر التحقق من حسابك. سجّل الدخول مرة أخرى وأعد محاولة إعادة تعيين رمز PIN للخزنة.';
+
+  @override
+  String get buddyQrScanTitle => 'مسح رمز QR';
+
+  @override
+  String get buddyQrScanSubtitle => 'أضف رفيقًا بمسح رمز PackBuddy QR الخاص به';
+
+  @override
+  String get buddyQrScanHint => 'وجّه الكاميرا نحو رمز QR من PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'هذا ليس رمز QR صالحًا من PackBuddy.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'الوصول إلى الكاميرا متوقف. اسمح لتطبيق PackBuddy باستخدام الكاميرا من إعدادات الجهاز لمسح رموز QR.';
+
+  @override
+  String get buddyQrCameraUnavailable => 'تعذّر تشغيل الكاميرا على هذا الجهاز.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'اختر اسم مستخدم في ملفك الشخصي للحصول على رمز QR الشخصي.';
 }

@@ -1408,7 +1408,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Os documentos são armazenados com criptografia AES-256 e copiados para a nuvem para sincronização entre dispositivos e recuperação.';
+      'Os documentos são armazenados com criptografia AES-256 e copiados para a nuvem para sincronização entre dispositivos e recuperação. Se o suporte técnico ou a solução de um problema exigir, um administrador de sistema autorizado pode acessá-los; cada acesso é registrado em um log de auditoria.';
 
   @override
   String get deleteAccountTitle => 'Excluir conta';
@@ -2152,7 +2152,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'As fotos adicionadas aqui ficam ocultas do cofre principal e contam com criptografia reforçada.';
+      'As fotos adicionadas aqui ficam ocultas do cofre principal e são armazenadas criptografadas, como os outros documentos do cofre.';
 
   @override
   String get lockAndExit => 'Bloquear e Sair';
@@ -2678,4 +2678,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Alterar idioma';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Notificações de ofertas e campanhas';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Opcional. Receba descontos e promoções. Você pode desativar a qualquer momento.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Para sua segurança, confirme sua identidade com a senha da conta antes de definir um novo PIN do cofre.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Para sua segurança, entre novamente com o Google para confirmar sua identidade antes de definir um novo PIN do cofre.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Não foi possível verificar sua conta. Entre novamente e tente redefinir o PIN do cofre outra vez.';
+
+  @override
+  String get buddyQrScanTitle => 'Escanear código QR';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Adicione um amigo escaneando o QR do PackBuddy dele';
+
+  @override
+  String get buddyQrScanHint =>
+      'Aponte a câmera para um código QR do PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'Este não é um código QR do PackBuddy válido.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'O acesso à câmera está desativado. Permita o acesso à câmera para o PackBuddy nas configurações do dispositivo para escanear códigos QR.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Não foi possível iniciar a câmera neste dispositivo.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Escolha um nome de usuário no seu perfil para obter seu código QR pessoal.';
 }

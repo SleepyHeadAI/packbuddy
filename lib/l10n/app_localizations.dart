@@ -2771,7 +2771,7 @@ abstract class AppLocalizations {
   /// Compliance notice for vault cloud backup
   ///
   /// In en, this message translates to:
-  /// **'Documents are stored with AES-256 encryption and backed up to the cloud for cross-device sync and recovery.'**
+  /// **'Documents are stored with AES-256 encryption and backed up to the cloud for cross-device sync and recovery. If technical support or troubleshooting requires it, an authorized system administrator can access them; every access is recorded in an audit log.'**
   String get vaultCloudBackupNotice;
 
   /// Delete account button title
@@ -4145,7 +4145,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPrivatePhotosDesc.
   ///
   /// In en, this message translates to:
-  /// **'Photos added here are hidden from the main vault and extra encrypted.'**
+  /// **'Photos added here are hidden from the main vault and stored encrypted, like your other vault documents.'**
   String get noPrivatePhotosDesc;
 
   /// No description provided for @lockAndExit.
@@ -5005,6 +5005,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change language'**
   String get authChangeLanguage;
+
+  /// Settings switch: opt-in to marketing push notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Offers & campaign notifications'**
+  String get marketingNotificationsTitle;
+
+  /// Subtitle of the marketing push opt-in switch
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Get discounts and promotions. You can turn this off at any time.'**
+  String get marketingNotificationsSubtitle;
+
+  /// Vault PIN reset: re-authenticate with account password
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, confirm it\'s you with your account password before setting a new vault PIN.'**
+  String get vaultPinResetPasswordDesc;
+
+  /// Vault PIN reset: re-authenticate with Google sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, sign in with Google again to confirm it\'s you before setting a new vault PIN.'**
+  String get vaultPinResetGoogleDesc;
+
+  /// Vault PIN reset: account could not be verified
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t verify your account. Sign in again and retry resetting your vault PIN.'**
+  String get vaultPinResetSignInRequired;
+
+  /// Title/button for the in-app buddy QR scanner
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get buddyQrScanTitle;
+
+  /// Subtitle of the scan tile in the add-friend sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Add a buddy by scanning their PackBuddy QR'**
+  String get buddyQrScanSubtitle;
+
+  /// Hint shown over the camera preview
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at a PackBuddy QR code'**
+  String get buddyQrScanHint;
+
+  /// Scanned code is not a PackBuddy buddy QR
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a valid PackBuddy QR code.'**
+  String get buddyQrInvalid;
+
+  /// Camera permission denied for the QR scanner
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Allow camera permission for PackBuddy in your device settings to scan QR codes.'**
+  String get buddyQrCameraDenied;
+
+  /// Camera could not be started for the QR scanner
+  ///
+  /// In en, this message translates to:
+  /// **'The camera couldn\'t be started on this device.'**
+  String get buddyQrCameraUnavailable;
+
+  /// Shown instead of the QR when the user has no username
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a username in your profile to get your personal QR code.'**
+  String get buddyQrNoUsername;
 }
 
 class _AppLocalizationsDelegate

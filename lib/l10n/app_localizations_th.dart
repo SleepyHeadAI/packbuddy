@@ -1389,7 +1389,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'เอกสารถูกจัดเก็บแบบเข้ารหัส AES-256 และสำรองไว้บนคลาวด์เพื่อซิงค์ระหว่างอุปกรณ์และกู้คืนข้อมูล';
+      'เอกสารจัดเก็บด้วยการเข้ารหัส AES-256 และสำรองไว้บนคลาวด์เพื่อซิงค์ระหว่างอุปกรณ์และกู้คืน หากจำเป็นสำหรับการสนับสนุนทางเทคนิคหรือการแก้ไขปัญหา ผู้ดูแลระบบที่ได้รับอนุญาตสามารถเข้าถึงได้ และทุกการเข้าถึงจะถูกบันทึกไว้ในบันทึกการตรวจสอบ';
 
   @override
   String get deleteAccountTitle => 'ลบบัญชี';
@@ -2125,7 +2125,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'รูปภาพที่เพิ่มที่นี่จะถูกซ่อนจากตู้นิรภัยหลักและได้รับการเข้ารหัสเพิ่มเติม';
+      'รูปภาพที่เพิ่มที่นี่จะถูกซ่อนจากตู้นิรภัยหลักและจัดเก็บแบบเข้ารหัส เช่นเดียวกับเอกสารอื่นในตู้นิรภัย';
 
   @override
   String get lockAndExit => 'ล็อกและออก';
@@ -2639,4 +2639,47 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'เปลี่ยนภาษา';
+
+  @override
+  String get marketingNotificationsTitle => 'การแจ้งเตือนข้อเสนอและแคมเปญ';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'ไม่บังคับ รับส่วนลดและโปรโมชัน ปิดได้ทุกเมื่อ';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'เพื่อความปลอดภัย โปรดยืนยันตัวตนด้วยรหัสผ่านบัญชีก่อนตั้ง PIN ตู้นิรภัยใหม่';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'เพื่อความปลอดภัย โปรดลงชื่อเข้าใช้ด้วย Google อีกครั้งเพื่อยืนยันตัวตนก่อนตั้ง PIN ตู้นิรภัยใหม่';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'ไม่สามารถยืนยันบัญชีได้ โปรดลงชื่อเข้าใช้อีกครั้งแล้วลองรีเซ็ต PIN ตู้นิรภัยใหม่';
+
+  @override
+  String get buddyQrScanTitle => 'สแกนคิวอาร์โค้ด';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'เพิ่มเพื่อนโดยสแกนคิวอาร์ PackBuddy ของเพื่อน';
+
+  @override
+  String get buddyQrScanHint => 'เล็งกล้องไปที่คิวอาร์โค้ดของ PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'นี่ไม่ใช่คิวอาร์โค้ด PackBuddy ที่ถูกต้อง';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'การเข้าถึงกล้องถูกปิดอยู่ โปรดอนุญาตให้ PackBuddy ใช้กล้องในการตั้งค่าอุปกรณ์เพื่อสแกนคิวอาร์โค้ด';
+
+  @override
+  String get buddyQrCameraUnavailable => 'ไม่สามารถเปิดกล้องบนอุปกรณ์นี้ได้';
+
+  @override
+  String get buddyQrNoUsername =>
+      'เลือกชื่อผู้ใช้ในโปรไฟล์เพื่อรับคิวอาร์โค้ดส่วนตัว';
 }

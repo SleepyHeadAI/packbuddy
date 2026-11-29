@@ -19,6 +19,7 @@ import '../../../itinerary/domain/itinerary_item.dart';
 import '../../../itinerary/presentation/controllers/itinerary_controller.dart';
 import '../../../checklist/domain/packing_item.dart';
 import '../../../auth/auth_controller.dart';
+import '../../../profile/domain/friendship.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
 
 /// State representation for trips list
@@ -537,6 +538,39 @@ class TripController extends StateNotifier<TripState> {
       return true;
     }
     return false;
+  }
+
+  /// The friend's uid for a `@username` entry, else null. Only `@handle` entries resolve:
+  /// display names are not unique, so mapping them could grant access to the wrong person.
+  static String? friendUidForHandle(String entry, List<FriendUserSummary> friends) {
+    final clean = entry.trim();
+    if (clean.length < 2 || !clean.startsWith('@')) return null;
+    final handle = clean.substring(1).toLowerCase();
+    return friends.where((f) => f.username?.toLowerCase() == handle).firstOrNull?.uid;
+  }
+
+  /// firestore.rules `isTripCollaborator` matches uid (or verified e-mail). Older share sheets
+  /// stored `@username`; this maps those entries to the friend's uid, keeping order, deduped.
+  static List<String> collaboratorsWithFriendUids(List<String> collaborators, List<FriendUserSummary> friends) {
+    final result = <String>[];
+    for (final c in collaborators) {
+      final entry = friendUidForHandle(c, friends) ?? c;
+      if (!result.contains(entry)) result.add(entry);
+    }
+    return result;
+  }
+
+  /// Owner-only, idempotent rewrite of legacy `@handle` collaborators to uids (see above).
+  Future<void> migrateLegacyCollaboratorHandles(String tripId, List<FriendUserSummary> friends) async {
+    final trip = state.trips.where((t) => t.id == tripId).firstOrNull;
+    if (trip == null || friends.isEmpty || !trip.isOwnedBy(_ref.read(authUserProvider)?.uid)) return;
+    final migrated = collaboratorsWithFriendUids(trip.collaborators, friends);
+    if (listEquals(migrated, trip.collaborators)) return;
+    final updated = trip.copyWith(collaborators: migrated);
+    await updateTrip(updated);
+    try {
+      await _ref.read(syncEngineProvider.notifier).pushTrip(updated);
+    } catch (_) {}
   }
 }
 

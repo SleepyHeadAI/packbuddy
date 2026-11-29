@@ -1408,7 +1408,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Dokumente werden AES-256-verschlüsselt gespeichert und für die geräteübergreifende Synchronisierung und Wiederherstellung in der Cloud gesichert.';
+      'Dokumente werden mit AES-256 verschlüsselt gespeichert und für geräteübergreifende Synchronisierung und Wiederherstellung in der Cloud gesichert. Wenn technischer Support oder eine Fehlerbehebung es erfordert, kann ein autorisierter Systemadministrator darauf zugreifen; jeder Zugriff wird in einem Audit-Protokoll erfasst.';
 
   @override
   String get deleteAccountTitle => 'Konto löschen';
@@ -2147,7 +2147,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Hier hinzugefügte Fotos werden im Haupttresor ausgeblendet und zusätzlich verschlüsselt.';
+      'Hier hinzugefügte Fotos sind im Haupttresor ausgeblendet und werden wie alle Tresordokumente verschlüsselt gespeichert.';
 
   @override
   String get lockAndExit => 'Sperren & Beenden';
@@ -2667,4 +2667,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Sprache ändern';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Angebots- und Kampagnenbenachrichtigungen';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Optional. Rabatte und Aktionen erhalten. Jederzeit wieder deaktivierbar.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Aus Sicherheitsgründen vor dem Festlegen einer neuen Tresor-PIN die Identität mit dem Kontopasswort bestätigen.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Aus Sicherheitsgründen vor dem Festlegen einer neuen Tresor-PIN erneut mit Google anmelden, um die Identität zu bestätigen.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Das Konto konnte nicht bestätigt werden. Bitte erneut anmelden und das Zurücksetzen der Tresor-PIN wiederholen.';
+
+  @override
+  String get buddyQrScanTitle => 'QR-Code scannen';
+
+  @override
+  String get buddyQrScanSubtitle => 'Buddy per PackBuddy-QR-Code hinzufügen';
+
+  @override
+  String get buddyQrScanHint => 'Kamera auf einen PackBuddy-QR-Code richten';
+
+  @override
+  String get buddyQrInvalid => 'Das ist kein gültiger PackBuddy-QR-Code.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Der Kamerazugriff ist deaktiviert. Bitte in den Geräteeinstellungen die Kameraberechtigung für PackBuddy erlauben, um QR-Codes zu scannen.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Die Kamera konnte auf diesem Gerät nicht gestartet werden.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Im Profil einen Benutzernamen wählen, um den persönlichen QR-Code zu erhalten.';
 }

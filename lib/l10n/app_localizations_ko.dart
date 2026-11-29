@@ -1343,7 +1343,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      '문서는 AES-256으로 암호화되어 저장되며, 기기 간 동기화 및 복구를 위해 클라우드에 백업됩니다.';
+      '문서는 AES-256으로 암호화되어 저장되며, 기기 간 동기화와 복구를 위해 클라우드에 백업됩니다. 기술 지원이나 문제 해결에 필요한 경우 권한이 있는 시스템 관리자가 접근할 수 있으며, 모든 접근은 감사 로그에 기록됩니다.';
 
   @override
   String get deleteAccountTitle => '계정 삭제';
@@ -2057,7 +2057,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noPrivatePhotosYet => '아직 비공개 사진이 없습니다';
 
   @override
-  String get noPrivatePhotosDesc => '여기에 추가된 사진은 메인 보관함에서 숨겨지며 추가로 암호화됩니다.';
+  String get noPrivatePhotosDesc =>
+      '여기에 추가한 사진은 기본 보관함에 표시되지 않으며 다른 보관함 문서와 마찬가지로 암호화되어 저장됩니다.';
 
   @override
   String get lockAndExit => '잠그고 나가기';
@@ -2551,4 +2552,45 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authChangeLanguage => '언어 변경';
+
+  @override
+  String get marketingNotificationsTitle => '혜택 및 캠페인 알림';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      '선택 사항입니다. 할인과 프로모션 소식을 받아보세요. 언제든지 끌 수 있습니다.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      '보안을 위해 새 보관함 PIN을 설정하기 전에 계정 비밀번호로 본인 확인을 해 주세요.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      '보안을 위해 새 보관함 PIN을 설정하기 전에 Google로 다시 로그인하여 본인 확인을 해 주세요.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      '계정을 확인할 수 없습니다. 다시 로그인한 후 보관함 PIN 재설정을 다시 시도해 주세요.';
+
+  @override
+  String get buddyQrScanTitle => 'QR 코드 스캔';
+
+  @override
+  String get buddyQrScanSubtitle => '친구의 PackBuddy QR을 스캔해 추가하세요';
+
+  @override
+  String get buddyQrScanHint => '카메라를 PackBuddy QR 코드에 맞춰 주세요';
+
+  @override
+  String get buddyQrInvalid => '유효한 PackBuddy QR 코드가 아닙니다.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      '카메라 접근이 꺼져 있습니다. QR 코드를 스캔하려면 기기 설정에서 PackBuddy의 카메라 권한을 허용해 주세요.';
+
+  @override
+  String get buddyQrCameraUnavailable => '이 기기에서 카메라를 시작할 수 없습니다.';
+
+  @override
+  String get buddyQrNoUsername => '개인 QR 코드를 받으려면 프로필에서 사용자 이름을 설정하세요.';
 }

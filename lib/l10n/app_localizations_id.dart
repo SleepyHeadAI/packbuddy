@@ -1403,7 +1403,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Dokumen disimpan dengan enkripsi AES-256 dan dicadangkan ke cloud untuk sinkronisasi antarperangkat dan pemulihan.';
+      'Dokumen disimpan dengan enkripsi AES-256 dan dicadangkan ke cloud untuk sinkronisasi antarperangkat dan pemulihan. Jika dukungan teknis atau pemecahan masalah memerlukannya, administrator sistem yang berwenang dapat mengaksesnya; setiap akses dicatat dalam log audit.';
 
   @override
   String get deleteAccountTitle => 'Hapus Akun';
@@ -2139,7 +2139,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Foto yang ditambahkan di sini disembunyikan dari brankas utama dan dienkripsi ekstra.';
+      'Foto yang ditambahkan di sini disembunyikan dari brankas utama dan disimpan terenkripsi, sama seperti dokumen brankas lainnya.';
 
   @override
   String get lockAndExit => 'Kunci & Keluar';
@@ -2658,4 +2658,48 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Ubah bahasa';
+
+  @override
+  String get marketingNotificationsTitle => 'Notifikasi penawaran & kampanye';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Opsional. Dapatkan diskon dan promo. Anda dapat menonaktifkannya kapan saja.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Demi keamanan Anda, konfirmasikan identitas dengan kata sandi akun sebelum mengatur PIN brankas baru.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Demi keamanan Anda, masuk lagi dengan Google untuk mengonfirmasi identitas sebelum mengatur PIN brankas baru.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Akun Anda tidak dapat diverifikasi. Masuk lagi, lalu coba atur ulang PIN brankas sekali lagi.';
+
+  @override
+  String get buddyQrScanTitle => 'Pindai Kode QR';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Tambahkan teman dengan memindai QR PackBuddy miliknya';
+
+  @override
+  String get buddyQrScanHint => 'Arahkan kamera ke kode QR PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'Ini bukan kode QR PackBuddy yang valid.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Akses kamera nonaktif. Izinkan akses kamera untuk PackBuddy di pengaturan perangkat untuk memindai kode QR.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Kamera tidak dapat dijalankan di perangkat ini.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Pilih nama pengguna di profil Anda untuk mendapatkan kode QR pribadi.';
 }

@@ -1415,7 +1415,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Τα έγγραφα αποθηκεύονται κρυπτογραφημένα με AES-256 και δημιουργείται αντίγραφο ασφαλείας στο cloud για συγχρονισμό μεταξύ συσκευών και ανάκτηση.';
+      'Τα έγγραφα αποθηκεύονται με κρυπτογράφηση AES-256 και δημιουργούνται αντίγραφα ασφαλείας στο cloud για συγχρονισμό μεταξύ συσκευών και ανάκτηση. Αν το απαιτεί η τεχνική υποστήριξη ή η επίλυση ενός προβλήματος, ένας εξουσιοδοτημένος διαχειριστής συστήματος μπορεί να έχει πρόσβαση σε αυτά· κάθε πρόσβαση καταγράφεται σε αρχείο ελέγχου.';
 
   @override
   String get deleteAccountTitle => 'Διαγραφή λογαριασμού';
@@ -2160,7 +2160,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Οι φωτογραφίες που προστίθενται εδώ αποκρύπτονται από το κύριο θησαυροφυλάκιο και κρυπτογραφούνται επιπλέον.';
+      'Οι φωτογραφίες που προστίθενται εδώ είναι κρυφές από το κύριο θησαυροφυλάκιο και αποθηκεύονται κρυπτογραφημένες, όπως και τα υπόλοιπα έγγραφα του θησαυροφυλακίου.';
 
   @override
   String get lockAndExit => 'Κλείδωμα & Έξοδος';
@@ -2681,4 +2681,50 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Αλλαγή γλώσσας';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Ειδοποιήσεις προσφορών και καμπανιών';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Προαιρετικό. Λάβετε εκπτώσεις και προσφορές. Μπορείτε να το απενεργοποιήσετε ανά πάσα στιγμή.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Για την ασφάλειά σας, επιβεβαιώστε την ταυτότητά σας με τον κωδικό πρόσβασης του λογαριασμού πριν ορίσετε νέο PIN θησαυροφυλακίου.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Για την ασφάλειά σας, συνδεθείτε ξανά με Google για να επιβεβαιώσετε την ταυτότητά σας πριν ορίσετε νέο PIN θησαυροφυλακίου.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Δεν ήταν δυνατή η επαλήθευση του λογαριασμού. Συνδεθείτε ξανά και δοκιμάστε πάλι την επαναφορά του PIN θησαυροφυλακίου.';
+
+  @override
+  String get buddyQrScanTitle => 'Σάρωση κωδικού QR';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Προσθέστε έναν φίλο σαρώνοντας τον κωδικό QR PackBuddy του';
+
+  @override
+  String get buddyQrScanHint =>
+      'Στρέψτε την κάμερα σε έναν κωδικό QR PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'Αυτός δεν είναι έγκυρος κωδικός QR PackBuddy.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Η πρόσβαση στην κάμερα είναι απενεργοποιημένη. Επιτρέψτε την πρόσβαση στην κάμερα για το PackBuddy στις ρυθμίσεις της συσκευής για να σαρώνετε κωδικούς QR.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Δεν ήταν δυνατή η εκκίνηση της κάμερας σε αυτή τη συσκευή.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Επιλέξτε όνομα χρήστη στο προφίλ σας για να λάβετε τον προσωπικό σας κωδικό QR.';
 }

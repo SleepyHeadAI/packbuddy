@@ -1414,7 +1414,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Les documents sont stockés chiffrés en AES-256 et sauvegardés dans le cloud pour la synchronisation entre appareils et la récupération.';
+      'Les documents sont stockés avec un chiffrement AES-256 et sauvegardés dans le cloud pour la synchronisation entre appareils et la récupération. Si le support technique ou un dépannage l\'exige, un administrateur système autorisé peut y accéder ; chaque accès est consigné dans un journal d\'audit.';
 
   @override
   String get deleteAccountTitle => 'Supprimer le compte';
@@ -2160,7 +2160,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Les photos ajoutées ici sont masquées du coffre principal et bénéficient d\'un chiffrement renforcé.';
+      'Les photos ajoutées ici sont masquées du coffre principal et stockées chiffrées, comme vos autres documents du coffre.';
 
   @override
   String get lockAndExit => 'Verrouiller et quitter';
@@ -2682,4 +2682,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Changer de langue';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Notifications d\'offres et de promotions';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Facultatif. Recevez des réductions et des promotions. Vous pouvez désactiver cette option à tout moment.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Pour votre sécurité, confirmez votre identité avec le mot de passe de votre compte avant de définir un nouveau code PIN du coffre.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Pour votre sécurité, reconnectez-vous avec Google pour confirmer votre identité avant de définir un nouveau code PIN du coffre.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Impossible de vérifier votre compte. Reconnectez-vous, puis réessayez de réinitialiser le code PIN du coffre.';
+
+  @override
+  String get buddyQrScanTitle => 'Scanner un QR code';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Ajoutez un compagnon en scannant son QR code PackBuddy';
+
+  @override
+  String get buddyQrScanHint =>
+      'Pointez l\'appareil photo vers un QR code PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'Ce n\'est pas un QR code PackBuddy valide.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'L\'accès à l\'appareil photo est désactivé. Autorisez l\'accès à l\'appareil photo pour PackBuddy dans les réglages de l\'appareil pour scanner des QR codes.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Impossible de démarrer l\'appareil photo sur cet appareil.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Choisissez un nom d\'utilisateur dans votre profil pour obtenir votre QR code personnel.';
 }

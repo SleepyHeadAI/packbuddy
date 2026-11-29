@@ -1341,7 +1341,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get templateCityDesc => '轻松紧凑的双肩包出行，适合2-3天城市短途游';
 
   @override
-  String get vaultCloudBackupNotice => '文档以 AES-256 加密存储，并备份到云端，用于跨设备同步和恢复。';
+  String get vaultCloudBackupNotice =>
+      '文件采用 AES-256 加密存储，并备份到云端，用于跨设备同步和恢复。如技术支持或故障排查需要，经授权的系统管理员可以访问这些文件；每次访问都会记录在审计日志中。';
 
   @override
   String get deleteAccountTitle => '删除账户';
@@ -2051,7 +2052,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noPrivatePhotosYet => '尚无隐私照片';
 
   @override
-  String get noPrivatePhotosDesc => '此处添加的照片在主保险库中隐藏，并进行额外加密保护。';
+  String get noPrivatePhotosDesc => '添加到这里的照片不会显示在主保险库中，并与其他保险库文件一样加密存储。';
 
   @override
   String get lockAndExit => '锁定并退出';
@@ -2537,4 +2538,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authChangeLanguage => '切换语言';
+
+  @override
+  String get marketingNotificationsTitle => '优惠和活动通知';
+
+  @override
+  String get marketingNotificationsSubtitle => '可选。接收折扣和促销信息，可随时关闭。';
+
+  @override
+  String get vaultPinResetPasswordDesc => '为了你的安全，设置新的保险库 PIN 前请使用账户密码验证身份。';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      '为了你的安全，设置新的保险库 PIN 前请重新使用 Google 登录以验证身份。';
+
+  @override
+  String get vaultPinResetSignInRequired => '无法验证你的账户。请重新登录后再次尝试重置保险库 PIN。';
+
+  @override
+  String get buddyQrScanTitle => '扫描二维码';
+
+  @override
+  String get buddyQrScanSubtitle => '扫描好友的 PackBuddy 二维码来添加好友';
+
+  @override
+  String get buddyQrScanHint => '将相机对准 PackBuddy 二维码';
+
+  @override
+  String get buddyQrInvalid => '这不是有效的 PackBuddy 二维码。';
+
+  @override
+  String get buddyQrCameraDenied => '相机权限已关闭。请在设备设置中允许 PackBuddy 使用相机以扫描二维码。';
+
+  @override
+  String get buddyQrCameraUnavailable => '无法在此设备上启动相机。';
+
+  @override
+  String get buddyQrNoUsername => '请在个人资料中设置用户名以获取你的专属二维码。';
 }

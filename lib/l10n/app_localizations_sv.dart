@@ -1395,7 +1395,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Dokument lagras AES-256-krypterade och säkerhetskopieras i molnet för synkronisering mellan enheter och återställning.';
+      'Dokument lagras med AES-256-kryptering och säkerhetskopieras i molnet för synkronisering mellan enheter och återställning. Om teknisk support eller felsökning kräver det kan en behörig systemadministratör komma åt dem; varje åtkomst registreras i en granskningslogg.';
 
   @override
   String get deleteAccountTitle => 'Radera konto';
@@ -2130,7 +2130,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Foton som läggs till här döljs från huvudvalvet och har extra kryptering.';
+      'Foton som läggs till här döljs i huvudvalvet och lagras krypterade, precis som dina andra valvdokument.';
 
   @override
   String get lockAndExit => 'Lås och avsluta';
@@ -2645,4 +2645,49 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Byt språk';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Aviseringar om erbjudanden och kampanjer';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Valfritt. Få rabatter och kampanjer. Du kan stänga av det när som helst.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'För din säkerhet: bekräfta din identitet med kontots lösenord innan du väljer en ny valv-PIN.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'För din säkerhet: logga in med Google igen för att bekräfta din identitet innan du väljer en ny valv-PIN.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Kontot kunde inte verifieras. Logga in igen och försök återställa valv-PIN:en på nytt.';
+
+  @override
+  String get buddyQrScanTitle => 'Skanna QR-kod';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Lägg till en kompis genom att skanna hens PackBuddy-QR';
+
+  @override
+  String get buddyQrScanHint => 'Rikta kameran mot en PackBuddy-QR-kod';
+
+  @override
+  String get buddyQrInvalid => 'Det här är ingen giltig PackBuddy-QR-kod.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Kameraåtkomst är avstängd. Tillåt kameraåtkomst för PackBuddy i enhetens inställningar för att skanna QR-koder.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Kameran kunde inte startas på den här enheten.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Välj ett användarnamn i din profil för att få din personliga QR-kod.';
 }

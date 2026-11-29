@@ -1398,7 +1398,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Tài liệu được lưu trữ với mã hóa AES-256 và sao lưu lên đám mây để đồng bộ giữa các thiết bị và khôi phục.';
+      'Tài liệu được lưu trữ với mã hóa AES-256 và sao lưu lên đám mây để đồng bộ giữa các thiết bị và khôi phục. Khi cần cho hỗ trợ kỹ thuật hoặc khắc phục sự cố, quản trị viên hệ thống được ủy quyền có thể truy cập; mọi lượt truy cập đều được ghi vào nhật ký kiểm tra.';
 
   @override
   String get deleteAccountTitle => 'Xóa tài khoản';
@@ -2135,7 +2135,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Ảnh thêm vào đây sẽ được ẩn khỏi két chính và mã hóa tăng cường.';
+      'Ảnh thêm vào đây được ẩn khỏi kho chính và lưu trữ ở dạng mã hóa, giống như các tài liệu khác trong kho.';
 
   @override
   String get lockAndExit => 'Khóa & Thoát';
@@ -2653,4 +2653,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Đổi ngôn ngữ';
+
+  @override
+  String get marketingNotificationsTitle => 'Thông báo ưu đãi và chiến dịch';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Không bắt buộc. Nhận giảm giá và khuyến mãi. Bạn có thể tắt bất cứ lúc nào.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Để bảo mật, hãy xác nhận danh tính bằng mật khẩu tài khoản trước khi đặt mã PIN kho mới.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Để bảo mật, hãy đăng nhập lại bằng Google để xác nhận danh tính trước khi đặt mã PIN kho mới.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Không thể xác minh tài khoản. Hãy đăng nhập lại rồi thử đặt lại mã PIN kho lần nữa.';
+
+  @override
+  String get buddyQrScanTitle => 'Quét mã QR';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Thêm bạn đồng hành bằng cách quét mã QR PackBuddy của họ';
+
+  @override
+  String get buddyQrScanHint => 'Hướng camera vào mã QR PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'Đây không phải là mã QR PackBuddy hợp lệ.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Quyền truy cập camera đang tắt. Hãy cho phép PackBuddy dùng camera trong cài đặt thiết bị để quét mã QR.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Không thể khởi động camera trên thiết bị này.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Chọn tên người dùng trong hồ sơ để nhận mã QR cá nhân.';
 }

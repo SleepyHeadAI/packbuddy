@@ -783,6 +783,12 @@ class PreferencesService {
     await _prefs?.setInt(key, timestamp);
   }
 
+  /// Device-level marketing push opt-in (FCM `promotions` topic). KVKK/GDPR/ETK: off until the user turns it on.
+  static const String keyMarketingNotificationsOptIn = 'packbuddy_marketing_notifications_opt_in';
+  bool isMarketingNotificationsOptIn() => _prefs?.getBool(keyMarketingNotificationsOptIn) ?? false;
+  Future<void> setMarketingNotificationsOptIn(bool optIn) async =>
+      _prefs?.setBool(keyMarketingNotificationsOptIn, optIn);
+
   // --- Persistent Notification Delivery & Anti-Spam Deduplication Engine ---
   static const String keyDeliveredNotificationIds = 'delivered_notification_ids';
   final Set<String> _inMemoryDeliveredIds = {};

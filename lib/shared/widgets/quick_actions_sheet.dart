@@ -20,6 +20,7 @@ import '../../features/checklist/presentation/screens/widgets/smart_templates_sh
 import '../../features/checklist/presentation/screens/widgets/airline_guide_sheet.dart';
 import '../../features/checklist/presentation/controllers/checklist_controller.dart';
 import '../../core/services/share_service.dart';
+import '../../core/constants/app_constants.dart';
 import '../../features/vault/presentation/screens/widgets/add_document_sheet.dart';
 import '../../features/budget/presentation/screens/widgets/share_trip_sheet.dart';
 
@@ -231,14 +232,16 @@ class QuickActionsSheet extends StatelessWidget {
         subtitle: _QuickActionL10n.addTripDesc(lang),
         onTap: () => AddTripSheet.show(context),
       ),
-      QuickActionItem(
-        icon: AppIcons.users,
-        iconColor: const Color(0xFF0D9488),
-        iconBgColor: const Color(0xFF0D9488).withValues(alpha: 0.15),
-        title: l10n.joinSharedTrip,
-        subtitle: _QuickActionL10n.joinTripDesc(lang),
-        onTap: () => JoinTripDialog.show(context),
-      ),
+      // Invite-code join is a dead end while disabled (always "invalid code"), so hide it.
+      if (AppConstants.kInviteCodeJoinEnabled)
+        QuickActionItem(
+          icon: AppIcons.users,
+          iconColor: const Color(0xFF0D9488),
+          iconBgColor: const Color(0xFF0D9488).withValues(alpha: 0.15),
+          title: l10n.joinSharedTrip,
+          subtitle: _QuickActionL10n.joinTripDesc(lang),
+          onTap: () => JoinTripDialog.show(context),
+        ),
     ];
 
     return show(

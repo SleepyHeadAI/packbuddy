@@ -6,24 +6,31 @@ import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
+import 'package:packbuddy/features/profile/presentation/screens/buddy_qr_scanner_screen.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/my_buddy_qr_sheet.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/l10n/app_localizations.dart';
 
 /// Interactive modal sheet allowing users to search by @username and dispatch friend requests
 class AddFriendSheet extends ConsumerStatefulWidget {
   final UserProfile currentProfile;
   final String languageCode;
 
+  /// Username from a scanned QR / buddy deep link: searched right away.
+  final String? initialHandle;
+
   const AddFriendSheet({
     super.key,
     required this.currentProfile,
     required this.languageCode,
+    this.initialHandle,
   });
 
   static Future<void> show(
     BuildContext context, {
     required UserProfile currentProfile,
     required String languageCode,
+    String? initialHandle,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -33,6 +40,7 @@ class AddFriendSheet extends ConsumerStatefulWidget {
       builder: (_) => AddFriendSheet(
         currentProfile: currentProfile,
         languageCode: languageCode,
+        initialHandle: initialHandle,
       ),
     );
   }
@@ -49,6 +57,14 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+    final handle = widget.initialHandle;
+    if (handle != null && handle.isNotEmpty) {
+      _searchController.text = handle;
+      // After the first frame: providers must not change while the tree builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onSearchChanged(handle);
+      });
+    }
   }
 
   @override
@@ -59,6 +75,13 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
 
   void _onSearchChanged(String val) {
     ref.read(friendsControllerProvider.notifier).searchByUsername(val);
+  }
+
+  Future<void> _scanQr() async {
+    final handle = await BuddyQrScannerScreen.open(context);
+    if (handle == null || !mounted) return;
+    setState(() => _searchController.text = handle);
+    _onSearchChanged(handle);
   }
 
   Future<void> _sendRequest(String targetUid) async {
@@ -189,8 +212,23 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             const Divider(),
             const SizedBox(height: 12),
 
+            // In-app camera scanner for a buddy's QR code
+            _buildShortcutTile(
+              key: const Key('scan_buddy_qr_tile'),
+              theme: theme,
+              icon: Icons.qr_code_scanner_rounded,
+              title: AppLocalizations.of(context)!.buddyQrScanTitle,
+              subtitle: AppLocalizations.of(context)!.buddyQrScanSubtitle,
+              onTap: _scanQr,
+            ),
+            const SizedBox(height: 10),
+
             // Shortcut to personal QR Code
-            InkWell(
+            _buildShortcutTile(
+              theme: theme,
+              icon: Icons.qr_code_2_rounded,
+              title: FriendLocalization.getMyQrCode(lang),
+              subtitle: FriendLocalization.getShareInviteLink(lang),
               onTap: () {
                 Navigator.of(context).pop();
                 MyBuddyQrSheet.show(
@@ -199,51 +237,65 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                   languageCode: lang,
                 );
               },
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShortcutTile({
+    Key? key,
+    required ThemeData theme,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      key: key,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: theme.colorScheme.primary.withValues(alpha: 0.2),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: Colors.white, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 22),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            FriendLocalization.getMyQrCode(lang),
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            FriendLocalization.getShareInviteLink(lang),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+            const Icon(Icons.arrow_forward_ios_rounded, size: 14),
           ],
         ),
       ),

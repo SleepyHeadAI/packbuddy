@@ -870,33 +870,6 @@ class DashboardLocalization {
     }
   }
 
-  static String vaultAutofillCode(String lang) {
-    switch (lang) {
-      case 'tr': return 'Kodu Otomatik Doldur';
-      case 'es': return 'Autorrellenar código';
-      case 'fr': return 'Remplissage automatique du code';
-      case 'de': return 'Code automatisch ausfüllen';
-      case 'it': return 'Compila automaticamente il codice';
-      case 'pt': return 'Preencher código automaticamente';
-      case 'ru': return 'Автозаполнение кода';
-      case 'zh': return '自动填充验证码';
-      case 'ja': return 'コードを自動入力';
-      case 'ko': return '인증 코드 자동 입력';
-      case 'ar': return 'ملء الرمز تلقائياً';
-      case 'nl': return 'Code automatisch invullen';
-      case 'el': return 'Αυτόματη συμπλήρωση κωδικού';
-      case 'sv': return 'Fyll i kod automatiskt';
-      case 'pl': return 'Wypełnij kod automatycznie';
-      case 'id': return 'Isi Kode Otomatis';
-      case 'th': return 'กรอกรหัสอัตโนมัติ';
-      case 'vi': return 'Tự động điền mã';
-      case 'hi': return 'कोड स्वतः भरें';
-      case 'en':
-      default:
-        return 'Auto-fill Code';
-    }
-  }
-
   static String _cleanLang(String lang) {
     final lower = lang.toLowerCase();
     if (lower.contains('_')) return lower.split('_')[0];

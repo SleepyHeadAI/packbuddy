@@ -1404,7 +1404,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'I documenti sono archiviati con crittografia AES-256 e salvati nel cloud per la sincronizzazione tra dispositivi e il ripristino.';
+      'I documenti sono archiviati con crittografia AES-256 e salvati nel cloud per la sincronizzazione tra dispositivi e il ripristino. Se l\'assistenza tecnica o la risoluzione di un problema lo richiede, un amministratore di sistema autorizzato può accedervi; ogni accesso viene annotato in un registro di controllo (audit log).';
 
   @override
   String get deleteAccountTitle => 'Elimina account';
@@ -2146,7 +2146,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Le foto aggiunte qui sono nascoste dalla cassaforte principale e protette con crittografia avanzata.';
+      'Le foto aggiunte qui sono nascoste dalla cassaforte principale e conservate crittografate, come gli altri documenti della cassaforte.';
 
   @override
   String get lockAndExit => 'Blocca ed Esci';
@@ -2668,4 +2668,49 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Cambia lingua';
+
+  @override
+  String get marketingNotificationsTitle => 'Notifiche di offerte e promozioni';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Facoltativo. Ricevi sconti e promozioni. Puoi disattivarlo in qualsiasi momento.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Per la tua sicurezza, conferma la tua identità con la password dell\'account prima di impostare un nuovo PIN della cassaforte.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Per la tua sicurezza, accedi di nuovo con Google per confermare la tua identità prima di impostare un nuovo PIN della cassaforte.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Impossibile verificare l\'account. Accedi di nuovo e riprova a reimpostare il PIN della cassaforte.';
+
+  @override
+  String get buddyQrScanTitle => 'Scansiona codice QR';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Aggiungi un compagno scansionando il suo QR PackBuddy';
+
+  @override
+  String get buddyQrScanHint =>
+      'Inquadra un codice QR PackBuddy con la fotocamera';
+
+  @override
+  String get buddyQrInvalid => 'Questo non è un codice QR PackBuddy valido.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'L\'accesso alla fotocamera è disattivato. Consenti l\'accesso alla fotocamera per PackBuddy nelle impostazioni del dispositivo per scansionare i codici QR.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Impossibile avviare la fotocamera su questo dispositivo.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Scegli un nome utente nel tuo profilo per ottenere il tuo codice QR personale.';
 }

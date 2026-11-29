@@ -1220,7 +1220,8 @@ class FirebaseAdminService implements AdminService {
 
     try {
       final currentUid = _effectiveAuth?.currentUser?.uid;
-      if (currentUid != null) {
+      // KVKK/GDPR: the IP-derived location is written only with analytics consent.
+      if (currentUid != null && PreferencesService.instance.isAnalyticsConsentGiven(uid: currentUid)) {
         unawaited(() async {
           try {
             final loc = await LiveLocationService.instance.detectLiveLocation();

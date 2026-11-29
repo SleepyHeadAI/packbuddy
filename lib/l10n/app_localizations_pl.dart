@@ -1401,7 +1401,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Dokumenty są przechowywane z szyfrowaniem AES-256 i kopiowane do chmury w celu synchronizacji między urządzeniami i odzyskiwania.';
+      'Dokumenty są przechowywane z szyfrowaniem AES-256 i kopiowane do chmury w celu synchronizacji między urządzeniami i odzyskiwania. Jeśli wymaga tego pomoc techniczna lub rozwiązanie problemu, upoważniony administrator systemu może uzyskać do nich dostęp; każdy dostęp jest zapisywany w dzienniku audytu.';
 
   @override
   String get deleteAccountTitle => 'Usuń konto';
@@ -2141,7 +2141,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Dodane tutaj zdjęcia są ukryte w głównym sejfie i dodatkowo szyfrowane.';
+      'Zdjęcia dodane tutaj są ukryte w głównym sejfie i przechowywane w formie zaszyfrowanej, tak jak pozostałe dokumenty w sejfie.';
 
   @override
   String get lockAndExit => 'Zablokuj i wyjdź';
@@ -2662,4 +2662,49 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Zmień język';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Powiadomienia o ofertach i promocjach';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Opcjonalne. Otrzymuj rabaty i promocje. Możesz to wyłączyć w dowolnym momencie.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Ze względów bezpieczeństwa przed ustawieniem nowego PIN-u sejfu potwierdź tożsamość hasłem do konta.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Ze względów bezpieczeństwa przed ustawieniem nowego PIN-u sejfu zaloguj się ponownie przez Google, aby potwierdzić tożsamość.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Nie udało się zweryfikować konta. Zaloguj się ponownie i spróbuj jeszcze raz zresetować PIN sejfu.';
+
+  @override
+  String get buddyQrScanTitle => 'Skanuj kod QR';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Dodaj znajomego, skanując jego kod QR PackBuddy';
+
+  @override
+  String get buddyQrScanHint => 'Skieruj aparat na kod QR PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'To nie jest prawidłowy kod QR PackBuddy.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Dostęp do aparatu jest wyłączony. Zezwól PackBuddy na dostęp do aparatu w ustawieniach urządzenia, aby skanować kody QR.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Nie udało się uruchomić aparatu na tym urządzeniu.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Wybierz nazwę użytkownika w profilu, aby otrzymać swój osobisty kod QR.';
 }

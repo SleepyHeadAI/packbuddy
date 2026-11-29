@@ -13,8 +13,11 @@ import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/expense_controller.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/checklist/presentation/controllers/checklist_controller.dart';
+import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/profile/domain/friend_localization.dart';
+import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
+import 'package:packbuddy/features/profile/presentation/screens/widgets/collaborator_avatar_stack.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
@@ -55,6 +58,17 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
         (_inviteCode == null || _inviteCode!.isEmpty)) {
       _initInviteCode();
     }
+    // Legacy `@handle` collaborators get no access under firestore.rules: rewrite them to
+    // uids once the friend list is known (microtask: never mutate providers mid-build).
+    ref.listenManual<List<FriendUserSummary>>(
+      friendsControllerProvider.select((s) => s.friends),
+      (_, friends) => Future.microtask(
+        () => ref
+            .read(tripControllerProvider.notifier)
+            .migrateLegacyCollaboratorHandles(widget.trip.id, friends),
+      ),
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -80,9 +94,14 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
     final text = _collabController.text.trim();
     if (text.isEmpty) return;
 
+    // A typed `@handle` of a friend is stored as their uid so the rules grant access.
+    final friends = ref.read(friendsControllerProvider).friends;
     await ref
         .read(tripControllerProvider.notifier)
-        .addCollaborator(widget.trip.id, text);
+        .addCollaborator(
+          widget.trip.id,
+          TripController.friendUidForHandle(text, friends) ?? text,
+        );
     _collabController.clear();
     setState(() {});
   }
@@ -107,6 +126,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
       orElse: () => widget.trip,
     );
     final code = _inviteCode ?? currentTrip.inviteCode ?? '...';
+    final collabFriends = ref.watch(friendsControllerProvider).friends;
 
     return Container(
       decoration: BoxDecoration(
@@ -309,41 +329,40 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                           separatorBuilder: (_, _) => const SizedBox(width: 8),
                           itemBuilder: (context, index) {
                             final friend = friends[index];
+                            // Shown to the user; the stored collaborator entry is the uid.
                             final handle =
                                 friend.username != null &&
                                     friend.username!.isNotEmpty
                                 ? '@${friend.username}'
-                                : (friend.displayName ?? friend.uid);
-                            final isAdded = currentTrip.collaborators.any(
-                              (c) =>
-                                  c.toLowerCase() == handle.toLowerCase() ||
-                                  (friend.username != null &&
-                                      c.toLowerCase() ==
-                                          friend.username!.toLowerCase()) ||
-                                  c == friend.uid,
-                            );
+                                : (friend.displayName ?? '');
+                            // Matches the uid and legacy `@handle` / name entries.
+                            final matches = currentTrip.collaborators
+                                .where(
+                                  (c) =>
+                                      CollaboratorAvatarStack.matchFriend(
+                                        c,
+                                        [friend],
+                                      ) !=
+                                      null,
+                                )
+                                .toList();
+                            final isAdded = matches.isNotEmpty;
 
                             return InkWell(
                               borderRadius: BorderRadius.circular(14),
                               onTap: () async {
                                 AppHaptics.light();
                                 if (isAdded) {
-                                  final toRemove = currentTrip.collaborators
-                                      .firstWhere(
-                                        (c) =>
-                                            c.toLowerCase() ==
-                                                handle.toLowerCase() ||
-                                            (friend.username != null &&
-                                                c.toLowerCase() ==
-                                                    friend.username!
-                                                        .toLowerCase()) ||
-                                            c == friend.uid,
-                                      );
-                                  await _removeCollaborator(toRemove);
+                                  for (final entry in matches) {
+                                    await _removeCollaborator(entry);
+                                  }
                                 } else {
                                   await ref
                                       .read(tripControllerProvider.notifier)
-                                      .addCollaborator(widget.trip.id, handle);
+                                      .addCollaborator(
+                                        widget.trip.id,
+                                        friend.uid,
+                                      );
                                   if (mounted) setState(() {});
                                 }
                               },
@@ -490,14 +509,25 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
-                  children: currentTrip.collaborators.map((email) {
+                  children: currentTrip.collaborators.map((entry) {
+                    // Entries are uids (or legacy handles / e-mails): show `@username` or a name.
+                    final friend = CollaboratorAvatarStack.matchFriend(entry, collabFriends);
+                    final label = friend?.username?.isNotEmpty == true
+                        ? '@${friend!.username}'
+                        : (friend == null && CollaboratorAvatarStack.looksLikeUid(entry))
+                            ? CollaborationLocalization.getCollaborator(
+                                Localizations.localeOf(context).languageCode,
+                              )
+                            : CollaboratorAvatarStack.labelFor(entry, collabFriends);
                     return Chip(
                       avatar: CircleAvatar(
                         backgroundColor: theme.colorScheme.primary.withValues(
                           alpha: 0.2,
                         ),
                         child: Text(
-                          email.isNotEmpty ? email[0].toUpperCase() : '?',
+                          label.replaceFirst('@', '').isNotEmpty
+                              ? label.replaceFirst('@', '')[0].toUpperCase()
+                              : '?',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -505,9 +535,9 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                           ),
                         ),
                       ),
-                      label: Text(email, style: const TextStyle(fontSize: 11)),
+                      label: Text(label, style: const TextStyle(fontSize: 11)),
                       deleteIcon: const Icon(Icons.close_rounded, size: 14),
-                      onDeleted: () => _removeCollaborator(email),
+                      onDeleted: () => _removeCollaborator(entry),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),

@@ -15,6 +15,7 @@ import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_an
 import 'package:packbuddy/features/budget/presentation/screens/trip_comparison_screen.dart';
 import 'package:packbuddy/features/budget/presentation/widgets/currency_converter_card.dart';
 import 'package:packbuddy/features/checklist/domain/packing_item.dart';
+import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/home_widget_preview_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
@@ -62,6 +63,9 @@ class MockTripNotifier extends StateNotifier<TripState> implements TripControlle
 
   @override
   Future<bool> leaveTrip(String tripId) async => false;
+
+  @override
+  Future<void> migrateLegacyCollaboratorHandles(String tripId, List<FriendUserSummary> friends) async {}
 }
 
 void main() {

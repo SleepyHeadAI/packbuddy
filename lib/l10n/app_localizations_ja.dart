@@ -1343,7 +1343,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      '書類は AES-256 で暗号化して保存され、デバイス間の同期と復元のためにクラウドへバックアップされます。';
+      '書類はAES-256で暗号化して保存され、端末間の同期と復元のためにクラウドにバックアップされます。技術サポートやトラブル対応で必要な場合、権限を持つシステム管理者がアクセスすることがあり、すべてのアクセスは監査ログに記録されます。';
 
   @override
   String get deleteAccountTitle => 'アカウントを削除';
@@ -2056,7 +2056,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noPrivatePhotosYet => 'プライベート写真はまだありません';
 
   @override
-  String get noPrivatePhotosDesc => 'ここに追加された写真はメイン保管庫には表示されず、さらに暗号化されます。';
+  String get noPrivatePhotosDesc =>
+      'ここに追加した写真はメインの保管庫に表示されず、他の保管庫の書類と同様に暗号化して保存されます。';
 
   @override
   String get lockAndExit => 'ロックして終了';
@@ -2547,4 +2548,45 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authChangeLanguage => '言語を変更';
+
+  @override
+  String get marketingNotificationsTitle => 'キャンペーン・特典のお知らせ';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      '任意。割引やキャンペーン情報を受け取れます。いつでもオフにできます。';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      '安全のため、新しい保管庫PINを設定する前にアカウントのパスワードで本人確認を行ってください。';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      '安全のため、新しい保管庫PINを設定する前にGoogleで再度ログインして本人確認を行ってください。';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'アカウントを確認できませんでした。再度ログインしてから、保管庫PINのリセットをやり直してください。';
+
+  @override
+  String get buddyQrScanTitle => 'QRコードをスキャン';
+
+  @override
+  String get buddyQrScanSubtitle => '相手のPackBuddy QRをスキャンして友達を追加';
+
+  @override
+  String get buddyQrScanHint => 'カメラをPackBuddyのQRコードに向けてください';
+
+  @override
+  String get buddyQrInvalid => '有効なPackBuddyのQRコードではありません。';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'カメラへのアクセスがオフになっています。QRコードをスキャンするには、端末の設定でPackBuddyにカメラの使用を許可してください。';
+
+  @override
+  String get buddyQrCameraUnavailable => 'この端末ではカメラを起動できませんでした。';
+
+  @override
+  String get buddyQrNoUsername => '個人用QRコードを表示するには、プロフィールでユーザー名を設定してください。';
 }

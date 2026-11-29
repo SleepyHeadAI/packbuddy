@@ -89,6 +89,10 @@ abstract class AuthService {
     required String version,
     required bool analyticsConsent,
   });
+
+  /// Proves a recent login of the signed-in account (password, or Google provider flow).
+  /// Throws [FirebaseAuthException] when there is no user or the check fails.
+  Future<void> reauthenticate({String? password});
 }
 
 /// Firebase implementation of [AuthService]
@@ -588,15 +592,20 @@ class FirebaseAuthService implements AuthService {
               ? remoteCreatedAt
               : createdAt;
 
-      LiveLocationResult liveLoc;
-      try {
-        liveLoc = await LiveLocationService.instance.detectLiveLocation();
-      } catch (_) {
-        liveLoc = LiveLocationResult(
-          countryCode: countryCode.isNotEmpty ? countryCode : 'US',
-          countryName: countryName.isNotEmpty ? countryName : 'United States',
-          source: 'system_locale',
-        );
+      // KVKK/GDPR: IP-derived location is written to the profile only with analytics consent
+      // (restored above for returning users).
+      final hasAnalyticsConsent = PreferencesService.instance.isAnalyticsConsentGiven(uid: user.uid);
+      LiveLocationResult? liveLoc;
+      if (hasAnalyticsConsent) {
+        try {
+          liveLoc = await LiveLocationService.instance.detectLiveLocation();
+        } catch (_) {
+          liveLoc = LiveLocationResult(
+            countryCode: countryCode.isNotEmpty ? countryCode : 'US',
+            countryName: countryName.isNotEmpty ? countryName : 'United States',
+            source: 'system_locale',
+          );
+        }
       }
 
       // AVATAR & PHOTO URL RESOLUTION & SELF-HEALING PRESERVATION:
@@ -661,17 +670,19 @@ class FirebaseAuthService implements AuthService {
         'lastActiveAt': now,
         'lastInactivityWarningAt': null,
         'inactivityWarningCount': 0,
-        'countryCode': (countryCode.isNotEmpty && countryCode != 'US')
+        'countryCode': (countryCode.isNotEmpty && countryCode != 'US') || liveLoc == null
             ? countryCode
             : (liveLoc.countryCode.isNotEmpty ? liveLoc.countryCode : countryCode),
-        'countryName': (countryName.isNotEmpty && countryName != 'United States')
+        'countryName': (countryName.isNotEmpty && countryName != 'United States') || liveLoc == null
             ? countryName
             : (liveLoc.countryName.isNotEmpty ? liveLoc.countryName : countryName),
         'currencyCode': currencyCode,
-        'liveCountryCode': liveLoc.countryCode,
-        'liveCountryName': liveLoc.countryName,
-        'liveCity': liveLoc.city,
-        'liveLocationUpdatedAt': now,
+        if (liveLoc != null) ...{
+          'liveCountryCode': liveLoc.countryCode,
+          'liveCountryName': liveLoc.countryName,
+          'liveCity': liveLoc.city,
+          'liveLocationUpdatedAt': now,
+        },
         'appThemeMode': activeTheme,
         'appLanguage': activeLocale,
         'banStatus': banStatus,
@@ -844,6 +855,16 @@ class FirebaseAuthService implements AuthService {
     }
   }
 
+  @override
+  Future<void> reauthenticate({String? password}) async {
+    User? user;
+    try {
+      user = _firebaseAuth.currentUser;
+    } catch (_) {}
+    if (user == null) throw FirebaseAuthException(code: 'reauth-no-user');
+    await _reauthenticateForDeletion(user, password: password);
+  }
+
   /// Re-authenticates the current user before destructive operations.
   /// Email/password accounts need [password]; Google accounts use the provider flow.
   Future<void> _reauthenticateForDeletion(User user, {String? password}) async {
@@ -967,15 +988,18 @@ class FirebaseAuthService implements AuthService {
         'inactivityWarningCount': 0,
       };
 
-      try {
-        final liveLoc = await LiveLocationService.instance.detectLiveLocation();
-        if (liveLoc.countryCode.isNotEmpty) {
-          updateData['liveCountryCode'] = liveLoc.countryCode;
-          updateData['liveCountryName'] = liveLoc.countryName;
-          updateData['liveCity'] = liveLoc.city;
-          updateData['liveLocationUpdatedAt'] = now;
-        }
-      } catch (_) {}
+      // KVKK/GDPR: IP-derived city/country only with the user's analytics consent.
+      if (PreferencesService.instance.isAnalyticsConsentGiven(uid: uid)) {
+        try {
+          final liveLoc = await LiveLocationService.instance.detectLiveLocation();
+          if (liveLoc.countryCode.isNotEmpty) {
+            updateData['liveCountryCode'] = liveLoc.countryCode;
+            updateData['liveCountryName'] = liveLoc.countryName;
+            updateData['liveCity'] = liveLoc.city;
+            updateData['liveLocationUpdatedAt'] = now;
+          }
+        } catch (_) {}
+      }
 
       await firestore.collection('users').doc(uid).set(updateData, SetOptions(merge: true));
     } catch (_) {}
@@ -986,6 +1010,8 @@ class FirebaseAuthService implements AuthService {
     try {
       await PreferencesService.instance.recordSession(seconds, uid: uid);
       if (!_isFirebaseReady && _firestore == null) return;
+      // KVKK/GDPR: session telemetry and IP location reach Firestore only with analytics consent.
+      if (!PreferencesService.instance.isAnalyticsConsentGiven(uid: uid)) return;
       final firestore = _firestore ?? FirebaseFirestore.instance;
       final now = DateTime.now().toIso8601String();
       final updateData = <String, dynamic>{

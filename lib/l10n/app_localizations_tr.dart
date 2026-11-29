@@ -1403,7 +1403,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Belgeler AES-256 şifreli olarak saklanır ve cihazlar arası eşitleme ile kurtarma için buluta yedeklenir.';
+      'Belgeler AES-256 ile şifrelenerek saklanır ve cihazlar arası senkronizasyon ile kurtarma için buluta yedeklenir. Teknik destek veya sorun giderme gerektiğinde yetkili sistem yöneticisi belgelere erişebilir; her erişim denetim kaydına (audit log) işlenir.';
 
   @override
   String get deleteAccountTitle => 'Hesabı Sil';
@@ -2144,7 +2144,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Buraya eklediğiniz resimler ana kasanızda görünmez ve ekstra korunur.';
+      'Buraya eklediğiniz fotoğraflar ana kasada görünmez ve diğer kasa belgeleriniz gibi şifreli saklanır.';
 
   @override
   String get lockAndExit => 'Kilitle ve Çık';
@@ -2663,4 +2663,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Dili değiştir';
+
+  @override
+  String get marketingNotificationsTitle => 'Kampanya ve fırsat bildirimleri';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'İsteğe bağlı. İndirim ve kampanyalardan haberdar olun. Dilediğiniz zaman kapatabilirsiniz.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Güvenliğiniz için yeni kasa PIN\'i belirlemeden önce hesap şifrenizle kimliğinizi doğrulayın.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Güvenliğiniz için yeni kasa PIN\'i belirlemeden önce Google ile yeniden giriş yaparak kimliğinizi doğrulayın.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Hesabınız doğrulanamadı. Yeniden giriş yapıp kasa PIN\'ini sıfırlamayı tekrar deneyin.';
+
+  @override
+  String get buddyQrScanTitle => 'QR Kodu Tara';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'PackBuddy QR kodunu tarayarak arkadaş ekleyin';
+
+  @override
+  String get buddyQrScanHint => 'Kamerayı bir PackBuddy QR koduna doğrultun';
+
+  @override
+  String get buddyQrInvalid => 'Bu geçerli bir PackBuddy QR kodu değil.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Kamera erişimi kapalı. QR kod taramak için cihaz ayarlarından PackBuddy\'ye kamera izni verin.';
+
+  @override
+  String get buddyQrCameraUnavailable => 'Bu cihazda kamera başlatılamadı.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Kişisel QR kodunuzu almak için profilinizden bir kullanıcı adı seçin.';
 }

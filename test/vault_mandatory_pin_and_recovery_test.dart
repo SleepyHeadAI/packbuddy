@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/services/vault_pin_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/dashboard/presentation/navigation_provider.dart';
+import 'package:packbuddy/features/vault/data/vault_pin_reset_verifier.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
 import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_lock_view.dart';
 import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_pin_recovery_sheet.dart';
@@ -63,6 +65,17 @@ class MockVaultController extends StateNotifier<VaultState> implements VaultCont
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Accepts only the account password "hunter2" (stands in for Firebase re-authentication).
+class _PasswordVerifier implements VaultPinResetVerifier {
+  @override
+  bool get requiresSecret => true;
+
+  @override
+  Future<void> verify({String? secret}) async {
+    if (secret != 'hunter2') throw FirebaseAuthException(code: 'wrong-password');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -71,7 +84,7 @@ void main() {
     await PreferencesService.init();
   });
 
-  group('Mandatory Vault PIN & Email Recovery Verification Suite', () {
+  group('Mandatory Vault PIN & Re-auth Recovery Verification Suite', () {
     testWidgets('1. VaultLockView requires PIN when unconfigured and has NO bypass button', (tester) async {
       final mockController = MockVaultController(isLocked: true, hasPin: false);
 
@@ -136,9 +149,9 @@ void main() {
       }
     });
 
-    testWidgets('3. Complete 3-Step Email Verification & Vault PIN Recovery Flow', (tester) async {
+    testWidgets('3. PIN reset requires account re-authentication, then a new PIN', (tester) async {
       final mockController = MockVaultController(isLocked: true, hasPin: true, savedPin: '1234');
-      const testCode = '749201';
+      final verifier = _PasswordVerifier();
 
       await tester.pumpWidget(
         ProviderScope(
@@ -146,53 +159,36 @@ void main() {
             authUserProvider.overrideWithValue(null),
             mainNavigationIndexProvider.overrideWith((ref) => 3),
             vaultControllerProvider.overrideWith((ref) => mockController),
+            vaultPinResetVerifierProvider.overrideWithValue(verifier),
           ],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: Locale('tr'),
             home: Scaffold(
-              body: VaultPinRecoverySheet(testVerificationCode: testCode),
+              body: VaultPinRecoverySheet(),
             ),
           ),
         ),
       );
       await tester.pump();
 
-      // --- STEP 0: Email Input ---
+      // --- STEP 0: Identity verification (no client-side code) ---
       expect(find.text('Kasa PIN Kodunu Sıfırla'), findsOneWidget);
-      expect(find.byKey(const Key('recovery_email_field')), findsOneWidget);
-      expect(find.byKey(const Key('send_recovery_code_button')), findsOneWidget);
+      expect(find.byKey(const Key('recovery_password_field')), findsOneWidget);
+      expect(find.byKey(const Key('recovery_email_field')), findsNothing);
 
-      // Enter valid email and submit
-      await tester.enterText(find.byKey(const Key('recovery_email_field')), 'traveler@example.com');
+      await tester.enterText(find.byKey(const Key('recovery_password_field')), 'wrong');
+      await tester.tap(find.byKey(const Key('verify_identity_button')));
       await tester.pump();
-      await tester.tap(find.byKey(const Key('send_recovery_code_button')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('new_vault_pin_field')), findsNothing);
 
-      // --- STEP 1: 6-Digit Code Verification ---
-      expect(find.byKey(const Key('recovery_verification_code_field')), findsOneWidget);
-      expect(find.byKey(const Key('verify_recovery_code_button')), findsOneWidget);
-
-      // Try invalid code first
-      await tester.enterText(find.byKey(const Key('recovery_verification_code_field')), '111111');
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('verify_recovery_code_button')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // Error message should appear
-      expect(find.text('Doğrulama kodu hatalı. Lütfen kontrol edip tekrar deneyin.'), findsOneWidget);
-
-      // Enter correct code and submit
-      await tester.enterText(find.byKey(const Key('recovery_verification_code_field')), testCode);
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('verify_recovery_code_button')));
+      await tester.enterText(find.byKey(const Key('recovery_password_field')), 'hunter2');
+      await tester.tap(find.byKey(const Key('verify_identity_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // --- STEP 2: Set New PIN ---
+      // --- STEP 1: Set New PIN ---
       expect(find.text('Yeni Kasa PIN Kodu Belirleyin'), findsOneWidget);
       expect(find.byKey(const Key('new_vault_pin_field')), findsOneWidget);
       expect(find.byKey(const Key('confirm_vault_pin_field')), findsOneWidget);
@@ -238,13 +234,14 @@ void main() {
             ProviderScope(
               overrides: [
                 authUserProvider.overrideWithValue(null),
+                vaultPinResetVerifierProvider.overrideWithValue(_PasswordVerifier()),
               ],
               child: MaterialApp(
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 locale: locale,
                 home: const Scaffold(
-                  body: VaultPinRecoverySheet(testVerificationCode: '123456'),
+                  body: VaultPinRecoverySheet(),
                 ),
               ),
             ),

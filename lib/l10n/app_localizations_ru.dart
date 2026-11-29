@@ -1400,7 +1400,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Документы хранятся в зашифрованном виде (AES-256) и копируются в облако для синхронизации между устройствами и восстановления.';
+      'Документы хранятся с шифрованием AES-256 и резервируются в облаке для синхронизации между устройствами и восстановления. Если этого требует техническая поддержка или устранение неполадок, уполномоченный системный администратор может получить к ним доступ; каждый такой доступ фиксируется в журнале аудита.';
 
   @override
   String get deleteAccountTitle => 'Удалить аккаунт';
@@ -2138,7 +2138,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Добавленные сюда фотографии скрыты из основного сейфа и надежно зашифрованы.';
+      'Фото, добавленные сюда, скрыты из основного хранилища и хранятся в зашифрованном виде, как и другие документы хранилища.';
 
   @override
   String get lockAndExit => 'Заблокировать и выйти';
@@ -2657,4 +2657,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Сменить язык';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Уведомления об акциях и предложениях';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Необязательно. Получайте скидки и спецпредложения. Это можно отключить в любой момент.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'В целях безопасности подтвердите личность паролем от аккаунта, прежде чем задать новый PIN-код хранилища.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'В целях безопасности снова войдите через Google, чтобы подтвердить личность, прежде чем задать новый PIN-код хранилища.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Не удалось подтвердить аккаунт. Войдите снова и повторите сброс PIN-кода хранилища.';
+
+  @override
+  String get buddyQrScanTitle => 'Сканировать QR-код';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Добавьте друга, отсканировав его QR-код PackBuddy';
+
+  @override
+  String get buddyQrScanHint => 'Наведите камеру на QR-код PackBuddy';
+
+  @override
+  String get buddyQrInvalid => 'Это недействительный QR-код PackBuddy.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Доступ к камере отключён. Разрешите PackBuddy доступ к камере в настройках устройства, чтобы сканировать QR-коды.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'Не удалось запустить камеру на этом устройстве.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Выберите имя пользователя в профиле, чтобы получить личный QR-код.';
 }

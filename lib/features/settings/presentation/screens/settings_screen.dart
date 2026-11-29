@@ -30,6 +30,7 @@ import 'package:packbuddy/features/feedback/domain/feedback_localization.dart';
 import 'package:packbuddy/features/feedback/presentation/widgets/feedback_sheet.dart';
 import 'package:packbuddy/shared/widgets/app_logo.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
+import 'package:packbuddy/core/services/push_notification_service.dart';
 import 'package:packbuddy/core/services/legal_consent_localization.dart';
 import 'package:packbuddy/features/auth/presentation/screens/legal_consent_screen.dart';
 import 'package:packbuddy/features/help/presentation/screens/help_screen.dart';
@@ -649,6 +650,8 @@ class SettingsScreen extends ConsumerWidget {
                       );
                     },
                   ),
+                  _buildHairlineDivider(isDark),
+                  const _MarketingNotificationsTile(),
                 ],
               ),
             ),
@@ -820,6 +823,65 @@ class SettingsScreen extends ConsumerWidget {
       case SyncStatus.idle:
         return l10n.syncReady;
     }
+  }
+}
+
+/// Opt-in switch for marketing pushes (FCM `promotions` topic). Off until the user turns it on.
+class _MarketingNotificationsTile extends StatefulWidget {
+  const _MarketingNotificationsTile();
+
+  @override
+  State<_MarketingNotificationsTile> createState() => _MarketingNotificationsTileState();
+}
+
+class _MarketingNotificationsTileState extends State<_MarketingNotificationsTile> {
+  bool _optIn = PreferencesService.instance.isMarketingNotificationsOptIn();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    // Own Material: the surrounding AppCard paints a background that would hide ink splashes.
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile.adaptive(
+        key: const Key('marketing_notifications_switch_tile'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        activeTrackColor: AppColors.brandAccent,
+        secondary: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: _optIn
+                ? AppColors.brandAccent.withValues(alpha: 0.12)
+                : (isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            Icons.campaign_outlined,
+            color: _optIn ? AppColors.brandAccent : theme.colorScheme.onSurfaceVariant,
+            size: 18,
+          ),
+        ),
+        title: Text(
+          l10n.marketingNotificationsTitle,
+          style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        subtitle: Text(
+          l10n.marketingNotificationsSubtitle,
+          style: AppTypography.caption.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontSize: 11.5,
+          ),
+        ),
+        value: _optIn,
+        onChanged: (value) {
+          setState(() => _optIn = value);
+          PushNotificationService.instance.setMarketingOptIn(value);
+        },
+      ),
+    );
   }
 }
 

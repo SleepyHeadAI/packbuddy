@@ -307,7 +307,7 @@ void main() {
           ),
       'AirlineGuideSheet': () => const Scaffold(body: AirlineGuideSheet()),
       'VaultPinRecoverySheet': () => const Scaffold(
-            body: VaultPinRecoverySheet(testVerificationCode: '123456'),
+            body: VaultPinRecoverySheet(),
           ),
     };
 

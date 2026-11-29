@@ -28,6 +28,8 @@ import 'features/auth/presentation/screens/email_verification_screen.dart';
 import 'features/auth/presentation/screens/banned_screen.dart';
 import 'features/auth/presentation/screens/legal_consent_screen.dart';
 import 'features/auth/legal_consent_provider.dart';
+import 'features/profile/domain/buddy_link.dart';
+import 'features/profile/presentation/controllers/friends_controller.dart';
 import 'features/admin/user_moderation_provider.dart';
 import 'features/dashboard/presentation/dashboard_screen.dart';
 import 'features/dashboard/presentation/main_shell_scaffold.dart';
@@ -154,7 +156,24 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
       } catch (e) {
         debugPrint('[PackBuddyApp] HomeWidget deep link listener notice: $e');
       }
+
+      // Cold start from a buddy link: the engine passes the full URI as the initial route.
+      _queueBuddyLink(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
     });
+  }
+
+  /// Hands a buddy link's username to the signed-in shell; false when [link] is not one.
+  bool _queueBuddyLink(String link) {
+    final handle = BuddyLink.parseHandle(link);
+    if (handle == null) return false;
+    ref.read(pendingBuddyHandleProvider.notifier).state = handle;
+    return true;
+  }
+
+  /// Warm start: consume buddy links before the Navigator tries to push them as named routes.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
+    return _queueBuddyLink(routeInformation.uri.toString());
   }
 
   @override

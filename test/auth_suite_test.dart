@@ -188,6 +188,9 @@ class MockAuthService implements AuthService {
     required bool analyticsConsent,
   }) async {}
 
+  @override
+  Future<void> reauthenticate({String? password}) async {}
+
   void dispose() {
     _controller.close();
   }

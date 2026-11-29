@@ -1398,7 +1398,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get vaultCloudBackupNotice =>
-      'Documenten worden met AES-256-versleuteling opgeslagen en in de cloud geback-upt voor synchronisatie tussen apparaten en herstel.';
+      'Documenten worden opgeslagen met AES-256-versleuteling en in de cloud geback-upt voor synchronisatie tussen apparaten en herstel. Als technische ondersteuning of probleemoplossing dat vereist, kan een geautoriseerde systeembeheerder ze inzien; elke toegang wordt vastgelegd in een auditlogboek.';
 
   @override
   String get deleteAccountTitle => 'Account verwijderen';
@@ -2138,7 +2138,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get noPrivatePhotosDesc =>
-      'Hier toegevoegde foto\'s worden verborgen in de hoofdkluis en extra versleuteld.';
+      'Foto\'s die je hier toevoegt, zijn verborgen in de hoofdkluis en worden versleuteld opgeslagen, net als je andere kluisdocumenten.';
 
   @override
   String get lockAndExit => 'Vergrendelen & Afsluiten';
@@ -2654,4 +2654,49 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get authChangeLanguage => 'Taal wijzigen';
+
+  @override
+  String get marketingNotificationsTitle =>
+      'Meldingen over aanbiedingen en acties';
+
+  @override
+  String get marketingNotificationsSubtitle =>
+      'Optioneel. Ontvang kortingen en acties. Je kunt dit altijd weer uitzetten.';
+
+  @override
+  String get vaultPinResetPasswordDesc =>
+      'Bevestig voor je veiligheid met je accountwachtwoord dat jij het bent voordat je een nieuwe kluis-pincode instelt.';
+
+  @override
+  String get vaultPinResetGoogleDesc =>
+      'Log voor je veiligheid opnieuw in met Google om te bevestigen dat jij het bent voordat je een nieuwe kluis-pincode instelt.';
+
+  @override
+  String get vaultPinResetSignInRequired =>
+      'Je account kon niet worden geverifieerd. Log opnieuw in en probeer de kluis-pincode nogmaals te resetten.';
+
+  @override
+  String get buddyQrScanTitle => 'QR-code scannen';
+
+  @override
+  String get buddyQrScanSubtitle =>
+      'Voeg een buddy toe door diens PackBuddy-QR te scannen';
+
+  @override
+  String get buddyQrScanHint => 'Richt de camera op een PackBuddy-QR-code';
+
+  @override
+  String get buddyQrInvalid => 'Dit is geen geldige PackBuddy-QR-code.';
+
+  @override
+  String get buddyQrCameraDenied =>
+      'Cameratoegang staat uit. Sta cameratoegang voor PackBuddy toe in de apparaatinstellingen om QR-codes te scannen.';
+
+  @override
+  String get buddyQrCameraUnavailable =>
+      'De camera kon op dit apparaat niet worden gestart.';
+
+  @override
+  String get buddyQrNoUsername =>
+      'Kies een gebruikersnaam in je profiel om je persoonlijke QR-code te krijgen.';
 }

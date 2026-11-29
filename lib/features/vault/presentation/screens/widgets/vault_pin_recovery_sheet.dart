@@ -1,33 +1,24 @@
-import 'dart:async';
-import 'dart:io';
-import 'dart:math';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:packbuddy/core/services/email_dispatch_service.dart';
-import 'package:packbuddy/core/services/notification_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
-import 'package:packbuddy/features/auth/auth_controller.dart';
+import 'package:packbuddy/features/vault/data/vault_pin_reset_verifier.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
-import 'package:packbuddy/features/dashboard/presentation/dashboard_localization.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
-/// Interactive modal sheet guiding users through Email Verification and Vault PIN Reset
+/// Vault PIN reset: the account owner re-authenticates (password or Google), then sets a new PIN.
+/// No verification code is generated or displayed on the device (see [VaultPinResetVerifier]).
 class VaultPinRecoverySheet extends ConsumerStatefulWidget {
-  final String? testVerificationCode;
+  const VaultPinRecoverySheet({super.key});
 
-  const VaultPinRecoverySheet({
-    super.key,
-    this.testVerificationCode,
-  });
-
-  static Future<bool?> show(BuildContext context, {String? testVerificationCode}) {
+  static Future<bool?> show(BuildContext context) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => VaultPinRecoverySheet(testVerificationCode: testVerificationCode),
+      builder: (_) => const VaultPinRecoverySheet(),
     );
   }
 
@@ -36,125 +27,76 @@ class VaultPinRecoverySheet extends ConsumerStatefulWidget {
 }
 
 class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
-  int _currentStep = 0; // 0: Email, 1: 6-digit Code, 2: New PIN
+  int _currentStep = 0; // 0: confirm identity, 1: new PIN
 
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _codeController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _newPinController = TextEditingController();
   final TextEditingController _confirmPinController = TextEditingController();
 
-  String? _generatedCode;
   String? _errorMessage;
-  int _resendCountdown = 60;
-  Timer? _countdownTimer;
-  bool _isSending = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final authUser = ref.read(authUserProvider);
-    if (authUser?.email != null && authUser!.email!.isNotEmpty) {
-      _emailController.text = authUser.email!;
-    }
-  }
+  bool _isVerifying = false;
 
   @override
   void dispose() {
-    _countdownTimer?.cancel();
-    _emailController.dispose();
-    _codeController.dispose();
+    _passwordController.dispose();
     _newPinController.dispose();
     _confirmPinController.dispose();
     super.dispose();
   }
 
-  void _startResendTimer() {
-    _countdownTimer?.cancel();
-    setState(() => _resendCountdown = 60);
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_resendCountdown > 1) {
-        if (mounted) setState(() => _resendCountdown--);
-      } else {
-        timer.cancel();
-        if (mounted) setState(() => _resendCountdown = 0);
-      }
-    });
-  }
-
-  bool _isValidEmail(String email) {
-    final emailRegex = RegExp(r'^[\w\.\-]+@[\w\.\-]+\.[a-zA-Z]{2,}$');
-    return emailRegex.hasMatch(email.trim());
-  }
-
-  Future<void> _sendCode() async {
+  Future<void> _verifyIdentity() async {
     final l10n = AppLocalizations.of(context)!;
-    final email = _emailController.text.trim();
+    final verifier = ref.read(vaultPinResetVerifierProvider);
+    final secret = _passwordController.text;
 
-    if (!_isValidEmail(email)) {
-      setState(() => _errorMessage = l10n.invalidEmail);
+    if (verifier.requiresSecret && secret.isEmpty) {
+      setState(() => _errorMessage = l10n.authPasswordHint);
       return;
     }
 
     setState(() {
       _errorMessage = null;
-      _isSending = true;
+      _isVerifying = true;
     });
 
-    final code = widget.testVerificationCode ?? (100000 + Random().nextInt(900000)).toString();
-    _generatedCode = code;
-
-    // 1. Dispatch instant heads-up notification to device
     try {
-      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-        await LocalNotificationService().showInstantNotification(
-          id: 998877,
-          title: 'PackBuddy - ${l10n.resetVaultPinTitle}',
-          body: '${l10n.verificationCode}: $code',
-        );
-      }
-    } catch (_) {}
-
-    // 2. Dispatch email draft via system client (non-blocking fallback)
-    try {
-      await EmailDispatchService.instance.launchEmailDraft(
-        toEmail: email,
-        subject: 'PackBuddy - ${l10n.resetVaultPinTitle}',
-        body: '${l10n.verificationCode}: $code\n\n${l10n.enterVerificationCodeDesc}',
-      );
-    } catch (_) {}
-
-    if (mounted) {
+      await verifier.verify(secret: verifier.requiresSecret ? secret : null);
+      if (!mounted) return;
+      AppHaptics.medium();
+      _passwordController.clear();
       setState(() {
-        _isSending = false;
+        _isVerifying = false;
         _currentStep = 1;
       });
-      _startResendTimer();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${l10n.codeResent} ($code)'),
-          backgroundColor: AppColors.successPastel,
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } catch (e) {
+      if (!mounted) return;
+      AppHaptics.heavy();
+      setState(() {
+        _isVerifying = false;
+        _errorMessage = _verificationErrorMessage(e, l10n, verifier.requiresSecret);
+      });
     }
   }
 
-  void _verifyCode() {
-    final l10n = AppLocalizations.of(context)!;
-    final entered = _codeController.text.trim();
-
-    if (entered.isEmpty || entered.length != 6 || (_generatedCode != null && entered != _generatedCode)) {
-      AppHaptics.heavy();
-      setState(() => _errorMessage = l10n.invalidVerificationCode);
-      return;
+  static String _verificationErrorMessage(Object error, AppLocalizations l10n, bool usesPassword) {
+    final code = error is FirebaseAuthException ? error.code : '';
+    switch (code) {
+      case 'wrong-password':
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+        return l10n.authErrorWrongPassword;
+      case 'too-many-requests':
+        return l10n.authErrorTooManyRequests;
+      case 'network-request-failed':
+        return l10n.authErrorNetworkFailed;
+      case 'reauth-no-user':
+      case 'reauth-unsupported-provider':
+      case 'user-mismatch':
+      case 'user-not-found':
+        return l10n.vaultPinResetSignInRequired;
+      default:
+        return usesPassword ? l10n.authErrorGeneric : l10n.authErrorGoogleFailed;
     }
-
-    AppHaptics.medium();
-    setState(() {
-      _errorMessage = null;
-      _currentStep = 2;
-    });
   }
 
   Future<void> _saveNewPin() async {
@@ -245,9 +187,7 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    _currentStep == 0
-                        ? Icons.mark_email_read_rounded
-                        : (_currentStep == 1 ? Icons.pin_rounded : Icons.lock_reset_rounded),
+                    _currentStep == 0 ? Icons.verified_user_rounded : Icons.lock_reset_rounded,
                     color: theme.colorScheme.primary,
                     size: 22,
                   ),
@@ -255,7 +195,7 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    _currentStep == 2 ? l10n.setNewVaultPin : l10n.resetVaultPinTitle,
+                    _currentStep == 1 ? l10n.setNewVaultPin : l10n.resetVaultPinTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -295,197 +235,54 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
             ],
 
             // Step Content
-            if (_currentStep == 0) _buildEmailStep(l10n, theme),
-            if (_currentStep == 1) _buildCodeStep(l10n, theme),
-            if (_currentStep == 2) _buildNewPinStep(l10n, theme),
+            if (_currentStep == 0) _buildIdentityStep(l10n, theme),
+            if (_currentStep == 1) _buildNewPinStep(l10n, theme),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildEmailStep(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildIdentityStep(AppLocalizations l10n, ThemeData theme) {
+    final requiresSecret = ref.watch(vaultPinResetVerifierProvider).requiresSecret;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l10n.resetVaultPinEmailDesc,
+          requiresSecret ? l10n.vaultPinResetPasswordDesc : l10n.vaultPinResetGoogleDesc,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 16),
-        TextField(
-          key: const Key('recovery_email_field'),
-          controller: _emailController,
-          keyboardType: TextInputType.emailAddress,
-          decoration: InputDecoration(
-            labelText: l10n.enterYourEmail,
-            prefixIcon: const Icon(Icons.email_outlined),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
-        const SizedBox(height: 20),
-        FilledButton.icon(
-          key: const Key('send_recovery_code_button'),
-          onPressed: _isSending ? null : _sendCode,
-          icon: _isSending
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : const Icon(Icons.send_rounded),
-          label: Text(l10n.sendVerificationCode),
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCodeStep(AppLocalizations l10n, ThemeData theme) {
-    final email = _emailController.text.trim();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.enterVerificationCodeDesc,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          email,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 14),
-        if (_generatedCode != null) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                width: 1.2,
-              ),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.mark_email_read_rounded, size: 18, color: theme.colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${l10n.verificationCode}:',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _generatedCode!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                InkWell(
-                  key: const Key('autofill_recovery_code_button'),
-                  onTap: () {
-                    AppHaptics.selection();
-                    _codeController.text = _generatedCode!;
-                    setState(() {});
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.password_rounded, size: 14, color: theme.colorScheme.primary),
-                        const SizedBox(width: 5),
-                        Text(
-                          DashboardLocalization.vaultAutofillCode(
-                            Localizations.localeOf(context).languageCode,
-                          ),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+        if (requiresSecret) ...[
+          TextField(
+            key: const Key('recovery_password_field'),
+            controller: _passwordController,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) {
+              if (!_isVerifying) _verifyIdentity();
+            },
+            decoration: InputDecoration(
+              labelText: l10n.deleteAccountPasswordLabel,
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 20),
         ],
-        TextField(
-          key: const Key('recovery_verification_code_field'),
-          controller: _codeController,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 8),
-          decoration: InputDecoration(
-            counterText: '',
-            hintText: '000000',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            TextButton(
-              onPressed: _resendCountdown == 0 ? _sendCode : null,
-              child: Text(
-                _resendCountdown > 0
-                    ? '${l10n.resendCode} (${_resendCountdown}s)'
-                    : l10n.resendCode,
-                style: const TextStyle(fontSize: 12),
-              ),
-            ),
-            TextButton(
-              onPressed: () => setState(() {
-                _currentStep = 0;
-                _errorMessage = null;
-              }),
-              child: Text(l10n.cancel, style: const TextStyle(fontSize: 12)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        FilledButton(
-          key: const Key('verify_recovery_code_button'),
-          onPressed: _verifyCode,
+        FilledButton.icon(
+          key: const Key('verify_identity_button'),
+          onPressed: _isVerifying ? null : _verifyIdentity,
+          icon: _isVerifying
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : Icon(requiresSecret ? Icons.verified_user_rounded : Icons.account_circle_rounded),
+          label: Text(requiresSecret ? l10n.verifyAndContinue : l10n.authContinueWithGoogle),
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
-          child: Text(l10n.verifyAndContinue),
         ),
       ],
     );
@@ -541,4 +338,3 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
     );
   }
 }
-

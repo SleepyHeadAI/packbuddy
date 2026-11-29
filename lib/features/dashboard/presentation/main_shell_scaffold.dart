@@ -15,6 +15,11 @@ import '../../travel_map/presentation/screens/travel_map_screen.dart';
 import '../../vault/presentation/screens/vault_screen.dart';
 import '../../vault/presentation/controllers/vault_controller.dart';
 import '../../connectivity/presentation/widgets/connectivity_banner.dart';
+import '../../auth/auth_controller.dart';
+import '../../profile/domain/user_profile.dart';
+import '../../profile/presentation/controllers/friends_controller.dart';
+import '../../profile/presentation/controllers/profile_controller.dart';
+import '../../profile/presentation/screens/widgets/add_friend_sheet.dart';
 import 'dashboard_screen.dart';
 import '../../../shared/widgets/floating_action_button_location.dart';
 import 'navigation_provider.dart';
@@ -45,6 +50,34 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
       VaultScreen(isTabMode: true),
       SettingsScreen(),
     ];
+    // Buddy deep links wait here until the user is signed in and past every gate.
+    ref.listenManual<String?>(
+      pendingBuddyHandleProvider,
+      (_, handle) {
+        if (handle != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _openBuddyLink(handle));
+        }
+      },
+      fireImmediately: true,
+    );
+  }
+
+  void _openBuddyLink(String handle) {
+    if (!mounted) return;
+    ref.read(pendingBuddyHandleProvider.notifier).state = null;
+    final user = ref.read(authUserProvider);
+    AddFriendSheet.show(
+      context,
+      currentProfile: ref.read(profileControllerProvider).profile ??
+          UserProfile(
+            uid: user?.uid ?? '',
+            displayName: user?.displayName,
+            email: user?.email,
+            createdAt: DateTime.now(),
+          ),
+      languageCode: Localizations.localeOf(context).languageCode,
+      initialHandle: handle,
+    );
   }
 
   @override
