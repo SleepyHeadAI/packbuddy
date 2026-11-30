@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Ce n'est pas un QR code PackBuddy valide.",
   "buddyQrCameraDenied": "L'accès à l'appareil photo est désactivé. Autorisez l'accès à l'appareil photo pour PackBuddy dans les réglages de l'appareil pour scanner des QR codes.",
   "buddyQrCameraUnavailable": "Impossible de démarrer l'appareil photo sur cet appareil.",
-  "buddyQrNoUsername": "Choisissez un nom d'utilisateur dans votre profil pour obtenir votre QR code personnel."
+  "buddyQrNoUsername": "Choisissez un nom d'utilisateur dans votre profil pour obtenir votre QR code personnel.",
+  "csvExportButton": "Rapport de dépenses (CSV)",
+  "csvExportSubject": "Rapport de dépenses PackBuddy : {title}",
+  "csvExportFailed": "Impossible de créer le rapport de dépenses. Veuillez réessayer.",
+  "csvColumnDescription": "Libellé",
+  "csvColumnCurrency": "Devise",
+  "csvColumnAmountIn": "Montant ({currency})",
+  "csvCategorySubtotal": "Sous-total par catégorie",
+  "csvPayerSubtotal": "Sous-total par payeur"
 }

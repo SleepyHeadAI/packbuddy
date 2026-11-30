@@ -2593,4 +2593,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get buddyQrNoUsername => '개인 QR 코드를 받으려면 프로필에서 사용자 이름을 설정하세요.';
+
+  @override
+  String get csvExportButton => '지출 보고서 (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy 지출 보고서: $title';
+  }
+
+  @override
+  String get csvExportFailed => '지출 보고서를 만들지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get csvColumnDescription => '설명';
+
+  @override
+  String get csvColumnCurrency => '통화';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return '금액 ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => '카테고리별 소계';
+
+  @override
+  String get csvPayerSubtotal => '결제자별 소계';
 }

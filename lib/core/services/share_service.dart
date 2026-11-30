@@ -23,7 +23,7 @@ class ShareService {
     final title = trip.title.isNotEmpty ? trip.title : trip.destination;
     final totalSpent = expenses.where((e) => !e.isDeleted).fold<double>(
           0.0,
-          (sum, e) => sum + e.amount,
+          (sum, e) => sum + e.amountIn(trip.defaultCurrency),
         );
     final packedCount = items.where((i) => i.isPacked && !i.isDeleted).length;
     final totalItems = items.where((i) => !i.isDeleted).length;

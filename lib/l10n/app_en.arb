@@ -3154,5 +3154,47 @@
   "buddyQrNoUsername": "Choose a username in your profile to get your personal QR code.",
   "@buddyQrNoUsername": {
     "description": "Shown instead of the QR when the user has no username"
+  },
+  "csvExportButton": "Expense report (CSV)",
+  "@csvExportButton": {
+    "description": "Share sheet button that exports the trip expenses as a .csv report (Pro)"
+  },
+  "csvExportSubject": "PackBuddy expense report: {title}",
+  "@csvExportSubject": {
+    "description": "Share subject for the CSV expense report",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "csvExportFailed": "Couldn't create the expense report. Please try again.",
+  "@csvExportFailed": {
+    "description": "SnackBar when writing or sharing the CSV report fails"
+  },
+  "csvColumnDescription": "Description",
+  "@csvColumnDescription": {
+    "description": "CSV column header: expense title/description"
+  },
+  "csvColumnCurrency": "Currency",
+  "@csvColumnCurrency": {
+    "description": "CSV column header: original currency code"
+  },
+  "csvColumnAmountIn": "Amount ({currency})",
+  "@csvColumnAmountIn": {
+    "description": "CSV column header: amount converted to the trip currency",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "csvCategorySubtotal": "Category subtotal",
+  "@csvCategorySubtotal": {
+    "description": "CSV summary row label: subtotal of one category"
+  },
+  "csvPayerSubtotal": "Payer subtotal",
+  "@csvPayerSubtotal": {
+    "description": "CSV summary row label: subtotal paid by one person"
   }
 }

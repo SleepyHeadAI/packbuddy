@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Das ist kein gültiger PackBuddy-QR-Code.",
   "buddyQrCameraDenied": "Der Kamerazugriff ist deaktiviert. Bitte in den Geräteeinstellungen die Kameraberechtigung für PackBuddy erlauben, um QR-Codes zu scannen.",
   "buddyQrCameraUnavailable": "Die Kamera konnte auf diesem Gerät nicht gestartet werden.",
-  "buddyQrNoUsername": "Im Profil einen Benutzernamen wählen, um den persönlichen QR-Code zu erhalten."
+  "buddyQrNoUsername": "Im Profil einen Benutzernamen wählen, um den persönlichen QR-Code zu erhalten.",
+  "csvExportButton": "Ausgabenbericht (CSV)",
+  "csvExportSubject": "PackBuddy-Ausgabenbericht: {title}",
+  "csvExportFailed": "Der Ausgabenbericht konnte nicht erstellt werden. Bitte erneut versuchen.",
+  "csvColumnDescription": "Beschreibung",
+  "csvColumnCurrency": "Währung",
+  "csvColumnAmountIn": "Betrag ({currency})",
+  "csvCategorySubtotal": "Zwischensumme Kategorie",
+  "csvPayerSubtotal": "Zwischensumme Zahler"
 }

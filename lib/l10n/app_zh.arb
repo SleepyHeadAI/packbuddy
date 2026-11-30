@@ -823,5 +823,13 @@
   "buddyQrInvalid": "这不是有效的 PackBuddy 二维码。",
   "buddyQrCameraDenied": "相机权限已关闭。请在设备设置中允许 PackBuddy 使用相机以扫描二维码。",
   "buddyQrCameraUnavailable": "无法在此设备上启动相机。",
-  "buddyQrNoUsername": "请在个人资料中设置用户名以获取你的专属二维码。"
+  "buddyQrNoUsername": "请在个人资料中设置用户名以获取你的专属二维码。",
+  "csvExportButton": "支出报告（CSV）",
+  "csvExportSubject": "PackBuddy 支出报告：{title}",
+  "csvExportFailed": "无法生成支出报告，请重试。",
+  "csvColumnDescription": "描述",
+  "csvColumnCurrency": "币种",
+  "csvColumnAmountIn": "金额（{currency}）",
+  "csvCategorySubtotal": "分类小计",
+  "csvPayerSubtotal": "付款人小计"
 }

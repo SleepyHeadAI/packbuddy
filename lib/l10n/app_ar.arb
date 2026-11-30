@@ -823,5 +823,13 @@
   "buddyQrInvalid": "هذا ليس رمز QR صالحًا من PackBuddy.",
   "buddyQrCameraDenied": "الوصول إلى الكاميرا متوقف. اسمح لتطبيق PackBuddy باستخدام الكاميرا من إعدادات الجهاز لمسح رموز QR.",
   "buddyQrCameraUnavailable": "تعذّر تشغيل الكاميرا على هذا الجهاز.",
-  "buddyQrNoUsername": "اختر اسم مستخدم في ملفك الشخصي للحصول على رمز QR الشخصي."
+  "buddyQrNoUsername": "اختر اسم مستخدم في ملفك الشخصي للحصول على رمز QR الشخصي.",
+  "csvExportButton": "تقرير المصروفات (CSV)",
+  "csvExportSubject": "تقرير مصروفات PackBuddy: {title}",
+  "csvExportFailed": "تعذّر إنشاء تقرير المصروفات. يُرجى المحاولة مرة أخرى.",
+  "csvColumnDescription": "الوصف",
+  "csvColumnCurrency": "العملة",
+  "csvColumnAmountIn": "المبلغ ({currency})",
+  "csvCategorySubtotal": "المجموع الفرعي للفئة",
+  "csvPayerSubtotal": "المجموع الفرعي للدافع"
 }

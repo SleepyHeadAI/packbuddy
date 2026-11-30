@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Det här är ingen giltig PackBuddy-QR-kod.",
   "buddyQrCameraDenied": "Kameraåtkomst är avstängd. Tillåt kameraåtkomst för PackBuddy i enhetens inställningar för att skanna QR-koder.",
   "buddyQrCameraUnavailable": "Kameran kunde inte startas på den här enheten.",
-  "buddyQrNoUsername": "Välj ett användarnamn i din profil för att få din personliga QR-kod."
+  "buddyQrNoUsername": "Välj ett användarnamn i din profil för att få din personliga QR-kod.",
+  "csvExportButton": "Utgiftsrapport (CSV)",
+  "csvExportSubject": "PackBuddy-utgiftsrapport: {title}",
+  "csvExportFailed": "Det gick inte att skapa utgiftsrapporten. Försök igen.",
+  "csvColumnDescription": "Beskrivning",
+  "csvColumnCurrency": "Valuta",
+  "csvColumnAmountIn": "Belopp ({currency})",
+  "csvCategorySubtotal": "Delsumma per kategori",
+  "csvPayerSubtotal": "Delsumma per betalare"
 }

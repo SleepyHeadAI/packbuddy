@@ -11,6 +11,7 @@ import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'core/l10n/locale_provider.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/app_typography.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/services/currency_service.dart';
 import 'core/services/preferences_service.dart';
@@ -38,6 +39,7 @@ import 'data/sync_engine/sync_engine.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppTypography.configureOfflineFonts();
 
   // Initialize Firebase with current platform options (must execute before preferences/currency services)
   try {

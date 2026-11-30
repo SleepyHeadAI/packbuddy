@@ -823,5 +823,13 @@
   "buddyQrInvalid": "有効なPackBuddyのQRコードではありません。",
   "buddyQrCameraDenied": "カメラへのアクセスがオフになっています。QRコードをスキャンするには、端末の設定でPackBuddyにカメラの使用を許可してください。",
   "buddyQrCameraUnavailable": "この端末ではカメラを起動できませんでした。",
-  "buddyQrNoUsername": "個人用QRコードを表示するには、プロフィールでユーザー名を設定してください。"
+  "buddyQrNoUsername": "個人用QRコードを表示するには、プロフィールでユーザー名を設定してください。",
+  "csvExportButton": "支出レポート（CSV）",
+  "csvExportSubject": "PackBuddy 支出レポート：{title}",
+  "csvExportFailed": "支出レポートを作成できませんでした。もう一度お試しください。",
+  "csvColumnDescription": "内容",
+  "csvColumnCurrency": "通貨",
+  "csvColumnAmountIn": "金額（{currency}）",
+  "csvCategorySubtotal": "カテゴリ別小計",
+  "csvPayerSubtotal": "支払者別小計"
 }

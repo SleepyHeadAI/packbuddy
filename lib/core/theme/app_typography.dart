@@ -1,5 +1,7 @@
 import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Centralized Typographic Architecture for PackBuddy (Modern Wanderlust 2.0).
@@ -24,6 +26,22 @@ class AppTypography {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Families bundled in `assets/fonts/` as `<Family>-<Weight>.ttf` (google_fonts asset naming).
+  static const List<String> kBundledFontFamilies = ['Figtree', 'NotoSans', 'JetBrainsMono'];
+
+  /// Never download fonts: every family/weight we render ships in `assets/fonts/`,
+  /// so a first launch in airplane mode still gets Figtree / Noto Sans / JetBrains Mono.
+  /// Only w400–w900 are bundled (lib/ uses nothing lighter); add the file if that changes.
+  static void configureOfflineFonts() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    LicenseRegistry.addLicense(() async* {
+      for (final family in kBundledFontFamilies) {
+        final license = await rootBundle.loadString('assets/fonts/$family-OFL.txt');
+        yield LicenseEntryWithLineBreaks(['google_fonts', family], license);
+      }
+    });
   }
 
   /// System fallback chain covering all 20 supported locales

@@ -2699,4 +2699,33 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Kies een gebruikersnaam in je profiel om je persoonlijke QR-code te krijgen.';
+
+  @override
+  String get csvExportButton => 'Uitgavenrapport (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy-uitgavenrapport: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Het uitgavenrapport kon niet worden gemaakt. Probeer het opnieuw.';
+
+  @override
+  String get csvColumnDescription => 'Omschrijving';
+
+  @override
+  String get csvColumnCurrency => 'Valuta';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Bedrag ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Subtotaal per categorie';
+
+  @override
+  String get csvPayerSubtotal => 'Subtotaal per betaler';
 }

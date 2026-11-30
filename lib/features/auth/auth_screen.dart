@@ -1154,12 +1154,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           onTap: () => _switchMode(
             _mode == AuthMode.signIn ? AuthMode.signUp : AuthMode.signIn,
           ),
-          child: RichText(
+          // Text.rich inherits the bundled theme font (Plus Jakarta Sans was never shipped).
+          child: Text.rich(
             textAlign: TextAlign.start,
-            text: TextSpan(
+            TextSpan(
               style: TextStyle(
                 fontSize: 13,
-                fontFamily: 'Plus Jakarta Sans',
                 color: calm,
               ),
               children: [

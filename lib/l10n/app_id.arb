@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Ini bukan kode QR PackBuddy yang valid.",
   "buddyQrCameraDenied": "Akses kamera nonaktif. Izinkan akses kamera untuk PackBuddy di pengaturan perangkat untuk memindai kode QR.",
   "buddyQrCameraUnavailable": "Kamera tidak dapat dijalankan di perangkat ini.",
-  "buddyQrNoUsername": "Pilih nama pengguna di profil Anda untuk mendapatkan kode QR pribadi."
+  "buddyQrNoUsername": "Pilih nama pengguna di profil Anda untuk mendapatkan kode QR pribadi.",
+  "csvExportButton": "Laporan pengeluaran (CSV)",
+  "csvExportSubject": "Laporan pengeluaran PackBuddy: {title}",
+  "csvExportFailed": "Gagal membuat laporan pengeluaran. Silakan coba lagi.",
+  "csvColumnDescription": "Deskripsi",
+  "csvColumnCurrency": "Mata uang",
+  "csvColumnAmountIn": "Jumlah ({currency})",
+  "csvCategorySubtotal": "Subtotal kategori",
+  "csvPayerSubtotal": "Subtotal pembayar"
 }

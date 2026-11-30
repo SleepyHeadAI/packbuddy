@@ -823,5 +823,13 @@
   "buddyQrInvalid": "유효한 PackBuddy QR 코드가 아닙니다.",
   "buddyQrCameraDenied": "카메라 접근이 꺼져 있습니다. QR 코드를 스캔하려면 기기 설정에서 PackBuddy의 카메라 권한을 허용해 주세요.",
   "buddyQrCameraUnavailable": "이 기기에서 카메라를 시작할 수 없습니다.",
-  "buddyQrNoUsername": "개인 QR 코드를 받으려면 프로필에서 사용자 이름을 설정하세요."
+  "buddyQrNoUsername": "개인 QR 코드를 받으려면 프로필에서 사용자 이름을 설정하세요.",
+  "csvExportButton": "지출 보고서 (CSV)",
+  "csvExportSubject": "PackBuddy 지출 보고서: {title}",
+  "csvExportFailed": "지출 보고서를 만들지 못했습니다. 다시 시도해 주세요.",
+  "csvColumnDescription": "설명",
+  "csvColumnCurrency": "통화",
+  "csvColumnAmountIn": "금액 ({currency})",
+  "csvCategorySubtotal": "카테고리별 소계",
+  "csvPayerSubtotal": "결제자별 소계"
 }

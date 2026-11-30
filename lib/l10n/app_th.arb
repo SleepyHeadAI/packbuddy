@@ -823,5 +823,13 @@
   "buddyQrInvalid": "นี่ไม่ใช่คิวอาร์โค้ด PackBuddy ที่ถูกต้อง",
   "buddyQrCameraDenied": "การเข้าถึงกล้องถูกปิดอยู่ โปรดอนุญาตให้ PackBuddy ใช้กล้องในการตั้งค่าอุปกรณ์เพื่อสแกนคิวอาร์โค้ด",
   "buddyQrCameraUnavailable": "ไม่สามารถเปิดกล้องบนอุปกรณ์นี้ได้",
-  "buddyQrNoUsername": "เลือกชื่อผู้ใช้ในโปรไฟล์เพื่อรับคิวอาร์โค้ดส่วนตัว"
+  "buddyQrNoUsername": "เลือกชื่อผู้ใช้ในโปรไฟล์เพื่อรับคิวอาร์โค้ดส่วนตัว",
+  "csvExportButton": "รายงานค่าใช้จ่าย (CSV)",
+  "csvExportSubject": "รายงานค่าใช้จ่าย PackBuddy: {title}",
+  "csvExportFailed": "ไม่สามารถสร้างรายงานค่าใช้จ่ายได้ โปรดลองอีกครั้ง",
+  "csvColumnDescription": "รายละเอียด",
+  "csvColumnCurrency": "สกุลเงิน",
+  "csvColumnAmountIn": "จำนวนเงิน ({currency})",
+  "csvCategorySubtotal": "ยอดรวมย่อยตามหมวดหมู่",
+  "csvPayerSubtotal": "ยอดรวมย่อยตามผู้จ่าย"
 }

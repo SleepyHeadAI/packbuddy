@@ -2685,4 +2685,33 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'अपना निजी QR कोड पाने के लिए प्रोफ़ाइल में एक यूज़रनेम चुनें।';
+
+  @override
+  String get csvExportButton => 'खर्च रिपोर्ट (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy खर्च रिपोर्ट: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'खर्च रिपोर्ट नहीं बन सकी। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get csvColumnDescription => 'विवरण';
+
+  @override
+  String get csvColumnCurrency => 'मुद्रा';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'राशि ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'श्रेणी उप-योग';
+
+  @override
+  String get csvPayerSubtotal => 'भुगतानकर्ता उप-योग';
 }

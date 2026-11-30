@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Это недействительный QR-код PackBuddy.",
   "buddyQrCameraDenied": "Доступ к камере отключён. Разрешите PackBuddy доступ к камере в настройках устройства, чтобы сканировать QR-коды.",
   "buddyQrCameraUnavailable": "Не удалось запустить камеру на этом устройстве.",
-  "buddyQrNoUsername": "Выберите имя пользователя в профиле, чтобы получить личный QR-код."
+  "buddyQrNoUsername": "Выберите имя пользователя в профиле, чтобы получить личный QR-код.",
+  "csvExportButton": "Отчёт о расходах (CSV)",
+  "csvExportSubject": "Отчёт о расходах PackBuddy: {title}",
+  "csvExportFailed": "Не удалось создать отчёт о расходах. Попробуйте ещё раз.",
+  "csvColumnDescription": "Описание",
+  "csvColumnCurrency": "Валюта",
+  "csvColumnAmountIn": "Сумма ({currency})",
+  "csvCategorySubtotal": "Подытог по категории",
+  "csvPayerSubtotal": "Подытог по плательщику"
 }

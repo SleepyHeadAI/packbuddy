@@ -3,6 +3,9 @@ import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/services/share_service.dart';
+import 'package:packbuddy/core/services/expense_csv_report.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_analytics_card.dart';
 import 'package:packbuddy/core/services/pro_entitlement_service.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
@@ -589,19 +592,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                         ),
                       ),
                       onPressed: () {
-                        final isPro = ref.read(proSubscriptionProvider).isPro;
-                        if (!ProFeatureGate.canExportBudget(isPro: isPro)) {
-                          TelemetryService.instance.logProGateHit(
-                            featureKey: 'export_locked',
-                            context: 'share_trip_summary',
-                          );
-                          PaywallSheet.show(
-                            context,
-                            triggerSource: 'export_locked',
-                            highlightFeature: 'export_locked',
-                          );
-                          return;
-                        }
+                        if (!_canExport('share_trip_summary')) return;
                         final expenses = ref
                             .read(expenseControllerProvider(currentTrip.id))
                             .expenses;
@@ -665,11 +656,54 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('share_expense_csv'),
+                  icon: const Icon(Icons.table_chart_rounded, size: 18),
+                  label: Text(
+                    (l10n ?? appL10nFor()).csvExportButton,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    textAlign: TextAlign.center,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () async {
+                    if (!_canExport('share_trip_csv')) return;
+                    final t = l10n ?? appL10nFor();
+                    final messenger = ScaffoldMessenger.of(context);
+                    final expenses = ref.read(expenseControllerProvider(currentTrip.id)).expenses;
+                    try {
+                      await ExpenseCsvReport.share(
+                        trip: currentTrip,
+                        expenses: expenses.where((e) => e.tripId == currentTrip.id).toList(),
+                        l10n: t,
+                        categoryLabel: (c) => BudgetAnalyticsCard.getCategoryDisplayName(c, t),
+                      );
+                    } catch (_) {
+                      messenger.showSnackBar(SnackBar(content: Text(t.csvExportFailed)));
+                    }
+                  },
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// Pro gate shared by the text summary and the CSV report; non-Pro users see the paywall.
+  bool _canExport(String gateContext) {
+    if (ProFeatureGate.canExportBudget(isPro: ref.read(proSubscriptionProvider).isPro)) {
+      return true;
+    }
+    TelemetryService.instance.logProGateHit(featureKey: 'export_locked', context: gateContext);
+    PaywallSheet.show(context, triggerSource: 'export_locked', highlightFeature: 'export_locked');
+    return false;
   }
 }
 

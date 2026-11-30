@@ -106,3 +106,5 @@ flutter:
 
   assets:
     - assets/images/
+    # Offline-first: google_fonts loads these instead of fetching (see AppTypography.configureOfflineFonts).
+    - assets/fonts/

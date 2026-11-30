@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Dit is geen geldige PackBuddy-QR-code.",
   "buddyQrCameraDenied": "Cameratoegang staat uit. Sta cameratoegang voor PackBuddy toe in de apparaatinstellingen om QR-codes te scannen.",
   "buddyQrCameraUnavailable": "De camera kon op dit apparaat niet worden gestart.",
-  "buddyQrNoUsername": "Kies een gebruikersnaam in je profiel om je persoonlijke QR-code te krijgen."
+  "buddyQrNoUsername": "Kies een gebruikersnaam in je profiel om je persoonlijke QR-code te krijgen.",
+  "csvExportButton": "Uitgavenrapport (CSV)",
+  "csvExportSubject": "PackBuddy-uitgavenrapport: {title}",
+  "csvExportFailed": "Het uitgavenrapport kon niet worden gemaakt. Probeer het opnieuw.",
+  "csvColumnDescription": "Omschrijving",
+  "csvColumnCurrency": "Valuta",
+  "csvColumnAmountIn": "Bedrag ({currency})",
+  "csvCategorySubtotal": "Subtotaal per categorie",
+  "csvPayerSubtotal": "Subtotaal per betaler"
 }

@@ -5077,6 +5077,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a username in your profile to get your personal QR code.'**
   String get buddyQrNoUsername;
+
+  /// Share sheet button that exports the trip expenses as a .csv report (Pro)
+  ///
+  /// In en, this message translates to:
+  /// **'Expense report (CSV)'**
+  String get csvExportButton;
+
+  /// Share subject for the CSV expense report
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy expense report: {title}'**
+  String csvExportSubject(String title);
+
+  /// SnackBar when writing or sharing the CSV report fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the expense report. Please try again.'**
+  String get csvExportFailed;
+
+  /// CSV column header: expense title/description
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get csvColumnDescription;
+
+  /// CSV column header: original currency code
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get csvColumnCurrency;
+
+  /// CSV column header: amount converted to the trip currency
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({currency})'**
+  String csvColumnAmountIn(String currency);
+
+  /// CSV summary row label: subtotal of one category
+  ///
+  /// In en, this message translates to:
+  /// **'Category subtotal'**
+  String get csvCategorySubtotal;
+
+  /// CSV summary row label: subtotal paid by one person
+  ///
+  /// In en, this message translates to:
+  /// **'Payer subtotal'**
+  String get csvPayerSubtotal;
 }
 
 class _AppLocalizationsDelegate

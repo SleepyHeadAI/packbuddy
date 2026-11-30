@@ -2702,4 +2702,33 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Pilih nama pengguna di profil Anda untuk mendapatkan kode QR pribadi.';
+
+  @override
+  String get csvExportButton => 'Laporan pengeluaran (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'Laporan pengeluaran PackBuddy: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Gagal membuat laporan pengeluaran. Silakan coba lagi.';
+
+  @override
+  String get csvColumnDescription => 'Deskripsi';
+
+  @override
+  String get csvColumnCurrency => 'Mata uang';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Jumlah ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Subtotal kategori';
+
+  @override
+  String get csvPayerSubtotal => 'Subtotal pembayar';
 }

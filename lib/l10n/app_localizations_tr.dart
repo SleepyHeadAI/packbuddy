@@ -2706,4 +2706,33 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Kişisel QR kodunuzu almak için profilinizden bir kullanıcı adı seçin.';
+
+  @override
+  String get csvExportButton => 'Harcama raporu (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy harcama raporu: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Harcama raporu oluşturulamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get csvColumnDescription => 'Açıklama';
+
+  @override
+  String get csvColumnCurrency => 'Para birimi';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Tutar ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Kategori ara toplamı';
+
+  @override
+  String get csvPayerSubtotal => 'Ödeyen ara toplamı';
 }

@@ -2697,4 +2697,33 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Chọn tên người dùng trong hồ sơ để nhận mã QR cá nhân.';
+
+  @override
+  String get csvExportButton => 'Báo cáo chi tiêu (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'Báo cáo chi tiêu PackBuddy: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Không thể tạo báo cáo chi tiêu. Vui lòng thử lại.';
+
+  @override
+  String get csvColumnDescription => 'Mô tả';
+
+  @override
+  String get csvColumnCurrency => 'Tiền tệ';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Số tiền ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Tổng phụ theo danh mục';
+
+  @override
+  String get csvPayerSubtotal => 'Tổng phụ theo người trả';
 }

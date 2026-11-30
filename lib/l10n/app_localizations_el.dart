@@ -2727,4 +2727,33 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Επιλέξτε όνομα χρήστη στο προφίλ σας για να λάβετε τον προσωπικό σας κωδικό QR.';
+
+  @override
+  String get csvExportButton => 'Αναφορά εξόδων (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'Αναφορά εξόδων PackBuddy: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Δεν ήταν δυνατή η δημιουργία της αναφοράς εξόδων. Δοκιμάστε ξανά.';
+
+  @override
+  String get csvColumnDescription => 'Περιγραφή';
+
+  @override
+  String get csvColumnCurrency => 'Νόμισμα';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Ποσό ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Υποσύνολο κατηγορίας';
+
+  @override
+  String get csvPayerSubtotal => 'Υποσύνολο πληρωτή';
 }

@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Đây không phải là mã QR PackBuddy hợp lệ.",
   "buddyQrCameraDenied": "Quyền truy cập camera đang tắt. Hãy cho phép PackBuddy dùng camera trong cài đặt thiết bị để quét mã QR.",
   "buddyQrCameraUnavailable": "Không thể khởi động camera trên thiết bị này.",
-  "buddyQrNoUsername": "Chọn tên người dùng trong hồ sơ để nhận mã QR cá nhân."
+  "buddyQrNoUsername": "Chọn tên người dùng trong hồ sơ để nhận mã QR cá nhân.",
+  "csvExportButton": "Báo cáo chi tiêu (CSV)",
+  "csvExportSubject": "Báo cáo chi tiêu PackBuddy: {title}",
+  "csvExportFailed": "Không thể tạo báo cáo chi tiêu. Vui lòng thử lại.",
+  "csvColumnDescription": "Mô tả",
+  "csvColumnCurrency": "Tiền tệ",
+  "csvColumnAmountIn": "Số tiền ({currency})",
+  "csvCategorySubtotal": "Tổng phụ theo danh mục",
+  "csvPayerSubtotal": "Tổng phụ theo người trả"
 }

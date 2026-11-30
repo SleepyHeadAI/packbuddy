@@ -2724,4 +2724,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Escolha um nome de usuário no seu perfil para obter seu código QR pessoal.';
+
+  @override
+  String get csvExportButton => 'Relatório de despesas (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'Relatório de despesas do PackBuddy: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Não foi possível criar o relatório de despesas. Tente novamente.';
+
+  @override
+  String get csvColumnDescription => 'Descrição';
+
+  @override
+  String get csvColumnCurrency => 'Moeda';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Valor ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Subtotal por categoria';
+
+  @override
+  String get csvPayerSubtotal => 'Subtotal por pagador';
 }

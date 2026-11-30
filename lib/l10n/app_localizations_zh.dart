@@ -2575,4 +2575,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buddyQrNoUsername => '请在个人资料中设置用户名以获取你的专属二维码。';
+
+  @override
+  String get csvExportButton => '支出报告（CSV）';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy 支出报告：$title';
+  }
+
+  @override
+  String get csvExportFailed => '无法生成支出报告，请重试。';
+
+  @override
+  String get csvColumnDescription => '描述';
+
+  @override
+  String get csvColumnCurrency => '币种';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return '金额（$currency）';
+  }
+
+  @override
+  String get csvCategorySubtotal => '分类小计';
+
+  @override
+  String get csvPayerSubtotal => '付款人小计';
 }

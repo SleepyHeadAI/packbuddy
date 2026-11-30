@@ -2682,4 +2682,33 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'เลือกชื่อผู้ใช้ในโปรไฟล์เพื่อรับคิวอาร์โค้ดส่วนตัว';
+
+  @override
+  String get csvExportButton => 'รายงานค่าใช้จ่าย (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'รายงานค่าใช้จ่าย PackBuddy: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'ไม่สามารถสร้างรายงานค่าใช้จ่ายได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get csvColumnDescription => 'รายละเอียด';
+
+  @override
+  String get csvColumnCurrency => 'สกุลเงิน';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'จำนวนเงิน ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'ยอดรวมย่อยตามหมวดหมู่';
+
+  @override
+  String get csvPayerSubtotal => 'ยอดรวมย่อยตามผู้จ่าย';
 }

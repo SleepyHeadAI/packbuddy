@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Αυτός δεν είναι έγκυρος κωδικός QR PackBuddy.",
   "buddyQrCameraDenied": "Η πρόσβαση στην κάμερα είναι απενεργοποιημένη. Επιτρέψτε την πρόσβαση στην κάμερα για το PackBuddy στις ρυθμίσεις της συσκευής για να σαρώνετε κωδικούς QR.",
   "buddyQrCameraUnavailable": "Δεν ήταν δυνατή η εκκίνηση της κάμερας σε αυτή τη συσκευή.",
-  "buddyQrNoUsername": "Επιλέξτε όνομα χρήστη στο προφίλ σας για να λάβετε τον προσωπικό σας κωδικό QR."
+  "buddyQrNoUsername": "Επιλέξτε όνομα χρήστη στο προφίλ σας για να λάβετε τον προσωπικό σας κωδικό QR.",
+  "csvExportButton": "Αναφορά εξόδων (CSV)",
+  "csvExportSubject": "Αναφορά εξόδων PackBuddy: {title}",
+  "csvExportFailed": "Δεν ήταν δυνατή η δημιουργία της αναφοράς εξόδων. Δοκιμάστε ξανά.",
+  "csvColumnDescription": "Περιγραφή",
+  "csvColumnCurrency": "Νόμισμα",
+  "csvColumnAmountIn": "Ποσό ({currency})",
+  "csvCategorySubtotal": "Υποσύνολο κατηγορίας",
+  "csvPayerSubtotal": "Υποσύνολο πληρωτή"
 }

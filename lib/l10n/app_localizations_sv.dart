@@ -2690,4 +2690,33 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Välj ett användarnamn i din profil för att få din personliga QR-kod.';
+
+  @override
+  String get csvExportButton => 'Utgiftsrapport (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy-utgiftsrapport: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Det gick inte att skapa utgiftsrapporten. Försök igen.';
+
+  @override
+  String get csvColumnDescription => 'Beskrivning';
+
+  @override
+  String get csvColumnCurrency => 'Valuta';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Belopp ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Delsumma per kategori';
+
+  @override
+  String get csvPayerSubtotal => 'Delsumma per betalare';
 }

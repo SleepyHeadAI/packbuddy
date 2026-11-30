@@ -2589,4 +2589,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buddyQrNoUsername => '個人用QRコードを表示するには、プロフィールでユーザー名を設定してください。';
+
+  @override
+  String get csvExportButton => '支出レポート（CSV）';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'PackBuddy 支出レポート：$title';
+  }
+
+  @override
+  String get csvExportFailed => '支出レポートを作成できませんでした。もう一度お試しください。';
+
+  @override
+  String get csvColumnDescription => '内容';
+
+  @override
+  String get csvColumnCurrency => '通貨';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return '金額（$currency）';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'カテゴリ別小計';
+
+  @override
+  String get csvPayerSubtotal => '支払者別小計';
 }

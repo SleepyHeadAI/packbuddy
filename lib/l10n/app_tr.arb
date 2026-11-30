@@ -823,5 +823,13 @@
   "buddyQrInvalid": "Bu geçerli bir PackBuddy QR kodu değil.",
   "buddyQrCameraDenied": "Kamera erişimi kapalı. QR kod taramak için cihaz ayarlarından PackBuddy'ye kamera izni verin.",
   "buddyQrCameraUnavailable": "Bu cihazda kamera başlatılamadı.",
-  "buddyQrNoUsername": "Kişisel QR kodunuzu almak için profilinizden bir kullanıcı adı seçin."
+  "buddyQrNoUsername": "Kişisel QR kodunuzu almak için profilinizden bir kullanıcı adı seçin.",
+  "csvExportButton": "Harcama raporu (CSV)",
+  "csvExportSubject": "PackBuddy harcama raporu: {title}",
+  "csvExportFailed": "Harcama raporu oluşturulamadı. Lütfen tekrar deneyin.",
+  "csvColumnDescription": "Açıklama",
+  "csvColumnCurrency": "Para birimi",
+  "csvColumnAmountIn": "Tutar ({currency})",
+  "csvCategorySubtotal": "Kategori ara toplamı",
+  "csvPayerSubtotal": "Ödeyen ara toplamı"
 }

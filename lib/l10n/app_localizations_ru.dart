@@ -2702,4 +2702,33 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get buddyQrNoUsername =>
       'Выберите имя пользователя в профиле, чтобы получить личный QR-код.';
+
+  @override
+  String get csvExportButton => 'Отчёт о расходах (CSV)';
+
+  @override
+  String csvExportSubject(String title) {
+    return 'Отчёт о расходах PackBuddy: $title';
+  }
+
+  @override
+  String get csvExportFailed =>
+      'Не удалось создать отчёт о расходах. Попробуйте ещё раз.';
+
+  @override
+  String get csvColumnDescription => 'Описание';
+
+  @override
+  String get csvColumnCurrency => 'Валюта';
+
+  @override
+  String csvColumnAmountIn(String currency) {
+    return 'Сумма ($currency)';
+  }
+
+  @override
+  String get csvCategorySubtotal => 'Подытог по категории';
+
+  @override
+  String get csvPayerSubtotal => 'Подытог по плательщику';
 }
