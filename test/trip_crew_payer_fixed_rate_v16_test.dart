@@ -313,8 +313,8 @@ void main() {
 
   // -------------------------------------------------------------------------
   group('1. SQLite v15 → v16 migration', () {
-    test('databaseVersion is 16 and a fresh schema has the three new expense columns', () async {
-      expect(AppConstants.databaseVersion, 16);
+    test('databaseVersion is 17+ and a fresh schema has the three v16 expense columns', () async {
+      expect(AppConstants.databaseVersion, greaterThanOrEqualTo(16));
       final cols = (await db.rawQuery('PRAGMA table_info(${AppConstants.tableExpenses})'))
           .map((r) => r['name'])
           .toSet();
@@ -511,9 +511,11 @@ void main() {
     test('firestore.rules isSelfLeave() matches the keys and identities the client sends', () {
       final rules = File('firestore.rules').readAsStringSync();
       expect(rules, contains('function isSelfLeave()'));
-      expect(rules, contains("affectedKeys().hasOnly(['collaborators', 'updated_at', 'updatedAt'])"));
+      // v17: the caller's own memberRoles entries may go in the same write
+      expect(rules, contains("affectedKeys().hasOnly(['collaborators', 'memberRoles', 'updated_at', 'updatedAt'])"));
       expect(rules, contains('[request.auth.uid, request.auth.token.email, request.auth.token.email.lower()]'));
-      expect(rules, contains('removed.hasOnly(self)'));
+      expect(rules, contains('removed.hasOnly(selfIds())'));
+      expect(rules, contains('roles.removedKeys().hasOnly(selfIds())'));
       expect(RegExp(r'\|\|\s*isSelfLeave\(\)').hasMatch(rules), isTrue, reason: 'trips update must allow isSelfLeave()');
     });
 
@@ -549,7 +551,9 @@ void main() {
 
         expect(ok, isTrue);
         final update = firestore.tripDoc('shared').lastUpdate!;
-        expect(update.keys.toSet(), {'collaborators', 'updated_at', 'updatedAt'});
+        // v17: the caller's own memberRoles entries are removed in the same write.
+        expect(update.keys.whereType<String>().toSet(), {'collaborators', 'updated_at', 'updatedAt'});
+        expect(update.keys.whereType<FieldPath>(), isNotEmpty);
         expect(update['collaborators'], isA<FieldValue>());
         expect(await _rowCounts(db, 'shared'), _noRows);
       });

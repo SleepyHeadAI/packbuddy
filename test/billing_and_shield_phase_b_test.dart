@@ -65,7 +65,8 @@ void main() {
   group('#2 #3 #4 shared trips and users/{uid} traffic', () {
     test('shared trip children are fetched with whereIn chunks of 30 (no N+1)', () {
       expect(SyncEngine.whereInChunkSize, 30);
-      expect("where('trip_id', whereIn: chunk)".allMatches(sync).length, 2);
+      // expenses, itinerary items and (Phase 4) settlements
+      expect("where('trip_id', whereIn: chunk)".allMatches(sync).length, 3);
       expect(sync, isNot(contains("where('trip_id', isEqualTo: t.id)")));
     });
 

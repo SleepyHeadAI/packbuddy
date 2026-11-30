@@ -208,6 +208,13 @@ class _FakeFriendsController extends StateNotifier<FriendsState> implements Frie
 
 const _alice = FriendUserSummary(uid: 'uidAlice00000000000000000000', displayName: 'Alice', username: 'alice');
 
+class _OwnerUser extends Fake implements User {
+  @override
+  String get uid => 'owner-uid';
+  @override
+  String? get email => 'owner@example.com';
+}
+
 final _trip = Trip(
   id: 'trip-1',
   userId: 'owner-uid',
@@ -500,6 +507,8 @@ void main() {
       await tester.pumpWidget(_app(
         Scaffold(body: ShareTripSheet(trip: _trip)),
         overrides: [
+          // Phase 4: membership management in the share sheet is owner-only.
+          authUserProvider.overrideWithValue(_OwnerUser()),
           tripControllerProvider.overrideWith((ref) => trips),
           friendsControllerProvider.overrideWith(
             (ref) => _FakeFriendsController(const FriendsState(friends: [_alice])),
@@ -522,6 +531,8 @@ void main() {
       await tester.pumpWidget(_app(
         Scaffold(body: ShareTripSheet(trip: legacyTrip)),
         overrides: [
+          // Phase 4: membership management in the share sheet is owner-only.
+          authUserProvider.overrideWithValue(_OwnerUser()),
           tripControllerProvider.overrideWith((ref) => trips),
           friendsControllerProvider.overrideWith(
             (ref) => _FakeFriendsController(const FriendsState(friends: [_alice])),

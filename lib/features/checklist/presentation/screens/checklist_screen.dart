@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_skeleton.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
+import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
@@ -290,6 +292,15 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final checklistState = ref.watch(checklistControllerProvider);
     final controller = ref.read(checklistControllerProvider.notifier);
+    // Viewers of a shared trip see its packing list read-only; general lists are always mine.
+    final me = ref.watch(authUserProvider);
+    final canEdit = ref
+            .watch(tripControllerProvider)
+            .trips
+            .where((t) => t.id == widget.tripId)
+            .firstOrNull
+            ?.canEditBy(me?.uid, email: me?.email) ??
+        true;
 
     // Listen to checklist state to trigger confetti celebration on 100% completion
     ref.listen<ChecklistState>(checklistControllerProvider, (previous, next) {
@@ -411,6 +422,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
               },
             ),
             // Smart Packing Templates
+            if (canEdit)
             IconButton(
               icon: const Icon(AppIcons.template),
               tooltip: l10n.readyTemplates,
@@ -431,7 +443,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
             const SizedBox(width: 4),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
+        floatingActionButton: !canEdit ? null : FloatingActionButton(
           key: _fabKey,
           heroTag: null,
           elevation: 3,
@@ -835,7 +847,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                                     Flexible(
                                       flex: 2,
                                       child: InkWell(
-                                        onTap: () => SmartTemplatesSheet.show(context, tripId: widget.tripId),
+                                        onTap: !canEdit ? null : () => SmartTemplatesSheet.show(context, tripId: widget.tripId),
                                         borderRadius: BorderRadius.circular(6),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -1071,6 +1083,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                                     spacing: 10,
                                     runSpacing: 10,
                                     children: [
+                                      if (canEdit) ...[
                                       AppButton.primary(
                                         label: l10n.readyTemplates,
                                         leadingIcon: AppIcons.template,
@@ -1081,6 +1094,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                                         leadingIcon: AppIcons.add,
                                         onPressed: () => AddPackingItemSheet.show(context, tripId: widget.tripId),
                                       ),
+                                      ],
                                     ],
                                   ),
                                 ],
@@ -1099,7 +1113,10 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
                           final item = filteredItems[index];
-                          return PackingItemTile(
+                          // Read-only: the tile still scrolls (the Scrollable is an ancestor) but takes no taps / swipes.
+                          return IgnorePointer(
+                            ignoring: !canEdit,
+                            child: PackingItemTile(
                             item: item,
                             onTap: () => AddPackingItemSheet.show(context, tripId: widget.tripId, itemToEdit: item),
                             onTogglePacked: () => controller.togglePacked(item.id),
@@ -1110,6 +1127,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                                 _showUndoDeleteSnackBar(deleted);
                               }
                             },
+                          ),
                           );
                         },
                         childCount: filteredItems.length,

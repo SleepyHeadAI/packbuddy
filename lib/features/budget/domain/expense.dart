@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/services/currency_service.dart';
 
 /// Domain entity representing a travel Expense with soft-delete and two-way sync support
@@ -25,6 +27,16 @@ class Expense {
   final double? exchangeRateToTrip;
   final String? tripCurrencySnapshot;
 
+  /// Member id of the payer (v17): owner uid or collaborator entry (uid / e-mail).
+  /// NULL on legacy rows → the debt summary matches [paidByName] / the creator instead.
+  final String? paidByUid;
+
+  /// Member ids sharing this expense (v17). NULL/empty → every trip member, equally.
+  final List<String>? splitAmong;
+
+  /// Custom share per member id, in [currency] (v17). NULL → equal split of [splitAmong].
+  final Map<String, double>? splitAmounts;
+
   const Expense({
     required this.id,
     this.userId = '',
@@ -43,6 +55,9 @@ class Expense {
     this.paidByName,
     this.exchangeRateToTrip,
     this.tripCurrencySnapshot,
+    this.paidByUid,
+    this.splitAmong,
+    this.splitAmounts,
   });
 
   /// Payer shown in the UI: explicit payer, else the creator, else empty.
@@ -86,8 +101,38 @@ class Expense {
 
   static String? _str(dynamic value) => value is String ? value : null;
 
+  static dynamic _decoded(dynamic value) {
+    if (value is String && value.isNotEmpty) {
+      try {
+        return jsonDecode(value);
+      } catch (_) {}
+    }
+    return value;
+  }
+
+  static List<String>? _idList(dynamic raw) {
+    final value = _decoded(raw);
+    if (value is! List) return null;
+    final ids = value.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+    return ids.isEmpty ? null : ids;
+  }
+
+  /// Keeps only finite, non-negative shares (a malformed remote value never breaks the budget).
+  static Map<String, double>? _amountMap(dynamic raw) {
+    final value = _decoded(raw);
+    if (value is! Map) return null;
+    final shares = <String, double>{
+      for (final e in value.entries)
+        if (e.value is num && (e.value as num).isFinite && (e.value as num) >= 0)
+          e.key.toString(): (e.value as num).toDouble(),
+    };
+    return shares.isEmpty ? null : shares;
+  }
+
   /// Creates a copy with optionally modified fields.
   /// [clearExchangeRate] drops the frozen rate (e.g. currency changed and no new rate is available).
+  /// [clearSplit] drops [splitAmong] and [splitAmounts] (back to "everyone, equally");
+  /// [clearSplitAmounts] keeps the members but goes back to an equal split.
   Expense copyWith({
     String? id,
     String? userId,
@@ -107,6 +152,11 @@ class Expense {
     double? exchangeRateToTrip,
     String? tripCurrencySnapshot,
     bool clearExchangeRate = false,
+    String? paidByUid,
+    List<String>? splitAmong,
+    Map<String, double>? splitAmounts,
+    bool clearSplit = false,
+    bool clearSplitAmounts = false,
   }) {
     return Expense(
       id: id ?? this.id,
@@ -126,6 +176,9 @@ class Expense {
       paidByName: paidByName ?? this.paidByName,
       exchangeRateToTrip: clearExchangeRate ? null : (exchangeRateToTrip ?? this.exchangeRateToTrip),
       tripCurrencySnapshot: clearExchangeRate ? null : (tripCurrencySnapshot ?? this.tripCurrencySnapshot),
+      paidByUid: paidByUid ?? this.paidByUid,
+      splitAmong: clearSplit ? null : (splitAmong ?? this.splitAmong),
+      splitAmounts: (clearSplit || clearSplitAmounts) ? null : (splitAmounts ?? this.splitAmounts),
     );
   }
 
@@ -159,6 +212,10 @@ class Expense {
       'exchange_rate_to_trip': exchangeRateToTrip,
       'tripCurrencySnapshot': tripCurrencySnapshot,
       'trip_currency_snapshot': tripCurrencySnapshot,
+      'paidByUid': paidByUid,
+      'paid_by_uid': paidByUid,
+      'splitAmong': splitAmong,
+      'splitAmounts': splitAmounts,
     };
   }
 
@@ -195,6 +252,9 @@ class Expense {
       paidByName: _str(json['paidByName'] ?? json['paid_by_name']),
       exchangeRateToTrip: _validRate(json['exchangeRateToTrip'] ?? json['exchange_rate_to_trip']),
       tripCurrencySnapshot: _str(json['tripCurrencySnapshot'] ?? json['trip_currency_snapshot']),
+      paidByUid: _str(json['paidByUid'] ?? json['paid_by_uid']),
+      splitAmong: _idList(json['splitAmong'] ?? json['split_among']),
+      splitAmounts: _amountMap(json['splitAmounts'] ?? json['split_amounts']),
     );
   }
 
@@ -218,6 +278,9 @@ class Expense {
       'paid_by_name': paidByName,
       'exchange_rate_to_trip': exchangeRateToTrip,
       'trip_currency_snapshot': tripCurrencySnapshot,
+      'paid_by_uid': paidByUid,
+      'split_among': splitAmong == null ? null : jsonEncode(splitAmong),
+      'split_amounts': splitAmounts == null ? null : jsonEncode(splitAmounts),
     };
   }
 
@@ -247,6 +310,9 @@ class Expense {
       paidByName: _str(map['paid_by_name'] ?? map['paidByName']),
       exchangeRateToTrip: _validRate(map['exchange_rate_to_trip'] ?? map['exchangeRateToTrip']),
       tripCurrencySnapshot: _str(map['trip_currency_snapshot'] ?? map['tripCurrencySnapshot']),
+      paidByUid: _str(map['paid_by_uid'] ?? map['paidByUid']),
+      splitAmong: _idList(map['split_among'] ?? map['splitAmong']),
+      splitAmounts: _amountMap(map['split_amounts'] ?? map['splitAmounts']),
     );
   }
 }

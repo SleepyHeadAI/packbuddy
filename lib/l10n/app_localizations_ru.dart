@@ -2750,4 +2750,70 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Срок действия кода истёк или превышено число попыток. Отправьте новый код.';
+
+  @override
+  String get roleEditor => 'Редактор';
+
+  @override
+  String get roleViewer => 'Наблюдатель';
+
+  @override
+  String get readOnlyBadge => 'Только чтение';
+
+  @override
+  String get changeRole => 'Изменить роль';
+
+  @override
+  String get memberRoleUpdated => 'Роль обновлена';
+
+  @override
+  String get roleEditorHint =>
+      'Может добавлять и изменять расходы, планы и вещи';
+
+  @override
+  String get roleViewerHint => 'Может только просматривать поездку';
+
+  @override
+  String get splitBetween => 'Разделить между';
+
+  @override
+  String get splitEqually => 'Поровну';
+
+  @override
+  String get splitCustom => 'Свои суммы';
+
+  @override
+  String get splitSelectAtLeastOne => 'Выберите хотя бы одного человека';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Осталось распределить: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Сумма долей должна быть $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'Кто кому должен';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Минимум переводов для расчёта, в $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Все в расчёте';
+
+  @override
+  String get settleUpMarkPaid => 'Оплачено';
+
+  @override
+  String get settleUpRecorded => 'Платёж записан';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return 'Долг $from перед $to: $amount';
+  }
 }

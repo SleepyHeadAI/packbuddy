@@ -2635,4 +2635,69 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'コードの有効期限が切れたか、試行回数の上限に達しました。新しいコードを送信してください。';
+
+  @override
+  String get roleEditor => '編集者';
+
+  @override
+  String get roleViewer => '閲覧者';
+
+  @override
+  String get readOnlyBadge => '閲覧のみ';
+
+  @override
+  String get changeRole => '役割を変更';
+
+  @override
+  String get memberRoleUpdated => '役割を更新しました';
+
+  @override
+  String get roleEditorHint => '支出・予定・持ち物を追加、編集できます';
+
+  @override
+  String get roleViewerHint => '旅行の閲覧のみできます';
+
+  @override
+  String get splitBetween => '割り勘する人';
+
+  @override
+  String get splitEqually => '均等';
+
+  @override
+  String get splitCustom => '金額を指定';
+
+  @override
+  String get splitSelectAtLeastOne => '1人以上選択してください';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return '未割り当て: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return '合計が$amountになるようにしてください';
+  }
+
+  @override
+  String get settleUpTitle => '精算（誰が誰に払う）';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return '最少の支払い回数で精算（$currency）';
+  }
+
+  @override
+  String get settleUpAllSettled => '精算済みです';
+
+  @override
+  String get settleUpMarkPaid => '支払い済み';
+
+  @override
+  String get settleUpRecorded => '支払いを記録しました';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$fromは$toに$amountを支払います';
+  }
 }

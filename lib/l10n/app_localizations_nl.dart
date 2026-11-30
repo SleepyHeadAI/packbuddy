@@ -2747,4 +2747,70 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Deze code is verlopen of te vaak geprobeerd. Stuur een nieuwe code.';
+
+  @override
+  String get roleEditor => 'Bewerker';
+
+  @override
+  String get roleViewer => 'Kijker';
+
+  @override
+  String get readOnlyBadge => 'Alleen lezen';
+
+  @override
+  String get changeRole => 'Rol wijzigen';
+
+  @override
+  String get memberRoleUpdated => 'Rol bijgewerkt';
+
+  @override
+  String get roleEditorHint =>
+      'Kan uitgaven, plannen en paklijst toevoegen en bewerken';
+
+  @override
+  String get roleViewerHint => 'Kan de reis alleen bekijken';
+
+  @override
+  String get splitBetween => 'Verdelen over';
+
+  @override
+  String get splitEqually => 'Gelijk';
+
+  @override
+  String get splitCustom => 'Eigen bedragen';
+
+  @override
+  String get splitSelectAtLeastOne => 'Kies minstens één persoon';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Nog te verdelen: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'De delen moeten samen $amount zijn';
+  }
+
+  @override
+  String get settleUpTitle => 'Wie is wie wat schuldig';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Zo min mogelijk betalingen om te verrekenen, in $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Alles is verrekend';
+
+  @override
+  String get settleUpMarkPaid => 'Betaald';
+
+  @override
+  String get settleUpRecorded => 'Betaling vastgelegd';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from is $to $amount schuldig';
+  }
 }

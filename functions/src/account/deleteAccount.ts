@@ -9,7 +9,7 @@ import { enforceRateLimit, fail, requireAuth, requireObject } from '../core/guar
 import { tripTimestamps } from '../trips/invites';
 
 /** Collections whose documents carry `user_id` / `userId`; same list as the app's `ownedCollections`. */
-export const OWNED_COLLECTIONS = ['trips', 'expenses', 'documents', 'checklist_items', 'itinerary_items', 'travel_map'];
+export const OWNED_COLLECTIONS = ['trips', 'expenses', 'documents', 'checklist_items', 'itinerary_items', 'travel_map', 'settlements'];
 
 /** The app re-authenticates right before calling, so the token must be this fresh. */
 export const RECENT_LOGIN_SECONDS = 5 * 60;
@@ -52,10 +52,15 @@ export async function purgeUserData(uid: string, email?: string): Promise<string
   await step('shared_trips', async () => {
     const identities: string[] = [uid, ...(email ? [email, email.toLowerCase()] : [])];
     const shared = await col('trips').where('collaborators', 'array-contains-any', identities).get();
-    await Promise.all(shared.docs.map((d) => d.ref.update({
-      collaborators: FieldValue.arrayRemove(...identities),
-      ...tripTimestamps(),
-    })));
+    await Promise.all(shared.docs.map((d) => {
+      // Role entries are keyed by the same identities (an e-mail is personal data too).
+      const roles = d.get('memberRoles') as Record<string, unknown> | undefined;
+      return d.ref.update({
+        collaborators: FieldValue.arrayRemove(...identities),
+        ...(roles ? { memberRoles: Object.fromEntries(Object.entries(roles).filter(([k]) => !identities.includes(k))) } : {}),
+        ...tripTimestamps(),
+      });
+    }));
   });
 
   await step('vault_keys', () => col('vault_keys').doc(uid).delete());

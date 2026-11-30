@@ -34,7 +34,12 @@ async function seed() {
   await set('trip_invites/PB-AAAA-BBBB', { ownerUid: UID, tripId: 'mine' });
   await set(`vault_pin_otps/${UID}`, { hash: 'h' });
   // Someone else's shared trip lists the leaver by uid and by (legacy) e-mail.
-  await set('trips/shared', { user_id: OTHER, collaborators: [UID, EMAIL.toLowerCase(), 'friend-uid'] });
+  await set('trips/shared', {
+    user_id: OTHER,
+    collaborators: [UID, EMAIL.toLowerCase(), 'friend-uid'],
+    memberRoles: { [UID]: 'viewer', [EMAIL.toLowerCase()]: 'viewer', 'friend-uid': 'editor' },
+  });
+  await set('settlements/s1', { user_id: UID, trip_id: 'shared', from_uid: UID, to_uid: OTHER, amount: 5 });
   await set(`users/${OTHER}`, { appLanguage: 'en' });
   await set('expenses/other', { user_id: OTHER, trip_id: 'shared' });
   const bucket = getStorage().bucket(BUCKET);
@@ -64,6 +69,7 @@ describe('deleteAccount', () => {
       assert.equal((await db().doc(path).get()).exists, false, path);
     }
     assert.deepEqual((await db().doc('trips/shared').get()).get('collaborators'), ['friend-uid']);
+    assert.deepEqual((await db().doc('trips/shared').get()).get('memberRoles'), { 'friend-uid': 'editor' });
     const [left] = await getStorage().bucket(BUCKET).getFiles({ prefix: `users/${UID}/` });
     assert.equal(left.length, 0);
     await assert.rejects(getAuth().getUser(UID), { code: 'auth/user-not-found' });

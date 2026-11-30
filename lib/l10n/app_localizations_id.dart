@@ -2750,4 +2750,70 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Kode sudah kedaluwarsa atau terlalu sering dicoba. Kirim kode baru.';
+
+  @override
+  String get roleEditor => 'Editor';
+
+  @override
+  String get roleViewer => 'Peninjau';
+
+  @override
+  String get readOnlyBadge => 'Hanya baca';
+
+  @override
+  String get changeRole => 'Ubah peran';
+
+  @override
+  String get memberRoleUpdated => 'Peran diperbarui';
+
+  @override
+  String get roleEditorHint =>
+      'Dapat menambah dan mengedit pengeluaran, rencana, dan barang bawaan';
+
+  @override
+  String get roleViewerHint => 'Hanya dapat melihat perjalanan';
+
+  @override
+  String get splitBetween => 'Dibagi antara';
+
+  @override
+  String get splitEqually => 'Rata';
+
+  @override
+  String get splitCustom => 'Jumlah khusus';
+
+  @override
+  String get splitSelectAtLeastOne => 'Pilih minimal satu orang';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Sisa dibagi: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Total bagian harus $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'Siapa berutang ke siapa';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Pembayaran paling sedikit untuk melunasi, dalam $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Semua sudah lunas';
+
+  @override
+  String get settleUpMarkPaid => 'Lunas';
+
+  @override
+  String get settleUpRecorded => 'Pembayaran dicatat';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from berutang $amount kepada $to';
+  }
 }

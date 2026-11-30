@@ -2639,4 +2639,69 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       '코드가 만료되었거나 시도 횟수를 초과했습니다. 새 코드를 보내세요.';
+
+  @override
+  String get roleEditor => '편집자';
+
+  @override
+  String get roleViewer => '뷰어';
+
+  @override
+  String get readOnlyBadge => '읽기 전용';
+
+  @override
+  String get changeRole => '역할 변경';
+
+  @override
+  String get memberRoleUpdated => '역할이 변경되었습니다';
+
+  @override
+  String get roleEditorHint => '지출, 일정, 짐을 추가하고 편집할 수 있습니다';
+
+  @override
+  String get roleViewerHint => '여행을 보기만 할 수 있습니다';
+
+  @override
+  String get splitBetween => '나눌 사람';
+
+  @override
+  String get splitEqually => '균등하게';
+
+  @override
+  String get splitCustom => '금액 직접 입력';
+
+  @override
+  String get splitSelectAtLeastOne => '한 명 이상 선택하세요';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return '남은 금액: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return '분담액 합계가 $amount이어야 합니다';
+  }
+
+  @override
+  String get settleUpTitle => '누가 누구에게 갚나요';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return '최소 송금으로 정산 ($currency)';
+  }
+
+  @override
+  String get settleUpAllSettled => '모두 정산되었습니다';
+
+  @override
+  String get settleUpMarkPaid => '송금 완료';
+
+  @override
+  String get settleUpRecorded => '송금을 기록했습니다';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from님이 $to님에게 $amount을(를) 갚아야 합니다';
+  }
 }

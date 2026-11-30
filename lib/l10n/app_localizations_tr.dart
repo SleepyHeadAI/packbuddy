@@ -2754,4 +2754,69 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Kodun süresi doldu veya çok fazla deneme yapıldı. Yeni bir kod gönderin.';
+
+  @override
+  String get roleEditor => 'Düzenleyici';
+
+  @override
+  String get roleViewer => 'Görüntüleyici';
+
+  @override
+  String get readOnlyBadge => 'Salt okunur';
+
+  @override
+  String get changeRole => 'Rolü değiştir';
+
+  @override
+  String get memberRoleUpdated => 'Rol güncellendi';
+
+  @override
+  String get roleEditorHint => 'Harcama, plan ve bavul ekleyip düzenleyebilir';
+
+  @override
+  String get roleViewerHint => 'Seyahati yalnızca görüntüleyebilir';
+
+  @override
+  String get splitBetween => 'Bölüşülecek kişiler';
+
+  @override
+  String get splitEqually => 'Eşit';
+
+  @override
+  String get splitCustom => 'Özel tutar';
+
+  @override
+  String get splitSelectAtLeastOne => 'En az bir kişi seçin';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Dağıtılacak: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Paylar toplamı $amount olmalı';
+  }
+
+  @override
+  String get settleUpTitle => 'Kim Kime Borçlu';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Hesapları en az ödemeyle kapatın ($currency)';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Hesaplar denk';
+
+  @override
+  String get settleUpMarkPaid => 'Ödendi';
+
+  @override
+  String get settleUpRecorded => 'Ödeme kaydedildi';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from, $to kişisine $amount borçlu';
+  }
 }

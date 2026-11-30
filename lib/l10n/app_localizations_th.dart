@@ -2730,4 +2730,69 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'รหัสหมดอายุหรือลองผิดหลายครั้งเกินไป โปรดส่งรหัสใหม่';
+
+  @override
+  String get roleEditor => 'ผู้แก้ไข';
+
+  @override
+  String get roleViewer => 'ผู้ดู';
+
+  @override
+  String get readOnlyBadge => 'อ่านอย่างเดียว';
+
+  @override
+  String get changeRole => 'เปลี่ยนบทบาท';
+
+  @override
+  String get memberRoleUpdated => 'อัปเดตบทบาทแล้ว';
+
+  @override
+  String get roleEditorHint => 'เพิ่มและแก้ไขค่าใช้จ่าย แผน และสัมภาระได้';
+
+  @override
+  String get roleViewerHint => 'ดูทริปได้อย่างเดียว';
+
+  @override
+  String get splitBetween => 'แบ่งจ่ายระหว่าง';
+
+  @override
+  String get splitEqually => 'เท่ากัน';
+
+  @override
+  String get splitCustom => 'กำหนดจำนวนเอง';
+
+  @override
+  String get splitSelectAtLeastOne => 'เลือกอย่างน้อยหนึ่งคน';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'เหลือให้แบ่ง: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'ยอดรวมต้องเท่ากับ $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'ใครติดเงินใคร';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'จ่ายน้อยครั้งที่สุดเพื่อเคลียร์ยอด ($currency)';
+  }
+
+  @override
+  String get settleUpAllSettled => 'เคลียร์ยอดครบแล้ว';
+
+  @override
+  String get settleUpMarkPaid => 'จ่ายแล้ว';
+
+  @override
+  String get settleUpRecorded => 'บันทึกการจ่ายเงินแล้ว';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from ติดเงิน $to $amount';
+  }
 }

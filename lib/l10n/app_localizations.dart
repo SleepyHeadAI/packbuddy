@@ -5155,6 +5155,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code has expired or was tried too many times. Send a new code.'**
   String get vaultPinResetCodeExpired;
+
+  /// Shared-trip role that can add and edit content
+  ///
+  /// In en, this message translates to:
+  /// **'Editor'**
+  String get roleEditor;
+
+  /// Shared-trip role that can only read
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get roleViewer;
+
+  /// Badge shown on a shared trip the user can only view
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get readOnlyBadge;
+
+  /// Owner action / tooltip to switch a member between editor and viewer
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get changeRole;
+
+  /// Snackbar after the owner changed a member role
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated'**
+  String get memberRoleUpdated;
+
+  /// Subtitle of the editor option in the role menu
+  ///
+  /// In en, this message translates to:
+  /// **'Can add and edit expenses, plans and packing'**
+  String get roleEditorHint;
+
+  /// Subtitle of the viewer option in the role menu
+  ///
+  /// In en, this message translates to:
+  /// **'Can only view the trip'**
+  String get roleViewerHint;
+
+  /// Expense sheet: title of the split section
+  ///
+  /// In en, this message translates to:
+  /// **'Split between'**
+  String get splitBetween;
+
+  /// Expense sheet: equal split mode
+  ///
+  /// In en, this message translates to:
+  /// **'Equally'**
+  String get splitEqually;
+
+  /// Expense sheet: custom amount per person mode
+  ///
+  /// In en, this message translates to:
+  /// **'Custom amounts'**
+  String get splitCustom;
+
+  /// Expense sheet: validation when nobody is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one person'**
+  String get splitSelectAtLeastOne;
+
+  /// Expense sheet: amount not yet assigned in custom split
+  ///
+  /// In en, this message translates to:
+  /// **'Left to assign: {amount}'**
+  String splitLeftToAssign(String amount);
+
+  /// Expense sheet: validation when custom shares do not add up
+  ///
+  /// In en, this message translates to:
+  /// **'Shares must add up to {amount}'**
+  String splitMustTotal(String amount);
+
+  /// Title of the shared-trip debt summary card
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes whom'**
+  String get settleUpTitle;
+
+  /// Subtitle of the debt summary card
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest payments to settle up, in {currency}'**
+  String settleUpSubtitle(String currency);
+
+  /// Debt summary when nobody owes anything
+  ///
+  /// In en, this message translates to:
+  /// **'All settled up'**
+  String get settleUpAllSettled;
+
+  /// Button that records a debt transfer as paid
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get settleUpMarkPaid;
+
+  /// Snackbar after marking a transfer as paid
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get settleUpRecorded;
+
+  /// Screen-reader label of one debt transfer row
+  ///
+  /// In en, this message translates to:
+  /// **'{from} owes {to} {amount}'**
+  String settleUpTransferSemantics(String from, String to, String amount);
 }
 
 class _AppLocalizationsDelegate

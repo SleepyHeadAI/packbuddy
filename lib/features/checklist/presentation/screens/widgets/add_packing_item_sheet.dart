@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/features/budget/presentation/trip_access.dart';
 import 'package:uuid/uuid.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
@@ -21,6 +22,7 @@ class AddPackingItemSheet extends StatefulWidget {
   const AddPackingItemSheet({super.key, this.tripId, this.itemToEdit});
 
   static Future<void> show(BuildContext context, {String? tripId, PackingItem? itemToEdit}) {
+    if (blockIfReadOnlyTrip(context, tripId)) return Future.value();
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,

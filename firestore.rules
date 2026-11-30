@@ -85,16 +85,6 @@ service cloud.firestore {
       );
     }
 
-    // A child item may only be attached to a trip the caller belongs to
-    // (or to a trip that is not yet synced, offline-first ordering).
-    function canLinkToTrip(data) {
-      return !('trip_id' in data) ||
-        data.trip_id == null ||
-        data.trip_id == '' ||
-        !exists(/databases/$(database)/documents/trips/$(data.trip_id)) ||
-        isTripOwnerOrCollaborator(data.trip_id);
-    }
-
     function isTripCollaborator(data) {
       return isAuthenticated() && (
         request.auth.uid in data.get('collaborators', []) ||
@@ -102,22 +92,68 @@ service cloud.firestore {
       );
     }
 
+    // The caller's identities as isTripCollaborator() accepts them:
+    // uid; verified token e-mail and its lowercase form.
+    function selfIds() {
+      return hasVerifiedEmail()
+        ? [request.auth.uid, request.auth.token.email, request.auth.token.email.lower()]
+        : [request.auth.uid];
+    }
+
+    // ---------------------------------------------------------------------
+    // Shared trip roles (Phase 4): owner / editor / viewer
+    // ---------------------------------------------------------------------
+    // `memberRoles` maps a collaborator entry (uid or e-mail) to 'editor' | 'viewer'. A listed
+    // collaborator without an entry is an editor, so pre-roles trips keep working unchanged.
+    function isViewerIn(data) {
+      let roles = data.get('memberRoles', {});
+      return roles.get(request.auth.uid, '') == 'viewer' ||
+        (hasVerifiedEmail() && (
+          roles.get(request.auth.token.email, '') == 'viewer' ||
+          roles.get(request.auth.token.email.lower(), '') == 'viewer'));
+    }
+
+    // Owner or editor of the trip document `data` (viewers and strangers cannot write).
+    function canEditTripData(data) {
+      return isDocOwner(data) || (isTripCollaborator(data) && !isViewerIn(data));
+    }
+
+    function tripExists(tripId) {
+      return tripId is string && tripId != '' && exists(/databases/$(database)/documents/trips/$(tripId));
+    }
+
+    function tripData(tripId) {
+      return get(/databases/$(database)/documents/trips/$(tripId)).data;
+    }
+
+    // Write access to a trip-scoped record (expense, checklist / itinerary item): the owner or
+    // an editor of its trip. A record without a synced trip (offline-first ordering, personal
+    // lists) stays writable by its own owner only.
+    function canWriteTripRecord(data) {
+      let tripId = data.get('trip_id', '');
+      return (!tripExists(tripId) && isDocOwner(data)) ||
+        (tripExists(tripId) && canEditTripData(tripData(tripId)));
+    }
+
     // A collaborator may leave a trip: the update only removes (never adds) collaborator
     // entries, and every removed entry is one of the caller's own identities as accepted by
     // isTripCollaborator() (uid; verified token e-mail and its lowercase form).
     // Mirrors TripController.leaveIdentities() / SyncEngine.leaveSharedTrip().
+    // Any role (viewers included) may leave; the caller's own `memberRoles` entries may be
+    // removed in the same write, nothing else in that map may change.
     function isSelfLeave() {
       let before = resource.data.get('collaborators', []).toSet();
       let after = request.resource.data.get('collaborators', []).toSet();
       let removed = before.difference(after);
-      let self = hasVerifiedEmail()
-        ? [request.auth.uid, request.auth.token.email, request.auth.token.email.lower()]
-        : [request.auth.uid];
+      let roles = request.resource.data.get('memberRoles', {}).diff(resource.data.get('memberRoles', {}));
       return isTripCollaborator(resource.data) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collaborators', 'updated_at', 'updatedAt']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collaborators', 'memberRoles', 'updated_at', 'updatedAt']) &&
         after.difference(before).size() == 0 &&
         removed.size() > 0 &&
-        removed.hasOnly(self);
+        removed.hasOnly(selfIds()) &&
+        roles.addedKeys().size() == 0 &&
+        roles.changedKeys().size() == 0 &&
+        roles.removedKeys().hasOnly(selfIds());
     }
 
     // ---------------------------------------------------------------------
@@ -242,14 +278,16 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Trips collection: private to owner and explicitly listed collaborators (B1)
+    // Trips collection: private to owner and explicitly listed collaborators (B1).
+    // Owner: everything, incl. members, roles and delete. Editor: trip details, never
+    // membership or roles. Viewer: read and leave only.
     match /trips/{docId} {
       allow create: if ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) || isAdmin();
       allow read: if isDocOwner(resource.data) || isTripCollaborator(resource.data) || isAdmin();
       allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() && (
         isDocOwner(resource.data) ||
-        (isTripCollaborator(resource.data) &&
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['collaborators'])) ||
+        (canEditTripData(resource.data) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['collaborators', 'memberRoles'])) ||
         isSelfLeave()
       )) || isAdmin();
       allow delete: if (isAuthenticated() && (
@@ -261,17 +299,13 @@ service cloud.firestore {
     // Expenses collection: supports collaborative shared trip expense tracking
     match /expenses/{docId} {
       allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
-        canLinkToTrip(request.resource.data)) || isAdmin();
+        canWriteTripRecord(request.resource.data)) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() && (
-        isDocOwner(resource.data) ||
-        isTripOwnerOrCollaborator(resource.data.get('trip_id', ''))
-      )) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) && (
-        isDocOwner(resource.data) ||
-        isTripOwnerOrCollaborator(resource.data.get('trip_id', ''))
-      )) || isAdmin();
+      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() &&
+        canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data)) || isAdmin();
+      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+        canWriteTripRecord(resource.data)) || isAdmin();
     }
 
     // User document vault collection: private documents strictly protected per user
@@ -314,17 +348,13 @@ service cloud.firestore {
     // Checklist items collection: supports collaborative shared packing lists
     match /checklist_items/{docId} {
       allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
-        canLinkToTrip(request.resource.data)) || isAdmin();
+        canWriteTripRecord(request.resource.data)) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() && (
-        isDocOwner(resource.data) ||
-        isTripOwnerOrCollaborator(resource.data.get('trip_id', ''))
-      )) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) && (
-        isDocOwner(resource.data) ||
-        isTripOwnerOrCollaborator(resource.data.get('trip_id', ''))
-      )) || isAdmin();
+      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() &&
+        canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data)) || isAdmin();
+      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+        canWriteTripRecord(resource.data)) || isAdmin();
     }
 
     // World Travel Map marked countries collection: multi-device synchronization & backup
@@ -341,17 +371,43 @@ service cloud.firestore {
     // Itinerary items collection: supports collaborative shared day-by-day travel planning
     match /itinerary_items/{docId} {
       allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
-        canLinkToTrip(request.resource.data)) || isAdmin();
+        canWriteTripRecord(request.resource.data)) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() && (
-        isDocOwner(resource.data) ||
-        isTripOwnerOrCollaborator(resource.data.get('trip_id', ''))
-      )) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) && (
-        isDocOwner(resource.data) ||
-        isTripOwnerOrCollaborator(resource.data.get('trip_id', ''))
-      )) || isAdmin();
+      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() &&
+        canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data)) || isAdmin();
+      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+        canWriteTripRecord(resource.data)) || isAdmin();
+    }
+
+    // Settle-up "mark as paid" records (Phase 4). Trip members read them. The trip owner or one
+    // of the two parties records one, never a viewer; afterwards only the undo flag may change.
+    function isSettlementParty(data) {
+      return data.get('from_uid', '') in selfIds() || data.get('to_uid', '') in selfIds();
+    }
+
+    function canSettle(data) {
+      let tripId = data.get('trip_id', '');
+      return tripExists(tripId) &&
+        canEditTripData(tripData(tripId)) &&
+        (isDocOwner(tripData(tripId)) || isSettlementParty(data));
+    }
+
+    match /settlements/{docId} {
+      allow read: if isDocOwner(resource.data) ||
+        isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
+        request.resource.data.get('amount', 0) is number &&
+        request.resource.data.get('amount', 0) > 0 &&
+        request.resource.data.get('from_uid', '') is string &&
+        request.resource.data.get('to_uid', '') is string &&
+        request.resource.data.get('from_uid', '') != request.resource.data.get('to_uid', '') &&
+        canSettle(request.resource.data)) || isAdmin();
+      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_deleted', 'isDeleted', 'updated_at', 'updatedAt']) &&
+        canSettle(resource.data)) || isAdmin();
+      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+        (resource == null || canSettle(resource.data))) || isAdmin();
     }
 
     // B7: user feedback — users may only file their own, size-limited entries; admins review them

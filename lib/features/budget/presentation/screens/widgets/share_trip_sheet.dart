@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/core/services/share_service.dart';
 import 'package:packbuddy/core/services/expense_csv_report.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
@@ -130,6 +131,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
     );
     final code = _inviteCode ?? currentTrip.inviteCode ?? '...';
     final collabFriends = ref.watch(friendsControllerProvider).friends;
+    final isOwner = currentTrip.isOwnedBy(ref.watch(authUserProvider)?.uid);
 
     return Container(
       decoration: BoxDecoration(
@@ -207,6 +209,9 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
               ),
               const SizedBox(height: 18),
 
+              // Membership (invite code, friends, collaborators) is owner-only (firestore.rules);
+              // other members still get the read-only sharing options below.
+              if (isOwner) ...[
               // Feature F-1: Invite Code Card (hidden in v1.0: invite-code join is disabled)
               if (AppConstants.kInviteCodeJoinEnabled) ...[
                 Container(
@@ -549,6 +554,8 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                 ),
               ],
               const SizedBox(height: 18),
+
+              ],
 
               // Social Sharing Options (F-8)
               Divider(

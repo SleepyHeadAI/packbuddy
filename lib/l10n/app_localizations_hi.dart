@@ -2733,4 +2733,70 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'कोड की समय-सीमा खत्म हो गई है या बहुत बार गलत डाला गया है। नया कोड भेजें।';
+
+  @override
+  String get roleEditor => 'संपादक';
+
+  @override
+  String get roleViewer => 'दर्शक';
+
+  @override
+  String get readOnlyBadge => 'केवल देखने हेतु';
+
+  @override
+  String get changeRole => 'भूमिका बदलें';
+
+  @override
+  String get memberRoleUpdated => 'भूमिका अपडेट की गई';
+
+  @override
+  String get roleEditorHint =>
+      'खर्च, योजना और पैकिंग जोड़ और संपादित कर सकते हैं';
+
+  @override
+  String get roleViewerHint => 'केवल यात्रा देख सकते हैं';
+
+  @override
+  String get splitBetween => 'इनके बीच बाँटें';
+
+  @override
+  String get splitEqually => 'बराबर';
+
+  @override
+  String get splitCustom => 'कस्टम राशि';
+
+  @override
+  String get splitSelectAtLeastOne => 'कम से कम एक व्यक्ति चुनें';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'बाँटना बाकी: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'हिस्सों का योग $amount होना चाहिए';
+  }
+
+  @override
+  String get settleUpTitle => 'किसका किस पर बकाया';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'कम से कम भुगतानों में हिसाब बराबर करें, $currency में';
+  }
+
+  @override
+  String get settleUpAllSettled => 'सारा हिसाब बराबर';
+
+  @override
+  String get settleUpMarkPaid => 'भुगतान हुआ';
+
+  @override
+  String get settleUpRecorded => 'भुगतान दर्ज किया गया';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from को $to को $amount देने हैं';
+  }
 }

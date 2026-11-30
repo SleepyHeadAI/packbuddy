@@ -2724,4 +2724,69 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'انتهت صلاحية الرمز أو تم تجاوز عدد المحاولات. أرسل رمزًا جديدًا.';
+
+  @override
+  String get roleEditor => 'محرر';
+
+  @override
+  String get roleViewer => 'مشاهد';
+
+  @override
+  String get readOnlyBadge => 'للقراءة فقط';
+
+  @override
+  String get changeRole => 'تغيير الدور';
+
+  @override
+  String get memberRoleUpdated => 'تم تحديث الدور';
+
+  @override
+  String get roleEditorHint => 'يمكنه إضافة النفقات والخطط والأمتعة وتعديلها';
+
+  @override
+  String get roleViewerHint => 'يمكنه عرض الرحلة فقط';
+
+  @override
+  String get splitBetween => 'التقسيم بين';
+
+  @override
+  String get splitEqually => 'بالتساوي';
+
+  @override
+  String get splitCustom => 'مبالغ مخصصة';
+
+  @override
+  String get splitSelectAtLeastOne => 'اختر شخصًا واحدًا على الأقل';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'المتبقي للتوزيع: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'يجب أن يساوي مجموع الحصص $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'من يدين لمن';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'أقل عدد من الدفعات لتسوية الحساب، بعملة $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'الحسابات مسوّاة';
+
+  @override
+  String get settleUpMarkPaid => 'تم الدفع';
+
+  @override
+  String get settleUpRecorded => 'تم تسجيل الدفعة';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return 'على $from دفع $amount إلى $to';
+  }
 }

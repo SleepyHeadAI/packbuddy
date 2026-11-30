@@ -203,10 +203,10 @@ void main() {
         sharedRole: 'editor',
       );
 
-      // Verify SQLite serialization
+      // Verify SQLite serialization (v17: real columns, notes keep only the user's text)
       final map = trip.toMap();
-      expect(map['notes'], contains('<!--PB_COLLAB:'));
-      expect(map['notes'], contains('TRIP123'));
+      expect(map['notes'], equals('Hotel booked at Ginza'));
+      expect(map['invite_code'], equals('TRIP123'));
 
       // Verify SQLite deserialization
       final restored = Trip.fromMap(map);

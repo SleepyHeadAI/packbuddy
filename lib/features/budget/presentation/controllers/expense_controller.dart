@@ -5,6 +5,7 @@ import '../../../../data/local_db/database_helper.dart';
 import '../../../../data/sync_engine/sync_engine.dart';
 import '../../../../core/services/telemetry_service.dart';
 import '../../domain/expense.dart';
+import '../../domain/settlement.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/services/app_widget_service.dart';
 import '../../../auth/auth_controller.dart';
@@ -17,11 +18,15 @@ class ExpenseState {
   final double totalSpent;
   final String? errorMessage;
 
+  /// "Mark as paid" records (v17). Never part of [expenses] / [totalSpent].
+  final List<Settlement> settlements;
+
   const ExpenseState({
     this.isLoading = false,
     this.expenses = const [],
     this.totalSpent = 0.0,
     this.errorMessage,
+    this.settlements = const [],
   });
 
   ExpenseState copyWith({
@@ -29,12 +34,14 @@ class ExpenseState {
     List<Expense>? expenses,
     double? totalSpent,
     String? errorMessage,
+    List<Settlement>? settlements,
   }) {
     return ExpenseState(
       isLoading: isLoading ?? this.isLoading,
       expenses: expenses ?? this.expenses,
       totalSpent: totalSpent ?? this.totalSpent,
       errorMessage: errorMessage,
+      settlements: settlements ?? this.settlements,
     );
   }
 }
@@ -80,11 +87,13 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         includeDeleted: false,
       );
       final total = _sumIn(expenses, tripCurrency);
+      final settlements = await _dbHelper.getSettlements(tripId: _tripId);
       if (!mounted) return;
       state = state.copyWith(
         isLoading: false,
         expenses: expenses,
         totalSpent: total,
+        settlements: settlements,
       );
     } catch (e) {
       if (!mounted) return;
@@ -105,6 +114,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
     String? paymentMethod,
     String? notes,
     String? paidByName,
+    String? paidByUid,
+    List<String>? splitAmong,
+    Map<String, double>? splitAmounts,
   }) async {
     // Feature restriction guard (Phase 3)
     if (PreferencesService.instance.getRestrictedFeatures().contains('expense_add')) {
@@ -116,13 +128,17 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       final trip = await _dbHelper.getTripById(_tripId);
       final tripCurrency = trip?.defaultCurrency ?? currency;
       final now = DateTime.now();
-      final currentUid = _ref.read(authUserProvider)?.uid ?? '';
+      final authUser = _ref.read(authUserProvider);
+      final currentUid = authUser?.uid ?? '';
       final authorName = displayNameFor(
         _ref.read(profileControllerProvider).profile?.displayName,
-        _ref.read(authUserProvider),
+        authUser,
       );
 
       final payer = paidByName?.trim();
+      // Default payer = me, as the member id the split uses (an e-mail invite keeps the e-mail).
+      final payerId = paidByUid ??
+          (trip != null && currentUid.isNotEmpty ? trip.memberIdFor(currentUid, email: authUser?.email) : null);
       final lockedRate = Expense.rateAtEntry(currency, tripCurrency);
       final newExpense = Expense(
         id: _uuid.v4(),
@@ -142,6 +158,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         paidByName: (payer == null || payer.isEmpty) ? null : payer,
         exchangeRateToTrip: lockedRate,
         tripCurrencySnapshot: lockedRate == null ? null : tripCurrency,
+        paidByUid: payerId,
+        splitAmong: splitAmong,
+        splitAmounts: splitAmounts,
       );
 
       await _dbHelper.insertExpense(newExpense);
@@ -274,6 +293,59 @@ class ExpenseController extends StateNotifier<ExpenseState> {
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
       return false;
+    }
+  }
+
+  /// "Mark as paid": records that [fromId] paid [toId] [amount] [currency] (a settle-up
+  /// transfer). Balances update at once; shared trips push it to every member live.
+  Future<Settlement?> recordSettlement({
+    required String fromId,
+    required String toId,
+    required double amount,
+    required String currency,
+  }) async {
+    if (amount <= 0 || fromId == toId) return null;
+    try {
+      final now = DateTime.now();
+      final settlement = Settlement(
+        id: _uuid.v4(),
+        userId: _ref.read(authUserProvider)?.uid ?? '',
+        tripId: _tripId,
+        fromUid: fromId,
+        toUid: toId,
+        amount: amount,
+        currency: currency,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await _dbHelper.upsertSettlement(settlement);
+      if (mounted) state = state.copyWith(settlements: [settlement, ...state.settlements]);
+      try {
+        final sync = _ref.read(syncEngineProvider.notifier);
+        await sync.pushSettlement(settlement);
+        sync.performSync();
+      } catch (_) {}
+      return settlement;
+    } catch (e) {
+      if (mounted) state = state.copyWith(errorMessage: e.toString());
+      return null;
+    }
+  }
+
+  /// Undo of [recordSettlement]: soft delete locally and remotely; the next sync removes it.
+  Future<void> undoSettlement(String settlementId) async {
+    try {
+      await _dbHelper.softDeleteSettlement(settlementId);
+      if (mounted) {
+        state = state.copyWith(settlements: state.settlements.where((s) => s.id != settlementId).toList());
+      }
+      try {
+        final sync = _ref.read(syncEngineProvider.notifier);
+        await sync.deleteRemoteSettlement(settlementId);
+        sync.performSync();
+      } catch (_) {}
+    } catch (e) {
+      if (mounted) state = state.copyWith(errorMessage: e.toString());
     }
   }
 

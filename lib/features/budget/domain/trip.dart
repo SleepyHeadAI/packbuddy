@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'country.dart';
 
+/// Member role on a shared trip, enforced by firestore.rules (`memberRoles`).
+enum TripRole { owner, editor, viewer }
+
 /// Domain entity representing a travel Trip with soft-delete, two-way sync,
 /// and collaborative shared travel list support (Feature F-1).
 class Trip {
@@ -23,7 +26,11 @@ class Trip {
   final bool isShared;
   final String? inviteCode;
   final List<String> collaborators;
-  final String sharedRole; // 'owner', 'editor', 'viewer'
+  final String sharedRole; // legacy, unreliable: collaborators receive the owner's value
+
+  /// Collaborator entry (uid or e-mail) → 'editor' | 'viewer' (v17). A listed collaborator
+  /// without an entry is an editor, which keeps pre-v17 trips working unchanged.
+  final Map<String, String> memberRoles;
 
   const Trip({
     required this.id,
@@ -44,6 +51,7 @@ class Trip {
     this.inviteCode,
     this.collaborators = const [],
     this.sharedRole = 'owner',
+    this.memberRoles = const {},
   });
 
   /// Creates a copy with optionally modified fields
@@ -67,6 +75,7 @@ class Trip {
     String? inviteCode,
     List<String>? collaborators,
     String? sharedRole,
+    Map<String, String>? memberRoles,
   }) {
     return Trip(
       id: id ?? this.id,
@@ -87,6 +96,7 @@ class Trip {
       inviteCode: inviteCode ?? this.inviteCode,
       collaborators: collaborators ?? this.collaborators,
       sharedRole: sharedRole ?? this.sharedRole,
+      memberRoles: memberRoles ?? this.memberRoles,
     );
   }
 
@@ -96,6 +106,47 @@ class Trip {
   /// Ownership is decided by `user_id` (immutable in firestore.rules); `sharedRole` is not
   /// reliable because collaborators receive the owner's value. Guest trips (no user id) are local-only.
   bool isOwnedBy(String? uid) => userId.isEmpty || userId == uid;
+
+  /// The identities firestore.rules matches a signed-in user by: uid, e-mail and its lowercase.
+  static Set<String> identitiesOf(String? uid, String? email) {
+    final mail = email?.trim() ?? '';
+    return {
+      if (uid != null && uid.isNotEmpty) uid,
+      if (mail.isNotEmpty) ...[mail, mail.toLowerCase()],
+    };
+  }
+
+  /// Role of the signed-in user, mirroring firestore.rules: the owner; a viewer when any of the
+  /// user's collaborator entries is marked 'viewer'; otherwise an editor.
+  TripRole roleOf(String? uid, {String? email}) {
+    if (isOwnedBy(uid)) return TripRole.owner;
+    return identitiesOf(uid, email).any((id) => memberRoles[id] == 'viewer') ? TripRole.viewer : TripRole.editor;
+  }
+
+  /// Whether the user may add, edit or delete trip content (everyone but viewers).
+  bool canEditBy(String? uid, {String? email}) => roleOf(uid, email: email) != TripRole.viewer;
+
+  /// Role of one member entry, for the owner's crew sheet.
+  TripRole roleOfEntry(String entry) => entry == userId
+      ? TripRole.owner
+      : (memberRoles[entry] == 'viewer' ? TripRole.viewer : TripRole.editor);
+
+  /// Expense-split members: the owner's uid, then every collaborator entry (uid or e-mail).
+  List<String> get memberIds => {
+        if (userId.isNotEmpty) userId,
+        ...collaborators.map((c) => c.trim()).where((c) => c.isNotEmpty),
+      }.toList();
+
+  /// The member id standing for the signed-in user: the owner uid, else their collaborator
+  /// entry (an e-mail invite keeps the e-mail), else the bare uid.
+  String memberIdFor(String uid, {String? email}) {
+    if (isOwnedBy(uid)) return userId.isEmpty ? uid : userId;
+    final ids = identitiesOf(uid, email);
+    return collaborators.firstWhere(
+      (c) => ids.contains(c) || ids.contains(c.toLowerCase()),
+      orElse: () => uid,
+    );
+  }
 
   /// Extracts all active unique countries belonging to this trip in route order.
   /// Seamlessly parses destinations in all 20 languages and extracts flags.
@@ -147,31 +198,8 @@ class Trip {
     return primaryCountry?.code ?? (destination.trim().isEmpty ? countryCode : null);
   }
 
-  /// Helper to encode collaboration metadata into SQLite notes column safely
-  static String? _encodeNotes(
-    String? cleanNotes,
-    bool isShared,
-    String? inviteCode,
-    List<String> collaborators,
-    String sharedRole,
-  ) {
-    if (!isShared && inviteCode == null && collaborators.isEmpty) {
-      return cleanNotes;
-    }
-    final meta = <String, dynamic>{
-      'isShared': isShared,
-      'inviteCode': inviteCode,
-      'collaborators': collaborators,
-      'sharedRole': sharedRole,
-    };
-    final metaStr = '<!--PB_COLLAB:${jsonEncode(meta)}-->';
-    if (cleanNotes == null || cleanNotes.isEmpty) {
-      return metaStr;
-    }
-    return '$cleanNotes\n$metaStr';
-  }
-
-  /// Helper to decode collaboration metadata from SQLite notes column safely
+  /// Decodes the pre-v17 `<!--PB_COLLAB:json-->` block that used to be appended to `notes`.
+  /// Still read for unmigrated rows and old Firestore documents; never written any more.
   static (
     String? cleanNotes,
     bool isShared,
@@ -209,6 +237,38 @@ class Trip {
     return (rawNotes, false, null, const <String>[], 'owner');
   }
 
+  /// Splits a legacy notes value into the user's clean notes and the collaboration fields.
+  static ({String? notes, bool isShared, String? inviteCode, List<String> collaborators, String sharedRole})
+      decodeLegacyNotes(String? rawNotes) {
+    final (notes, isShared, inviteCode, collaborators, sharedRole) = _decodeNotes(rawNotes);
+    return (
+      notes: notes,
+      isShared: isShared,
+      inviteCode: inviteCode,
+      collaborators: collaborators,
+      sharedRole: sharedRole,
+    );
+  }
+
+  static dynamic _jsonOrRaw(dynamic raw) {
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        return jsonDecode(raw);
+      } catch (_) {}
+    }
+    return raw;
+  }
+
+  static List<String> _stringList(dynamic raw) {
+    final value = _jsonOrRaw(raw);
+    return value is List ? value.map((e) => e.toString()).toList() : const <String>[];
+  }
+
+  static Map<String, String> _stringMap(dynamic raw) {
+    final value = _jsonOrRaw(raw);
+    return value is Map ? {for (final e in value.entries) e.key.toString(): e.value.toString()} : const {};
+  }
+
   /// Serialization for Cloud Firestore / JSON APIs
   Map<String, dynamic> toJson() {
     return {
@@ -236,6 +296,7 @@ class Trip {
       'invite_code': inviteCode,
       'collaborators': collaborators,
       'sharedRole': sharedRole,
+      'memberRoles': memberRoles,
     };
   }
 
@@ -266,6 +327,7 @@ class Trip {
     }
     final sharedRole =
         (json['sharedRole'] ?? json['shared_role'] ?? decodedRole) as String? ?? 'owner';
+    final memberRoles = _stringMap(json['memberRoles'] ?? json['member_roles']);
 
     return Trip(
       id: (json['id'] ?? '') as String,
@@ -290,12 +352,12 @@ class Trip {
       inviteCode: inviteCode,
       collaborators: collaborators,
       sharedRole: sharedRole,
+      memberRoles: memberRoles,
     );
   }
 
-  /// Serialization for local SQLite database
+  /// Serialization for local SQLite database (v17: collaboration data in real columns)
   Map<String, dynamic> toMap() {
-    final encodedNotes = _encodeNotes(notes, isShared, inviteCode, collaborators, sharedRole);
     return {
       'id': id,
       'user_id': userId,
@@ -307,10 +369,15 @@ class Trip {
       'budget_limit': budgetLimit,
       'country_code': countryCode,
       'transport_mode': transportMode,
-      'notes': encodedNotes,
+      'notes': notes,
       'created_at': createdAt.millisecondsSinceEpoch,
       'updated_at': updatedAt.millisecondsSinceEpoch,
       'is_deleted': isDeleted ? 1 : 0,
+      'is_shared': isShared ? 1 : 0,
+      'invite_code': inviteCode,
+      'collaborators': jsonEncode(collaborators),
+      'shared_role': sharedRole,
+      'member_roles': jsonEncode(memberRoles),
     };
   }
 
@@ -325,9 +392,9 @@ class Trip {
       return DateTime.now();
     }
 
-    final rawNotes = map['notes'] as String?;
-    final (cleanNotes, isShared, inviteCode, collaborators, sharedRole) =
-        _decodeNotes(rawNotes);
+    // Columns first; a legacy notes block (unmigrated row) fills whatever they lack.
+    final legacy = decodeLegacyNotes(map['notes'] as String?);
+    final columnCollaborators = _stringList(map['collaborators']);
 
     return Trip(
       id: (map['id'] ?? '') as String,
@@ -340,14 +407,15 @@ class Trip {
       budgetLimit: ((map['budget_limit'] ?? map['budgetLimit']) as num?)?.toDouble(),
       countryCode: (map['country_code'] ?? map['countryCode']) as String?,
       transportMode: (map['transport_mode'] ?? map['transportMode']) as String?,
-      notes: cleanNotes,
+      notes: legacy.notes,
       createdAt: parseDate(map['created_at'] ?? map['createdAt']),
       updatedAt: parseDate(map['updated_at'] ?? map['updatedAt']),
       isDeleted: map['is_deleted'] == 1 || map['isDeleted'] == 1 || map['isDeleted'] == true,
-      isShared: isShared,
-      inviteCode: inviteCode,
-      collaborators: collaborators,
-      sharedRole: sharedRole,
+      isShared: map['is_shared'] == 1 || map['isShared'] == true || legacy.isShared,
+      inviteCode: (map['invite_code'] ?? map['inviteCode']) as String? ?? legacy.inviteCode,
+      collaborators: columnCollaborators.isNotEmpty ? columnCollaborators : legacy.collaborators,
+      sharedRole: (map['shared_role'] ?? map['sharedRole']) as String? ?? legacy.sharedRole,
+      memberRoles: _stringMap(map['member_roles'] ?? map['memberRoles']),
     );
   }
 }

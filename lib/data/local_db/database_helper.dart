@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../core/constants/app_constants.dart';
 import '../../features/budget/domain/trip.dart';
 import '../../features/budget/domain/expense.dart';
+import '../../features/budget/domain/settlement.dart';
 import '../../features/vault/domain/document.dart';
 import '../../features/checklist/domain/packing_item.dart';
 import '../../features/checklist/domain/canonical_packing_catalog.dart';
@@ -48,7 +50,7 @@ class DatabaseHelper {
   /// SQL pre-filter: own rows + rows carrying share metadata; the exact membership check
   /// happens in Dart on the decoded collaborator list.
   static const String _tripOwnerOrShareCandidateSql =
-      "(user_id = ? OR notes LIKE '%\"collaborators\"%' OR notes LIKE '%isShared%')";
+      "(user_id = ? OR is_shared = 1 OR collaborators <> '[]')";
   static const String _guestTripsSql = "(user_id = '' OR user_id IS NULL)";
 
   @visibleForTesting
@@ -176,6 +178,13 @@ class DatabaseHelper {
       }
     } catch (_) {}
 
+    // 4b. v17 columns, settlements table and indexes (all idempotent)
+    try {
+      await _addMissingV17Schema(db);
+    } catch (e) {
+      debugPrint('[DatabaseHelper] v17 schema integrity notice: $e');
+    }
+
     // 5. Itinerary Items table integrity
     try {
       await db.execute('''
@@ -229,7 +238,12 @@ class DatabaseHelper {
         notes TEXT,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
-        is_deleted INTEGER NOT NULL DEFAULT 0
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_shared INTEGER NOT NULL DEFAULT 0,
+        invite_code TEXT,
+        collaborators TEXT NOT NULL DEFAULT '[]',
+        shared_role TEXT,
+        member_roles TEXT NOT NULL DEFAULT '{}'
       )
     ''');
 
@@ -254,6 +268,9 @@ class DatabaseHelper {
         paid_by_name TEXT,
         exchange_rate_to_trip REAL,
         trip_currency_snapshot TEXT,
+        paid_by_uid TEXT,
+        split_among TEXT,
+        split_amounts TEXT,
         FOREIGN KEY (trip_id) REFERENCES ${AppConstants.tableTrips}(id) ON DELETE CASCADE
       )
     ''');
@@ -277,7 +294,8 @@ class DatabaseHelper {
         is_private INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
-        is_deleted INTEGER NOT NULL DEFAULT 0
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        expiry_date INTEGER
       )
     ''');
 
@@ -350,6 +368,11 @@ class DatabaseHelper {
         FOREIGN KEY (trip_id) REFERENCES ${AppConstants.tableTrips}(id) ON DELETE CASCADE
       )
     ''');
+
+    // 8. Settlements Table (v17): recorded "paid back" transfers, never part of spending totals
+    await db.execute(_settlementsTableSql);
+
+    await _createIndexes(db);
   }
 
   Future<void> _onUpgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -527,6 +550,13 @@ class DatabaseHelper {
         } catch (_) {}
       }
     }
+
+    // Version 17: collaboration columns out of trips.notes, split / payer ids, settlements,
+    // document expiry and indexes. Runs inside sqflite's upgrade transaction (all or nothing).
+    if (oldVersion < 17 && newVersion >= 17) {
+      await _addMissingV17Schema(db);
+      await _moveLegacyCollabNotes(db);
+    }
   }
 
   static const Map<String, String> _v16ExpenseColumns = {
@@ -534,6 +564,110 @@ class DatabaseHelper {
     'exchange_rate_to_trip': 'REAL',
     'trip_currency_snapshot': 'TEXT',
   };
+
+  static const Map<String, Map<String, String>> _v17Columns = {
+    AppConstants.tableTrips: {
+      'is_shared': 'INTEGER NOT NULL DEFAULT 0',
+      'invite_code': 'TEXT',
+      'collaborators': "TEXT NOT NULL DEFAULT '[]'",
+      'shared_role': 'TEXT',
+      'member_roles': "TEXT NOT NULL DEFAULT '{}'",
+    },
+    AppConstants.tableExpenses: {
+      'paid_by_uid': 'TEXT',
+      'split_among': 'TEXT',
+      'split_amounts': 'TEXT',
+    },
+    AppConstants.tableDocuments: {
+      'expiry_date': 'INTEGER',
+    },
+  };
+
+  static const String _settlementsTableSql = '''
+    CREATE TABLE IF NOT EXISTS ${AppConstants.tableSettlements} (
+      id TEXT PRIMARY KEY NOT NULL,
+      user_id TEXT NOT NULL,
+      trip_id TEXT NOT NULL,
+      from_uid TEXT NOT NULL,
+      to_uid TEXT NOT NULL,
+      amount REAL NOT NULL,
+      currency TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      is_deleted INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (trip_id) REFERENCES ${AppConstants.tableTrips}(id) ON DELETE CASCADE
+    )
+  ''';
+
+  /// Indexes for the hot query paths: per-trip lists and per-user sync scans, both filtered by
+  /// `is_deleted`. `IF NOT EXISTS` makes them safe on fresh installs, upgrades and every open.
+  @visibleForTesting
+  static const List<String> indexStatements = [
+    'CREATE INDEX IF NOT EXISTS idx_trips_user_deleted ON ${AppConstants.tableTrips}(user_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_expenses_trip_deleted ON ${AppConstants.tableExpenses}(trip_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_expenses_user_deleted ON ${AppConstants.tableExpenses}(user_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_checklist_trip_deleted ON ${AppConstants.tableChecklistItems}(trip_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_checklist_user_deleted ON ${AppConstants.tableChecklistItems}(user_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_itinerary_trip_deleted ON ${AppConstants.tableItineraryItems}(trip_id, is_deleted, day_number)',
+    'CREATE INDEX IF NOT EXISTS idx_itinerary_user_deleted ON ${AppConstants.tableItineraryItems}(user_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_documents_user_deleted ON ${AppConstants.tableDocuments}(user_id, is_deleted)',
+    'CREATE INDEX IF NOT EXISTS idx_documents_trip ON ${AppConstants.tableDocuments}(trip_id)',
+    'CREATE INDEX IF NOT EXISTS idx_settlements_trip_deleted ON ${AppConstants.tableSettlements}(trip_id, is_deleted)',
+  ];
+
+  static Future<void> _createIndexes(DatabaseExecutor db) async {
+    for (final sql in indexStatements) {
+      try {
+        await db.execute(sql);
+      } catch (e) {
+        debugPrint('[DatabaseHelper] index notice: $e'); // a missing legacy table must not block the rest
+      }
+    }
+  }
+
+  /// Adds whatever v17 column, table or index is missing. Idempotent.
+  static Future<void> _addMissingV17Schema(DatabaseExecutor db) async {
+    for (final table in _v17Columns.entries) {
+      final info = await db.rawQuery('PRAGMA table_info(${table.key})');
+      if (info.isEmpty) continue; // table absent (partial legacy schema)
+      final cols = info.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      for (final col in table.value.entries) {
+        if (!cols.contains(col.key)) {
+          await db.execute('ALTER TABLE ${table.key} ADD COLUMN ${col.key} ${col.value}');
+        }
+      }
+    }
+    await db.execute(_settlementsTableSql);
+    await _createIndexes(db);
+  }
+
+  /// v17: moves the `<!--PB_COLLAB:json-->` block out of `trips.notes` into real columns and
+  /// leaves only the user's own text in `notes`. `updated_at` is not touched (no sync churn).
+  /// A block that cannot be decoded is left as is, so no note text is ever lost.
+  static Future<void> _moveLegacyCollabNotes(DatabaseExecutor db) async {
+    final rows = await db.query(
+      AppConstants.tableTrips,
+      columns: ['id', 'notes'],
+      where: "notes LIKE '%<!--PB_COLLAB:%'",
+    );
+    for (final row in rows) {
+      final raw = row['notes'] as String?;
+      final legacy = Trip.decodeLegacyNotes(raw);
+      if (legacy.notes == raw) continue;
+      await db.update(
+        AppConstants.tableTrips,
+        {
+          'notes': legacy.notes,
+          'is_shared': legacy.isShared ? 1 : 0,
+          'invite_code': legacy.inviteCode,
+          'collaborators': jsonEncode(legacy.collaborators),
+          'shared_role': legacy.sharedRole,
+        },
+        where: 'id = ?',
+        whereArgs: [row['id']],
+      );
+    }
+  }
 
   @visibleForTesting
   Future<void> createSchemaForTesting(Database db) => _createDB(db, AppConstants.databaseVersion);
@@ -557,6 +691,7 @@ class DatabaseHelper {
         AppConstants.tableExpenses,
         AppConstants.tableChecklistItems,
         AppConstants.tableItineraryItems,
+        AppConstants.tableSettlements,
       ]) {
         await txn.delete(table, where: 'trip_id = ?', whereArgs: [tripId]);
       }
@@ -582,6 +717,7 @@ class DatabaseHelper {
       await txn.delete(AppConstants.tableTrips);
       await txn.delete(AppConstants.tableTravelMap);
       await txn.delete(AppConstants.tableItineraryItems);
+      await txn.delete(AppConstants.tableSettlements);
       await txn.delete(AppConstants.tableSyncMetadata);
     });
 
@@ -1094,6 +1230,54 @@ class DatabaseHelper {
       expenseToSave.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  // ==========================================
+  // SETTLEMENT OPERATIONS (v17)
+  // ==========================================
+
+  /// Inserts or replaces a settlement (local writes and remote pulls).
+  Future<void> upsertSettlement(Settlement settlement) async {
+    final db = await database;
+    await db.insert(AppConstants.tableSettlements, settlement.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  /// Settlements of one trip, or of every local trip when [tripId] is null (sync).
+  Future<List<Settlement>> getSettlements({String? tripId, bool includeDeleted = false}) async {
+    final db = await database;
+    final conditions = [
+      if (tripId != null) 'trip_id = ?',
+      if (!includeDeleted) 'is_deleted = 0',
+    ];
+    final rows = await db.query(
+      AppConstants.tableSettlements,
+      where: conditions.isEmpty ? null : conditions.join(' AND '),
+      whereArgs: tripId != null ? [tripId] : null,
+      orderBy: 'created_at DESC',
+    );
+    return rows.map(Settlement.fromMap).toList();
+  }
+
+  /// Undo of "mark as paid": soft delete, removed remotely by the next sync.
+  Future<int> softDeleteSettlement(String id) async {
+    final db = await database;
+    return db.update(
+      AppConstants.tableSettlements,
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<List<Settlement>> getDeletedSettlements() async {
+    final db = await database;
+    final rows = await db.query(AppConstants.tableSettlements, where: 'is_deleted = 1');
+    return rows.map(Settlement.fromMap).toList();
+  }
+
+  Future<int> hardDeleteSettlement(String id) async {
+    final db = await database;
+    return db.delete(AppConstants.tableSettlements, where: 'id = ?', whereArgs: [id]);
   }
 
   // ==========================================

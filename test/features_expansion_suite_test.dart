@@ -59,6 +59,9 @@ class MockTripNotifier extends StateNotifier<TripState> implements TripControlle
   Future<bool> addCollaborator(String tripId, String collaboratorEmail) async => true;
 
   @override
+  Future<bool> setMemberRole(String tripId, String collaborator, TripRole role) async => true;
+
+  @override
   Future<bool> removeCollaborator(String tripId, String collaboratorEmail) async => true;
 
   @override
@@ -253,8 +256,8 @@ void main() {
 
     test('Trip serialization preserves collaboration and inviteCode cleanly', () {
       final map = trip.toMap();
-      expect(map['notes'], contains('<!--PB_COLLAB:'));
-      expect(map['notes'], contains('owner@packbuddy.com'));
+      expect(map['notes'], isNull); // v17: collaboration data lives in its own columns
+      expect(map['collaborators'], contains('owner@packbuddy.com'));
 
       final restored = Trip.fromMap(map);
       expect(restored.isShared, isTrue);

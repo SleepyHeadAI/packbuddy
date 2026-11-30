@@ -14,9 +14,10 @@ class DayTimelineCard extends StatelessWidget {
   final bool isCollaborative;
   final String? currentUserId;
   final String? currentUserName;
-  final VoidCallback onToggleCompleted;
+  /// Null = read-only (viewer of a shared trip): the state is shown but cannot change.
+  final VoidCallback? onToggleCompleted;
   final VoidCallback? onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final Widget? dragHandle;
 
   const DayTimelineCard({
@@ -26,9 +27,9 @@ class DayTimelineCard extends StatelessWidget {
     this.isCollaborative = false,
     this.currentUserId,
     this.currentUserName,
-    required this.onToggleCompleted,
+    this.onToggleCompleted,
     this.onEdit,
-    required this.onDelete,
+    this.onDelete,
     this.dragHandle,
   });
 
@@ -261,20 +262,22 @@ class DayTimelineCard extends StatelessWidget {
                               ),
                             ),
                           ],
-                          const SizedBox(width: 2),
-                          // Delete Button
-                          InkWell(
-                            onTap: onDelete,
-                            borderRadius: BorderRadius.circular(8),
-                            child: Padding(
-                              padding: const EdgeInsets.all(4),
-                              child: Icon(
-                                Icons.delete_outline_rounded,
-                                size: 18,
-                                color: theme.colorScheme.error.withValues(alpha: 0.75),
+                          if (onDelete != null) ...[
+                            const SizedBox(width: 2),
+                            // Delete Button
+                            InkWell(
+                              onTap: onDelete,
+                              borderRadius: BorderRadius.circular(8),
+                              child: Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.error.withValues(alpha: 0.75),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                           if (dragHandle != null) ...[
                             const SizedBox(width: 2),
                             dragHandle!,

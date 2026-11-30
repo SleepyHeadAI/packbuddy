@@ -39,6 +39,8 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
     final authState = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final currentUserId = authState.user?.uid;
+    // Viewers of a shared trip see the plan read-only (no add, edit, tick, reorder or delete).
+    final canEdit = liveTrip.canEditBy(currentUserId, email: authState.user?.email);
     final currentUserName = profileState.profile?.displayName ??
         authState.user?.displayName ??
         (authState.user?.email != null ? authState.user!.email!.split('@').first : null);
@@ -102,6 +104,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
           ],
         ),
         actions: [
+          if (canEdit)
           IconButton(
             icon: const Icon(Icons.add_rounded),
             tooltip: ItineraryLocalization.getAddActivity(langCode),
@@ -119,7 +122,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !canEdit ? null : FloatingActionButton.extended(
         onPressed: () {
           AddActivitySheet.show(
             context,
@@ -291,7 +294,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                               isCollaborative: isCollaborative,
                               currentUserId: currentUserId,
                               currentUserName: currentUserName,
-                              dragHandle: ReorderableDragStartListener(
+                              dragHandle: !canEdit ? null : ReorderableDragStartListener(
                                 index: index,
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
@@ -302,9 +305,10 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                                   ),
                                 ),
                               ),
-                              onToggleCompleted: () =>
-                                  itineraryNotifier.toggleCompleted(item.id),
-                              onEdit: () {
+                              onToggleCompleted: !canEdit
+                                  ? null
+                                  : () => itineraryNotifier.toggleCompleted(item.id),
+                              onEdit: !canEdit ? null : () {
                                 AddActivitySheet.show(
                                   context,
                                   tripId: widget.trip.id,
@@ -315,7 +319,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                                   itemToEdit: item,
                                 );
                               },
-                              onDelete: () => _confirmDelete(
+                              onDelete: !canEdit ? null : () => _confirmDelete(
                                 context,
                                 item.id,
                                 langCode,

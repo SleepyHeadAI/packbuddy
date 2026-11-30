@@ -2760,4 +2760,70 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Il codice è scaduto o è stato provato troppe volte. Invia un nuovo codice.';
+
+  @override
+  String get roleEditor => 'Editor';
+
+  @override
+  String get roleViewer => 'Visualizzatore';
+
+  @override
+  String get readOnlyBadge => 'Sola lettura';
+
+  @override
+  String get changeRole => 'Cambia ruolo';
+
+  @override
+  String get memberRoleUpdated => 'Ruolo aggiornato';
+
+  @override
+  String get roleEditorHint =>
+      'Può aggiungere e modificare spese, piani e bagagli';
+
+  @override
+  String get roleViewerHint => 'Può solo visualizzare il viaggio';
+
+  @override
+  String get splitBetween => 'Dividi tra';
+
+  @override
+  String get splitEqually => 'In parti uguali';
+
+  @override
+  String get splitCustom => 'Importi personalizzati';
+
+  @override
+  String get splitSelectAtLeastOne => 'Seleziona almeno una persona';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Da assegnare: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Le quote devono sommare $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'Chi deve a chi';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Il minor numero di pagamenti per pareggiare, in $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Tutto in pari';
+
+  @override
+  String get settleUpMarkPaid => 'Pagato';
+
+  @override
+  String get settleUpRecorded => 'Pagamento registrato';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from deve $amount a $to';
+  }
 }

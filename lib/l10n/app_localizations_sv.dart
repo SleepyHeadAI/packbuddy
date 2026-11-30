@@ -2738,4 +2738,70 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Koden har gått ut eller prövats för många gånger. Skicka en ny kod.';
+
+  @override
+  String get roleEditor => 'Redaktör';
+
+  @override
+  String get roleViewer => 'Läsare';
+
+  @override
+  String get readOnlyBadge => 'Skrivskyddad';
+
+  @override
+  String get changeRole => 'Ändra roll';
+
+  @override
+  String get memberRoleUpdated => 'Rollen uppdaterad';
+
+  @override
+  String get roleEditorHint =>
+      'Kan lägga till och redigera utgifter, planer och packning';
+
+  @override
+  String get roleViewerHint => 'Kan bara se resan';
+
+  @override
+  String get splitBetween => 'Dela mellan';
+
+  @override
+  String get splitEqually => 'Lika';
+
+  @override
+  String get splitCustom => 'Egna belopp';
+
+  @override
+  String get splitSelectAtLeastOne => 'Välj minst en person';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Kvar att fördela: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Andelarna måste bli $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'Vem är skyldig vem';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Så få betalningar som möjligt för att göra upp, i $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Allt är uppgjort';
+
+  @override
+  String get settleUpMarkPaid => 'Betald';
+
+  @override
+  String get settleUpRecorded => 'Betalningen registrerad';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from är skyldig $to $amount';
+  }
 }

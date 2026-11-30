@@ -2745,4 +2745,70 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Mã đã hết hạn hoặc đã thử quá nhiều lần. Hãy gửi mã mới.';
+
+  @override
+  String get roleEditor => 'Người chỉnh sửa';
+
+  @override
+  String get roleViewer => 'Người xem';
+
+  @override
+  String get readOnlyBadge => 'Chỉ xem';
+
+  @override
+  String get changeRole => 'Đổi vai trò';
+
+  @override
+  String get memberRoleUpdated => 'Đã cập nhật vai trò';
+
+  @override
+  String get roleEditorHint =>
+      'Có thể thêm và sửa chi tiêu, lịch trình và hành lý';
+
+  @override
+  String get roleViewerHint => 'Chỉ có thể xem chuyến đi';
+
+  @override
+  String get splitBetween => 'Chia cho';
+
+  @override
+  String get splitEqually => 'Chia đều';
+
+  @override
+  String get splitCustom => 'Số tiền tùy chỉnh';
+
+  @override
+  String get splitSelectAtLeastOne => 'Chọn ít nhất một người';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Còn lại để chia: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Tổng các phần phải bằng $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'Ai nợ ai';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Ít lần chuyển nhất để thanh toán xong, bằng $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Đã thanh toán xong';
+
+  @override
+  String get settleUpMarkPaid => 'Đã trả';
+
+  @override
+  String get settleUpRecorded => 'Đã ghi nhận thanh toán';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from nợ $to $amount';
+  }
 }

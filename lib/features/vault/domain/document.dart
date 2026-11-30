@@ -17,6 +17,9 @@ class Document {
   final DateTime updatedAt;
   final bool isDeleted;
 
+  /// Expiry of passports, visas, insurance… (v17 schema; reminders arrive in Phase 5).
+  final DateTime? expiryDate;
+
   const Document({
     required this.id,
     this.userId = '',
@@ -34,7 +37,14 @@ class Document {
     required this.createdAt,
     required this.updatedAt,
     this.isDeleted = false,
+    this.expiryDate,
   });
+
+  static DateTime? _expiry(dynamic val) {
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+    if (val is String) return DateTime.tryParse(val);
+    return null;
+  }
 
   /// Helper boolean to check if document is a PDF
   bool get isPdf =>
@@ -96,6 +106,8 @@ class Document {
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isDeleted,
+    DateTime? expiryDate,
+    bool clearExpiryDate = false,
   }) {
     return Document(
       id: id ?? this.id,
@@ -114,6 +126,7 @@ class Document {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isDeleted: isDeleted ?? this.isDeleted,
+      expiryDate: clearExpiryDate ? null : (expiryDate ?? this.expiryDate),
     );
   }
 
@@ -150,6 +163,8 @@ class Document {
       'is_deleted': isDeleted ? 1 : 0,
       'isPrivate': isPrivate,
       'is_private': isPrivate ? 1 : 0,
+      'expiryDate': expiryDate?.toIso8601String(),
+      'expiry_date': expiryDate?.millisecondsSinceEpoch,
     };
   }
 
@@ -198,6 +213,7 @@ class Document {
           ? parseDate(json['updatedAt'] ?? json['updated_at'])
           : DateTime.now(),
       isDeleted: json['isDeleted'] as bool? ?? json['is_deleted'] == true || json['is_deleted'] == 1,
+      expiryDate: _expiry(json['expiry_date'] ?? json['expiryDate']),
     );
   }
 
@@ -221,6 +237,7 @@ class Document {
       'updated_at': updatedAt.millisecondsSinceEpoch,
       'is_deleted': isDeleted ? 1 : 0,
       'is_private': isPrivate ? 1 : 0,
+      'expiry_date': expiryDate?.millisecondsSinceEpoch,
     };
   }
 
@@ -263,6 +280,7 @@ class Document {
       createdAt: parseDate(map['created_at'] ?? map['createdAt']),
       updatedAt: parseDate(map['updated_at'] ?? map['updatedAt']),
       isDeleted: (map['is_deleted'] as int? ?? 0) == 1,
+      expiryDate: _expiry(map['expiry_date'] ?? map['expiryDate']),
     );
   }
 }

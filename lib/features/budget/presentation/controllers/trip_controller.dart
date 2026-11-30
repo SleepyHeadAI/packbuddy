@@ -15,6 +15,7 @@ import '../../../../data/local_db/database_helper.dart';
 import '../../../../data/sync_engine/sync_engine.dart';
 import '../../domain/trip.dart';
 import '../../domain/expense.dart';
+import '../../domain/settlement.dart';
 import 'expense_controller.dart';
 import '../../../itinerary/domain/itinerary_item.dart';
 import '../../../itinerary/presentation/controllers/itinerary_controller.dart';
@@ -368,6 +369,18 @@ class TripController extends StateNotifier<TripState> {
             await _dbHelper.insertItineraryItem(ItineraryItem.fromMap(data).toMap());
           } catch (_) {}
         }
+
+        // Pull "mark as paid" settlements so the debt summary matches everyone else's
+        final settlementSnap = await firestore
+            .collection('settlements')
+            .where('trip_id', isEqualTo: joinedTrip.id)
+            .get();
+        for (final d in settlementSnap.docs) {
+          try {
+            final settlement = Settlement.fromMap({...d.data(), 'id': d.id});
+            if (!settlement.isDeleted) await _dbHelper.upsertSettlement(settlement);
+          } catch (_) {}
+        }
       } catch (_) {}
     }
 
@@ -478,7 +491,10 @@ class TripController extends StateNotifier<TripState> {
     final trip = state.trips[index];
     final updatedList = List<String>.from(trip.collaborators);
     if (updatedList.remove(collaborator.trim())) {
-      final updated = trip.copyWith(collaborators: updatedList);
+      final updated = trip.copyWith(
+        collaborators: updatedList,
+        memberRoles: Map.of(trip.memberRoles)..remove(collaborator.trim()),
+      );
       await updateTrip(updated);
       try {
         await _ref.read(syncEngineProvider.notifier).pushTrip(updated);
@@ -486,6 +502,19 @@ class TripController extends StateNotifier<TripState> {
       return true;
     }
     return false;
+  }
+
+  /// Owner-only: makes a collaborator an editor or a viewer (enforced by firestore.rules).
+  Future<bool> setMemberRole(String tripId, String collaborator, TripRole role) async {
+    final trip = state.trips.where((t) => t.id == tripId).firstOrNull;
+    if (trip == null || role == TripRole.owner || !trip.collaborators.contains(collaborator)) return false;
+    if (!trip.isOwnedBy(_ref.read(authUserProvider)?.uid)) return false;
+    final updated = trip.copyWith(memberRoles: {...trip.memberRoles, collaborator: role.name});
+    await updateTrip(updated);
+    try {
+      await _ref.read(syncEngineProvider.notifier).pushTrip(updated);
+    } catch (_) {}
+    return true;
   }
 
   /// The friend's uid for a `@username` entry, else null. Only `@handle` entries resolve:
@@ -514,7 +543,11 @@ class TripController extends StateNotifier<TripState> {
     if (trip == null || friends.isEmpty || !trip.isOwnedBy(_ref.read(authUserProvider)?.uid)) return;
     final migrated = collaboratorsWithFriendUids(trip.collaborators, friends);
     if (listEquals(migrated, trip.collaborators)) return;
-    final updated = trip.copyWith(collaborators: migrated);
+    // A role follows its entry from the `@handle` to the uid.
+    final roles = <String, String>{
+      for (final e in trip.memberRoles.entries) (friendUidForHandle(e.key, friends) ?? e.key): e.value,
+    };
+    final updated = trip.copyWith(collaborators: migrated, memberRoles: roles);
     await updateTrip(updated);
     try {
       await _ref.read(syncEngineProvider.notifier).pushTrip(updated);

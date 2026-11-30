@@ -27,6 +27,7 @@ import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_pr
 import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_analytics_card.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/add_trip_sheet.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/add_expense_sheet.dart';
+import 'package:packbuddy/features/budget/presentation/screens/widgets/settle_up_card.dart';
 import 'package:packbuddy/features/budget/presentation/screens/trips_screen.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/share_trip_sheet.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_members_sheet.dart';
@@ -1036,10 +1037,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final isMe = (currentUserId != null && expense.userId == currentUserId) ||
         (currentUserName != null && expense.createdByName != null && expense.createdByName!.trim().toLowerCase() == currentUserName.trim().toLowerCase());
     final authorText = _attributionText(expense, isMe: isMe, currentUserName: currentUserName);
+    final canEdit = currentTrip.canEditBy(currentUserId, email: authState.user?.email);
 
     return Dismissible(
       key: Key('exp-tile-${expense.id}'),
-      direction: DismissDirection.endToStart,
+      direction: canEdit ? DismissDirection.endToStart : DismissDirection.none,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
@@ -1053,14 +1055,16 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             .deleteExpense(expense.id);
       },
       child: InkWell(
-        onTap: () {
-          AddExpenseSheet.show(
-            context,
-            tripId: currentTrip.id,
-            defaultCurrency: currentTrip.defaultCurrency,
-            expenseToEdit: expense,
-          );
-        },
+        onTap: !canEdit
+            ? null
+            : () {
+                AddExpenseSheet.show(
+                  context,
+                  tripId: currentTrip.id,
+                  defaultCurrency: currentTrip.defaultCurrency,
+                  expenseToEdit: expense,
+                );
+              },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
@@ -1222,10 +1226,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final isMe = (currentUserId != null && expense.userId == currentUserId) ||
         (currentUserName != null && expense.createdByName != null && expense.createdByName!.trim().toLowerCase() == currentUserName.trim().toLowerCase());
     final authorText = _attributionText(expense, isMe: isMe, currentUserName: currentUserName);
+    final canEdit = currentTrip.canEditBy(currentUserId, email: authState.user?.email);
 
     return Dismissible(
       key: Key(expense.id),
-      direction: DismissDirection.endToStart,
+      direction: canEdit ? DismissDirection.endToStart : DismissDirection.none,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
@@ -1257,14 +1262,16 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               ),
             ),
             child: ListTile(
-          onTap: () {
-            AddExpenseSheet.show(
-              context,
-              tripId: currentTrip.id,
-              defaultCurrency: currentTrip.defaultCurrency,
-              expenseToEdit: expense,
-            );
-          },
+          onTap: !canEdit
+              ? null
+              : () {
+                  AddExpenseSheet.show(
+                    context,
+                    tripId: currentTrip.id,
+                    defaultCurrency: currentTrip.defaultCurrency,
+                    expenseToEdit: expense,
+                  );
+                },
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           leading: Container(
             padding: const EdgeInsets.all(10),
@@ -1462,6 +1469,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       PreferencesService.instance.setTripBudgetCurrency(currentTrip.id, null);
     }
     final expenseState = ref.watch(expenseControllerProvider(currentTrip.id));
+    final me = ref.watch(authUserProvider);
+    final role = currentTrip.roleOf(me?.uid, email: me?.email);
+    final canEdit = role != TripRole.viewer;
     final country = Country.findByCode(currentTrip.countryCode);
     final transportIcon = TripsScreen.getTransportIcon(currentTrip.transportMode);
 
@@ -1603,31 +1613,36 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               tooltip: l10n.shareTrip,
               onPressed: () => ShareTripSheet.show(context, currentTrip),
             ),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: l10n.editTrip,
-              onPressed: () {
-                AddTripSheet.show(context, tripToEdit: currentTrip);
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
-              tooltip: l10n.deleteTrip,
-              onPressed: () => _showDeleteDialog(context, currentTrip),
-            ),
+            if (canEdit)
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: l10n.editTrip,
+                onPressed: () {
+                  AddTripSheet.show(context, tripToEdit: currentTrip);
+                },
+              ),
+            // Only the owner may delete a trip (firestore.rules); members leave from the crew sheet.
+            if (role == TripRole.owner)
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                tooltip: l10n.deleteTrip,
+                onPressed: () => _showDeleteDialog(context, currentTrip),
+              ),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          key: _fabKey,
-          heroTag: null,
-          onPressed: () => QuickActionsSheet.showForTripDetail(
-            context,
-            trip: currentTrip,
-            fabKey: _fabKey,
-          ),
-          elevation: 3,
-          child: const Icon(Icons.add_rounded, size: 26),
-        ),
+        floatingActionButton: !canEdit
+            ? null
+            : FloatingActionButton(
+                key: _fabKey,
+                heroTag: null,
+                onPressed: () => QuickActionsSheet.showForTripDetail(
+                  context,
+                  trip: currentTrip,
+                  fabKey: _fabKey,
+                ),
+                elevation: 3,
+                child: const Icon(Icons.add_rounded, size: 26),
+              ),
         body: RefreshIndicator(
           onRefresh: () async {
             await CurrencyService.syncRates(force: true);
@@ -1679,6 +1694,14 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                               : null,
                           totalSpent: expenseState.totalSpent,
                           trip: currentTrip,
+                        ),
+                      ],
+                      if (currentTrip.isCollaborative && expenseState.expenses.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        SettleUpCard(
+                          trip: currentTrip,
+                          expenses: expenseState.expenses,
+                          settlements: expenseState.settlements,
                         ),
                       ],
                       if (expenseState.expenses.any((e) =>
@@ -1811,6 +1834,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                             ),
                           ),
                           const SizedBox(height: 18),
+                          if (canEdit)
                           AppButton.primary(
                             label: l10n.addExpense,
                             leadingIcon: Icons.add_rounded,
@@ -2170,6 +2194,36 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 ),
               ),
             ),
+            if (!currentTrip.canEditBy(ref.watch(authUserProvider)?.uid, email: ref.watch(authUserProvider)?.email)) ...[
+              const SizedBox(height: 8),
+              Container(
+                key: const ValueKey('trip-read-only-badge'),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.visibility_outlined, size: 14, color: theme.colorScheme.onSecondaryContainer),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        l10n.readOnlyBadge,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
 
           // Trip Notes Banner if present

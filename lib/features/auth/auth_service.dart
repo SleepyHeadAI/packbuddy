@@ -742,6 +742,7 @@ class FirebaseAuthService implements AuthService {
     'checklist_items',
     'itinerary_items',
     'travel_map',
+    'settlements',
   ];
 
   /// Immediate, complete account deletion (v1.0, no Cloud Functions).

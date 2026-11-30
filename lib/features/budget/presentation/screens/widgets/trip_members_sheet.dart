@@ -15,8 +15,9 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'share_trip_sheet.dart';
 
-/// Trip crew: owner + collaborators. The owner removes members and invites new ones;
-/// a collaborator can leave the trip. Pops with `true` once the current user has left.
+/// Trip crew: owner + collaborators with their role (editor / viewer). The owner switches
+/// roles, removes members and invites new ones; a collaborator (any role) can leave the trip.
+/// Pops with `true` once the current user has left.
 class TripMembersSheet extends ConsumerStatefulWidget {
   final Trip trip;
 
@@ -131,6 +132,38 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
     }
   }
 
+  Future<void> _setRole(String entry, TripRole role) async {
+    AppHaptics.selection();
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AppLocalizations.of(context)!.memberRoleUpdated;
+    if (await ref.read(tripControllerProvider.notifier).setMemberRole(widget.trip.id, entry, role)) {
+      messenger.showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    }
+  }
+
+  Widget _roleMenu(String entry, TripRole current, AppLocalizations l10n) {
+    PopupMenuItem<TripRole> item(TripRole role, String title, String hint) => PopupMenuItem(
+          value: role,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(current == role ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded),
+            title: Text(title),
+            subtitle: Text(hint),
+          ),
+        );
+    return PopupMenuButton<TripRole>(
+      icon: const Icon(Icons.manage_accounts_outlined),
+      tooltip: l10n.changeRole,
+      onSelected: (role) {
+        if (role != current) _setRole(entry, role);
+      },
+      itemBuilder: (_) => [
+        item(TripRole.editor, l10n.roleEditor, l10n.roleEditorHint),
+        item(TripRole.viewer, l10n.roleViewer, l10n.roleViewerHint),
+      ],
+    );
+  }
+
   Future<void> _leaveTrip() async {
     final l10n = AppLocalizations.of(context)!;
     AppHaptics.light();
@@ -170,7 +203,7 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
         me != null && (c == me.uid || (me.email != null && c.toLowerCase() == me.email!.toLowerCase()));
 
     // One tile per collaborator entry; my own uid/e-mail entries collapse into a single "You" tile.
-    final members = <({String entry, String label, String? photoUrl, bool isMe})>[];
+    final members = <({String entry, String label, String? photoUrl, bool isMe, TripRole role})>[];
     for (final c in trip.collaborators) {
       final mine = isMyEntry(c);
       if (mine && members.any((m) => m.isMe)) continue;
@@ -180,7 +213,8 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
           : (friend == null && CollaboratorAvatarStack.looksLikeUid(c))
               ? CollaborationLocalization.getCollaborator(lang)
               : CollaboratorAvatarStack.labelFor(c, friends);
-      members.add((entry: c, label: label, photoUrl: friend?.photoUrl, isMe: mine));
+      final role = mine ? trip.roleOf(me?.uid, email: me?.email) : trip.roleOfEntry(c);
+      members.add((entry: c, label: label, photoUrl: friend?.photoUrl, isMe: mine, role: role));
     }
 
     final ownerFriend = isOwner ? null : friends.where((f) => f.uid == trip.userId).firstOrNull;
@@ -260,10 +294,12 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
                   for (final m in members)
                     _MemberTile(
                       label: m.label,
-                      role: CollaborationLocalization.getCollaborator(lang),
+                      role: m.role == TripRole.viewer ? l10n.roleViewer : l10n.roleEditor,
+                      roleIcon: m.role == TripRole.viewer ? Icons.visibility_outlined : Icons.edit_outlined,
                       isOwnerRole: false,
                       photoUrl: m.photoUrl,
                       isMe: m.isMe,
+                      roleAction: isOwner ? _roleMenu(m.entry, m.role, l10n) : null,
                       onRemove: isOwner ? () => _removeMember(m.entry) : null,
                       removeTooltip: l10n.removeMember,
                     ),
@@ -302,6 +338,8 @@ class _MemberTile extends StatelessWidget {
   final bool isOwnerRole;
   final String? photoUrl;
   final bool isMe;
+  final IconData? roleIcon;
+  final Widget? roleAction;
   final VoidCallback? onRemove;
   final String? removeTooltip;
 
@@ -311,6 +349,8 @@ class _MemberTile extends StatelessWidget {
     required this.isOwnerRole,
     required this.photoUrl,
     required this.isMe,
+    this.roleIcon,
+    this.roleAction,
     this.onRemove,
     this.removeTooltip,
   });
@@ -354,7 +394,7 @@ class _MemberTile extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              isOwnerRole ? Icons.workspace_premium_rounded : Icons.person_outline_rounded,
+                              isOwnerRole ? Icons.workspace_premium_rounded : (roleIcon ?? Icons.person_outline_rounded),
                               size: 11,
                               color: badgeColor,
                             ),
@@ -376,6 +416,7 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
+          ?roleAction,
           if (onRemove != null)
             IconButton(
               icon: const Icon(Icons.person_remove_rounded, color: AppColors.errorPastel),

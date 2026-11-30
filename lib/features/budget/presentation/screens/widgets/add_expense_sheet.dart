@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/features/budget/presentation/trip_access.dart';
 import 'package:packbuddy/core/utils/date_formatter.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
@@ -14,10 +15,11 @@ import 'package:packbuddy/features/budget/presentation/controllers/trip_controll
 import 'package:packbuddy/core/services/app_widget_service.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
+import 'package:packbuddy/features/budget/domain/settle_up.dart';
+import 'package:packbuddy/features/budget/presentation/trip_member_directory.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
-import 'package:packbuddy/features/profile/presentation/screens/widgets/collaborator_avatar_stack.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'currency_picker_sheet.dart';
 
@@ -54,6 +56,7 @@ class AddExpenseSheet extends ConsumerStatefulWidget {
       );
       return Future.value();
     }
+    if (blockIfReadOnlyTrip(context, tripId)) return Future.value();
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -91,12 +94,20 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
   String _selectedPaymentMethod = 'CreditCard';
   late String _selectedCurrency;
 
-  /// Payer picked by the trip owner on shared trips; '' means the owner themself.
-  String _selectedPayer = '';
+  /// Payer member id picked by the trip owner on shared trips (set on the first build).
+  String? _selectedPayer;
 
-  /// Set on build: whether the owner-only payer picker is shown, and the owner's own name.
+  /// Set on build: whether the owner-only payer picker is shown, the user's own name and the
+  /// member directory of a shared trip (null on solo trips: no payer / split UI at all).
   bool _payerPickerVisible = false;
   String? _myName;
+  TripMemberDirectory? _directory;
+
+  /// Split of a shared-trip expense: the members sharing it and, in custom mode, their shares.
+  Set<String>? _splitIds;
+  bool _customSplit = false;
+  final Map<String, TextEditingController> _shareControllers = {};
+  String? _splitError;
 
   static const List<Map<String, dynamic>> _paymentMethods = [
     {'key': 'CreditCard', 'icon': Icons.credit_card_rounded},
@@ -129,7 +140,6 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     if (widget.expenseToEdit != null) {
       final exp = widget.expenseToEdit!;
       _selectedCurrency = exp.currency;
-      _selectedPayer = exp.effectivePayer;
       _amountController.text = exp.amount.toString();
       _titleController.text = exp.title;
       _selectedDate = exp.date;
@@ -163,6 +173,9 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     _titleController.dispose();
     _customCategoryController.dispose();
     _notesController.dispose();
+    for (final c in _shareControllers.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -207,10 +220,14 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
           ? _customCategoryController.text.trim()
           : _selectedCategory;
 
+      final split = _resolveSplit(amount);
+      if (split == null) return;
+
       // Only the owner assigns payers; everyone else keeps the default / existing payer.
-      final pickedPayer = !_payerPickerVisible
-          ? null
-          : (_isMe(_selectedPayer) ? _myName : _selectedPayer);
+      // The name is a display snapshot (CSV, legacy UI); the id drives the debt summary.
+      final payerId = _payerPickerVisible ? _selectedPayer : null;
+      final payerIsMe = payerId != null && (_directory?.isMe(payerId) ?? false);
+      final pickedPayer = payerId == null ? null : (payerIsMe ? _myName : _directory!.labelOf(payerId));
 
       if (widget.expenseToEdit != null) {
         final updated = widget.expenseToEdit!.copyWith(
@@ -223,6 +240,10 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
           notes: notes,
           updatedAt: DateTime.now(),
           paidByName: pickedPayer,
+          paidByUid: payerId,
+          splitAmong: split.among,
+          splitAmounts: split.amounts,
+          clearSplitAmounts: split.among != null && split.amounts == null,
         );
         await ref.read(expenseControllerProvider(widget.tripId).notifier).updateExpense(updated);
         AppHaptics.light();
@@ -243,7 +264,10 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
             paymentMethod: _selectedPaymentMethod,
             notes: notes,
             // "me" on a new expense = creator, which effectivePayer already falls back to
-            paidByName: _isMe(_selectedPayer) ? null : pickedPayer,
+            paidByName: payerIsMe ? null : pickedPayer,
+            paidByUid: payerId,
+            splitAmong: split.among,
+            splitAmounts: split.amounts,
           );
 
       AppHaptics.light();
@@ -256,77 +280,266 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     }
   }
 
-  bool _isMe(String payer) =>
-      payer.trim().isEmpty || (_myName != null && payer.trim().toLowerCase() == _myName!.toLowerCase());
+  static double? _parseAmount(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 
-  /// Owner-only payer picker for shared trips: "You (Owner)" + resolvable members.
-  /// Raw uid entries without a friend match are skipped (no readable name to store).
+  /// Members shown in the split section: the trip's members plus any former member the edited
+  /// expense is still split with.
+  List<String> get _splitMembers => [
+        ..._directory!.memberIds,
+        ...?_splitIds?.where((id) => !_directory!.memberIds.contains(id)),
+      ];
+
+  /// Split to save, or null (with [_splitError] shown) when the input is invalid.
+  /// Solo trips have no split: every field stays as it is.
+  ({List<String>? among, Map<String, double>? amounts})? _resolveSplit(double amount) {
+    if (_directory == null) return (among: null, amounts: null);
+    final l10n = AppLocalizations.of(context)!;
+    String? error;
+    ({List<String>? among, Map<String, double>? amounts})? result;
+    if (!_customSplit) {
+      final ids = _splitMembers.where(_splitIds!.contains).toList();
+      if (ids.isEmpty) {
+        error = l10n.splitSelectAtLeastOne;
+      } else {
+        result = (among: ids, amounts: null);
+      }
+    } else {
+      final shares = <String, double>{
+        for (final id in _splitMembers)
+          if ((_parseAmount(_shareControllers[id]?.text ?? '') ?? 0) > 0) id: _parseAmount(_shareControllers[id]!.text)!,
+      };
+      final sum = shares.values.fold<double>(0, (a, b) => a + b);
+      if (shares.isEmpty) {
+        error = l10n.splitSelectAtLeastOne;
+      } else if ((sum - amount).abs() >= 0.005) {
+        error = l10n.splitMustTotal(CurrencyFormatter.format(amount, currency: _selectedCurrency));
+      } else {
+        result = (among: shares.keys.toList(), amounts: shares);
+      }
+    }
+    setState(() => _splitError = error);
+    return result;
+  }
+
+  /// Custom mode starts from the equal split of the current amount (cent-exact).
+  void _setCustomSplit(bool custom) {
+    AppHaptics.selection();
+    setState(() {
+      _customSplit = custom;
+      _splitError = null;
+      if (!custom) return;
+      final amount = _parseAmount(_amountController.text) ?? 0;
+      final ids = _splitMembers.where(_splitIds!.contains).toList();
+      final cents = SettleUp.allocate((amount * 100).round(), {for (final id in ids) id: 1.0});
+      for (final id in _splitMembers) {
+        final share = cents[id];
+        _shareControllers.putIfAbsent(id, TextEditingController.new).text =
+            share == null ? '' : (share / 100).toStringAsFixed(2);
+      }
+    });
+  }
+
+  /// First build of a shared trip: payer and split defaults (edit = the expense's own values;
+  /// a legacy row without ids resolves its payer exactly like the debt summary does).
+  void _initSharedDefaults(TripMemberDirectory directory) {
+    final exp = widget.expenseToEdit;
+    _selectedPayer ??= exp == null
+        ? (directory.myId ?? '')
+        : SettleUp.payerOf(exp, members: directory.memberIds, idByName: directory.idByName);
+    if (_splitIds != null) return;
+    _splitIds = {...(exp?.splitAmounts?.keys ?? exp?.splitAmong ?? directory.memberIds)};
+    final custom = exp?.splitAmounts;
+    if (custom != null) {
+      _customSplit = true;
+      for (final e in custom.entries) {
+        _shareControllers[e.key] = TextEditingController(text: e.value.toStringAsFixed(2));
+      }
+    }
+  }
+
+  /// Owner-only payer picker for shared trips: every member, "You (Owner)" first.
   Widget? _buildPayerPicker(ThemeData theme, AppLocalizations l10n) {
     final trip = ref.watch(tripControllerProvider).trips.where((t) => t.id == widget.tripId).firstOrNull;
     final authUser = ref.watch(authUserProvider);
-    _payerPickerVisible = trip != null && trip.isCollaborative && trip.isOwnedBy(authUser?.uid);
+    _myName = ExpenseController.displayNameFor(ref.watch(profileControllerProvider).profile?.displayName, authUser);
+    final lang = Localizations.localeOf(context).languageCode;
+    if (trip == null || !trip.isCollaborative) {
+      _directory = null;
+      _payerPickerVisible = false;
+      return null;
+    }
+    final directory = TripMemberDirectory.build(
+      trip: trip,
+      expenses: ref.watch(expenseControllerProvider(widget.tripId)).expenses,
+      friends: ref.watch(friendsControllerProvider).friends,
+      youLabel: CollaborationLocalization.getYou(lang),
+      memberLabel: CollaborationLocalization.getCollaborator(lang),
+      myUid: authUser?.uid,
+      myEmail: authUser?.email,
+      myName: _myName,
+    );
+    _directory = directory;
+    _initSharedDefaults(directory);
+    _payerPickerVisible = trip.isOwnedBy(authUser?.uid);
     if (!_payerPickerVisible) return null;
 
-    _myName = ExpenseController.displayNameFor(ref.watch(profileControllerProvider).profile?.displayName, authUser);
-    final friends = ref.watch(friendsControllerProvider).friends;
-    final lang = Localizations.localeOf(context).languageCode;
-
-    final options = <String>[];
-    void addOption(String name) {
-      final clean = name.trim();
-      if (_isMe(clean) || options.any((o) => o.toLowerCase() == clean.toLowerCase())) return;
-      options.add(clean);
-    }
-
-    for (final c in trip!.collaborators) {
-      if (CollaboratorAvatarStack.matchFriend(c, friends) == null && CollaboratorAvatarStack.looksLikeUid(c)) continue;
-      addOption(CollaboratorAvatarStack.labelFor(c, friends));
-    }
-    addOption(_selectedPayer); // keep a historical payer selectable when editing
-    final selected = _isMe(_selectedPayer)
-        ? ''
-        : options.firstWhere((o) => o.toLowerCase() == _selectedPayer.trim().toLowerCase());
+    final options = [
+      ...directory.memberIds,
+      if (!directory.memberIds.contains(_selectedPayer)) _selectedPayer!, // former member when editing
+    ];
 
     return DropdownButtonFormField<String>(
-      initialValue: selected,
+      initialValue: _selectedPayer,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: l10n.paidByLabel,
         prefixIcon: const Icon(Icons.account_balance_wallet_outlined, size: 20),
       ),
       items: [
-        DropdownMenuItem(
-          value: '',
-          child: Row(
-            children: [
-              Icon(Icons.person_rounded, size: 18, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  '${CollaborationLocalization.getYou(lang)} (${CollaborationLocalization.getOwner(lang)})',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-        for (final name in options)
+        for (final id in options)
           DropdownMenuItem(
-            value: name,
+            value: id,
             child: Row(
               children: [
-                Icon(Icons.person_outline_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                Icon(
+                  directory.isMe(id) ? Icons.person_rounded : Icons.person_outline_rounded,
+                  size: 18,
+                  color: directory.isMe(id) ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                ),
                 const SizedBox(width: 8),
-                Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Flexible(
+                  child: Text(
+                    directory.isMe(id)
+                        ? '${CollaborationLocalization.getYou(lang)} (${CollaborationLocalization.getOwner(lang)})'
+                        : directory.labelOf(id),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),
       ],
       onChanged: (value) {
         AppHaptics.selection();
-        setState(() => _selectedPayer = value ?? '');
+        setState(() => _selectedPayer = value ?? _selectedPayer);
       },
+    );
+  }
+
+  /// "Split between" for shared trips: everyone equally by default (zero taps), or custom
+  /// amounts per person that must add up to the expense amount.
+  Widget? _buildSplitSection(ThemeData theme, AppLocalizations l10n) {
+    final directory = _directory;
+    if (directory == null) return null;
+    final members = _splitMembers;
+    final amount = _parseAmount(_amountController.text) ?? 0;
+    final assigned = members.fold<double>(0, (sum, id) => sum + (_parseAmount(_shareControllers[id]?.text ?? '') ?? 0));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.call_split_rounded, size: 18, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.splitBetween,
+                style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: false,
+              label: Text(l10n.splitEqually, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            ButtonSegment(
+              value: true,
+              label: Text(l10n.splitCustom, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+          selected: {_customSplit},
+          onSelectionChanged: (selection) => _setCustomSplit(selection.first),
+        ),
+        const SizedBox(height: 8),
+        if (!_customSplit)
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final id in members)
+                FilterChip(
+                  key: ValueKey('split-chip-$id'),
+                  label: Text(directory.labelOf(id), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  selected: _splitIds!.contains(id),
+                  onSelected: (selected) {
+                    AppHaptics.selection();
+                    setState(() {
+                      _splitError = null;
+                      selected ? _splitIds!.add(id) : _splitIds!.remove(id);
+                    });
+                  },
+                ),
+            ],
+          )
+        else ...[
+          for (final id in members)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      directory.labelOf(id),
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 120,
+                    child: TextField(
+                      key: ValueKey('split-share-$id'),
+                      controller: _shareControllers.putIfAbsent(id, TextEditingController.new),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      textAlign: TextAlign.end,
+                      onChanged: (_) => setState(() => _splitError = null),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: '0',
+                        prefixText: '${CurrencyFormatter.getSymbol(_selectedCurrency)} ',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.splitLeftToAssign(CurrencyFormatter.format(amount - assigned, currency: _selectedCurrency)),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: (amount - assigned).abs() < 0.005 ? const Color(0xFF10B981) : theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+        if (_splitError != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _splitError!,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ],
     );
   }
 
@@ -336,6 +549,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final payerPicker = _buildPayerPicker(theme, l10n);
+    final splitSection = _buildSplitSection(theme, l10n);
 
     final categories = [
       {'key': 'Food', 'label': l10n.food, 'icon': Icons.restaurant_rounded, 'color': AppColors.primaryAmber},
@@ -651,6 +865,10 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
 
               if (payerPicker != null) ...[
                 payerPicker,
+                const SizedBox(height: 14),
+              ],
+              if (splitSection != null) ...[
+                splitSection,
                 const SizedBox(height: 14),
               ],
 

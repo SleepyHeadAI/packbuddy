@@ -2775,4 +2775,70 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get vaultPinResetCodeExpired =>
       'Ο κωδικός έληξε ή δοκιμάστηκε πάρα πολλές φορές. Στείλτε νέο κωδικό.';
+
+  @override
+  String get roleEditor => 'Συντάκτης';
+
+  @override
+  String get roleViewer => 'Θεατής';
+
+  @override
+  String get readOnlyBadge => 'Μόνο ανάγνωση';
+
+  @override
+  String get changeRole => 'Αλλαγή ρόλου';
+
+  @override
+  String get memberRoleUpdated => 'Ο ρόλος ενημερώθηκε';
+
+  @override
+  String get roleEditorHint =>
+      'Μπορεί να προσθέτει και να επεξεργάζεται έξοδα, πλάνα και αποσκευές';
+
+  @override
+  String get roleViewerHint => 'Μπορεί μόνο να βλέπει το ταξίδι';
+
+  @override
+  String get splitBetween => 'Μοιρασιά μεταξύ';
+
+  @override
+  String get splitEqually => 'Ισομερώς';
+
+  @override
+  String get splitCustom => 'Προσαρμοσμένα ποσά';
+
+  @override
+  String get splitSelectAtLeastOne => 'Επίλεξε τουλάχιστον ένα άτομο';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return 'Απομένει να μοιραστεί: $amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return 'Τα μερίδια πρέπει να αθροίζουν $amount';
+  }
+
+  @override
+  String get settleUpTitle => 'Ποιος χρωστάει σε ποιον';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return 'Λιγότερες πληρωμές για εξόφληση, σε $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => 'Όλα εξοφλημένα';
+
+  @override
+  String get settleUpMarkPaid => 'Πληρώθηκε';
+
+  @override
+  String get settleUpRecorded => 'Η πληρωμή καταγράφηκε';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from πρέπει να δώσει $amount σε $to';
+  }
 }

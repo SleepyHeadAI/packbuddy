@@ -2620,4 +2620,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultPinResetCodeExpired => '验证码已过期或尝试次数过多。请发送新的验证码。';
+
+  @override
+  String get roleEditor => '编辑者';
+
+  @override
+  String get roleViewer => '查看者';
+
+  @override
+  String get readOnlyBadge => '只读';
+
+  @override
+  String get changeRole => '更改角色';
+
+  @override
+  String get memberRoleUpdated => '角色已更新';
+
+  @override
+  String get roleEditorHint => '可添加和编辑支出、行程和行李';
+
+  @override
+  String get roleViewerHint => '只能查看此行程';
+
+  @override
+  String get splitBetween => '分摊给';
+
+  @override
+  String get splitEqually => '平均分摊';
+
+  @override
+  String get splitCustom => '自定义金额';
+
+  @override
+  String get splitSelectAtLeastOne => '请至少选择一人';
+
+  @override
+  String splitLeftToAssign(String amount) {
+    return '待分配：$amount';
+  }
+
+  @override
+  String splitMustTotal(String amount) {
+    return '各份额合计须为 $amount';
+  }
+
+  @override
+  String get settleUpTitle => '谁欠谁';
+
+  @override
+  String settleUpSubtitle(String currency) {
+    return '以最少转账结清，币种 $currency';
+  }
+
+  @override
+  String get settleUpAllSettled => '已全部结清';
+
+  @override
+  String get settleUpMarkPaid => '已付款';
+
+  @override
+  String get settleUpRecorded => '已记录付款';
+
+  @override
+  String settleUpTransferSemantics(String from, String to, String amount) {
+    return '$from 欠 $to $amount';
+  }
 }
