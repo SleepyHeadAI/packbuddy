@@ -2756,4 +2756,23 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Υποσύνολο πληρωτή';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'Στείλαμε έναν 6ψήφιο κωδικό στο $email. Ισχύει για 10 λεπτά.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6ψήφιος κωδικός';
+
+  @override
+  String get vaultPinResetResendCode => 'Αποστολή νέου κωδικού';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'Ο κωδικός δεν είναι σωστός. Ελέγξτε το email και δοκιμάστε ξανά.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'Ο κωδικός έληξε ή δοκιμάστηκε πάρα πολλές φορές. Στείλτε νέο κωδικό.';
 }

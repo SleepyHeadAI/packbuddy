@@ -1,0 +1,29 @@
+{
+  "name": "packbuddy-functions",
+  "private": true,
+  "description": "PackBuddy Cloud Functions (Phase 3): billing verification, RTDN, vault quota, push, account deletion, invites, vault PIN OTP",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint src test",
+    "test:compiled": "tsc -p tsconfig.test.json && node --test --test-concurrency=1 \".test-build/test/*.test.js\"",
+    "test": "firebase emulators:exec --config ../firebase.json --project demo-packbuddy --only auth,firestore,storage \"npm run test:compiled\"",
+    "admin:claim": "npm run build && node lib/cli/adminClaim.js"
+  },
+  "dependencies": {
+    "@googleapis/androidpublisher": "^42.3.1",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.16.0",
+    "firebase": "^13.4.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

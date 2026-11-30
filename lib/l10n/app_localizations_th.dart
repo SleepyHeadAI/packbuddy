@@ -2711,4 +2711,23 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'ยอดรวมย่อยตามผู้จ่าย';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'เราส่งรหัส 6 หลักไปที่ $email แล้ว รหัสใช้ได้ 10 นาที';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => 'รหัส 6 หลัก';
+
+  @override
+  String get vaultPinResetResendCode => 'ส่งรหัสใหม่';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'รหัสไม่ถูกต้อง โปรดตรวจสอบอีเมลแล้วลองอีกครั้ง';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'รหัสหมดอายุหรือลองผิดหลายครั้งเกินไป โปรดส่งรหัสใหม่';
 }

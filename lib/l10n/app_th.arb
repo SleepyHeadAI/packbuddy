@@ -831,5 +831,10 @@
   "csvColumnCurrency": "สกุลเงิน",
   "csvColumnAmountIn": "จำนวนเงิน ({currency})",
   "csvCategorySubtotal": "ยอดรวมย่อยตามหมวดหมู่",
-  "csvPayerSubtotal": "ยอดรวมย่อยตามผู้จ่าย"
+  "csvPayerSubtotal": "ยอดรวมย่อยตามผู้จ่าย",
+  "vaultPinResetEmailDesc": "เราส่งรหัส 6 หลักไปที่ {email} แล้ว รหัสใช้ได้ 10 นาที",
+  "vaultPinResetCodeLabel": "รหัส 6 หลัก",
+  "vaultPinResetResendCode": "ส่งรหัสใหม่",
+  "vaultPinResetCodeInvalid": "รหัสไม่ถูกต้อง โปรดตรวจสอบอีเมลแล้วลองอีกครั้ง",
+  "vaultPinResetCodeExpired": "รหัสหมดอายุหรือลองผิดหลายครั้งเกินไป โปรดส่งรหัสใหม่"
 }

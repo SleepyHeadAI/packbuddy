@@ -2719,4 +2719,23 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Delsumma per betalare';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'Vi har mejlat en 6-siffrig kod till $email. Den gäller i 10 minuter.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6-siffrig kod';
+
+  @override
+  String get vaultPinResetResendCode => 'Skicka en ny kod';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'Koden stämmer inte. Kontrollera mejlet och försök igen.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'Koden har gått ut eller prövats för många gånger. Skicka en ny kod.';
 }

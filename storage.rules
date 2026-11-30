@@ -5,12 +5,37 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    // Admin = `admin: true` custom claim on a verified e-mail (same as firestore.rules).
     function isAdmin() {
-      return isAuthenticated() && (
-        (request.auth.token.get('admin', false) == true ||
-        request.auth.token.email == 'sleepyheadaitr@gmail.com') &&
-        request.auth.token.email_verified == true
-      );
+      return isAuthenticated() &&
+        request.auth.token.get('admin', false) == true &&
+        request.auth.token.get('email_verified', false) == true;
+    }
+
+    // Pro as the server sees it: admin-set flags (clients can't self-elevate) or a Play
+    // subscription verified by the verifyPurchase / playRtdn Cloud Functions.
+    function isServerPro(u) {
+      return u.get('adminGrantedPro', false) == true || u.get('isPremium', false) == true ||
+        u.get('is_premium', false) == true || u.get('isPro', false) == true || u.get('pro', false) == true ||
+        (u.get('playSubscription', {}).get('active', false) == true &&
+          u.playSubscription.get('expiresAt', request.time) > request.time);
+    }
+
+    // Server-side vault quota (Free: 5 files / 50 MB, Pro: 5 GB). `vaultUsage` is counted from
+    // Storage by the vaultQuota Cloud Function; while it is absent (Spark, no functions) nothing
+    // is blocked here. The function also deletes anything that slips past this check.
+    function withinServerQuota(u) {
+      let usage = u.get('vaultUsage', null);
+      let replaced = resource == null ? 0 : resource.size;
+      let bytesAfter = usage == null ? 0 : usage.get('bytes', 0) - replaced + request.resource.size;
+      return usage == null || (isServerPro(u)
+        ? bytesAfter <= 5 * 1024 * 1024 * 1024
+        : (resource != null || usage.get('count', 0) < 5) && bytesAfter <= 50 * 1024 * 1024 + 5 * 64);
+    }
+
+    function serverQuotaAllows(userId) {
+      let path = /databases/(default)/documents/users/$(userId);
+      return !firestore.exists(path) || withinServerQuota(firestore.get(path).data);
     }
 
     function isOwner(userId) {
@@ -32,7 +57,7 @@ service firebase.storage {
     // Only the owner can create/replace (validated format); admins may additionally delete during purge.
     match /users/{userId}/vault/{docId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create, update: if isOwner(userId) && isValidVaultUpload(docId);
+      allow create, update: if isOwner(userId) && isValidVaultUpload(docId) && serverQuotaAllows(userId);
       allow delete: if isOwner(userId) || isAdmin();
     }
 

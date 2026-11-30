@@ -1,0 +1,35 @@
+import { Auth, UserRecord } from 'firebase-admin/auth';
+
+/**
+ * `admin: true` custom claim used by firestore.rules / storage.rules (`isAdmin()`), which also
+ * require `email_verified`. Other existing claims are kept.
+ */
+export async function grantAdmin(auth: Auth, email: string): Promise<UserRecord> {
+  const user = await auth.getUserByEmail(email.trim().toLowerCase());
+  if (!user.emailVerified) {
+    throw new Error(`${user.email} is not verified; the rules would still deny it. Verify the e-mail first.`);
+  }
+  await auth.setCustomUserClaims(user.uid, { ...(user.customClaims ?? {}), admin: true });
+  return auth.getUser(user.uid);
+}
+
+/** Removes the claim and revokes refresh tokens, so no new ID token carries it. */
+export async function revokeAdmin(auth: Auth, email: string): Promise<UserRecord> {
+  const user = await auth.getUserByEmail(email.trim().toLowerCase());
+  const claims: Record<string, unknown> = { ...(user.customClaims ?? {}) };
+  delete claims.admin;
+  await auth.setCustomUserClaims(user.uid, Object.keys(claims).length ? claims : null);
+  await auth.revokeRefreshTokens(user.uid);
+  return auth.getUser(user.uid);
+}
+
+export async function listAdmins(auth: Auth): Promise<UserRecord[]> {
+  const admins: UserRecord[] = [];
+  let pageToken: string | undefined;
+  do {
+    const page = await auth.listUsers(1000, pageToken);
+    admins.push(...page.users.filter((u) => u.customClaims?.admin === true));
+    pageToken = page.pageToken;
+  } while (pageToken);
+  return admins;
+}

@@ -2728,4 +2728,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Subtotaal per betaler';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'We hebben een 6-cijferige code naar $email gestuurd. Deze is 10 minuten geldig.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6-cijferige code';
+
+  @override
+  String get vaultPinResetResendCode => 'Nieuwe code sturen';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'Deze code klopt niet. Controleer de e-mail en probeer het opnieuw.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'Deze code is verlopen of te vaak geprobeerd. Stuur een nieuwe code.';
 }

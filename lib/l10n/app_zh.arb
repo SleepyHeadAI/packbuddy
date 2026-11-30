@@ -831,5 +831,10 @@
   "csvColumnCurrency": "币种",
   "csvColumnAmountIn": "金额（{currency}）",
   "csvCategorySubtotal": "分类小计",
-  "csvPayerSubtotal": "付款人小计"
+  "csvPayerSubtotal": "付款人小计",
+  "vaultPinResetEmailDesc": "我们已向 {email} 发送 6 位验证码，10 分钟内有效。",
+  "vaultPinResetCodeLabel": "6 位验证码",
+  "vaultPinResetResendCode": "发送新验证码",
+  "vaultPinResetCodeInvalid": "验证码不正确。请检查邮件后重试。",
+  "vaultPinResetCodeExpired": "验证码已过期或尝试次数过多。请发送新的验证码。"
 }

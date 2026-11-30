@@ -2731,4 +2731,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Подытог по плательщику';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'Мы отправили 6-значный код на $email. Он действует 10 минут.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6-значный код';
+
+  @override
+  String get vaultPinResetResendCode => 'Отправить новый код';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'Неверный код. Проверьте письмо и попробуйте ещё раз.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'Срок действия кода истёк или превышено число попыток. Отправьте новый код.';
 }

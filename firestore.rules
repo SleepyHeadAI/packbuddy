@@ -6,12 +6,24 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Admin = `admin: true` custom claim (functions/src/cli/adminClaim.ts) on a verified e-mail.
+    // No e-mail address is hard-coded here any more; grant the claim BEFORE deploying these rules.
     function isAdmin() {
-      return isAuthenticated() && (
-        (request.auth.token.get('admin', false) == true ||
-        request.auth.token.email == 'sleepyheadaitr@gmail.com') &&
-        request.auth.token.email_verified == true
-      );
+      return isAuthenticated() &&
+        request.auth.token.get('admin', false) == true &&
+        request.auth.token.get('email_verified', false) == true;
+    }
+
+    // Written only by Cloud Functions (Admin SDK): verified Play subscription, vault usage counters,
+    // and the admin-set Pro expiry. Clients may neither create nor change them.
+    function serverOwnedUserKeys() {
+      return ['playSubscription', 'vaultUsage', 'proExpiresAt'];
+    }
+
+    // Server-only collections: no client access, admins included (OTP hashes, rate limits,
+    // purchase-token mapping, invite codes). Only the Admin SDK touches them.
+    function serverOnlyCollections() {
+      return ['vault_pin_otps', 'rate_limits', 'play_purchases', 'trip_invites'];
     }
 
     // E-mail based identity is only trusted when the provider verified the address (B6)
@@ -165,9 +177,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
       allow create: if (isAuthenticated() && request.auth.uid == userId &&
-        hasValidInitialProFields() && hasValidInitialModerationFields()) || isAdmin();
+        hasValidInitialProFields() && hasValidInitialModerationFields() &&
+        !request.resource.data.keys().hasAny(['playSubscription', 'vaultUsage'])) || isAdmin();
       allow update: if (isAuthenticated() && request.auth.uid == userId && !isUserBanned(userId) &&
-        !isElevatingProFields() && moderationFieldsUnchanged()) || isAdmin();
+        !isElevatingProFields() && moderationFieldsUnchanged() &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedUserKeys())) || isAdmin();
       allow delete: if (isAuthenticated() && request.auth.uid == userId && !isUserBanned(userId)) || isAdmin();
 
       // In-app notifications subcollection: allows user to read/clear their alerts & admin to dispatch
@@ -390,11 +404,28 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Phase 3 server-only collections (see serverOnlyCollections()).
+    match /vault_pin_otps/{docId} {
+      allow read, write: if false;
+    }
+    match /rate_limits/{docId} {
+      allow read, write: if false;
+    }
+    match /play_purchases/{docId} {
+      allow read, write: if false;
+    }
+    match /trip_invites/{docId} {
+      allow read, write: if false;
+    }
+
     // Fallback rule for any other path: admin only. vault_keys (owner + audited admin `get`,
-    // see above) and admin_audit_logs are excluded so their own rules stay authoritative (C2).
+    // see above), admin_audit_logs and the server-only collections are excluded so their own
+    // rules stay authoritative (C2).
     match /{document=**} {
-      allow read, create: if isAdmin() && document[0] != 'vault_keys';
-      allow update, delete: if isAdmin() && !(document[0] in ['vault_keys', 'admin_audit_logs']);
+      allow read, create: if isAdmin() && document[0] != 'vault_keys' &&
+        !(document[0] in serverOnlyCollections());
+      allow update, delete: if isAdmin() &&
+        !(document[0] in ['vault_keys', 'admin_audit_logs'].concat(serverOnlyCollections()));
     }
   }
 }

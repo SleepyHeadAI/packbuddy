@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Währung",
   "csvColumnAmountIn": "Betrag ({currency})",
   "csvCategorySubtotal": "Zwischensumme Kategorie",
-  "csvPayerSubtotal": "Zwischensumme Zahler"
+  "csvPayerSubtotal": "Zwischensumme Zahler",
+  "vaultPinResetEmailDesc": "Ein 6-stelliger Code wurde an {email} gesendet. Er ist 10 Minuten gültig.",
+  "vaultPinResetCodeLabel": "6-stelliger Code",
+  "vaultPinResetResendCode": "Neuen Code senden",
+  "vaultPinResetCodeInvalid": "Der Code ist nicht korrekt. Bitte die E-Mail prüfen und erneut versuchen.",
+  "vaultPinResetCodeExpired": "Der Code ist abgelaufen oder wurde zu oft falsch eingegeben. Bitte einen neuen Code senden."
 }

@@ -2705,4 +2705,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'المجموع الفرعي للدافع';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'أرسلنا رمزًا مكوّنًا من 6 أرقام إلى $email. الرمز صالح لمدة 10 دقائق.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => 'رمز من 6 أرقام';
+
+  @override
+  String get vaultPinResetResendCode => 'إرسال رمز جديد';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'الرمز غير صحيح. تحقّق من البريد الإلكتروني وحاول مرة أخرى.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'انتهت صلاحية الرمز أو تم تجاوز عدد المحاولات. أرسل رمزًا جديدًا.';
 }

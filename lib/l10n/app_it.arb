@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Valuta",
   "csvColumnAmountIn": "Importo ({currency})",
   "csvCategorySubtotal": "Subtotale per categoria",
-  "csvPayerSubtotal": "Subtotale per pagante"
+  "csvPayerSubtotal": "Subtotale per pagante",
+  "vaultPinResetEmailDesc": "Abbiamo inviato un codice di 6 cifre a {email}. È valido per 10 minuti.",
+  "vaultPinResetCodeLabel": "Codice di 6 cifre",
+  "vaultPinResetResendCode": "Invia un nuovo codice",
+  "vaultPinResetCodeInvalid": "Il codice non è corretto. Controlla l'e-mail e riprova.",
+  "vaultPinResetCodeExpired": "Il codice è scaduto o è stato provato troppe volte. Invia un nuovo codice."
 }

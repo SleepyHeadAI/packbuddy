@@ -5125,6 +5125,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payer subtotal'**
   String get csvPayerSubtotal;
+
+  /// Vault PIN reset: a one-time code was e-mailed to the masked address
+  ///
+  /// In en, this message translates to:
+  /// **'We e-mailed a 6-digit code to {email}. Enter it below; it expires in 10 minutes.'**
+  String vaultPinResetEmailDesc(String email);
+
+  /// No description provided for @vaultPinResetCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get vaultPinResetCodeLabel;
+
+  /// No description provided for @vaultPinResetResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get vaultPinResetResendCode;
+
+  /// No description provided for @vaultPinResetCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not correct. Check the e-mail and try again.'**
+  String get vaultPinResetCodeInvalid;
+
+  /// No description provided for @vaultPinResetCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired or was tried too many times. Send a new code.'**
+  String get vaultPinResetCodeExpired;
 }
 
 class _AppLocalizationsDelegate

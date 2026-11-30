@@ -2,10 +2,15 @@
 class AppConstants {
   static const String appName = 'PackBuddy';
 
-  /// v1.0: joining a trip by invite code (self-join) is disabled. Firestore rules (B1) only let
-  /// the trip owner change `collaborators`; a secure server-side join needs a Cloud Function.
-  /// Owners add collaborators from the share sheet instead.
-  static const bool kInviteCodeJoinEnabled = false;
+  /// Phase 3 Cloud Functions backend (functions/): server-verified Play purchases, invite-code
+  /// join, e-mailed vault PIN codes and server-side account deletion. Off by default (Spark plan,
+  /// nothing deployed): every flow keeps its offline/client path. After the Blaze rollout
+  /// (docs/deployment/blaze-rollout-checklist.md) build with `--dart-define=PB_SERVER_FUNCTIONS=true`.
+  static const bool kServerFunctionsEnabled = bool.fromEnvironment('PB_SERVER_FUNCTIONS');
+
+  /// Joining a trip by invite code goes through the `joinTripByInvite` Cloud Function: Firestore
+  /// rules (B1) only let the owner change `collaborators`. Hidden until the backend is live.
+  static const bool kInviteCodeJoinEnabled = kServerFunctionsEnabled;
   static const String appPackage = 'com.sleepyhead.packbuddy';
   static const String appVersion = '1.0.0';
 

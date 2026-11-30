@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Valuta",
   "csvColumnAmountIn": "Belopp ({currency})",
   "csvCategorySubtotal": "Delsumma per kategori",
-  "csvPayerSubtotal": "Delsumma per betalare"
+  "csvPayerSubtotal": "Delsumma per betalare",
+  "vaultPinResetEmailDesc": "Vi har mejlat en 6-siffrig kod till {email}. Den gäller i 10 minuter.",
+  "vaultPinResetCodeLabel": "6-siffrig kod",
+  "vaultPinResetResendCode": "Skicka en ny kod",
+  "vaultPinResetCodeInvalid": "Koden stämmer inte. Kontrollera mejlet och försök igen.",
+  "vaultPinResetCodeExpired": "Koden har gått ut eller prövats för många gånger. Skicka en ny kod."
 }

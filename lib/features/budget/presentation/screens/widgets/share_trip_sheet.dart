@@ -57,8 +57,8 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
   void initState() {
     super.initState();
     _inviteCode = widget.trip.inviteCode;
-    if (AppConstants.kInviteCodeJoinEnabled &&
-        (_inviteCode == null || _inviteCode!.isEmpty)) {
+    // The server reuses a live code or issues a new one; a stored code may have expired.
+    if (AppConstants.kInviteCodeJoinEnabled) {
       _initInviteCode();
     }
     // Legacy `@handle` collaborators get no access under firestore.rules: rewrite them to

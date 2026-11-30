@@ -10,7 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/preferences_service.dart';
+import '../../../../core/services/server_functions.dart';
 import '../../../../core/services/telemetry_service.dart';
 import '../../../../core/services/pro_entitlement_service.dart';
 
@@ -112,6 +114,14 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
 
   /// Whether store billing backend is currently active on this build.
   static bool isStoreBillingConfigured = true;
+
+  /// Phase 3: purchases are verified by the `verifyPurchase` Cloud Function before they unlock
+  /// Pro (see [AppConstants.kServerFunctionsEnabled]). Off: the local store grant (Spark).
+  @visibleForTesting
+  static bool serverVerificationEnabled = AppConstants.kServerFunctionsEnabled;
+
+  @visibleForTesting
+  static String? Function()? currentUidOverride;
 
   /// Test-mode flag to allow automated unit and widget tests to simulate purchases without real store interaction.
   /// Only honoured outside release builds, so it can never grant Pro in production.
@@ -371,16 +381,33 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
             break;
           }
 
+          // 2. Persist securely with a plan-length expiry (A3). Restored events on Android
+          // only include active subscriptions, so the period is counted from now.
+          final currentUid = currentUidOverride?.call() ?? _auth?.currentUser?.uid;
+          var source = 'google_play_${purchaseDetails.productID}';
+          var expiresAt = ProEntitlementService.expiryForProduct(purchaseDetails.productID);
+
+          // Phase 3: the server verifies the token with Google Play and binds it to this account.
+          if (serverVerificationEnabled && currentUid != null) {
+            final verdict = await _verifyOnServer(purchaseDetails);
+            if (verdict.rejected) {
+              if (purchaseDetails.status == PurchaseStatus.purchased) {
+                state = state.copyWith(isLoading: false, errorMessage: 'purchase_failed');
+              }
+              break;
+            }
+            if (verdict.expiresAt != null) {
+              source = ProEntitlementService.serverVerifiedSource;
+              expiresAt = verdict.expiresAt!.add(ProEntitlementService.renewalGrace);
+            }
+          }
+
           _ownedPurchases[purchaseDetails.productID] = purchaseDetails;
           grantedInBatch = true;
 
-          // 2. Persist securely with a plan-length expiry (A3). Restored events on Android
-          // only include active subscriptions, so the period is counted from now.
-          final currentUid = _auth?.currentUser?.uid;
-          final source = 'google_play_${purchaseDetails.productID}';
           await ProEntitlementService.instance.setProEntitlement(
             isPro: true,
-            expiresAt: ProEntitlementService.expiryForProduct(purchaseDetails.productID),
+            expiresAt: expiresAt,
             source: source,
             uid: currentUid,
           );
@@ -435,6 +462,28 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       if (purchaseDetailsList.every((p) => p.status == PurchaseStatus.restored)) {
         await _onStoreReportedNoSubscription();
       }
+    }
+  }
+
+  /// Asks the `verifyPurchase` Cloud Function. `rejected`: the server refused the purchase
+  /// (inactive, refunded, bound to another account …). Neither rejected nor an expiry: the
+  /// server was unreachable, so the offline store grant applies and the next restore retries.
+  Future<({bool rejected, DateTime? expiresAt})> _verifyOnServer(PurchaseDetails details) async {
+    try {
+      final res = await ServerFunctions.call('verifyPurchase', {
+        'productId': details.productID,
+        'purchaseToken': details.verificationData.serverVerificationData,
+      });
+      final ms = res['expiresAtMillis'];
+      if (res['active'] != true || ms is! num) return (rejected: true, expiresAt: null);
+      return (rejected: false, expiresAt: DateTime.fromMillisecondsSinceEpoch(ms.toInt()));
+    } catch (e) {
+      final reason = ServerFunctions.reasonOf(e);
+      if (ServerFunctions.isUnavailable(e) || reason == 'rate_limited') {
+        return (rejected: false, expiresAt: null);
+      }
+      debugPrint('[SubscriptionService] Server rejected purchase: $reason');
+      return (rejected: true, expiresAt: null);
     }
   }
 

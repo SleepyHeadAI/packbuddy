@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Νόμισμα",
   "csvColumnAmountIn": "Ποσό ({currency})",
   "csvCategorySubtotal": "Υποσύνολο κατηγορίας",
-  "csvPayerSubtotal": "Υποσύνολο πληρωτή"
+  "csvPayerSubtotal": "Υποσύνολο πληρωτή",
+  "vaultPinResetEmailDesc": "Στείλαμε έναν 6ψήφιο κωδικό στο {email}. Ισχύει για 10 λεπτά.",
+  "vaultPinResetCodeLabel": "6ψήφιος κωδικός",
+  "vaultPinResetResendCode": "Αποστολή νέου κωδικού",
+  "vaultPinResetCodeInvalid": "Ο κωδικός δεν είναι σωστός. Ελέγξτε το email και δοκιμάστε ξανά.",
+  "vaultPinResetCodeExpired": "Ο κωδικός έληξε ή δοκιμάστηκε πάρα πολλές φορές. Στείλτε νέο κωδικό."
 }

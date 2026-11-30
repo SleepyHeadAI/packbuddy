@@ -2726,4 +2726,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Tổng phụ theo người trả';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'Chúng tôi đã gửi mã 6 chữ số đến $email. Mã có hiệu lực trong 10 phút.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => 'Mã 6 chữ số';
+
+  @override
+  String get vaultPinResetResendCode => 'Gửi mã mới';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'Mã không đúng. Hãy kiểm tra email và thử lại.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'Mã đã hết hạn hoặc đã thử quá nhiều lần. Hãy gửi mã mới.';
 }

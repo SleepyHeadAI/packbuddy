@@ -2714,4 +2714,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'भुगतानकर्ता उप-योग';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'हमने $email पर 6 अंकों का कोड भेजा है। यह 10 मिनट तक मान्य है।';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6 अंकों का कोड';
+
+  @override
+  String get vaultPinResetResendCode => 'नया कोड भेजें';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'यह कोड सही नहीं है। ईमेल जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'कोड की समय-सीमा खत्म हो गई है या बहुत बार गलत डाला गया है। नया कोड भेजें।';
 }

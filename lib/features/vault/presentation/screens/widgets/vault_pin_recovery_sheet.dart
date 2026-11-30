@@ -1,5 +1,7 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:packbuddy/core/services/server_functions.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
@@ -8,8 +10,10 @@ import 'package:packbuddy/features/vault/data/vault_pin_reset_verifier.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
-/// Vault PIN reset: the account owner re-authenticates (password or Google), then sets a new PIN.
-/// No verification code is generated or displayed on the device (see [VaultPinResetVerifier]).
+/// Vault PIN reset: the account owner proves identity (e-mailed code from the server, or
+/// password / Google re-authentication), then sets a new PIN. No code is generated or displayed
+/// on the device (see [VaultPinResetVerifier]). If the e-mail code backend can't be used, the
+/// sheet falls back to re-authentication.
 class VaultPinRecoverySheet extends ConsumerStatefulWidget {
   const VaultPinRecoverySheet({super.key});
 
@@ -36,6 +40,58 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
   String? _errorMessage;
   bool _isVerifying = false;
 
+  /// E-mail code flow state; [_useReauth] switches to the re-authentication fallback.
+  bool _useReauth = false;
+  bool _sendingCode = false;
+  String? _codeSentTo;
+
+  VaultPinResetVerifier _watchVerifier() => _useReauth
+      ? ref.watch(accountReauthPinResetVerifierProvider)
+      : ref.watch(vaultPinResetVerifierProvider);
+
+  VaultPinResetVerifier _readVerifier() => _useReauth
+      ? ref.read(accountReauthPinResetVerifierProvider)
+      : ref.read(vaultPinResetVerifierProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _readVerifier() is EmailCodePinResetVerifier) _sendCode();
+    });
+  }
+
+  Future<void> _sendCode() async {
+    final verifier = _readVerifier();
+    if (verifier is! EmailCodePinResetVerifier) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _sendingCode = true;
+      _errorMessage = null;
+    });
+    try {
+      final sentTo = await verifier.sendCode();
+      if (!mounted) return;
+      setState(() {
+        _sendingCode = false;
+        _codeSentTo = sentTo;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final reason = ServerFunctions.reasonOf(e);
+      setState(() {
+        _sendingCode = false;
+        if (reason == 'rate_limited') {
+          _errorMessage = l10n.authErrorTooManyRequests;
+        } else if (_codeSentTo == null && (ServerFunctions.isUnavailable(e) || reason == 'email_not_verified')) {
+          _useReauth = true; // backend not live or no verified e-mail: re-authenticate instead
+        } else {
+          _errorMessage = l10n.authErrorNetworkFailed;
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
     _passwordController.dispose();
@@ -46,11 +102,12 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
 
   Future<void> _verifyIdentity() async {
     final l10n = AppLocalizations.of(context)!;
-    final verifier = ref.read(vaultPinResetVerifierProvider);
+    final verifier = _readVerifier();
     final secret = _passwordController.text;
 
     if (verifier.requiresSecret && secret.isEmpty) {
-      setState(() => _errorMessage = l10n.authPasswordHint);
+      setState(() => _errorMessage =
+          verifier is EmailCodePinResetVerifier ? l10n.vaultPinResetCodeLabel : l10n.authPasswordHint);
       return;
     }
 
@@ -79,6 +136,19 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
   }
 
   static String _verificationErrorMessage(Object error, AppLocalizations l10n, bool usesPassword) {
+    if (error is FirebaseFunctionsException) {
+      switch (ServerFunctions.reasonOf(error)) {
+        case 'code_invalid':
+        case 'invalid_code':
+          return l10n.vaultPinResetCodeInvalid;
+        case 'code_expired':
+          return l10n.vaultPinResetCodeExpired;
+        case 'rate_limited':
+          return l10n.authErrorTooManyRequests;
+        default:
+          return ServerFunctions.isUnavailable(error) ? l10n.authErrorNetworkFailed : l10n.authErrorGeneric;
+      }
+    }
     final code = error is FirebaseAuthException ? error.code : '';
     switch (code) {
       case 'wrong-password':
@@ -244,7 +314,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
   }
 
   Widget _buildIdentityStep(AppLocalizations l10n, ThemeData theme) {
-    final requiresSecret = ref.watch(vaultPinResetVerifierProvider).requiresSecret;
+    final verifier = _watchVerifier();
+    if (verifier is EmailCodePinResetVerifier) return _buildEmailCodeStep(l10n, theme);
+    final requiresSecret = verifier.requiresSecret;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -283,6 +355,56 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmailCodeStep(AppLocalizations l10n, ThemeData theme) {
+    final busy = _isVerifying || _sendingCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_codeSentTo == null)
+          const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
+        else
+          Text(
+            l10n.vaultPinResetEmailDesc(_codeSentTo!),
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        const SizedBox(height: 16),
+        TextField(
+          key: const Key('recovery_code_field'),
+          controller: _passwordController,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          onSubmitted: (_) {
+            if (!busy) _verifyIdentity();
+          },
+          decoration: InputDecoration(
+            labelText: l10n.vaultPinResetCodeLabel,
+            prefixIcon: const Icon(Icons.mark_email_read_rounded),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const Key('verify_identity_button'),
+          onPressed: busy || _codeSentTo == null ? null : _verifyIdentity,
+          icon: _isVerifying
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : const Icon(Icons.verified_user_rounded),
+          label: Text(l10n.verifyAndContinue),
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+        TextButton(
+          key: const Key('resend_code_button'),
+          onPressed: busy ? null : _sendCode,
+          child: Text(l10n.vaultPinResetResendCode),
         ),
       ],
     );

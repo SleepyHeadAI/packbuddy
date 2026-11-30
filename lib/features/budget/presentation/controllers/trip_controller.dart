@@ -9,6 +9,7 @@ import '../../../../core/services/app_widget_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/services/telemetry_service.dart';
 import '../../../../core/services/pro_entitlement_service.dart';
+import '../../../../core/services/server_functions.dart';
 import '../../../settings/data/mock_revenuecat_service.dart';
 import '../../../../data/local_db/database_helper.dart';
 import '../../../../data/sync_engine/sync_engine.dart';
@@ -267,12 +268,28 @@ class TripController extends StateNotifier<TripState> {
     }
   }
 
-  /// Generates or retrieves a 6-character collaboration invite code for a trip (Feature F-1)
+  /// Gets the trip's collaboration invite code (Feature F-1). With the backend on, the
+  /// `createTripInvite` Cloud Function issues it (owner only, 7-day TTL, 10 uses); the trip must
+  /// already be synced to Firestore.
   Future<String?> generateInviteCode(String tripId) async {
     final index = state.trips.indexWhere((t) => t.id == tripId);
     if (index == -1) return null;
 
     final trip = state.trips[index];
+    if (AppConstants.kServerFunctionsEnabled) {
+      try {
+        final res = await ServerFunctions.call('createTripInvite', {'tripId': tripId});
+        final code = res['code'] as String?;
+        if (code == null) return null;
+        if (code != trip.inviteCode) {
+          await updateTrip(trip.copyWith(isShared: true, inviteCode: code, sharedRole: 'owner'));
+        }
+        return code;
+      } catch (e) {
+        debugPrint('[TripController] createTripInvite failed: ${ServerFunctions.reasonOf(e)}');
+        return null;
+      }
+    }
     if (trip.inviteCode != null && trip.inviteCode!.isNotEmpty) {
       return trip.inviteCode;
     }
@@ -287,104 +304,35 @@ class TripController extends StateNotifier<TripState> {
     return code;
   }
 
-  /// Joins a shared trip by 6-character invite code (Feature F-1)
-  Future<Trip?> joinTripByInviteCode(String rawCode, {String? userIdentifier}) async {
-    // v1.0: self-join is rejected by Firestore rules (B1); never attempt it (no PERMISSION_DENIED).
-    if (!AppConstants.kInviteCodeJoinEnabled) return null;
-    final code = rawCode.trim().toUpperCase();
+  /// Joins a shared trip by invite code (Feature F-1) through the `joinTripByInvite` Cloud
+  /// Function: it checks the code (expiry, uses left, ban) and adds this uid to `collaborators`,
+  /// which the rules let only the owner change. Null = invalid/expired code or backend unreachable.
+  Future<Trip?> joinTripByInviteCode(String rawCode) async {
+    if (!AppConstants.kInviteCodeJoinEnabled || Firebase.apps.isEmpty) return null;
+    final code = rawCode.trim();
     if (code.isEmpty) return null;
 
-    // 1. Search in local memory
-    Trip? targetTrip;
-    for (final t in state.trips) {
-      if (t.inviteCode?.toUpperCase() == code) {
-        targetTrip = t;
-        break;
-      }
+    final Trip joinedTrip;
+    try {
+      final res = await ServerFunctions.call('joinTripByInvite', {'code': code});
+      final tripId = res['tripId'] as String?;
+      if (tripId == null) return null;
+      final doc = await FirebaseFirestore.instance.collection('trips').doc(tripId).get();
+      final data = doc.data();
+      if (data == null) return null;
+      joinedTrip = Trip.fromJson({...data, 'id': doc.id});
+    } catch (e) {
+      debugPrint('[TripController] joinTripByInvite failed: ${ServerFunctions.reasonOf(e)}');
+      return null;
     }
-
-    // 2. Search in SQLite
-    if (targetTrip == null) {
-      final allTrips = await _dbHelper.getTrips(includeDeleted: false);
-      for (final t in allTrips) {
-        if (t.inviteCode?.toUpperCase() == code) {
-          targetTrip = t;
-          break;
-        }
-      }
-    }
-
-    // 3. Search in Cloud Firestore if not found locally
-    if (targetTrip == null && Firebase.apps.isNotEmpty) {
-      try {
-        final firestore = FirebaseFirestore.instance;
-        var snap = await firestore
-            .collection('trips')
-            .where('inviteCode', isEqualTo: code)
-            .limit(1)
-            .get();
-
-        if (snap.docs.isEmpty) {
-          snap = await firestore
-              .collection('trips')
-              .where('invite_code', isEqualTo: code)
-              .limit(1)
-              .get();
-        }
-
-        if (snap.docs.isNotEmpty) {
-          final doc = snap.docs.first;
-          targetTrip = Trip.fromJson(doc.data());
-        }
-      } catch (e) {
-        // Fallback gracefully
-      }
-    }
-
-    if (targetTrip == null) {
-      // Attempt cloud sync in case another user shared it
-      try {
-        await _ref.read(syncEngineProvider.notifier).performSync();
-        final refreshed = await _dbHelper.getTrips(includeDeleted: false);
-        for (final t in refreshed) {
-          if (t.inviteCode?.toUpperCase() == code) {
-            targetTrip = t;
-            break;
-          }
-        }
-      } catch (_) {}
-    }
-
-    if (targetTrip == null) return null;
-
-    final currentUid = FirebaseAuth.instance.currentUser?.uid;
-    final currentEmail = FirebaseAuth.instance.currentUser?.email;
-    final member = userIdentifier ?? currentEmail ?? currentUid ?? 'Collaborator';
-    final currentCollabs = List<String>.from(targetTrip.collaborators);
-    if (!currentCollabs.contains(member)) {
-      currentCollabs.add(member);
-    }
-    if (currentUid != null && !currentCollabs.contains(currentUid)) {
-      currentCollabs.add(currentUid);
-    }
-
-    final joinedTrip = targetTrip.copyWith(
-      isShared: true,
-      collaborators: currentCollabs,
-      updatedAt: DateTime.now(),
-    );
 
     // Save joined trip to local SQLite
     await _dbHelper.insertTrip(joinedTrip);
 
-    // Sync remote Firestore document so all members see the new collaborator
+    // Pull the shared trip's records (readable now that the server added us as collaborator)
     if (Firebase.apps.isNotEmpty) {
       try {
         final firestore = FirebaseFirestore.instance;
-        await firestore
-            .collection('trips')
-            .doc(joinedTrip.id)
-            .set(joinedTrip.toJson(), SetOptions(merge: true));
 
         // Pull expenses for this shared trip into local SQLite
         final expSnap = await firestore

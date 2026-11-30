@@ -2617,4 +2617,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => '支払者別小計';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return '$email に 6 桁のコードを送信しました。有効期限は 10 分です。';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6 桁のコード';
+
+  @override
+  String get vaultPinResetResendCode => '新しいコードを送信';
+
+  @override
+  String get vaultPinResetCodeInvalid => 'コードが正しくありません。メールを確認して、もう一度お試しください。';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'コードの有効期限が切れたか、試行回数の上限に達しました。新しいコードを送信してください。';
 }

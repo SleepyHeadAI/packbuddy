@@ -2749,4 +2749,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Subtotal por pagador';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return 'Hemos enviado un código de 6 dígitos a $email. Es válido durante 10 minutos.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => 'Código de 6 dígitos';
+
+  @override
+  String get vaultPinResetResendCode => 'Enviar un código nuevo';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'El código no es correcto. Revisa el correo e inténtalo de nuevo.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'El código ha caducado o se ha intentado demasiadas veces. Envía un código nuevo.';
 }

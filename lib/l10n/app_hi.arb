@@ -831,5 +831,10 @@
   "csvColumnCurrency": "मुद्रा",
   "csvColumnAmountIn": "राशि ({currency})",
   "csvCategorySubtotal": "श्रेणी उप-योग",
-  "csvPayerSubtotal": "भुगतानकर्ता उप-योग"
+  "csvPayerSubtotal": "भुगतानकर्ता उप-योग",
+  "vaultPinResetEmailDesc": "हमने {email} पर 6 अंकों का कोड भेजा है। यह 10 मिनट तक मान्य है।",
+  "vaultPinResetCodeLabel": "6 अंकों का कोड",
+  "vaultPinResetResendCode": "नया कोड भेजें",
+  "vaultPinResetCodeInvalid": "यह कोड सही नहीं है। ईमेल जाँचें और फिर से कोशिश करें।",
+  "vaultPinResetCodeExpired": "कोड की समय-सीमा खत्म हो गई है या बहुत बार गलत डाला गया है। नया कोड भेजें।"
 }

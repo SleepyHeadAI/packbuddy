@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Mata uang",
   "csvColumnAmountIn": "Jumlah ({currency})",
   "csvCategorySubtotal": "Subtotal kategori",
-  "csvPayerSubtotal": "Subtotal pembayar"
+  "csvPayerSubtotal": "Subtotal pembayar",
+  "vaultPinResetEmailDesc": "Kami telah mengirim kode 6 digit ke {email}. Kode berlaku selama 10 menit.",
+  "vaultPinResetCodeLabel": "Kode 6 digit",
+  "vaultPinResetResendCode": "Kirim kode baru",
+  "vaultPinResetCodeInvalid": "Kode tidak benar. Periksa email lalu coba lagi.",
+  "vaultPinResetCodeExpired": "Kode sudah kedaluwarsa atau terlalu sering dicoba. Kirim kode baru."
 }

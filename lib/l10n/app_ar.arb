@@ -831,5 +831,10 @@
   "csvColumnCurrency": "العملة",
   "csvColumnAmountIn": "المبلغ ({currency})",
   "csvCategorySubtotal": "المجموع الفرعي للفئة",
-  "csvPayerSubtotal": "المجموع الفرعي للدافع"
+  "csvPayerSubtotal": "المجموع الفرعي للدافع",
+  "vaultPinResetEmailDesc": "أرسلنا رمزًا مكوّنًا من 6 أرقام إلى {email}. الرمز صالح لمدة 10 دقائق.",
+  "vaultPinResetCodeLabel": "رمز من 6 أرقام",
+  "vaultPinResetResendCode": "إرسال رمز جديد",
+  "vaultPinResetCodeInvalid": "الرمز غير صحيح. تحقّق من البريد الإلكتروني وحاول مرة أخرى.",
+  "vaultPinResetCodeExpired": "انتهت صلاحية الرمز أو تم تجاوز عدد المحاولات. أرسل رمزًا جديدًا."
 }

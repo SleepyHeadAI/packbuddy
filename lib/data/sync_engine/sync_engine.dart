@@ -399,6 +399,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             });
             await PreferencesService.instance.addNotificationHistoryItem(recordJson);
 
+            // ETK/KVKK, same rule as the broadcastPush Cloud Function: only a plain announcement
+            // that doesn't open the paywall may alert without marketing consent.
+            final isMarketing = data['type'] != 'announcement' || targetAction == 'paywall';
+            if (isMarketing && !PreferencesService.instance.isMarketingNotificationsOptIn()) continue;
+
             try {
               final notifService = ref?.read(notificationServiceProvider);
               await notifService?.showInstantNotification(

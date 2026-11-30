@@ -2621,4 +2621,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => '결제자별 소계';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return '$email(으)로 6자리 코드를 보냈습니다. 10분 동안 유효합니다.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6자리 코드';
+
+  @override
+  String get vaultPinResetResendCode => '새 코드 보내기';
+
+  @override
+  String get vaultPinResetCodeInvalid => '코드가 올바르지 않습니다. 이메일을 확인한 후 다시 시도하세요.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      '코드가 만료되었거나 시도 횟수를 초과했습니다. 새 코드를 보내세요.';
 }

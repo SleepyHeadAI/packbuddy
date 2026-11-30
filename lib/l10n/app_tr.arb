@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Para birimi",
   "csvColumnAmountIn": "Tutar ({currency})",
   "csvCategorySubtotal": "Kategori ara toplamı",
-  "csvPayerSubtotal": "Ödeyen ara toplamı"
+  "csvPayerSubtotal": "Ödeyen ara toplamı",
+  "vaultPinResetEmailDesc": "{email} adresine 6 haneli bir kod gönderdik. Kodu aşağıya girin; 10 dakika geçerlidir.",
+  "vaultPinResetCodeLabel": "6 haneli kod",
+  "vaultPinResetResendCode": "Yeni kod gönder",
+  "vaultPinResetCodeInvalid": "Kod doğru değil. E-postayı kontrol edip tekrar deneyin.",
+  "vaultPinResetCodeExpired": "Kodun süresi doldu veya çok fazla deneme yapıldı. Yeni bir kod gönderin."
 }

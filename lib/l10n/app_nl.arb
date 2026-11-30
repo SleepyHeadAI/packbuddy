@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Valuta",
   "csvColumnAmountIn": "Bedrag ({currency})",
   "csvCategorySubtotal": "Subtotaal per categorie",
-  "csvPayerSubtotal": "Subtotaal per betaler"
+  "csvPayerSubtotal": "Subtotaal per betaler",
+  "vaultPinResetEmailDesc": "We hebben een 6-cijferige code naar {email} gestuurd. Deze is 10 minuten geldig.",
+  "vaultPinResetCodeLabel": "6-cijferige code",
+  "vaultPinResetResendCode": "Nieuwe code sturen",
+  "vaultPinResetCodeInvalid": "Deze code klopt niet. Controleer de e-mail en probeer het opnieuw.",
+  "vaultPinResetCodeExpired": "Deze code is verlopen of te vaak geprobeerd. Stuur een nieuwe code."
 }

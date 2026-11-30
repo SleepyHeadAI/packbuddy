@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Валюта",
   "csvColumnAmountIn": "Сумма ({currency})",
   "csvCategorySubtotal": "Подытог по категории",
-  "csvPayerSubtotal": "Подытог по плательщику"
+  "csvPayerSubtotal": "Подытог по плательщику",
+  "vaultPinResetEmailDesc": "Мы отправили 6-значный код на {email}. Он действует 10 минут.",
+  "vaultPinResetCodeLabel": "6-значный код",
+  "vaultPinResetResendCode": "Отправить новый код",
+  "vaultPinResetCodeInvalid": "Неверный код. Проверьте письмо и попробуйте ещё раз.",
+  "vaultPinResetCodeExpired": "Срок действия кода истёк или превышено число попыток. Отправьте новый код."
 }

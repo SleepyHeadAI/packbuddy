@@ -1,0 +1,138 @@
+import { PROJECT_ID } from './helpers';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  RulesTestContext,
+  RulesTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import { deleteField, doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { getBytes, ref, uploadBytes } from 'firebase/storage';
+
+const ROOT = resolve(__dirname, '..', '..', '..');
+let env: RulesTestEnvironment;
+
+const ADMIN_TOKEN = { email: 'boss@example.com', email_verified: true, admin: true };
+const OLD_ADMIN_EMAIL = { email: 'sleepyheadaitr@gmail.com', email_verified: true };
+const upload = (ctx: RulesTestContext, path: string, size = 100) =>
+  uploadBytes(ref(ctx.storage(), path), new Uint8Array(size), { contentType: 'application/octet-stream' });
+
+async function seed(path: string, data: object) {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));
+}
+
+before(async () => {
+  const [fsHost, fsPort] = process.env.FIRESTORE_EMULATOR_HOST!.split(':');
+  const [stHost, stPort] = process.env.FIREBASE_STORAGE_EMULATOR_HOST!.split(':');
+  env = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: { rules: readFileSync(resolve(ROOT, 'firestore.rules'), 'utf8'), host: fsHost, port: Number(fsPort) },
+    storage: { rules: readFileSync(resolve(ROOT, 'storage.rules'), 'utf8'), host: stHost, port: Number(stPort) },
+  });
+});
+after(() => env.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.clearStorage();
+});
+
+describe('firestore.rules: admin via custom claim', () => {
+  it('a verified admin claim reads any profile; the old hard-coded e-mail no longer does', async () => {
+    await seed('users/u1', { displayName: 'U1' });
+    await assertSucceeds(getDoc(doc(env.authenticatedContext('boss', ADMIN_TOKEN).firestore(), 'users/u1')));
+    await assertFails(getDoc(doc(env.authenticatedContext('old', OLD_ADMIN_EMAIL).firestore(), 'users/u1')));
+    await assertFails(getDoc(doc(env.authenticatedContext('boss', { ...ADMIN_TOKEN, email_verified: false }).firestore(), 'users/u1')));
+  });
+
+  it('vault support access and the append-only audit log are unchanged', async () => {
+    await seed('vault_keys/u1', { key: 'k' });
+    const admin = env.authenticatedContext('boss', ADMIN_TOKEN).firestore();
+    await assertSucceeds(getDoc(doc(admin, 'vault_keys/u1')));
+    await assertFails(setDoc(doc(admin, 'vault_keys/u1'), { key: 'other' }));
+    await assertSucceeds(setDoc(doc(admin, 'admin_audit_logs/l1'), { action: 'vault_view' }));
+    await assertFails(updateDoc(doc(admin, 'admin_audit_logs/l1'), { action: 'edited' }));
+    await assertSucceeds(setDoc(doc(admin, 'users/u1'), { isPremium: true }, { merge: true }));
+  });
+
+  it('server-only collections are closed to users and admins', async () => {
+    await seed('vault_pin_otps/u1', { hash: 'h' });
+    await seed('trip_invites/PB-AAAA-BBBB', { tripId: 't' });
+    for (const ctx of [env.authenticatedContext('u1'), env.authenticatedContext('boss', ADMIN_TOKEN)]) {
+      const db = ctx.firestore();
+      await assertFails(getDoc(doc(db, 'vault_pin_otps/u1')));
+      await assertFails(getDoc(doc(db, 'trip_invites/PB-AAAA-BBBB')));
+      await assertFails(setDoc(doc(db, 'trip_invites/PB-CCCC-DDDD'), { tripId: 't' }));
+      await assertFails(setDoc(doc(db, 'play_purchases/x'), { uid: 'u1' }));
+      await assertFails(setDoc(doc(db, 'rate_limits/x'), { count: 0 }));
+    }
+  });
+});
+
+describe('firestore.rules: server-owned profile fields', () => {
+  it('a user cannot create, change or delete playSubscription / vaultUsage / proExpiresAt', async () => {
+    const db = env.authenticatedContext('u1').firestore();
+    const future = Timestamp.fromMillis(Date.now() + 86_400_000);
+    await assertFails(setDoc(doc(db, 'users/u1'), { playSubscription: { active: true, expiresAt: future } }));
+    await assertFails(setDoc(doc(db, 'users/u1'), { vaultUsage: { count: 0, bytes: 0 } }));
+    await assertSucceeds(setDoc(doc(db, 'users/u1'), { displayName: 'me' }));
+
+    await seed('users/u1', {
+      displayName: 'me',
+      playSubscription: { active: false, expiresAt: future },
+      vaultUsage: { count: 5, bytes: 10 },
+      isPro: true,
+      proExpiresAt: future,
+    });
+    await assertFails(updateDoc(doc(db, 'users/u1'), { 'playSubscription.active': true }));
+    await assertFails(updateDoc(doc(db, 'users/u1'), { 'vaultUsage.count': 0 }));
+    await assertFails(updateDoc(doc(db, 'users/u1'), { proExpiresAt: deleteField() }));
+    await assertSucceeds(updateDoc(doc(db, 'users/u1'), { displayName: 'new', marketingNotificationsOptIn: true }));
+  });
+
+  it('a collaborator still cannot add themselves to a trip (joining is server-side)', async () => {
+    await seed('trips/t1', { user_id: 'owner', collaborators: ['friend'] });
+    const friend = env.authenticatedContext('friend').firestore();
+    const stranger = env.authenticatedContext('stranger').firestore();
+    await assertFails(updateDoc(doc(friend, 'trips/t1'), { collaborators: ['friend', 'stranger'] }));
+    await assertFails(updateDoc(doc(stranger, 'trips/t1'), { collaborators: ['friend', 'stranger'] }));
+  });
+});
+
+describe('storage.rules: vault quota from server-side usage', () => {
+  const path = (uid: string, id: string) => `users/${uid}/vault/${id}.bin`;
+
+  it('nothing changes while there is no server usage (Spark / no functions)', async () => {
+    await assertSucceeds(upload(env.authenticatedContext('u1'), path('u1', 'a')));
+    await seed('users/u1', { displayName: 'no usage yet' });
+    await assertSucceeds(upload(env.authenticatedContext('u1'), path('u1', 'b')));
+  });
+
+  it('Free at 5 files: a new file is blocked, replacing an existing one is allowed', async () => {
+    await assertSucceeds(upload(env.authenticatedContext('u1'), path('u1', 'a')));
+    await seed('users/u1', { vaultUsage: { count: 5, bytes: 500 } });
+    const ctx = env.authenticatedContext('u1');
+    await assertFails(upload(ctx, path('u1', 'new')));
+    await assertSucceeds(upload(ctx, path('u1', 'a')));
+  });
+
+  it('Free over 50 MB is blocked; a verified Pro subscription lifts both limits', async () => {
+    await seed('users/u1', { vaultUsage: { count: 1, bytes: 50 * 1024 * 1024 } });
+    await assertFails(upload(env.authenticatedContext('u1'), path('u1', 'x'), 1000));
+    await seed('users/u1', {
+      vaultUsage: { count: 9, bytes: 50 * 1024 * 1024 },
+      playSubscription: { active: true, expiresAt: Timestamp.fromMillis(Date.now() + 86_400_000) },
+    });
+    await assertSucceeds(upload(env.authenticatedContext('u1'), path('u1', 'x'), 1000));
+  });
+
+  it('admin claim reads vault blobs for support; the old e-mail and strangers cannot', async () => {
+    await assertSucceeds(upload(env.authenticatedContext('u1'), path('u1', 'a')));
+    await assertSucceeds(getBytes(ref(env.authenticatedContext('boss', ADMIN_TOKEN).storage(), path('u1', 'a'))));
+    await assertFails(getBytes(ref(env.authenticatedContext('old', OLD_ADMIN_EMAIL).storage(), path('u1', 'a'))));
+    await assertFails(getBytes(ref(env.authenticatedContext('u2').storage(), path('u1', 'a'))));
+    await assertFails(upload(env.authenticatedContext('boss', ADMIN_TOKEN), path('u1', 'a')));
+  });
+});

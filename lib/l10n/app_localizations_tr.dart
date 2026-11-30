@@ -2735,4 +2735,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => 'Ödeyen ara toplamı';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return '$email adresine 6 haneli bir kod gönderdik. Kodu aşağıya girin; 10 dakika geçerlidir.';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6 haneli kod';
+
+  @override
+  String get vaultPinResetResendCode => 'Yeni kod gönder';
+
+  @override
+  String get vaultPinResetCodeInvalid =>
+      'Kod doğru değil. E-postayı kontrol edip tekrar deneyin.';
+
+  @override
+  String get vaultPinResetCodeExpired =>
+      'Kodun süresi doldu veya çok fazla deneme yapıldı. Yeni bir kod gönderin.';
 }

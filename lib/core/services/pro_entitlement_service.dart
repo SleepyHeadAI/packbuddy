@@ -357,12 +357,37 @@ class ProEntitlementService {
   /// Fields on users/{uid} that actually carry a Pro entitlement.
   static const List<String> remoteProKeys = ['isPremium', 'is_premium', 'isPro', 'pro', 'adminGrantedPro'];
 
-  static bool hasRemoteProKey(Map<String, dynamic> data) => remoteProKeys.any(data.containsKey);
+  /// Google Play subscription verified by the `verifyPurchase` / `playRtdn` Cloud Functions
+  /// (server-written, client-immutable): `{active, expiresAt, productId, state, ...}`.
+  static const String playSubscriptionKey = 'playSubscription';
 
-  static bool remoteProValue(Map<String, dynamic> data) => remoteProKeys.any((k) => data[k] == true);
+  /// Local source of a purchase the server verified. Not a store source, so the server's
+  /// later answer (renewal, cancel, refund via RTDN) also governs it.
+  static const String serverVerifiedSource = 'play_server_verified';
 
+  static bool hasRemoteProKey(Map<String, dynamic> data) =>
+      remoteProKeys.any(data.containsKey) || data.containsKey(playSubscriptionKey);
+
+  static bool remoteProValue(Map<String, dynamic> data) =>
+      remoteProKeys.any((k) => data[k] == true) || _playActive(data);
+
+  static bool _playActive(Map<String, dynamic> data) {
+    final play = data[playSubscriptionKey];
+    if (play is! Map || play['active'] != true) return false;
+    final expires = _toDate(play['expiresAt']);
+    return expires != null && expires.isAfter(DateTime.now());
+  }
+
+  /// For a Play subscription: server expiry + [renewalGrace], so a traveller offline at renewal
+  /// keeps Pro; online, the server's `active: false` (RTDN) revokes it on time anyway.
   static DateTime? remoteExpiresAt(Map<String, dynamic> data) {
-    final raw = data['proExpiresAt'];
+    if (!remoteProKeys.any((k) => data[k] == true) && _playActive(data)) {
+      return _toDate((data[playSubscriptionKey] as Map)['expiresAt'])?.add(renewalGrace);
+    }
+    return _toDate(data['proExpiresAt']);
+  }
+
+  static DateTime? _toDate(Object? raw) {
     if (raw is Timestamp) return raw.toDate();
     if (raw is String) return DateTime.tryParse(raw);
     return null;

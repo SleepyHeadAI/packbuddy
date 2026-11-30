@@ -7,6 +7,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/services/server_functions.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/services/currency_service.dart';
 import '../../core/services/live_location_service.dart';
@@ -754,8 +756,14 @@ class FirebaseAuthService implements AuthService {
   ///
   /// If any data deletion fails, the Auth user is NOT deleted and an
   /// [AccountDeletionException] is thrown so the user can retry (no orphaned data).
+  /// Phase 3: deletion runs in the `deleteAccount` Cloud Function
+  /// ([AppConstants.kServerFunctionsEnabled]); off = the client-side flow below (Spark).
+  @visibleForTesting
+  static bool serverDeletionEnabled = AppConstants.kServerFunctionsEnabled;
+
   @override
   Future<void> deleteAccountPermanently(String uid, {String? password}) async {
+    if (serverDeletionEnabled) return _deleteAccountOnServer(uid, password: password);
     final firestore = _firestore ?? (_isFirebaseReady ? FirebaseFirestore.instance : null);
     final user = _auth?.currentUser;
 
@@ -852,6 +860,27 @@ class FirebaseAuthService implements AuthService {
     // 4. Firebase Auth user LAST
     if (user != null) {
       await user.delete();
+    }
+  }
+
+  /// Server-side deletion: re-authenticate first (the function demands a fresh sign-in), then
+  /// one call removes all Firestore/Storage data, shared-trip references and finally the Auth
+  /// user. If the server could not finish, the Auth user still exists and the user can retry.
+  Future<void> _deleteAccountOnServer(String uid, {String? password}) async {
+    final user = currentUser;
+    if (user != null) {
+      await _reauthenticateForDeletion(user, password: password);
+      await user.getIdToken(true); // carry the new auth_time
+    }
+    try {
+      await ServerFunctions.call('deleteAccount', {'platform': Platform.operatingSystem});
+    } catch (e) {
+      throw AccountDeletionException('data_purge_incomplete', ['server: ${ServerFunctions.reasonOf(e)}']);
+    }
+    try {
+      await SecurityService.instance.deleteUserEscrowKey(uid);
+    } catch (e) {
+      debugPrint('[FirebaseAuthService] Error deleting local vault key: $e');
     }
   }
 

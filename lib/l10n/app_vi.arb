@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Tiền tệ",
   "csvColumnAmountIn": "Số tiền ({currency})",
   "csvCategorySubtotal": "Tổng phụ theo danh mục",
-  "csvPayerSubtotal": "Tổng phụ theo người trả"
+  "csvPayerSubtotal": "Tổng phụ theo người trả",
+  "vaultPinResetEmailDesc": "Chúng tôi đã gửi mã 6 chữ số đến {email}. Mã có hiệu lực trong 10 phút.",
+  "vaultPinResetCodeLabel": "Mã 6 chữ số",
+  "vaultPinResetResendCode": "Gửi mã mới",
+  "vaultPinResetCodeInvalid": "Mã không đúng. Hãy kiểm tra email và thử lại.",
+  "vaultPinResetCodeExpired": "Mã đã hết hạn hoặc đã thử quá nhiều lần. Hãy gửi mã mới."
 }

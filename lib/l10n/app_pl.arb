@@ -831,5 +831,10 @@
   "csvColumnCurrency": "Waluta",
   "csvColumnAmountIn": "Kwota ({currency})",
   "csvCategorySubtotal": "Suma częściowa kategorii",
-  "csvPayerSubtotal": "Suma częściowa płacącego"
+  "csvPayerSubtotal": "Suma częściowa płacącego",
+  "vaultPinResetEmailDesc": "Wysłaliśmy 6-cyfrowy kod na adres {email}. Jest ważny przez 10 minut.",
+  "vaultPinResetCodeLabel": "6-cyfrowy kod",
+  "vaultPinResetResendCode": "Wyślij nowy kod",
+  "vaultPinResetCodeInvalid": "Kod jest nieprawidłowy. Sprawdź e-mail i spróbuj ponownie.",
+  "vaultPinResetCodeExpired": "Kod wygasł lub wykorzystano limit prób. Wyślij nowy kod."
 }

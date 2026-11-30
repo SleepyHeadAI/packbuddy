@@ -250,8 +250,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="packbuddy" />
             </intent-filter>
-            <!-- Buddy QR links (https://packbuddy.sleepyheadai.co/buddy/@handle). Phase 3 adds
-                 android:autoVerify="true" together with the hosted assetlinks.json. -->
+            <!-- Buddy QR links (https://packbuddy.sleepyheadai.co/buddy/@handle). Add
+                 android:autoVerify="true" once assetlinks.json is hosted: docs/deployment/app-links.md -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

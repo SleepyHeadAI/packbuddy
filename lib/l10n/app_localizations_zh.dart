@@ -2603,4 +2603,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get csvPayerSubtotal => '付款人小计';
+
+  @override
+  String vaultPinResetEmailDesc(String email) {
+    return '我们已向 $email 发送 6 位验证码，10 分钟内有效。';
+  }
+
+  @override
+  String get vaultPinResetCodeLabel => '6 位验证码';
+
+  @override
+  String get vaultPinResetResendCode => '发送新验证码';
+
+  @override
+  String get vaultPinResetCodeInvalid => '验证码不正确。请检查邮件后重试。';
+
+  @override
+  String get vaultPinResetCodeExpired => '验证码已过期或尝试次数过多。请发送新的验证码。';
 }
