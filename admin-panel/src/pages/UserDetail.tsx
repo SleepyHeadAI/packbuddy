@@ -1,6 +1,6 @@
 import { collection, doc, DocumentData, orderBy, query, where } from 'firebase/firestore';
 import { FormEvent, ReactNode, useState } from 'react';
-import { Empty, ErrorNotice, Modal, Pager } from '../components/ui';
+import { Avatar, Empty, ErrorNotice, Icon, Modal, Pager } from '../components/ui';
 import { VaultViewer } from '../components/VaultViewer';
 import { evalLive } from '../data/metrics';
 import {
@@ -48,7 +48,7 @@ function ProCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) 
   const [days, setDays] = useState('30');
   const pro = proStatus(u);
   return (
-    <div className="card stack">
+    <div className="card stack anchor" id="ud-pro">
       <h3>Pro yetkisi (destek)</h3>
       <p className="small muted">Durum: <b>{pro.pro ? 'Pro' : 'Ücretsiz'}</b> · kaynak: {pro.source}{pro.expiresAt ? ` · bitiş ${fmtDate(pro.expiresAt)}` : ''}</p>
       <div className="row">
@@ -75,7 +75,7 @@ function ModerationCard({ u, act }: { u: UserRow; act: ReturnType<typeof useActi
   const toggle = (k: string) => setM({ ...m, restrictedFeatures: m.restrictedFeatures.includes(k) ? m.restrictedFeatures.filter((x) => x !== k) : [...m.restrictedFeatures, k] });
   const invalid = m.banStatus === 'temporary' && !m.banExpiresAt;
   return (
-    <div className="card stack">
+    <div className="card stack anchor" id="ud-moderation">
       <h3>Moderasyon</h3>
       <div className="row">
         {(['none', 'temporary', 'permanent'] as const).map((s) => (
@@ -126,7 +126,7 @@ function NoticeCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> 
     act.run('Bildirim gönderildi', () => sendNotice({ uid: u.id, title, message, warningType: type, inApp, email }));
   };
   return (
-    <form className="card stack" onSubmit={submit}>
+    <form className="card stack anchor" id="ud-notice" onSubmit={submit}>
       <h3>Kullanıcıya bildirim / uyarı</h3>
       <p className="small muted">Hesap/hizmet bildirimi: pazarlama izni gerekmez. Uygulama içi + push ve/veya kullanıcının dilinde e-posta.</p>
       <div className="row">
@@ -149,7 +149,7 @@ function DangerCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> 
   const [confirm, setConfirm] = useState('');
   const [reason, setReason] = useState('');
   return (
-    <div className="card stack" style={{ borderColor: 'var(--danger)' }}>
+    <div className="card stack danger-zone anchor" id="ud-danger">
       <h3>Hesap işlemleri</h3>
       {u.deletionStatus === 'pending_deletion' && (
         <div className="row"><span className="small">Silme talebi: {fmtDate(u.scheduledPermanentDeletionAt)}</span>
@@ -173,10 +173,13 @@ function DangerCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> 
   );
 }
 
-type Tab = 'trips' | 'vault' | 'expenses' | 'sessions' | 'friends' | 'notifications';
-const TABS: Record<Tab, string> = { trips: 'Seyahatler', vault: 'Kasa', expenses: 'Harcamalar', sessions: 'Oturumlar', friends: 'Arkadaşlar', notifications: 'Bildirimler' };
+type DataTab = 'trips' | 'vault' | 'expenses' | 'sessions' | 'friends' | 'notifications';
+type Tab = 'overview' | 'actions' | DataTab;
+const TABS: Record<Tab, string> = {
+  overview: 'Genel', actions: 'İşlemler', trips: 'Seyahatler', vault: 'Kasa', expenses: 'Harcamalar', sessions: 'Oturumlar', friends: 'Arkadaşlar', notifications: 'Bildirimler',
+};
 
-function tabQuery(tab: Tab, uid: string) {
+function tabQuery(tab: DataTab, uid: string) {
   switch (tab) {
     case 'trips': return query(collection(db, 'trips'), where('user_id', '==', uid));
     case 'vault': return query(collection(db, 'documents'), where('user_id', '==', uid));
@@ -187,27 +190,23 @@ function tabQuery(tab: Tab, uid: string) {
   }
 }
 
-function TabList({ u, act, onView }: { u: UserRow; act: ReturnType<typeof useAction>; onView: (d: DocumentData & { id: string }) => void }) {
-  const [tab, setTab] = useState<Tab>('trips');
+function DataList({ u, tab, act, onView }: { u: UserRow; tab: DataTab; act: ReturnType<typeof useAction>; onView: (d: DocumentData & { id: string }) => void }) {
   const pager = usePager(tabQuery(tab, u.id), `${u.id}:${tab}`);
   const rows = pager.docs.map((d) => ({ id: d.id, ...d.data() } as DocumentData & { id: string }));
   const visible = tab === 'vault' || tab === 'trips' || tab === 'expenses' ? rows.filter((r) => r.is_deleted !== 1 && r.is_deleted !== true && r.isDeleted !== true) : rows;
-  const cols: Record<Tab, Array<[string, (r: DocumentData) => ReactNode]>> = {
-    trips: [['Başlık', (r) => str(r.title)], ['Destinasyon', (r) => `${str(r.destination)} ${str(r.countryCode)}`], ['Tarih', (r) => `${fmtDate(r.startDate)} → ${fmtDate(r.endDate)}`], ['Ortak', (r) => (r.isShared ? 'Evet' : '')]],
-    vault: [['Başlık', (r) => str(r.title)], ['Kategori', (r) => str(r.category)], ['Tür', (r) => str(r.fileType ?? r.file_type)], ['Boyut', (r) => fmtBytes(Number(r.fileSize ?? r.file_size ?? 0))]],
-    expenses: [['Başlık', (r) => str(r.title)], ['Tutar', (r) => `${fmtNumber(Number(r.amount))} ${str(r.currency)}`], ['Kategori', (r) => str(r.category)], ['Tarih', (r) => fmtDate(r.date)]],
-    sessions: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Süre (sn)', (r) => fmtNumber(Number(r.durationSeconds))]],
-    friends: [['Kullanıcı', (r) => (r.users as string[] ?? []).find((x) => x !== u.id) ?? ''], ['Durum', (r) => str(r.status)]],
-    notifications: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Başlık', (r) => str(r.title)], ['Tür', (r) => str(r.type)], ['Okundu', (r) => (r.read ? 'Evet' : '')]],
+  const cols: Record<DataTab, Array<[string, (r: DocumentData) => ReactNode]>> = {
+    trips: [['Başlık', (r) => <b>{str(r.title)}</b>], ['Destinasyon', (r) => `${str(r.destination)} ${str(r.countryCode)}`], ['Tarih', (r) => `${fmtDate(r.startDate)} → ${fmtDate(r.endDate)}`], ['Ortak', (r) => (r.isShared ? <span className="badge info">Ortak</span> : '')]],
+    vault: [['Başlık', (r) => <b>{str(r.title)}</b>], ['Kategori', (r) => str(r.category)], ['Tür', (r) => <span className="badge">{str(r.fileType ?? r.file_type)}</span>], ['Boyut', (r) => fmtBytes(Number(r.fileSize ?? r.file_size ?? 0))]],
+    expenses: [['Başlık', (r) => <b>{str(r.title)}</b>], ['Tutar', (r) => <span className="num">{fmtNumber(Number(r.amount))} {str(r.currency)}</span>], ['Kategori', (r) => str(r.category)], ['Tarih', (r) => fmtDate(r.date)]],
+    sessions: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Süre (sn)', (r) => <span className="num">{fmtNumber(Number(r.durationSeconds))}</span>]],
+    friends: [['Kullanıcı', (r) => <code>{(r.users as string[] ?? []).find((x) => x !== u.id) ?? ''}</code>], ['Durum', (r) => <span className="badge">{str(r.status)}</span>]],
+    notifications: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Başlık', (r) => str(r.title)], ['Tür', (r) => <span className="badge">{str(r.type)}</span>], ['Okundu', (r) => (r.read ? <span className="badge success">Okundu</span> : '')]],
   };
   return (
-    <div className="card stack">
-      <div className="tabs" role="tablist">
-        {(Object.keys(TABS) as Tab[]).map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{TABS[t]}</button>)}
-      </div>
+    <div className="card">
       <ErrorNotice error={pager.error} />
       {/* While a tab loads, the previous tab's rows must not show this tab's action buttons. */}
-      {pager.loading ? <span className="skeleton" style={{ width: '100%', height: 80 }} /> : !visible.length ? <Empty>Kayıt yok.</Empty> : (
+      {pager.loading ? <span className="skeleton" style={{ width: '100%', height: 96 }} /> : !visible.length ? <Empty>Kayıt yok.</Empty> : (
         <div className="table-wrap">
           <table>
             <thead><tr>{cols[tab].map(([h]) => <th key={h}>{h}</th>)}{(tab === 'vault' || tab === 'friends') && <th />}</tr></thead>
@@ -216,13 +215,13 @@ function TabList({ u, act, onView }: { u: UserRow; act: ReturnType<typeof useAct
                 <tr key={r.id}>
                   {cols[tab].map(([h, f]) => <td key={h}>{f(r)}</td>)}
                   {tab === 'vault' && (
-                    <td><div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
-                      <button className="btn sm" onClick={() => onView(r)}>Görüntüle</button>
-                      <button className="btn sm" disabled={act.busy} onClick={() => confirm('Belge silinsin mi? (kullanıcının cihazlarından da kalkar)') && act.run('Belge silindi', () => deleteVaultDocument(u, r.id, str(r.title)))}>Sil</button>
+                    <td className="actions"><div className="row">
+                      <button className="btn sm" onClick={() => onView(r)}><Icon name="lock" />Görüntüle</button>
+                      <button className="btn sm danger-soft" disabled={act.busy} onClick={() => confirm('Belge silinsin mi? (kullanıcının cihazlarından da kalkar)') && act.run('Belge silindi', () => deleteVaultDocument(u, r.id, str(r.title)))}>Sil</button>
                     </div></td>
                   )}
                   {tab === 'friends' && (
-                    <td><button className="btn sm" disabled={act.busy} onClick={() => confirm('Arkadaşlık kaldırılsın mı?') && act.run('Arkadaşlık kaldırıldı', () => removeFriendship(u, r.id, (r.users as string[]).find((x) => x !== u.id) ?? ''))}>Kaldır</button></td>
+                    <td className="actions"><button className="btn sm danger-soft" disabled={act.busy} onClick={() => confirm('Arkadaşlık kaldırılsın mı?') && act.run('Arkadaşlık kaldırıldı', () => removeFriendship(u, r.id, (r.users as string[]).find((x) => x !== u.id) ?? ''))}>Kaldır</button></td>
                   )}
                 </tr>
               ))}
@@ -246,34 +245,66 @@ export function UserDetailPage({ uid }: { uid: string }) {
     reload();
   });
   const [viewing, setViewing] = useState<(DocumentData & { id: string }) | null>(null);
+  const [tab, setTab] = useState<Tab>('overview');
+  const [copied, setCopied] = useState(false);
+
+  /** Quick action: open the İşlemler tab, then bring the card into view once it has rendered. */
+  const goTo = (anchor: string) => {
+    setTab('actions');
+    setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  };
+  const copyUid = async () => {
+    try {
+      await navigator.clipboard.writeText(uid);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // clipboard blocked: the UID stays selectable on the page
+    }
+  };
 
   if (loading && !u) return <span className="skeleton" style={{ width: '100%', height: 200 }} />;
   if (error) return <ErrorNotice error={error} />;
-  if (!u) return <div className="card stack"><h2>Kullanıcı bulunamadı</h2><p className="muted">{uid}</p><a href="#/users">← Kullanıcılar</a></div>;
+  if (!u) return <div className="card stack"><h2>Kullanıcı bulunamadı</h2><p className="muted">{uid}</p><a href="#/users" className="back"><Icon name="back" />Kullanıcılar</a></div>;
   const pro = proStatus(u);
   const play = u.playSubscription;
 
   return (
     <>
-      <div className="section-head">
-        <div>
-          <a href="#/users" className="small">← Kullanıcılar</a>
-          <h1>{u.displayName || u.email || u.id}</h1>
-          <p className="muted">{u.email} {u.username && `· @${u.username}`} · <code>{u.id}</code></p>
+      <a href="#/users" className="back"><Icon name="back" />Kullanıcılar</a>
+      <section className="card profile" aria-label="Kullanıcı özeti">
+        <div className="profile-main">
+          <Avatar text={u.displayName || u.email} size="lg" />
+          <div className="grow stack" style={{ gap: 6 }}>
+            <div className="row" style={{ gap: 10 }}><h1>{u.displayName || u.email || u.id}</h1><UserBadges u={u} /></div>
+            <p className="muted">{u.email || '—'}{u.username && ` · @${u.username}`}</p>
+            <div className="row" style={{ gap: 6 }}>
+              <code className="muted">{u.id}</code>
+              <button className="btn xs" onClick={copyUid} aria-label="UID kopyala"><Icon name="copy" />{copied ? 'Kopyalandı' : 'Kopyala'}</button>
+            </div>
+          </div>
+          <div className="row">
+            <button className="btn sm" onClick={() => goTo('ud-pro')}>Pro yetkisi</button>
+            <button className="btn sm" onClick={() => goTo('ud-notice')}>Bildirim gönder</button>
+            <button className="btn sm" onClick={() => goTo('ud-moderation')}>Moderasyon</button>
+            <button className="btn sm danger-soft" onClick={() => goTo('ud-danger')}>Hesap işlemleri</button>
+          </div>
         </div>
-        <UserBadges u={u} />
-      </div>
+        <div className="profile-stats">
+          {OWNED.map(([c, label], i) => (
+            <div key={c}><div className="label">{label}</div><div className="value">{counts.data ? fmtNumber(counts.data[i]) : <span className="skeleton" style={{ width: 48, height: 24 }} />}</div></div>
+          ))}
+        </div>
+      </section>
       {act.ok && <div className="notice success" role="status">{act.ok}</div>}
       <ErrorNotice error={act.error && reasonOf(act.error) ? act.error : null} />
 
-      <div className="kpis">
-        {OWNED.map(([c, label], i) => (
-          <div className="card kpi" key={c}><div className="label">{label}</div><div className="value num">{counts.data ? fmtNumber(counts.data[i]) : <span className="skeleton" />}</div></div>
-        ))}
+      <div className="tabs" role="tablist" aria-label="Kullanıcı bölümleri">
+        {(Object.keys(TABS) as Tab[]).map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{TABS[t]}</button>)}
       </div>
 
-      <div className="two-col">
-        <div className="stack">
+      {tab === 'overview' ? (
+        <div className="grid-3">
           <div className="card stack">
             <h3>Profil & cihaz</h3>
             <Kv items={[
@@ -305,15 +336,17 @@ export function UserDetailPage({ uid }: { uid: string }) {
             ]} />
           </div>
         </div>
-        <div className="stack">
+      ) : tab === 'actions' ? (
+        <div className="grid-2">
           <ProCard u={u} act={act} />
           <NoticeCard u={u} act={act} />
           <ModerationCard key={`${u.banStatus}-${u.banExpiresAt}`} u={u} act={act} />
           <DangerCard u={u} act={act} />
         </div>
-      </div>
+      ) : (
+        <DataList u={u} tab={tab} act={act} onView={setViewing} />
+      )}
 
-      <TabList u={u} act={act} onView={setViewing} />
       <VaultViewer key={viewing?.id ?? 'none'} user={u} document={viewing} onClose={() => setViewing(null)} />
     </>
   );

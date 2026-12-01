@@ -65,7 +65,7 @@ export function RemoteConfigPage() {
       <div className="section-head">
         <div><h1>Remote Config</h1><p>Sürüm kontrolü, ücretsiz plan limitleri ve özellik bayrakları</p></div>
         <div className="row">
-          {data?.version && <span className="muted small">Sürüm {data.version.number} · {fmtDate(data.version.updateTime)} · {data.version.updateUser ?? ''}</span>}
+          {data?.version && <span className="pill">Sürüm <b>{data.version.number}</b> · {fmtDate(data.version.updateTime)}{data.version.updateUser ? ` · ${data.version.updateUser}` : ''}</span>}
           <button className="btn primary" disabled={!changes.length} onClick={() => setReviewing(true)}>Değişiklikleri incele ({changes.length})</button>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function RemoteConfigPage() {
                     <tr key={p.key}>
                       <td>
                         <b>{m?.label ?? p.key}</b> <code className="muted">{p.key}</code>
-                        <div className="row" style={{ gap: 4, marginTop: 4 }}>
+                        <div className="row" style={{ gap: 4, marginTop: 6 }}>
                           <span className="badge">{p.valueType}</span>
                           {p.bounds && <span className="badge">{p.bounds.min}–{p.bounds.max}</span>}
                           {!present && <span className="badge warning">Şablonda yok · yayınlayınca eklenir</span>}
@@ -93,17 +93,17 @@ export function RemoteConfigPage() {
                           {p.group && <span className="badge">{p.group}</span>}
                         </div>
                       </td>
-                      <td style={{ width: 260 }}>
+                      <td style={{ width: 280 }}>
                         {p.valueType === 'BOOLEAN' ? (
-                          <label className="check"><input type="checkbox" checked={value(p) === 'true'} onChange={(e) => set(p, String(e.target.checked))} />{value(p) === 'true' ? 'Açık' : 'Kapalı'}</label>
+                          <label className="switch"><input type="checkbox" aria-label={p.key} checked={value(p) === 'true'} onChange={(e) => set(p, String(e.target.checked))} />{value(p) === 'true' ? 'Açık' : 'Kapalı'}</label>
                         ) : (
                           <input value={value(p)} aria-label={p.key} aria-invalid={!!err} onChange={(e) => set(p, e.target.value)}
-                            inputMode={p.valueType === 'NUMBER' ? 'numeric' : undefined} style={err ? { borderColor: 'var(--danger)' } : undefined} />
+                            inputMode={p.valueType === 'NUMBER' ? 'numeric' : undefined} />
                         )}
-                        {err && <div className="small" style={{ color: 'var(--danger)' }}>{err}</div>}
-                        {p.value === null && present && <div className="small muted">Uygulama içi varsayılan kullanılıyor</div>}
+                        {err && <div className="error-text">{err}</div>}
+                        {p.value === null && present && <div className="sub-line">Uygulama içi varsayılan kullanılıyor</div>}
                       </td>
-                      <td className="hide-sm small muted">{m?.description ?? p.description}</td>
+                      <td className="hide-sm muted">{m?.description ?? p.description}</td>
                     </tr>
                   );
                 })}
@@ -123,7 +123,7 @@ export function RemoteConfigPage() {
                 <tr key={c.key}>
                   <td><code>{c.key}</code>{c.isNew && <span className="badge warning" style={{ marginLeft: 6 }}>yeni</span>}</td>
                   <td className="mono">{c.before ?? '—'}</td>
-                  <td className="mono">{c.after}{c.error && <div style={{ color: 'var(--danger)' }}>{c.error}</div>}</td>
+                  <td className="mono">{c.after}{c.error && <div className="error-text">{c.error}</div>}</td>
                 </tr>
               ))}
             </tbody>

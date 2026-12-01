@@ -1,6 +1,6 @@
 import { collection, doc, orderBy, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { FormEvent, useState } from 'react';
-import { Empty, ErrorNotice, Modal, Pager } from '../components/ui';
+import { Empty, ErrorNotice, Icon, Modal, Pager } from '../components/ui';
 import { auditInBatch } from '../data/audit';
 import { evalLive } from '../data/metrics';
 import { auth, db } from '../firebase';
@@ -14,6 +14,10 @@ export const isMarketing = (type: string, targetAction: string) => type !== 'ann
 const TYPES: Record<string, string> = { announcement: 'Hizmet duyurusu', feature: 'Yeni özellik', campaign: 'Kampanya', discount: 'İndirim' };
 const ACTIONS: Record<string, string> = { none: 'Yok', paywall: 'Paywall (Pro)', travel_map: 'Seyahat haritası', vault: 'Kasa', checklist: 'Bavul listesi' };
 const AUDIENCES: Record<string, string> = { all: 'Herkes', free_only: 'Yalnızca ücretsiz', pro_only: 'Yalnızca Pro' };
+/** Trigger Email `delivery.state` → label and badge tone (no state yet = waiting for the extension). */
+const DELIVERY: Record<string, [string, string]> = {
+  SUCCESS: ['Gönderildi', 'success'], ERROR: ['Hata', 'danger'], PROCESSING: ['İşleniyor', 'info'], RETRY: ['Yeniden deneniyor', 'warning'], PENDING: ['Bekliyor', ''],
+};
 
 function Composer({ onSent }: { onSent: () => void }) {
   const [f, setF] = useState({ title: '', message: '', type: 'announcement', targetAction: 'none', targetAudience: 'all', discountPercent: '', actionLabel: '' });
@@ -67,19 +71,19 @@ function Composer({ onSent }: { onSent: () => void }) {
           ? <span><b>Pazarlama iletisi</b> — yalnızca pazarlama bildirimine izin veren (marketingNotificationsOptIn) kullanıcılara push gider. Tahmini erişim: <b>{reach.data !== undefined ? fmtNumber(reach.data) : '…'}</b></span>
           : <span><b>Hizmet duyurusu</b> — pazarlama izni gerekmez; paywall'a yönlendiremez. Tahmini erişim: <b>{reach.data !== undefined ? fmtNumber(reach.data) : '…'}</b> kullanıcı</span>}
       </div>
-      <div className="row">
-        <label className="field grow">Tür<select value={f.type} onChange={set('type')}>{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label className="field grow">Hedef ekran<select value={f.targetAction} onChange={set('targetAction')}>{Object.entries(ACTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label className="field grow">Kitle<select value={f.targetAudience} onChange={set('targetAudience')}>{Object.entries(AUDIENCES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <div className="form-grid">
+        <label className="field">Tür<select value={f.type} onChange={set('type')}>{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field">Hedef ekran<select value={f.targetAction} onChange={set('targetAction')}>{Object.entries(ACTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field">Kitle<select value={f.targetAudience} onChange={set('targetAudience')}>{Object.entries(AUDIENCES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       </div>
       <label className="field">Başlık<input value={f.title} onChange={set('title')} maxLength={80} required /></label>
       <label className="field">Mesaj<textarea value={f.message} onChange={set('message')} maxLength={500} required /></label>
-      <div className="row">
-        {f.type === 'discount' && <label className="field" style={{ width: 160 }}>İndirim %<input type="number" min={1} max={90} value={f.discountPercent} onChange={set('discountPercent')} /></label>}
-        <label className="field grow">Buton metni (isteğe bağlı)<input value={f.actionLabel} onChange={set('actionLabel')} maxLength={30} /></label>
+      <div className="form-grid">
+        {f.type === 'discount' && <label className="field">İndirim %<input type="number" min={1} max={90} value={f.discountPercent} onChange={set('discountPercent')} /></label>}
+        <label className="field">Buton metni (isteğe bağlı)<input value={f.actionLabel} onChange={set('actionLabel')} maxLength={30} /></label>
       </div>
       {sent && <div className="notice success" role="status">{sent}</div>}
-      <div><button className="btn primary" type="submit">Önizle ve gönder</button></div>
+      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn primary" type="submit"><Icon name="comms" />Önizle ve gönder</button></div>
       <Modal open={confirming} title="Duyuruyu gönder" onClose={() => setConfirming(false)} footer={
         <><button className="btn" type="button" onClick={() => setConfirming(false)}>Vazgeç</button><button className="btn primary" type="button" disabled={busy} onClick={send}>{busy ? 'Gönderiliyor…' : 'Gönder'}</button></>
       }>
@@ -108,32 +112,32 @@ function History({ version }: { version: number }) {
   };
   return (
     <div className="card">
-      <div className="card-head"><h3>Duyuru geçmişi</h3></div>
+      <div className="card-head"><div><h3>Duyuru geçmişi</h3><p>Push istatistikleri gönderimden birkaç saniye sonra görünür</p></div></div>
       <ErrorNotice error={pager.error ?? error} />
       {!pager.docs.length && !pager.loading ? <Empty>Henüz duyuru yok.</Empty> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Tarih</th><th>Başlık</th><th>Sınıf</th><th className="num">Alıcı</th><th className="num">Push ✓ / ✗</th><th>Durum</th><th /></tr></thead>
+            <thead><tr><th>Tarih</th><th>Başlık</th><th>Sınıf</th><th className="num">Alıcı</th><th className="num">Push ✓ / ✗</th><th>Durum</th><th><span className="hide-sm">İşlem</span></th></tr></thead>
             <tbody>
               {pager.docs.map((d) => {
                 const b = d.data();
                 const push = b.push as { recipients?: number; successCount?: number; failureCount?: number } | undefined;
                 return (
                   <tr key={d.id}>
-                    <td className="small">{fmtDate(b.createdAt ?? b.timestamp)}</td>
-                    <td><b>{str(b.title)}</b><div className="muted small">{TYPES[str(b.type)] ?? str(b.type)} · {AUDIENCES[str(b.targetAudience)] ?? ''}</div></td>
-                    <td>{isMarketing(str(b.type), str(b.targetAction)) ? <span className="badge warning">Pazarlama</span> : <span className="badge success">Duyuru</span>}</td>
+                    <td className="date">{fmtDate(b.createdAt ?? b.timestamp)}</td>
+                    <td><b>{str(b.title)}</b><div className="sub-line">{TYPES[str(b.type)] ?? str(b.type)} · {AUDIENCES[str(b.targetAudience)] ?? ''}</div></td>
+                    <td>{isMarketing(str(b.type), str(b.targetAction)) ? <span className="badge warning">Pazarlama</span> : <span className="badge info">Duyuru</span>}</td>
                     <td className="num">{push ? fmtNumber(push.recipients ?? 0) : '…'}</td>
                     <td className="num">{push ? `${fmtNumber(push.successCount ?? 0)} / ${fmtNumber(push.failureCount ?? 0)}` : '—'}</td>
-                    <td>{b.active === false ? <span className="badge">Pasif</span> : <span className="badge accent">Aktif</span>}</td>
-                    <td><div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
+                    <td>{b.active === false ? <span className="badge dot">Pasif</span> : <span className="badge success dot">Aktif</span>}</td>
+                    <td className="actions"><div className="row">
                       <button className="btn sm" onClick={() => act(async () => {
                         const batch = writeBatch(db);
                         batch.update(d.ref, { active: b.active === false, updatedAt: serverTimestamp() });
                         auditInBatch(batch, { action: 'broadcast_toggle', actionTitle: b.active === false ? 'Duyuru etkinleştirildi' : 'Duyuru durduruldu', targetUid: d.id });
                         await batch.commit();
                       })}>{b.active === false ? 'Etkinleştir' : 'Durdur'}</button>
-                      <button className="btn sm" onClick={() => confirm('Duyuru silinsin mi?') && act(async () => {
+                      <button className="btn sm danger-soft" onClick={() => confirm('Duyuru silinsin mi?') && act(async () => {
                         const batch = writeBatch(db);
                         batch.delete(d.ref);
                         auditInBatch(batch, { action: 'broadcast_delete', actionTitle: `Duyuru silindi: ${str(b.title)}`, targetUid: d.id });
@@ -163,8 +167,8 @@ function MailQueue() {
     <div className="card">
       <div className="card-head">
         <div><h3>E-posta kuyruğu</h3><p>Trigger Email (mail koleksiyonu) · kullanıcı uyarıları ve inaktiflik e-postaları</p></div>
-        <select value={state} onChange={(e) => setState(e.target.value)} style={{ width: 170 }} aria-label="Teslim durumu">
-          {MAIL_STATES.map((s) => <option key={s} value={s}>{s || 'Tümü (yeni → eski)'}</option>)}
+        <select value={state} onChange={(e) => setState(e.target.value)} style={{ width: 200 }} aria-label="Teslim durumu">
+          {MAIL_STATES.map((s) => <option key={s} value={s}>{s ? DELIVERY[s][0] : 'Tümü (yeni → eski)'}</option>)}
         </select>
       </div>
       <ErrorNotice error={pager.error} />
@@ -176,12 +180,13 @@ function MailQueue() {
               {pager.docs.map((d) => {
                 const m = d.data();
                 const delivery = m.delivery as { state?: string; error?: string } | undefined;
+                const [label, tone] = DELIVERY[delivery?.state ?? 'PENDING'] ?? [str(delivery?.state), ''];
                 return (
                   <tr key={d.id}>
-                    <td className="small">{fmtDate(m.createdAt)}</td>
-                    <td className="small">{Array.isArray(m.to) ? m.to.join(', ') : str(m.to)}{m.targetUid && <div><a href={`#/users/${m.targetUid}`}>profil</a></div>}</td>
-                    <td><span className="badge">{str(m.type)}</span><div className="small">{str(m.message?.subject)}</div></td>
-                    <td>{delivery?.state === 'ERROR' ? <span className="badge danger" title={delivery.error}>Hata</span> : <span className="badge">{delivery?.state ?? 'Bekliyor'}</span>}</td>
+                    <td className="date">{fmtDate(m.createdAt)}</td>
+                    <td>{Array.isArray(m.to) ? m.to.join(', ') : str(m.to)}{m.targetUid && <div className="sub-line"><a href={`#/users/${m.targetUid}`}>Profil</a></div>}</td>
+                    <td><span className="badge">{str(m.type)}</span><div className="sub-line">{str(m.message?.subject)}</div></td>
+                    <td><span className={`badge dot ${tone}`} title={delivery?.error}>{label}</span></td>
                   </tr>
                 );
               })}
@@ -198,9 +203,11 @@ export function CommsPage() {
   const [version, setVersion] = useState(0);
   return (
     <>
-      <div className="section-head"><h1>Duyuru, Push & E-posta</h1><p>Kullanıcıya özel uyarılar kullanıcı detay sayfasından gönderilir.</p></div>
-      <Composer onSent={() => setVersion((v) => v + 1)} />
-      <History version={version} />
+      <div className="section-head"><div><h1>Duyuru, Push & E-posta</h1><p>Kullanıcıya özel uyarılar kullanıcı detay sayfasından gönderilir.</p></div></div>
+      <div className="split">
+        <Composer onSent={() => setVersion((v) => v + 1)} />
+        <History version={version} />
+      </div>
       <MailQueue />
     </>
   );

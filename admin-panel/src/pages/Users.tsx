@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Empty, ErrorNotice, Icon, Pager } from '../components/ui';
+import { Avatar, Empty, ErrorNotice, Icon, Pager } from '../components/ui';
 import { proStatus, searchUsers, USER_FILTERS, UserFilter, UserRow, usersQuery } from '../data/users';
 import { exportRows } from '../lib/export';
 import { fmtDate } from '../lib/format';
@@ -9,12 +9,15 @@ import { usePager } from '../lib/usePager';
 
 export function UserBadges({ u }: { u: UserRow }) {
   const pro = proStatus(u);
+  const banned = u.banStatus === 'temporary' || u.banStatus === 'permanent';
+  const deleting = u.deletionStatus === 'pending_deletion';
   return (
-    <span className="row" style={{ gap: 4 }}>
+    <span className="badges">
+      {banned && <span className="badge danger dot">{u.banStatus === 'permanent' ? 'Kalıcı ban' : 'Geçici ban'}</span>}
+      {deleting && <span className="badge warning dot">Silme bekliyor</span>}
+      {!banned && !deleting && <span className="badge success dot">Aktif</span>}
       {pro.pro && <span className="badge accent">Pro</span>}
-      {(u.banStatus === 'temporary' || u.banStatus === 'permanent') && <span className="badge danger">{u.banStatus === 'permanent' ? 'Kalıcı ban' : 'Geçici ban'}</span>}
       {Array.isArray(u.restrictedFeatures) && u.restrictedFeatures.length > 0 && <span className="badge warning">Kısıtlı</span>}
-      {u.deletionStatus === 'pending_deletion' && <span className="badge warning">Silme bekliyor</span>}
     </span>
   );
 }
@@ -30,12 +33,17 @@ function UserTable({ rows }: { rows: UserRow[] }) {
             <tr key={u.id} className="clickable" onClick={() => navigate(`/users/${u.id}`)} tabIndex={0}
               onKeyDown={(e) => e.key === 'Enter' && navigate(`/users/${u.id}`)}>
               <td>
-                <b>{u.displayName || '—'}</b>{u.username && <span className="muted"> @{u.username}</span>}
-                <div className="muted small">{u.email || u.id}</div>
+                <div className="cell-user">
+                  <Avatar text={u.displayName || u.email} size="md" />
+                  <div style={{ minWidth: 0 }}>
+                    <b>{u.displayName || '—'}</b>{u.username && <span className="muted"> @{u.username}</span>}
+                    <div className="sub-line">{u.email || u.id}</div>
+                  </div>
+                </div>
               </td>
-              <td className="hide-sm">{u.appPlatform ?? '—'} {u.appVersion && <span className="muted small">{u.appVersion} ({u.appBuild})</span>}</td>
+              <td className="hide-sm">{u.appPlatform ?? '—'}{u.appVersion && <div className="sub-line">{u.appVersion} ({u.appBuild})</div>}</td>
               <td><UserBadges u={u} /></td>
-              <td className="hide-sm small">{fmtDate(u.lastActiveAt ?? u.lastLoginAt)}</td>
+              <td className="hide-sm date">{fmtDate(u.lastActiveAt ?? u.lastLoginAt)}</td>
             </tr>
           ))}
         </tbody>
@@ -59,27 +67,30 @@ export function UsersPage() {
 
   return (
     <>
-      <div className="section-head"><h1>Kullanıcılar</h1><p>E-posta, UID veya @kullanıcıadı ile arama · sayfalı liste</p></div>
-      <form className="row" onSubmit={submit} role="search">
-        <input className="grow" style={{ maxWidth: 460 }} value={term} onChange={(e) => setTerm(e.target.value)} placeholder="ornek@mail.com, @kullanici veya UID" aria-label="Kullanıcı ara" />
-        <button className="btn primary" type="submit"><Icon name="search" />Ara</button>
-        {search && <button className="btn" type="button" onClick={() => { setSearch(''); setTerm(''); }}>Temizle</button>}
-      </form>
-      {!search && (
-        <div className="row">
-          {(Object.keys(USER_FILTERS) as UserFilter[]).map((f) => (
-            <button key={f} className="chip" aria-pressed={f === filter} style={f === filter ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined} onClick={() => setFilter(f)}>
-              {USER_FILTERS[f]}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="section-head"><div><h1>Kullanıcılar</h1><p>E-posta, UID veya @kullanıcıadı ile arama · sayfalı liste</p></div></div>
+      <div className="card stack">
+        <form className="toolbar" onSubmit={submit} role="search">
+          <div className="search">
+            <Icon name="search" />
+            <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="ornek@mail.com, @kullanici veya UID" aria-label="Kullanıcı ara" />
+          </div>
+          <button className="btn primary" type="submit">Ara</button>
+          {search && <button className="btn" type="button" onClick={() => { setSearch(''); setTerm(''); }}>Temizle</button>}
+        </form>
+        {!search && (
+          <div className="row" role="group" aria-label="Filtre">
+            {(Object.keys(USER_FILTERS) as UserFilter[]).map((f) => (
+              <button key={f} className="chip" aria-pressed={f === filter} onClick={() => setFilter(f)}>{USER_FILTERS[f]}</button>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="card">
         <div className="card-head">
           <h3>{search ? `“${search}” için sonuçlar` : USER_FILTERS[filter]}</h3>
           <div className="row">
-            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('kullanicilar', rows.map(exportUser), 'csv')}>CSV</button>
-            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('kullanicilar', rows.map(exportUser), 'json')}>JSON</button>
+            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('kullanicilar', rows.map(exportUser), 'csv')}><Icon name="download" />CSV</button>
+            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('kullanicilar', rows.map(exportUser), 'json')}><Icon name="download" />JSON</button>
           </div>
         </div>
         <ErrorNotice error={search ? found.error : list.error} />

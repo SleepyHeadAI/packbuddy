@@ -1,6 +1,6 @@
 import { browserSessionPersistence, getIdTokenResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { ReactNode, useEffect, useState } from 'react';
-import { Icon } from './components/ui';
+import { Avatar, Icon } from './components/ui';
 import { auth } from './firebase';
 import { fmtNumber } from './lib/format';
 import { refreshAll, useReadCount } from './lib/reads';
@@ -69,13 +69,13 @@ function Login({ denied }: { denied?: string }) {
     <main className="login">
       <div className="card">
         <img src="/favicon.png" alt="" />
-        <div>
+        <div className="stack" style={{ gap: 6 }}>
           <h1>PackBuddy Admin</h1>
-          <p className="muted">Yönetim paneli · yalnızca yetkili hesaplar</p>
+          <p className="muted small">Yönetim paneli · yalnızca yetkili hesaplar</p>
         </div>
         {denied && <div className="notice danger" role="alert">{denied} Oturum kapatıldı.</div>}
         {error && <div className="notice danger" role="alert">{error}</div>}
-        <button className="btn primary" style={{ width: '100%', height: 42 }} onClick={signIn} disabled={busy}>
+        <button className="btn primary" onClick={signIn} disabled={busy}>
           {busy ? 'Bekleniyor…' : 'Google ile giriş yap'}
         </button>
         <p className="muted small">Erişim, hesabınızdaki <code>admin</code> yetkisiyle sınırlıdır. Tüm işlemler denetim kaydına yazılır.</p>
@@ -123,7 +123,8 @@ function Shell({ user, children, path }: { user: User; children: ReactNode; path
   const [open, setOpen] = useState(false);
   const [dark, toggleTheme] = useTheme();
   const section = '/' + (path.split('/')[1] ?? '');
-  const current = NAV.flatMap((g) => g.items).find((i) => i.path === section);
+  const group = NAV.find((g) => g.items.some((i) => i.path === section));
+  const current = group?.items.find((i) => i.path === section);
   return (
     <div className={`shell${open ? ' open' : ''}`}>
       <aside className="sidebar" aria-label="Gezinme">
@@ -142,17 +143,24 @@ function Shell({ user, children, path }: { user: User; children: ReactNode; path
       <div className="scrim" onClick={() => setOpen(false)} />
       <div className="main">
         <header className="topbar">
-          <button className="btn ghost sm menu-btn" onClick={() => setOpen(true)} aria-label="Menü"><Icon name="menu" /></button>
-          <div className="title"><h2>{current?.label ?? 'Kullanıcı'}</h2></div>
-          <span className="chip num" title="Bu oturumda yapılan tahmini Firestore okuma sayısı (aggregation: 1 okuma / 1000 kayıt)">
-            <Icon name="db" /><span className="hide-sm">Oturum okuma:</span> {fmtNumber(reads)}
-          </span>
-          <button className="btn sm" onClick={refreshAll} title="Önbelleği temizle ve yeniden yükle"><Icon name="refresh" /><span className="hide-sm">Yenile</span></button>
-          <button className="btn ghost sm" onClick={toggleTheme} aria-label="Temayı değiştir" title={dark ? 'Açık temaya geç' : 'Koyu temaya geç'}>
-            <Icon name={dark ? 'sun' : 'moon'} />
-          </button>
-          <span className="muted small hide-sm">{user.email}</span>
-          <button className="btn ghost sm" onClick={() => signOut(auth)} aria-label="Çıkış yap" title="Çıkış yap"><Icon name="logout" /></button>
+          <div className="topbar-inner">
+            <button className="btn ghost icon menu-btn" onClick={() => setOpen(true)} aria-label="Menü"><Icon name="menu" /></button>
+            <nav className="crumbs" aria-label="Konum">
+              <span className="hide-sm">{group?.group ?? 'Operasyon'}<Icon name="chevron" /></span>
+              <b>{current?.label ?? 'Kullanıcı'}</b>
+              {path.split('/')[2] && <><Icon name="chevron" /><b>Detay</b></>}
+            </nav>
+            <span className="pill" title="Bu oturumda yapılan tahmini Firestore okuma sayısı (aggregation: 1 okuma / 1000 kayıt)">
+              <Icon name="db" /><span className="hide-sm">Oturum okuma</span><b>{fmtNumber(reads)}</b>
+            </span>
+            <button className="btn" onClick={refreshAll} title="Önbelleği temizle ve yeniden yükle"><Icon name="refresh" /><span className="hide-sm">Yenile</span></button>
+            <span className="sep hide-sm" />
+            <button className="btn ghost icon" onClick={toggleTheme} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} data-tip={dark ? 'Açık tema' : 'Koyu tema'}>
+              <Icon name={dark ? 'sun' : 'moon'} />
+            </button>
+            <span className="pill user hide-sm" title={user.email ?? ''}><Avatar text={user.displayName || user.email} /><span className="hide-md">{user.email}</span></span>
+            <button className="btn ghost icon" onClick={() => signOut(auth)} aria-label="Çıkış yap" data-tip="Çıkış yap"><Icon name="logout" /></button>
+          </div>
         </header>
         <main className="content">{children}</main>
       </div>

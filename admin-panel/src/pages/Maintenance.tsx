@@ -68,7 +68,7 @@ function ResidueCleanup() {
       {done && <div className="notice success" role="status">{done}</div>}
       <ErrorNotice error={pager.error ?? error} />
       <div className="row spread">
-        <span className="small muted">Bu sayfada {pager.docs.length} kayıt tarandı · <b>{candidates.length}</b> rızasız kalıntı</span>
+        <span className="muted small num">Bu sayfada {pager.docs.length} kayıt tarandı · <b>{candidates.length}</b> rızasız kalıntı</span>
         <button className="btn primary" disabled={!candidates.length || busy} onClick={() => clean(candidates)}>{busy ? 'Temizleniyor…' : `Bu sayfadakileri temizle (${candidates.length})`}</button>
       </div>
       {!candidates.length && !pager.loading ? <Empty>Bu sayfada rızasız kalıntı yok. Sonraki sayfaya geçin veya tarama türünü değiştirin.</Empty> : (
@@ -81,8 +81,8 @@ function ResidueCleanup() {
                 return (
                   <tr key={d.id}>
                     <td><a href={`#/users/${d.id}`}>{str(u.email) || d.id}</a></td>
-                    <td>{u.legalAnalyticsConsent === false ? 'Reddetti' : 'Yanıt yok'}</td>
-                    <td className="small">{CONSENT_FIELDS.filter((f) => u[f] !== undefined && u[f] !== null && u[f] !== '').join(', ')}</td>
+                    <td>{u.legalAnalyticsConsent === false ? <span className="badge danger">Reddetti</span> : <span className="badge">Yanıt yok</span>}</td>
+                    <td className="muted">{CONSENT_FIELDS.filter((f) => u[f] !== undefined && u[f] !== null && u[f] !== '').join(', ')}</td>
                   </tr>
                 );
               })}
@@ -126,7 +126,7 @@ function Job({ title, description, jobDoc, callable, confirmText, children }: {
       </div>
       {children}
       {last && (
-        <p className="small muted">Son çalışma: {fmtDate(last.lastRunAt)} · {str(last.trigger)} · taranan {fmtNumber(last.scanned)} · uyarı {fmtNumber(last.warningsSent)} · silinen {fmtNumber(last.purged)} · hata {fmtNumber(last.failures)}</p>
+        <p className="muted small num">Son çalışma: {fmtDate(last.lastRunAt)} · {str(last.trigger)} · taranan {fmtNumber(last.scanned)} · uyarı {fmtNumber(last.warningsSent)} · silinen {fmtNumber(last.purged)} · hata {fmtNumber(last.failures)}</p>
       )}
       {result && <div className="notice success small">Tamamlandı: {Object.entries(result).map(([k, v]) => `${k}: ${String(v)}`).join(' · ')}</div>}
       <ErrorNotice error={error} />
@@ -142,16 +142,18 @@ function Job({ title, description, jobDoc, callable, confirmText, children }: {
 export function MaintenancePage() {
   return (
     <>
-      <div className="section-head"><h1>Bakım</h1><p>Sayfalı, denetim kayıtlı bakım işlemleri</p></div>
+      <div className="section-head"><div><h1>Bakım</h1><p>Sayfalı, denetim kayıtlı bakım işlemleri</p></div></div>
       <ResidueCleanup />
-      <Job title="İnaktiflik taraması" jobDoc="inactivity_scan" callable="adminRunInactivityScan"
-        description="150+ gün inaktif: haftalık uyarı e-postası · 180+ gün: kalıcı silme (Auth + veri + kasa). Her pazartesi 04:00 (TR) otomatik çalışır."
-        confirmText="Tarama şimdi çalışsın mı? 180 günü aşan hesaplar kalıcı olarak silinir ve kullanıcıya e-posta gider." />
-      <Job title="Analitik özeti üret" callable="adminRunStatsRollup"
-        description="admin_stats/latest özetini yeniden hesaplar (her gece 03:30 TR otomatik). Koleksiyon büyüklüğü kadar okuma yapar; saatte en fazla 6 kez."
-        confirmText="Özet şimdi yeniden hesaplansın mı? Toplam doküman sayısı kadar Firestore okuması yapılır.">
-        <StatsStatus />
-      </Job>
+      <div className="grid-2">
+        <Job title="İnaktiflik taraması" jobDoc="inactivity_scan" callable="adminRunInactivityScan"
+          description="150+ gün inaktif: haftalık uyarı e-postası · 180+ gün: kalıcı silme (Auth + veri + kasa). Her pazartesi 04:00 (TR) otomatik çalışır."
+          confirmText="Tarama şimdi çalışsın mı? 180 günü aşan hesaplar kalıcı olarak silinir ve kullanıcıya e-posta gider." />
+        <Job title="Analitik özeti üret" callable="adminRunStatsRollup"
+          description="admin_stats/latest özetini yeniden hesaplar (her gece 03:30 TR otomatik). Koleksiyon büyüklüğü kadar okuma yapar; saatte en fazla 6 kez."
+          confirmText="Özet şimdi yeniden hesaplansın mı? Toplam doküman sayısı kadar Firestore okuması yapılır.">
+          <StatsStatus />
+        </Job>
+      </div>
     </>
   );
 }

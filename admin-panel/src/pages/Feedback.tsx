@@ -1,12 +1,13 @@
 import { collection, orderBy, query, where, writeBatch } from 'firebase/firestore';
 import { useState } from 'react';
-import { Empty, ErrorNotice, Modal, Pager, Seg } from '../components/ui';
+import { Avatar, Empty, ErrorNotice, Icon, Modal, Pager, Seg } from '../components/ui';
 import { auditInBatch } from '../data/audit';
 import { db } from '../firebase';
 import { fmtDate, str } from '../lib/format';
 import { usePager } from '../lib/usePager';
 
 const STATUS: Record<string, string> = { new: 'Yeni', reviewed: 'İncelendi', archived: 'Arşivlendi' };
+const TONE: Record<string, string> = { new: 'accent', reviewed: 'success', archived: '' };
 /** Only base64 image payloads are rendered (no arbitrary data: URLs). */
 const IMAGE_B64 = /^[A-Za-z0-9+/=\s]+$/;
 
@@ -35,28 +36,34 @@ export function FeedbackPage() {
 
   return (
     <>
-      <div className="section-head"><h1>Geri Bildirim</h1><p>Kullanıcıların uygulamadan gönderdiği mesajlar</p></div>
-      <Seg label="Durum" value={status} onChange={setStatus} options={[['new', 'Yeni'], ['reviewed', 'İncelendi'], ['archived', 'Arşiv'], ['all', 'Tümü']]} />
-      <div className="card">
-        <ErrorNotice error={pager.error ?? error} />
-        {!pager.docs.length && !pager.loading ? <Empty>Bu durumda geri bildirim yok.</Empty> : (
-          <div className="stack">
+      <div className="section-head">
+        <div><h1>Geri Bildirim</h1><p>Kullanıcıların uygulamadan gönderdiği mesajlar</p></div>
+        <Seg label="Durum" value={status} onChange={setStatus} options={[['new', 'Yeni'], ['reviewed', 'İncelendi'], ['archived', 'Arşiv'], ['all', 'Tümü']]} />
+      </div>
+      <ErrorNotice error={pager.error ?? error} />
+      <div>
+        {!pager.docs.length && !pager.loading ? <div className="card"><Empty>Bu durumda geri bildirim yok.</Empty></div> : (
+          <div className="grid-2" style={{ alignItems: 'stretch' }}>
             {pager.docs.map((d) => {
               const f = d.data();
               const img = str(f.image_base64);
               return (
-                <article key={d.id} className="card" style={{ boxShadow: 'none' }}>
-                  <div className="row spread">
-                    <div className="small"><b>{str(f.user_email) || 'Anonim'}</b> · {fmtDate(f.created_at)} {f.user_id && <a href={`#/users/${f.user_id}`}>profil</a>}</div>
-                    <span className={`badge ${f.status === 'new' ? 'accent' : ''}`}>{STATUS[str(f.status)] ?? str(f.status)}</span>
+                <article key={d.id} className="card fb">
+                  <div className="fb-head">
+                    <Avatar text={f.user_email} size="md" />
+                    <div className="grow">
+                      <b>{str(f.user_email) || 'Anonim'}</b>
+                      <div className="sub-line num">{fmtDate(f.created_at)}{f.user_id && <> · <a href={`#/users/${f.user_id}`}>Profil</a></>}</div>
+                    </div>
+                    <span className={`badge dot ${TONE[str(f.status)] ?? ''}`}>{STATUS[str(f.status)] ?? str(f.status)}</span>
                   </div>
-                  <p style={{ whiteSpace: 'pre-line', margin: '10px 0' }}>{str(f.message)}</p>
-                  <div className="row">
-                    {img && IMAGE_B64.test(img) && <button className="btn sm" onClick={() => setImage(img)}>Ekran görüntüsü</button>}
+                  <p className="fb-msg">{str(f.message)}</p>
+                  <div className="fb-actions">
+                    {img && IMAGE_B64.test(img) && <button className="btn sm" onClick={() => setImage(img)}><Icon name="file" />Ekran görüntüsü</button>}
                     {f.status !== 'reviewed' && <button className="btn sm" onClick={() => change(d.id, str(f.user_id), 'reviewed')}>İncelendi</button>}
                     {f.status !== 'archived' && <button className="btn sm" onClick={() => change(d.id, str(f.user_id), 'archived')}>Arşivle</button>}
                     {f.status !== 'new' && <button className="btn sm" onClick={() => change(d.id, str(f.user_id), 'new')}>Yeni olarak işaretle</button>}
-                    <button className="btn sm" onClick={() => confirm('Geri bildirim silinsin mi?') && change(d.id, str(f.user_id), null)}>Sil</button>
+                    <button className="btn sm danger-soft" onClick={() => confirm('Geri bildirim silinsin mi?') && change(d.id, str(f.user_id), null)}>Sil</button>
                   </div>
                 </article>
               );

@@ -1,6 +1,6 @@
 import { collection, orderBy, query, QueryConstraint, Timestamp, where } from 'firebase/firestore';
 import { FormEvent, useState } from 'react';
-import { Empty, ErrorNotice, Modal, Pager } from '../components/ui';
+import { Empty, ErrorNotice, Icon, Modal, Pager } from '../components/ui';
 import { db } from '../firebase';
 import { exportRows } from '../lib/export';
 import { fmtDate, str, toMillis } from '../lib/format';
@@ -11,6 +11,13 @@ const ACTIONS = [
   'cancel_deletion', 'purge_user', 'remove_friendship', 'broadcast_sent', 'broadcast_toggle', 'broadcast_delete', 'feedback_status',
   'feedback_delete', 'remote_config_publish', 'inactivity_scan', 'consent_residue_cleanup',
 ];
+
+/** Badge tone per audit action: destructive red, restoring green, vault access amber. */
+function tone(action: string): string {
+  if (/^(unban|cancel|pro_grant)/.test(action)) return 'success';
+  if (/delete|purge|ban_user|revoke|restrict/.test(action)) return 'danger';
+  return action === 'view_vault_document' ? 'warning' : '';
+}
 
 interface Filters { field: '' | 'action' | 'adminEmail' | 'targetUid'; value: string; from: string; to: string }
 
@@ -41,8 +48,8 @@ export function AuditPage() {
 
   return (
     <>
-      <div className="section-head"><h1>Denetim kayıtları</h1><p>admin_audit_logs · ekleme-yalnızca, sunucu zaman damgalı</p></div>
-      <form className="card row" onSubmit={apply} style={{ alignItems: 'flex-end' }}>
+      <div className="section-head"><div><h1>Denetim kayıtları</h1><p>admin_audit_logs · ekleme-yalnızca, sunucu zaman damgalı</p></div></div>
+      <form className="card toolbar" onSubmit={apply}>
         <label className="field" style={{ width: 170 }}>Filtre
           <select value={draft.field} onChange={(e) => setDraft({ ...draft, field: e.target.value as Filters['field'], value: '' })}>
             <option value="">Yok</option><option value="action">İşlem</option><option value="adminEmail">Yönetici e-postası</option><option value="targetUid">Hedef UID</option>
@@ -63,8 +70,8 @@ export function AuditPage() {
         <div className="card-head">
           <h3>Kayıtlar</h3>
           <div className="row">
-            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('denetim', exportable, 'csv')}>CSV</button>
-            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('denetim', exportable, 'json')}>JSON</button>
+            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('denetim', exportable, 'csv')}><Icon name="download" />CSV</button>
+            <button className="btn sm" disabled={!rows.length} onClick={() => exportRows('denetim', exportable, 'json')}><Icon name="download" />JSON</button>
           </div>
         </div>
         <ErrorNotice error={pager.error} />
@@ -75,10 +82,10 @@ export function AuditPage() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="clickable" tabIndex={0} onClick={() => setDetail(r)} onKeyDown={(e) => e.key === 'Enter' && setDetail(r)}>
-                    <td className="small">{fmtDate(r.createdAt ?? r.timestamp)}</td>
-                    <td><span className="badge">{str(r.action)}</span><div className="small">{str(r.actionTitle)}</div></td>
-                    <td className="hide-sm small">{str(r.adminEmail)}</td>
-                    <td className="small">{str(r.targetUserEmail) || str(r.targetUid)}</td>
+                    <td className="date">{fmtDate(r.createdAt ?? r.timestamp)}</td>
+                    <td><span className={`badge ${tone(str(r.action))}`}>{str(r.action)}</span><div className="sub-line">{str(r.actionTitle)}</div></td>
+                    <td className="hide-sm muted">{str(r.adminEmail)}</td>
+                    <td>{str(r.targetUserEmail) || <code>{str(r.targetUid)}</code>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -97,7 +104,7 @@ export function AuditPage() {
               <dt>Hedef</dt><dd>{str(detail.targetUid)} {str(detail.targetUserEmail)} {typeof detail.targetUid === 'string' && !detail.targetUid.includes('_') && <a href={`#/users/${detail.targetUid}`}>profil</a>}</dd>
               <dt>Kaynak</dt><dd>{str(detail.source) || 'mobil (eski)'}</dd>
             </dl>
-            <pre className="mono" style={{ background: 'var(--surface-2)', padding: 12, borderRadius: 10, overflow: 'auto', margin: 0 }}>{JSON.stringify(detail.details ?? {}, null, 2)}</pre>
+            <pre className="mono code-block">{JSON.stringify(detail.details ?? {}, null, 2)}</pre>
           </>
         )}
       </Modal>

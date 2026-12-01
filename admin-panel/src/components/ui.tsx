@@ -24,6 +24,11 @@ const PATHS: Record<string, string> = {
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
   db: 'M12 8c4.97 0 9-1.34 9-3s-4.03-3-9-3-9 1.34-9 3 4.03 3 9 3zM21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5',
   table: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18',
+  chart: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+  chevron: 'M9 18l6-6-6-6',
+  back: 'M15 18l-6-6 6-6',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  file: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6',
 };
 
 export function Icon({ name, title }: { name: keyof typeof PATHS | string; title?: string }) {
@@ -51,7 +56,7 @@ export function Modal({ open, title, onClose, children, footer, wide }: {
         <>
           <div className="dialog-head">
             <h2>{title}</h2>
-            <button className="btn ghost sm" onClick={onClose} aria-label="Kapat"><Icon name="close" /></button>
+            <button className="btn ghost sm icon" onClick={onClose} aria-label="Kapat"><Icon name="close" /></button>
           </div>
           <div className="dialog-body">{children}</div>
           {footer && <div className="dialog-foot">{footer}</div>}
@@ -72,10 +77,10 @@ export function ErrorNotice({ error }: { error: unknown }) {
 export function Pager({ page, hasMore, onPrev, onNext, loading }: { page: number; hasMore: boolean; onPrev: () => void; onNext: () => void; loading?: boolean }) {
   return (
     <div className="pager">
-      <span className="muted small">Sayfa {page + 1} · sayfa başına 25 kayıt</span>
+      <span className="muted small num">Sayfa {page + 1} · sayfa başına 25 kayıt</span>
       <div className="row">
-        <button className="btn sm" onClick={onPrev} disabled={page === 0 || loading}>Önceki</button>
-        <button className="btn sm" onClick={onNext} disabled={!hasMore || loading}>Sonraki</button>
+        <button className="btn sm" onClick={onPrev} disabled={page === 0 || loading}><Icon name="back" />Önceki</button>
+        <button className="btn sm" onClick={onNext} disabled={!hasMore || loading}>Sonraki<Icon name="chevron" /></button>
       </div>
     </div>
   );
@@ -91,6 +96,12 @@ export function Seg<T extends string>({ value, options, onChange, label }: { val
   );
 }
 
+/** Initial of a name or e-mail in a circle. */
+export function Avatar({ text, size }: { text: unknown; size?: 'md' | 'lg' }) {
+  const initial = typeof text === 'string' && text.trim() ? text.trim()[0] : '?';
+  return <span className={`avatar${size ? ` ${size}` : ''}`} aria-hidden="true">{initial}</span>;
+}
+
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="muted small" style={{ padding: '18px 4px' }}>{children}</p>;
+  return <p className="empty">{children}</p>;
 }
