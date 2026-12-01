@@ -219,10 +219,11 @@ void main() {
 
       final notifier = container.read(packingRemindersProvider.notifier);
 
-      // Turn OFF
+      // Turn OFF: only the packing id range; document / activity reminders survive.
       await notifier.toggle(false);
       expect(container.read(packingRemindersProvider), isFalse);
-      expect(fakeNotifications.isAllCancelled, isTrue);
+      expect(fakeNotifications.cancelledRanges, contains((ReminderIds.tripStart, ReminderIds.tripEnd)));
+      expect(fakeNotifications.isAllCancelled, isFalse);
 
       // Turn ON
       await notifier.toggle(true);
@@ -275,7 +276,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(packingRemindersProvider), isFalse);
-      expect(fakeNotifications.isAllCancelled, isTrue);
+      expect(fakeNotifications.cancelledRanges, contains((ReminderIds.tripStart, ReminderIds.tripEnd)));
     });
   });
 }

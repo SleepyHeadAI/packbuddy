@@ -10,6 +10,7 @@ import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
+import 'document_expiry_widgets.dart';
 
 /// Modal bottom sheet to choose source (camera/gallery/PDF file) and add a document with category hierarchy
 class AddDocumentSheet extends ConsumerStatefulWidget {
@@ -93,6 +94,7 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
   late String _selectedCategory;
   String? _selectedSubCategory;
   String? _selectedTripId;
+  DateTime? _expiryDate;
   bool _initializedTitles = false;
   bool _isSubCategoryExpanded = false;
 
@@ -328,6 +330,7 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
             subCategory: subCategory,
             tripId: _selectedTripId,
             notes: notes,
+            expiryDate: _expiryDate,
           );
     }
   }
@@ -368,6 +371,7 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
             subCategory: subCategory,
             tripId: _selectedTripId,
             notes: notes,
+            expiryDate: _expiryDate,
           );
     }
   }
@@ -684,6 +688,13 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                   prefixIcon: const Icon(Icons.note_alt_outlined, size: 20),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 ),
+              ),
+              const SizedBox(height: 14),
+
+              // Optional expiry date (drives the expiry badge and offline reminders)
+              DocumentExpiryField(
+                value: _expiryDate,
+                onChanged: (date) => setState(() => _expiryDate = date),
               ),
               const SizedBox(height: 14),
 

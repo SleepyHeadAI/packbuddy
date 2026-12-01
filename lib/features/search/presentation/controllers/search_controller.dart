@@ -8,6 +8,7 @@ import 'package:packbuddy/features/search/domain/search_result.dart';
 enum SearchFilter {
   all,
   trips,
+  activities,
   packing,
   documents,
   expenses,
@@ -138,6 +139,8 @@ class GlobalSearchController extends StateNotifier<SearchState> {
     switch (filter) {
       case SearchFilter.trips:
         return list.where((r) => r.type == SearchResultType.trip).toList();
+      case SearchFilter.activities:
+        return list.where((r) => r.type == SearchResultType.itinerary).toList();
       case SearchFilter.packing:
         return list.where((r) => r.type == SearchResultType.packingItem).toList();
       case SearchFilter.documents:

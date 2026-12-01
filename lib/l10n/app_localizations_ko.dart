@@ -2704,4 +2704,123 @@ class AppLocalizationsKo extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from님이 $to님에게 $amount을(를) 갚아야 합니다';
   }
+
+  @override
+  String get searchFilterActivities => '활동';
+
+  @override
+  String get searchTypeActivity => '활동';
+
+  @override
+  String get itineraryOpenInMaps => '지도에서 열기';
+
+  @override
+  String get itineraryMapOpenFailed => '지도 앱을 열 수 없습니다';
+
+  @override
+  String get activityReminderLabel => '알림';
+
+  @override
+  String get activityReminderOff => '끄기';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes분 전';
+  }
+
+  @override
+  String get activityReminderOneHour => '1시간 전';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title 만료 임박';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일 후 만료 ($date)',
+      one: '내일 만료 ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return '곧 시작: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return '$time 시작';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return '$time 시작 · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: 예산의 80% 사용';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: 예산 초과';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return '$budget 중 $spent 지출';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => '문서 만료 알림';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle => '여권, 비자, 보험이 만료되기 전에';
+
+  @override
+  String get reminderSettingsActivity => '활동 알림';
+
+  @override
+  String get reminderSettingsActivitySubtitle => '계획된 활동이 시작되기 전에';
+
+  @override
+  String get reminderSettingsBudget => '예산 알림';
+
+  @override
+  String get reminderSettingsBudgetSubtitle => '지출이 80%와 100%에 도달하면';
+
+  @override
+  String get documentExpiryDateLabel => '만료일';
+
+  @override
+  String get documentExpiryDateAdd => '만료일 추가';
+
+  @override
+  String get documentExpiryDateClear => '만료일 삭제';
+
+  @override
+  String get documentExpired => '만료됨';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일 후 만료',
+      one: '내일 만료',
+      zero: '오늘 만료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return '$date까지 유효';
+  }
 }

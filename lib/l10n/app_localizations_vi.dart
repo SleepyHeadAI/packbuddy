@@ -2811,4 +2811,125 @@ class AppLocalizationsVi extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from nợ $to $amount';
   }
+
+  @override
+  String get searchFilterActivities => 'Hoạt động';
+
+  @override
+  String get searchTypeActivity => 'Hoạt động';
+
+  @override
+  String get itineraryOpenInMaps => 'Mở trong Bản đồ';
+
+  @override
+  String get itineraryMapOpenFailed => 'Không thể mở ứng dụng bản đồ';
+
+  @override
+  String get activityReminderLabel => 'Nhắc nhở';
+
+  @override
+  String get activityReminderOff => 'Tắt';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return 'Trước $minutes phút';
+  }
+
+  @override
+  String get activityReminderOneHour => 'Trước 1 giờ';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title sắp hết hạn';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Hết hạn sau $days ngày ($date)',
+      one: 'Hết hạn vào ngày mai ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Sắp diễn ra: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Bắt đầu lúc $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Bắt đầu lúc $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: đã dùng 80% ngân sách';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: vượt ngân sách';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'Đã chi $spent / $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'Nhắc hạn giấy tờ';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'Trước khi hộ chiếu, thị thực hoặc bảo hiểm hết hạn';
+
+  @override
+  String get reminderSettingsActivity => 'Nhắc hoạt động';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Trước khi các hoạt động đã lên kế hoạch bắt đầu';
+
+  @override
+  String get reminderSettingsBudget => 'Cảnh báo ngân sách';
+
+  @override
+  String get reminderSettingsBudgetSubtitle => 'Khi chi tiêu đạt 80% và 100%';
+
+  @override
+  String get documentExpiryDateLabel => 'Ngày hết hạn';
+
+  @override
+  String get documentExpiryDateAdd => 'Thêm ngày hết hạn';
+
+  @override
+  String get documentExpiryDateClear => 'Xóa ngày hết hạn';
+
+  @override
+  String get documentExpired => 'Đã hết hạn';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Hết hạn sau $days ngày',
+      one: 'Hết hạn ngày mai',
+      zero: 'Hết hạn hôm nay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Có hiệu lực đến $date';
+  }
 }

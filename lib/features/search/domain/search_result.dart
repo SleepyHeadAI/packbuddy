@@ -5,6 +5,7 @@ enum SearchResultType {
   packingItem,
   document,
   expense,
+  itinerary,
 }
 
 /// Unified domain entity representing a search result from any app domain
@@ -23,6 +24,9 @@ class SearchResult {
   final int quantity;
   final String? localImagePath;
 
+  /// Itinerary day of an activity result (opens the plan on that day).
+  final int? dayNumber;
+
   const SearchResult({
     required this.id,
     required this.title,
@@ -37,6 +41,7 @@ class SearchResult {
     this.isPacked = false,
     this.quantity = 1,
     this.localImagePath,
+    this.dayNumber,
   });
 
   factory SearchResult.fromMap(Map<String, dynamic> map) {
@@ -94,6 +99,23 @@ class SearchResult {
           updatedAt: updated,
         );
 
+      case 'itinerary':
+        final location = (map['location'] as String? ?? '').trim();
+        final date = map['date'] as String? ?? '';
+        final time = (map['time'] as String? ?? '').trim();
+        final when = [date, time].where((s) => s.isNotEmpty).join(' ');
+        return SearchResult(
+          id: map['id'] as String? ?? '',
+          title: map['title'] as String? ?? '',
+          subtitle: [location, when].where((s) => s.isNotEmpty).join(' • '),
+          type: SearchResultType.itinerary,
+          tripId: map['trip_id'] as String?,
+          category: map['category'] as String?,
+          date: date,
+          dayNumber: (map['day_number'] as num?)?.toInt(),
+          updatedAt: updated,
+        );
+
       case 'trip':
       default:
         final dest = map['destination'] as String? ?? '';
@@ -125,6 +147,8 @@ class SearchResult {
         return Icons.description_rounded;
       case SearchResultType.expense:
         return Icons.receipt_long_rounded;
+      case SearchResultType.itinerary:
+        return Icons.event_note_rounded;
     }
   }
 
@@ -138,6 +162,8 @@ class SearchResult {
         return const Color(0xFFF59E0B);
       case SearchResultType.expense:
         return const Color(0xFFEF4444);
+      case SearchResultType.itinerary:
+        return const Color(0xFF0D9488);
     }
   }
 }

@@ -2842,4 +2842,127 @@ class AppLocalizationsFr extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from doit $amount à $to';
   }
+
+  @override
+  String get searchFilterActivities => 'Activités';
+
+  @override
+  String get searchTypeActivity => 'Activité';
+
+  @override
+  String get itineraryOpenInMaps => 'Voir sur la carte';
+
+  @override
+  String get itineraryMapOpenFailed => 'Impossible d\'ouvrir une app de cartes';
+
+  @override
+  String get activityReminderLabel => 'Rappel';
+
+  @override
+  String get activityReminderOff => 'Désactivé';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes min avant';
+  }
+
+  @override
+  String get activityReminderOneHour => '1 heure avant';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title expire bientôt';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expire dans $days jours ($date)',
+      one: 'Expire demain ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Bientôt : $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Début à $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Début à $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip : 80 % du budget utilisé';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip : budget dépassé';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return '$spent dépensés sur $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry =>
+      'Rappels d\'expiration des documents';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'Avant l\'expiration du passeport, du visa ou de l\'assurance';
+
+  @override
+  String get reminderSettingsActivity => 'Rappels d\'activités';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Avant le début des activités prévues';
+
+  @override
+  String get reminderSettingsBudget => 'Alertes budget';
+
+  @override
+  String get reminderSettingsBudgetSubtitle =>
+      'Quand les dépenses atteignent 80 % et 100 %';
+
+  @override
+  String get documentExpiryDateLabel => 'Date d\'expiration';
+
+  @override
+  String get documentExpiryDateAdd => 'Ajouter une date d\'expiration';
+
+  @override
+  String get documentExpiryDateClear => 'Supprimer la date d\'expiration';
+
+  @override
+  String get documentExpired => 'Expiré';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expire dans $days jours',
+      one: 'Expire demain',
+      zero: 'Expire aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Valide jusqu\'au $date';
+  }
 }

@@ -1,11 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../data/local_db/database_helper.dart';
 import '../../../../data/sync_engine/sync_engine.dart';
 import '../../../../core/services/telemetry_service.dart';
+import '../../../../core/services/notification_service.dart';
+import '../../../../core/services/travel_reminders.dart';
 import '../../domain/expense.dart';
 import '../../domain/settlement.dart';
+import '../../domain/trip.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/services/app_widget_service.dart';
 import '../../../auth/auth_controller.dart';
@@ -65,6 +69,17 @@ class ExpenseController extends StateNotifier<ExpenseState> {
   static double _sumIn(List<Expense> expenses, String currency) =>
       expenses.fold<double>(0.0, (sum, e) => sum + e.amountIn(currency));
 
+  /// 80 % / 100 % budget alerts on the expense-only total ([totalSpent] never includes
+  /// settlements). A notification failure never fails the expense write.
+  Future<void> _checkBudget(Trip? trip, double total) async {
+    if (trip == null) return;
+    try {
+      await TravelReminders(_ref.read(notificationServiceProvider)).evaluateBudget(trip, total);
+    } catch (e) {
+      debugPrint('[ExpenseController] budget alert notice: $e');
+    }
+  }
+
   /// Name stamped as creator (and offered as "me" in the payer picker):
   /// profile name → auth display name → e-mail prefix.
   static String? displayNameFor(String? profileName, User? authUser) {
@@ -95,6 +110,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         totalSpent: total,
         settlements: settlements,
       );
+      await _checkBudget(trip, total);
     } catch (e) {
       if (!mounted) return;
       state = state.copyWith(
@@ -180,6 +196,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         expenses: updatedList,
         totalSpent: newTotal,
       );
+      await _checkBudget(trip, newTotal);
 
       // Log telemetry event
       TelemetryService.instance.logExpenseLogged(
@@ -248,6 +265,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         expenses: updatedList,
         totalSpent: newTotal,
       );
+      await _checkBudget(trip, newTotal);
 
       // Trigger background two-way sync
       try {
@@ -280,6 +298,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         expenses: updatedList,
         totalSpent: newTotal,
       );
+      await _checkBudget(trip, newTotal);
 
       // Trigger background two-way sync
       try {
@@ -364,6 +383,8 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         expenses: updatedList,
         totalSpent: newTotal,
       );
+      // Dropping under a threshold re-arms it.
+      await _checkBudget(trip, newTotal);
 
       // If collaborative trip, mark as deleted in Firestore immediately
       if (trip != null && trip.isCollaborative) {

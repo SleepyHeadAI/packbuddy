@@ -28,6 +28,7 @@ import 'widgets/add_document_sheet.dart';
 import 'widgets/vault_lock_view.dart';
 import 'widgets/vault_pin_recovery_sheet.dart';
 import 'widgets/vault_thumbnail_widget.dart';
+import 'widgets/document_expiry_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:packbuddy/features/dashboard/presentation/navigation_provider.dart';
 import 'package:packbuddy/core/services/biometric_service.dart';
@@ -2120,6 +2121,17 @@ class _VaultScreenState extends ConsumerState<VaultScreen> with WidgetsBindingOb
                                                 ),
                                               ],
                                             ),
+                                          ),
+                                        ),
+
+                                        // Expiry flag: only expiring-soon / expired documents
+                                        PositionedDirectional(
+                                          start: 8,
+                                          end: 8,
+                                          bottom: 8,
+                                          child: Align(
+                                            alignment: AlignmentDirectional.centerStart,
+                                            child: DocumentExpiryBadge(document: doc, showValid: false),
                                           ),
                                         ),
 

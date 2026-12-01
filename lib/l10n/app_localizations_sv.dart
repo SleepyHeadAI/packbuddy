@@ -2804,4 +2804,126 @@ class AppLocalizationsSv extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from är skyldig $to $amount';
   }
+
+  @override
+  String get searchFilterActivities => 'Aktiviteter';
+
+  @override
+  String get searchTypeActivity => 'Aktivitet';
+
+  @override
+  String get itineraryOpenInMaps => 'Öppna i Kartor';
+
+  @override
+  String get itineraryMapOpenFailed => 'Kunde inte öppna en kartapp';
+
+  @override
+  String get activityReminderLabel => 'Påminnelse';
+
+  @override
+  String get activityReminderOff => 'Av';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes min innan';
+  }
+
+  @override
+  String get activityReminderOneHour => '1 timme innan';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title går snart ut';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Går ut om $days dagar ($date)',
+      one: 'Går ut i morgon ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Snart: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Börjar $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Börjar $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: 80 % av budgeten använd';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: budgeten överskriden';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return '$spent av $budget spenderat';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'Påminnelser om utgångsdatum';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'Innan pass, visum eller försäkring går ut';
+
+  @override
+  String get reminderSettingsActivity => 'Aktivitetspåminnelser';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Innan planerade aktiviteter börjar';
+
+  @override
+  String get reminderSettingsBudget => 'Budgetvarningar';
+
+  @override
+  String get reminderSettingsBudgetSubtitle =>
+      'När utgifterna når 80 % och 100 %';
+
+  @override
+  String get documentExpiryDateLabel => 'Utgångsdatum';
+
+  @override
+  String get documentExpiryDateAdd => 'Lägg till utgångsdatum';
+
+  @override
+  String get documentExpiryDateClear => 'Ta bort utgångsdatum';
+
+  @override
+  String get documentExpired => 'Utgånget';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Går ut om $days dagar',
+      one: 'Går ut i morgon',
+      zero: 'Går ut i dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Giltigt till $date';
+  }
 }

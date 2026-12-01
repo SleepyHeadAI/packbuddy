@@ -2795,4 +2795,125 @@ class AppLocalizationsTh extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from ติดเงิน $to $amount';
   }
+
+  @override
+  String get searchFilterActivities => 'กิจกรรม';
+
+  @override
+  String get searchTypeActivity => 'กิจกรรม';
+
+  @override
+  String get itineraryOpenInMaps => 'เปิดในแผนที่';
+
+  @override
+  String get itineraryMapOpenFailed => 'ไม่สามารถเปิดแอปแผนที่ได้';
+
+  @override
+  String get activityReminderLabel => 'การแจ้งเตือน';
+
+  @override
+  String get activityReminderOff => 'ปิด';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return 'ก่อน $minutes นาที';
+  }
+
+  @override
+  String get activityReminderOneHour => 'ก่อน 1 ชั่วโมง';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title ใกล้หมดอายุ';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'หมดอายุในอีก $days วัน ($date)',
+      one: 'หมดอายุพรุ่งนี้ ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'ใกล้เริ่ม: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'เริ่มเวลา $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'เริ่มเวลา $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: ใช้งบไปแล้ว 80%';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: เกินงบประมาณ';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'ใช้ไป $spent จาก $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'แจ้งเตือนเอกสารหมดอายุ';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'ก่อนหนังสือเดินทาง วีซ่า หรือประกันหมดอายุ';
+
+  @override
+  String get reminderSettingsActivity => 'แจ้งเตือนกิจกรรม';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'ก่อนกิจกรรมที่วางแผนไว้จะเริ่ม';
+
+  @override
+  String get reminderSettingsBudget => 'แจ้งเตือนงบประมาณ';
+
+  @override
+  String get reminderSettingsBudgetSubtitle => 'เมื่อใช้จ่ายถึง 80% และ 100%';
+
+  @override
+  String get documentExpiryDateLabel => 'วันหมดอายุ';
+
+  @override
+  String get documentExpiryDateAdd => 'เพิ่มวันหมดอายุ';
+
+  @override
+  String get documentExpiryDateClear => 'ลบวันหมดอายุ';
+
+  @override
+  String get documentExpired => 'หมดอายุแล้ว';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'หมดอายุในอีก $days วัน',
+      one: 'หมดอายุพรุ่งนี้',
+      zero: 'หมดอายุวันนี้',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'ใช้ได้ถึง $date';
+  }
 }

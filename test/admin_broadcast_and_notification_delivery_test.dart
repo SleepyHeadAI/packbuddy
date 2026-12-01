@@ -36,6 +36,21 @@ class MockNotificationServiceForBroadcast implements INotificationService {
   Future<void> cancelAll() async {}
 
   @override
+  Future<void> scheduleReminder({
+    required int id,
+    required DateTime when,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {}
+
+  @override
+  Future<void> cancelIds(Iterable<int> ids) async {}
+
+  @override
+  Future<void> cancelIdRange(int start, int end) async {}
+
+  @override
   Future<void> syncAllTripReminders(List<Trip> trips) async {}
 
   @override

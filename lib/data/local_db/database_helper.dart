@@ -1737,12 +1737,12 @@ class DatabaseHelper {
     if (includeDeleted) {
       return await db.query(
         AppConstants.tableTravelMap,
-        where: 'user_id = "" OR user_id IS NULL',
+        where: 'user_id = \'\' OR user_id IS NULL',
       );
     }
     return await db.query(
       AppConstants.tableTravelMap,
-      where: '(user_id = "" OR user_id IS NULL) AND is_deleted = 0',
+      where: '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0',
     );
   }
 
@@ -1809,7 +1809,7 @@ class DatabaseHelper {
     if (effectiveUserId.isNotEmpty) {
       return await db.query(
         AppConstants.tableItineraryItems,
-        where: 'is_deleted = 1 AND (user_id = ? OR user_id = "")',
+        where: 'is_deleted = 1 AND (user_id = ? OR user_id = \'\')',
         whereArgs: [effectiveUserId],
         orderBy: 'updated_at DESC',
       );
@@ -1835,7 +1835,7 @@ class DatabaseHelper {
       conditions.add('trip_id = ?');
       args.add(tripId);
     } else if (userId != null && userId.isNotEmpty) {
-      conditions.add('(user_id = ? OR user_id = "")');
+      conditions.add('(user_id = ? OR user_id = \'\')');
       args.add(userId);
     }
 
@@ -1913,7 +1913,8 @@ class DatabaseHelper {
     );
   }
 
-  /// Multi-table unified search across Trips, Checklist Items, Vault Documents, and Expenses
+  /// Multi-table unified search across Trips, Checklist Items, Vault Documents, Expenses and
+  /// Itinerary activities
   Future<List<Map<String, dynamic>>> globalSearch({
     required String query,
     String? userId,
@@ -1931,8 +1932,8 @@ class DatabaseHelper {
 
     // 1. Trips
     final tripWhere = hasUid
-        ? '(user_id = ? OR user_id = "") AND is_deleted = 0 AND (title LIKE ? OR destination LIKE ? OR notes LIKE ?)'
-        : '(user_id = "" OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR destination LIKE ? OR notes LIKE ?)';
+        ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (title LIKE ? OR destination LIKE ? OR notes LIKE ?)'
+        : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR destination LIKE ? OR notes LIKE ?)';
     final tripArgs = hasUid ? [effectiveUid, term, term, term] : [term, term, term];
 
     final trips = await db.query(
@@ -1951,8 +1952,8 @@ class DatabaseHelper {
 
     // 2. Checklist Items
     final itemWhere = hasUid
-        ? '(user_id = ? OR user_id = "") AND is_deleted = 0 AND (name LIKE ? OR category LIKE ?)'
-        : '(user_id = "" OR user_id IS NULL) AND is_deleted = 0 AND (name LIKE ? OR category LIKE ?)';
+        ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (name LIKE ? OR category LIKE ?)'
+        : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (name LIKE ? OR category LIKE ?)';
     final itemArgs = hasUid ? [effectiveUid, term, term] : [term, term];
 
     final items = await db.query(
@@ -1971,8 +1972,8 @@ class DatabaseHelper {
 
     // 3. Documents
     final docWhere = hasUid
-        ? '(user_id = ? OR user_id = "") AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)'
-        : '(user_id = "" OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)';
+        ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)'
+        : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)';
     final docArgs = hasUid ? [effectiveUid, term, term, term] : [term, term, term];
 
     final docs = await db.query(
@@ -1991,8 +1992,8 @@ class DatabaseHelper {
 
     // 4. Expenses
     final expWhere = hasUid
-        ? '(user_id = ? OR user_id = "") AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)'
-        : '(user_id = "" OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)';
+        ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)'
+        : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)';
     final expArgs = hasUid ? [effectiveUid, term, term, term] : [term, term, term];
 
     final expenses = await db.query(
@@ -2007,6 +2008,24 @@ class DatabaseHelper {
       final map = Map<String, dynamic>.from(row);
       map['search_type'] = 'expense';
       results.add(map);
+    }
+
+    // 5. Itinerary activities: every member's activities of the trips this account can see
+    // (owned or shared), never those of deleted trips.
+    final visibleTripIds = (await getTrips(userId: userId)).map((t) => t.id).toList();
+    if (visibleTripIds.isNotEmpty) {
+      final activities = await db.query(
+        AppConstants.tableItineraryItems,
+        columns: ['id', 'trip_id', 'title', 'location', 'date', 'time', 'day_number', 'category', 'updated_at'],
+        where: 'trip_id IN (${List.filled(visibleTripIds.length, '?').join(',')}) AND is_deleted = 0 '
+            'AND (title LIKE ? OR location LIKE ? OR description LIKE ?)',
+        whereArgs: [...visibleTripIds, term, term, term],
+        orderBy: 'updated_at DESC',
+        limit: limit,
+      );
+      for (final row in activities) {
+        results.add({...row, 'search_type': 'itinerary'});
+      }
     }
 
     // Sort combined results by updated_at descending

@@ -2841,4 +2841,127 @@ class AppLocalizationsEl extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from πρέπει να δώσει $amount σε $to';
   }
+
+  @override
+  String get searchFilterActivities => 'Δραστηριότητες';
+
+  @override
+  String get searchTypeActivity => 'Δραστηριότητα';
+
+  @override
+  String get itineraryOpenInMaps => 'Άνοιγμα στους Χάρτες';
+
+  @override
+  String get itineraryMapOpenFailed =>
+      'Δεν ήταν δυνατό να ανοίξει εφαρμογή χαρτών';
+
+  @override
+  String get activityReminderLabel => 'Υπενθύμιση';
+
+  @override
+  String get activityReminderOff => 'Ανενεργή';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes λεπτά πριν';
+  }
+
+  @override
+  String get activityReminderOneHour => '1 ώρα πριν';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title: λήγει σύντομα';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Λήγει σε $days ημέρες ($date)',
+      one: 'Λήγει αύριο ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Σε λίγο: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Ξεκινά στις $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Ξεκινά στις $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: χρησιμοποιήθηκε το 80% του προϋπολογισμού';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: υπέρβαση προϋπολογισμού';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'Δαπανήθηκαν $spent από $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'Υπενθυμίσεις λήξης εγγράφων';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'Πριν λήξει διαβατήριο, βίζα ή ασφάλεια';
+
+  @override
+  String get reminderSettingsActivity => 'Υπενθυμίσεις δραστηριοτήτων';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Πριν ξεκινήσουν οι προγραμματισμένες δραστηριότητες';
+
+  @override
+  String get reminderSettingsBudget => 'Ειδοποιήσεις προϋπολογισμού';
+
+  @override
+  String get reminderSettingsBudgetSubtitle =>
+      'Όταν οι δαπάνες φτάσουν το 80% και το 100%';
+
+  @override
+  String get documentExpiryDateLabel => 'Ημερομηνία λήξης';
+
+  @override
+  String get documentExpiryDateAdd => 'Προσθήκη ημερομηνίας λήξης';
+
+  @override
+  String get documentExpiryDateClear => 'Αφαίρεση ημερομηνίας λήξης';
+
+  @override
+  String get documentExpired => 'Έληξε';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Λήγει σε $days ημέρες',
+      one: 'Λήγει αύριο',
+      zero: 'Λήγει σήμερα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Ισχύει έως $date';
+  }
 }

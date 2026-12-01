@@ -152,12 +152,8 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Hero && w.tag == 'settings-hero-title'), findsOneWidget);
       expect(find.byWidgetPredicate((w) => w is Hero && w.tag == 'settings-profile-avatar'), findsOneWidget);
 
-      // Verify Cards use AppRadius.card (22.0)
-      final appCards = tester.widgetList<AppCard>(find.byType(AppCard));
-      expect(appCards.length, greaterThanOrEqualTo(4));
-      for (final card in appCards) {
-        expect(card.borderRadius, equals(AppRadius.card));
-      }
+      // Cards are collected at the top and again after scrolling: the ListView builds lazily.
+      final appCards = <AppCard>{...tester.widgetList<AppCard>(find.byType(AppCard))};
 
       // Verify ListView bottom clearance is at least 120.0 pt
       final listView = tester.widget<ListView>(find.byType(ListView));
@@ -169,6 +165,13 @@ void main() {
       await tester.dragUntilVisible(find.text('PackBuddy v1.0.0'), find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
       expect(find.text('PackBuddy v1.0.0'), findsOneWidget);
+
+      // Verify Cards use AppRadius.card (22.0)
+      appCards.addAll(tester.widgetList<AppCard>(find.byType(AppCard)));
+      expect(appCards.length, greaterThanOrEqualTo(4));
+      for (final card in appCards) {
+        expect(card.borderRadius, equals(AppRadius.card));
+      }
     });
 
     testWidgets('2. Theme mode switcher toggles System, Light, and Dark modes', (tester) async {
@@ -254,7 +257,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Locate Sync Now action button
+      // Locate Sync Now action button (below the reminder switches)
+      await tester.dragUntilVisible(find.text('Sync Now'), find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
       expect(find.widgetWithText(AppButton, 'Sync Now'), findsOneWidget);
       expect(find.byIcon(Icons.sync_rounded), findsOneWidget);
     });

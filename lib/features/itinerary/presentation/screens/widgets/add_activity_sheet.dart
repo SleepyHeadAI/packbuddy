@@ -8,6 +8,8 @@ import 'package:packbuddy/core/services/pro_entitlement_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/preferences_service.dart';
+import 'package:packbuddy/core/services/travel_reminders.dart';
 
 /// Modal bottom sheet for scheduling or editing an activity in the day planner
 class AddActivitySheet extends ConsumerStatefulWidget {
@@ -81,6 +83,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
   String _selectedCategory = 'sightseeing';
   TimeOfDay? _selectedStartTime;
   TimeOfDay? _selectedEndTime;
+  int _reminderMinutes = TravelReminders.defaultActivityLeadMinutes;
   bool _isSaving = false;
   String? _titleError;
 
@@ -101,6 +104,8 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
       );
       _selectedDay = item.dayNumber;
       _selectedCategory = item.category;
+      _reminderMinutes = PreferencesService.instance.getActivityReminderMinutes(item.id) ??
+          TravelReminders.defaultActivityLeadMinutes;
 
       if (item.time != null && item.time!.isNotEmpty) {
         if (item.time!.contains(' - ')) {
@@ -184,6 +189,13 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
     }
   }
 
+  String _reminderLabel(int minutes) {
+    final l10n = appL10nFor(widget.languageCode);
+    if (minutes <= 0) return l10n.activityReminderOff;
+    if (minutes == 60) return l10n.activityReminderOneHour;
+    return l10n.activityReminderMinutes(minutes);
+  }
+
   String _calculateDateForDay(int dayNumber) {
     if (widget.tripStartDate.isEmpty) {
       return DateTime.now().toIso8601String().split('T').first;
@@ -248,6 +260,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                 : null,
             category: _selectedCategory,
             cost: cost,
+            reminderMinutes: formattedStartTime != null ? _reminderMinutes : null,
           );
     } else {
       success = await ref
@@ -266,6 +279,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                 : null,
             category: _selectedCategory,
             cost: cost,
+            reminderMinutes: formattedStartTime != null ? _reminderMinutes : null,
           );
     }
 
@@ -702,6 +716,38 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         ],
                       ),
                       const SizedBox(height: 14),
+
+                      // Start-time reminder (only meaningful once a start time is set)
+                      if (_selectedStartTime != null) ...[
+                        Text(
+                          appL10nFor(lang).activityReminderLabel,
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final minutes in TravelReminders.activityLeadOptions)
+                              ChoiceChip(
+                                key: ValueKey('activity_reminder_$minutes'),
+                                label: Text(_reminderLabel(minutes)),
+                                selected: _reminderMinutes == minutes,
+                                onSelected: (_) => setState(() => _reminderMinutes = minutes),
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                selectedColor: theme.colorScheme.primary,
+                                labelStyle: TextStyle(
+                                  color: _reminderMinutes == minutes
+                                      ? theme.colorScheme.onPrimary
+                                      : theme.colorScheme.onSurface,
+                                  fontWeight: _reminderMinutes == minutes ? FontWeight.w700 : FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                      ],
 
                       // Location Field (OPTIONAL)
                       Row(

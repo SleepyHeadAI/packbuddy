@@ -2816,4 +2816,126 @@ class AppLocalizationsId extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from berutang $amount kepada $to';
   }
+
+  @override
+  String get searchFilterActivities => 'Aktivitas';
+
+  @override
+  String get searchTypeActivity => 'Aktivitas';
+
+  @override
+  String get itineraryOpenInMaps => 'Buka di Peta';
+
+  @override
+  String get itineraryMapOpenFailed => 'Tidak dapat membuka aplikasi peta';
+
+  @override
+  String get activityReminderLabel => 'Pengingat';
+
+  @override
+  String get activityReminderOff => 'Mati';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes mnt sebelumnya';
+  }
+
+  @override
+  String get activityReminderOneHour => '1 jam sebelumnya';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title segera kedaluwarsa';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Kedaluwarsa dalam $days hari ($date)',
+      one: 'Kedaluwarsa besok ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Segera: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Mulai pukul $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Mulai pukul $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: 80% anggaran terpakai';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: anggaran terlampaui';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'Terpakai $spent dari $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'Pengingat Masa Berlaku Dokumen';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'Sebelum paspor, visa, atau asuransi kedaluwarsa';
+
+  @override
+  String get reminderSettingsActivity => 'Pengingat Aktivitas';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Sebelum aktivitas terencana dimulai';
+
+  @override
+  String get reminderSettingsBudget => 'Peringatan Anggaran';
+
+  @override
+  String get reminderSettingsBudgetSubtitle =>
+      'Saat pengeluaran mencapai 80% dan 100%';
+
+  @override
+  String get documentExpiryDateLabel => 'Tanggal kedaluwarsa';
+
+  @override
+  String get documentExpiryDateAdd => 'Tambah tanggal kedaluwarsa';
+
+  @override
+  String get documentExpiryDateClear => 'Hapus tanggal kedaluwarsa';
+
+  @override
+  String get documentExpired => 'Kedaluwarsa';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Kedaluwarsa dalam $days hari',
+      one: 'Kedaluwarsa besok',
+      zero: 'Kedaluwarsa hari ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Berlaku hingga $date';
+  }
 }

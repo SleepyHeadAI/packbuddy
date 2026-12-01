@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/budget/presentation/screens/trip_detail_screen.dart';
 import 'package:packbuddy/features/dashboard/presentation/navigation_provider.dart';
+import 'package:packbuddy/features/itinerary/presentation/screens/itinerary_screen.dart';
 import 'package:packbuddy/features/search/domain/search_localization.dart';
 import 'package:packbuddy/features/search/domain/search_result.dart';
 import 'package:packbuddy/features/search/presentation/controllers/search_controller.dart';
@@ -108,6 +109,19 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         }
         _showTripNotFoundMessage();
         break;
+
+      case SearchResultType.itinerary:
+        final trip = ref.read(tripControllerProvider).trips.where((t) => t.id == result.tripId).firstOrNull;
+        if (trip == null) {
+          _showTripNotFoundMessage();
+          break;
+        }
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ItineraryScreen(trip: trip, initialDay: result.dayNumber),
+          ),
+        );
+        break;
     }
   }
 
@@ -125,6 +139,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     int packing = 0;
     int docs = 0;
     int expenses = 0;
+    int activities = 0;
 
     for (final r in all) {
       switch (r.type) {
@@ -140,12 +155,16 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         case SearchResultType.expense:
           expenses++;
           break;
+        case SearchResultType.itinerary:
+          activities++;
+          break;
       }
     }
 
     return {
       SearchFilter.all: all.length,
       SearchFilter.trips: trips,
+      SearchFilter.activities: activities,
       SearchFilter.packing: packing,
       SearchFilter.documents: docs,
       SearchFilter.expenses: expenses,

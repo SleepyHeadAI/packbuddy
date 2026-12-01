@@ -2819,4 +2819,126 @@ class AppLocalizationsTr extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from, $to kişisine $amount borçlu';
   }
+
+  @override
+  String get searchFilterActivities => 'Aktiviteler';
+
+  @override
+  String get searchTypeActivity => 'Aktivite';
+
+  @override
+  String get itineraryOpenInMaps => 'Haritada Aç';
+
+  @override
+  String get itineraryMapOpenFailed => 'Harita uygulaması açılamadı';
+
+  @override
+  String get activityReminderLabel => 'Hatırlatıcı';
+
+  @override
+  String get activityReminderOff => 'Kapalı';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes dk önce';
+  }
+
+  @override
+  String get activityReminderOneHour => '1 saat önce';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title süresi doluyor';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün sonra sona eriyor ($date)',
+      one: 'Yarın sona eriyor ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Yaklaşıyor: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Başlangıç: $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Başlangıç: $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: bütçenin %80\'i kullanıldı';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: bütçe aşıldı';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'Harcanan: $spent / $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'Belge Süresi Hatırlatıcıları';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'Pasaport, vize ve sigortanın süresi dolmadan önce';
+
+  @override
+  String get reminderSettingsActivity => 'Aktivite Hatırlatıcıları';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Planlanan aktiviteler başlamadan önce';
+
+  @override
+  String get reminderSettingsBudget => 'Bütçe Uyarıları';
+
+  @override
+  String get reminderSettingsBudgetSubtitle =>
+      'Harcama %80 ve %100\'e ulaştığında';
+
+  @override
+  String get documentExpiryDateLabel => 'Son kullanma tarihi';
+
+  @override
+  String get documentExpiryDateAdd => 'Son kullanma tarihi ekle';
+
+  @override
+  String get documentExpiryDateClear => 'Son kullanma tarihini kaldır';
+
+  @override
+  String get documentExpired => 'Süresi doldu';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün kaldı',
+      one: 'Yarın sona eriyor',
+      zero: 'Bugün sona eriyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Geçerlilik: $date';
+  }
 }

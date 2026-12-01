@@ -17,13 +17,28 @@ import 'package:packbuddy/shared/widgets/app_card.dart';
 class ItineraryScreen extends ConsumerStatefulWidget {
   final Trip trip;
 
-  const ItineraryScreen({super.key, required this.trip});
+  /// Day to open on (e.g. from a global search hit); null keeps the last selected day.
+  final int? initialDay;
+
+  const ItineraryScreen({super.key, required this.trip, this.initialDay});
 
   @override
   ConsumerState<ItineraryScreen> createState() => _ItineraryScreenState();
 }
 
 class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final day = widget.initialDay;
+    if (day != null) {
+      // After the first frame: a provider must not change while the tree builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(itineraryControllerFamily(widget.trip.id).notifier).selectDay(day);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

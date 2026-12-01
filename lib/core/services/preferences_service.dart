@@ -509,6 +509,35 @@ class PreferencesService {
     await _prefs?.setBool(keyPackingRemindersEnabled, enabled);
   }
 
+  // --- Phase 5 local reminders (device-only, like the packing toggle) ---
+  static const String keyActivityReminderPrefix = 'packbuddy_activity_reminder_min_';
+  static const String keyBudgetAlertLevelPrefix = 'packbuddy_budget_alert_level_';
+  static const String keyBudgetAlertLimitPrefix = 'packbuddy_budget_alert_limit_';
+
+  /// On/off switch of one reminder kind, keyed by `ReminderKind.prefKey`. Default on.
+  bool isReminderEnabled(String key) => _prefs?.getBool(key) ?? true;
+
+  Future<void> setReminderEnabled(String key, bool enabled) async => _prefs?.setBool(key, enabled);
+
+  /// Minutes before an activity starts to remind (0 = off); null = never chosen.
+  int? getActivityReminderMinutes(String itemId) => _prefs?.getInt('$keyActivityReminderPrefix$itemId');
+
+  Future<void> setActivityReminderMinutes(String itemId, int? minutes) async {
+    final key = '$keyActivityReminderPrefix$itemId';
+    minutes == null ? await _prefs?.remove(key) : await _prefs?.setInt(key, minutes);
+  }
+
+  /// Last budget threshold announced for a trip (0 / 80 / 100) and the limit it was measured on.
+  ({int level, double limit}) getBudgetAlertState(String tripId) => (
+        level: _prefs?.getInt('$keyBudgetAlertLevelPrefix$tripId') ?? 0,
+        limit: _prefs?.getDouble('$keyBudgetAlertLimitPrefix$tripId') ?? 0,
+      );
+
+  Future<void> setBudgetAlertState(String tripId, int level, double limit) async {
+    await _prefs?.setInt('$keyBudgetAlertLevelPrefix$tripId', level);
+    await _prefs?.setDouble('$keyBudgetAlertLimitPrefix$tripId', limit);
+  }
+
   // --- Onboarding / First-time Tour ---
   bool isOnboardingCompleted() {
     return _prefs?.getBool(keyOnboardingCompleted) ?? false;

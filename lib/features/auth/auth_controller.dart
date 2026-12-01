@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local_db/database_helper.dart';
 import '../../core/services/telemetry_service.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/services/vault_pin_service.dart';
 import '../../core/services/currency_service.dart';
@@ -182,6 +183,8 @@ class AuthController extends StateNotifier<AuthState> {
               r.read(currencyProvider.notifier).resetToDefault();
               r.read(userModerationProvider.notifier).reset();
               r.read(profileControllerProvider.notifier).resetState();
+              // Local reminders name the previous account's documents and plans.
+              r.read(notificationServiceProvider).cancelAll();
             } catch (_) {}
           }
         }

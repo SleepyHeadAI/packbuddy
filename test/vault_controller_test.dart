@@ -37,6 +37,7 @@ class FakeVaultController extends StateNotifier<VaultState> implements VaultCont
     String? subCategory,
     String? tripId,
     String? notes,
+    DateTime? expiryDate,
   }) async => null;
 
   @override
@@ -46,7 +47,11 @@ class FakeVaultController extends StateNotifier<VaultState> implements VaultCont
     String? subCategory,
     String? tripId,
     String? notes,
+    DateTime? expiryDate,
   }) async => null;
+
+  @override
+  Future<void> syncExpiryReminders() async {}
 
   @override
   Future<Document?> addDocument(Document doc) async => doc;

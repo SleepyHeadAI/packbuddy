@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../../core/services/travel_reminders.dart';
 import '../../../../core/services/app_widget_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/services/telemetry_service.dart';
@@ -70,6 +71,21 @@ class TripController extends StateNotifier<TripState> {
   INotificationService get _notifications =>
       _notificationService ?? _ref.read(notificationServiceProvider);
 
+  /// Full resync of activity-start reminders over every trip this device shows. Also clears
+  /// reminders of deleted / left trips, whose activities are no longer listed.
+  Future<void> syncActivityReminders() async {
+    try {
+      final items = <ItineraryItem>[];
+      for (final trip in state.trips) {
+        final rows = await _dbHelper.getItineraryItemsByTrip(trip.id);
+        items.addAll(rows.map(ItineraryItem.fromMap));
+      }
+      await TravelReminders(_notifications).resyncActivities(items);
+    } catch (e) {
+      debugPrint('[TripController] activity reminder sync notice: $e');
+    }
+  }
+
   /// Resets controller state on logout or account switch
   void resetState() {
     state = const TripState();
@@ -90,6 +106,7 @@ class TripController extends StateNotifier<TripState> {
       try {
         _notifications.syncAllTripReminders(trips);
       } catch (_) {}
+      syncActivityReminders();
 
       // Register real-time live listeners for shared collaborative trips
       for (final t in trips) {
@@ -250,10 +267,11 @@ class TripController extends StateNotifier<TripState> {
         trips: state.trips.where((t) => t.id != tripId).toList(),
       );
 
-      // Cancel associated packing reminders
+      // Cancel associated packing and activity reminders
       try {
         await _notifications.cancelReminder(tripId);
       } catch (_) {}
+      await syncActivityReminders();
 
       // Trigger background two-way sync safely (soft-deleted trip will cascade to cloud)
       try {
@@ -451,6 +469,7 @@ class TripController extends StateNotifier<TripState> {
     try {
       await _notifications.cancelReminder(tripId);
     } catch (_) {}
+    await syncActivityReminders();
     AppWidgetService.syncCurrentState();
     return true;
   }

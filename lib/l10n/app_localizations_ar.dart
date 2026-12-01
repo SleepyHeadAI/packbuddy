@@ -2789,4 +2789,130 @@ class AppLocalizationsAr extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return 'على $from دفع $amount إلى $to';
   }
+
+  @override
+  String get searchFilterActivities => 'الأنشطة';
+
+  @override
+  String get searchTypeActivity => 'نشاط';
+
+  @override
+  String get itineraryOpenInMaps => 'فتح في الخرائط';
+
+  @override
+  String get itineraryMapOpenFailed => 'تعذّر فتح تطبيق الخرائط';
+
+  @override
+  String get activityReminderLabel => 'تذكير';
+
+  @override
+  String get activityReminderOff => 'إيقاف';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return 'قبل $minutes دقيقة';
+  }
+
+  @override
+  String get activityReminderOneHour => 'قبل ساعة واحدة';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return 'تنتهي صلاحية $title قريبًا';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تنتهي بعد $days يوم ($date)',
+      many: 'تنتهي بعد $days يومًا ($date)',
+      few: 'تنتهي بعد $days أيام ($date)',
+      two: 'تنتهي بعد يومين ($date)',
+      one: 'تنتهي غدًا ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'قريبًا: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'يبدأ الساعة $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'يبدأ الساعة $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: تم استخدام 80% من الميزانية';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: تم تجاوز الميزانية';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'تم إنفاق $spent من $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'تذكيرات انتهاء المستندات';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'قبل انتهاء صلاحية جواز السفر أو التأشيرة أو التأمين';
+
+  @override
+  String get reminderSettingsActivity => 'تذكيرات الأنشطة';
+
+  @override
+  String get reminderSettingsActivitySubtitle => 'قبل بدء الأنشطة المخطط لها';
+
+  @override
+  String get reminderSettingsBudget => 'تنبيهات الميزانية';
+
+  @override
+  String get reminderSettingsBudgetSubtitle => 'عندما يبلغ الإنفاق 80% و100%';
+
+  @override
+  String get documentExpiryDateLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get documentExpiryDateAdd => 'إضافة تاريخ الانتهاء';
+
+  @override
+  String get documentExpiryDateClear => 'إزالة تاريخ الانتهاء';
+
+  @override
+  String get documentExpired => 'منتهي الصلاحية';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تنتهي بعد $days يوم',
+      many: 'تنتهي بعد $days يومًا',
+      few: 'تنتهي بعد $days أيام',
+      two: 'تنتهي بعد يومين',
+      one: 'تنتهي غدًا',
+      zero: 'تنتهي اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'صالح حتى $date';
+  }
 }

@@ -5269,6 +5269,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} owes {to} {amount}'**
   String settleUpTransferSemantics(String from, String to, String amount);
+
+  /// Global search filter chip for itinerary activities
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get searchFilterActivities;
+
+  /// Global search result badge for an itinerary activity
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get searchTypeActivity;
+
+  /// Tooltip of the map icon that opens an activity location in a maps app
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get itineraryOpenInMaps;
+
+  /// Snackbar when no maps app or browser could open the location
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open a maps app'**
+  String get itineraryMapOpenFailed;
+
+  /// Activity sheet: label of the start-time reminder choice
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get activityReminderLabel;
+
+  /// Activity sheet: reminder choice that disables the reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get activityReminderOff;
+
+  /// Activity sheet: remind N minutes before start
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String activityReminderMinutes(int minutes);
+
+  /// Activity sheet: remind one hour before start
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get activityReminderOneHour;
+
+  /// Notification title: a vault document expires soon
+  ///
+  /// In en, this message translates to:
+  /// **'{title} expires soon'**
+  String notificationDocumentExpiryTitle(String title);
+
+  /// Notification body: days until expiry and the expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Expires tomorrow ({date})} other{Expires in {days} days ({date})}}'**
+  String notificationDocumentExpiryBody(int days, String date);
+
+  /// Notification title: a planned activity starts soon
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up: {title}'**
+  String notificationActivityTitle(String title);
+
+  /// Notification body: activity start time
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at {time}'**
+  String notificationActivityBody(String time);
+
+  /// Notification body: activity start time and place
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at {time} · {place}'**
+  String notificationActivityBodyWithPlace(String time, String place);
+
+  /// Notification title: 80 percent of a trip budget spent
+  ///
+  /// In en, this message translates to:
+  /// **'{trip}: 80% of budget used'**
+  String notificationBudget80Title(String trip);
+
+  /// Notification title: a trip budget was exceeded
+  ///
+  /// In en, this message translates to:
+  /// **'{trip}: budget exceeded'**
+  String notificationBudgetExceededTitle(String trip);
+
+  /// Notification body: amount spent of the budget (formatted money)
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {budget}'**
+  String notificationBudgetBody(String spent, String budget);
+
+  /// Settings switch title: document expiry reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Document Expiry Reminders'**
+  String get reminderSettingsDocumentExpiry;
+
+  /// Settings switch subtitle: document expiry reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Before passports, visas and insurance expire'**
+  String get reminderSettingsDocumentExpirySubtitle;
+
+  /// Settings switch title: activity start reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Reminders'**
+  String get reminderSettingsActivity;
+
+  /// Settings switch subtitle: activity start reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Before planned activities start'**
+  String get reminderSettingsActivitySubtitle;
+
+  /// Settings switch title: budget threshold alerts
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Alerts'**
+  String get reminderSettingsBudget;
+
+  /// Settings switch subtitle: budget threshold alerts
+  ///
+  /// In en, this message translates to:
+  /// **'When spending reaches 80% and 100%'**
+  String get reminderSettingsBudgetSubtitle;
+
+  /// Vault: label of the optional document expiry date field
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get documentExpiryDateLabel;
+
+  /// Vault: placeholder of the empty expiry date field
+  ///
+  /// In en, this message translates to:
+  /// **'Add expiry date'**
+  String get documentExpiryDateAdd;
+
+  /// Vault: tooltip of the button that clears the expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'Remove expiry date'**
+  String get documentExpiryDateClear;
+
+  /// Vault: badge of an expired document
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get documentExpired;
+
+  /// Vault: badge of a document expiring within 30 days
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}'**
+  String documentExpiresIn(int days);
+
+  /// Vault: badge of a valid document with its expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String documentValidUntil(String date);
 }
 
 class _AppLocalizationsDelegate

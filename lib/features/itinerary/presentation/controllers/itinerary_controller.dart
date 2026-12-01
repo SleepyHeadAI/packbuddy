@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/core/services/notification_service.dart';
+import 'package:packbuddy/core/services/preferences_service.dart';
+import 'package:packbuddy/core/services/travel_reminders.dart';
 import 'package:packbuddy/data/local_db/database_helper.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
@@ -67,6 +71,23 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     loadItinerary();
   }
 
+  /// Activity reminders are a side effect: a notification failure never fails the plan write.
+  Future<void> _reminders(Future<void> Function(TravelReminders r) action) async {
+    try {
+      await action(TravelReminders(_ref.read(notificationServiceProvider)));
+    } catch (e) {
+      debugPrint('[ItineraryController] activity reminder notice: $e');
+    }
+  }
+
+  /// Stores the per-activity lead time ([TravelReminders.activityLeadOptions]) and reschedules.
+  Future<void> _remindAbout(ItineraryItem item, int? reminderMinutes) async {
+    if (reminderMinutes != null) {
+      await PreferencesService.instance.setActivityReminderMinutes(item.id, reminderMinutes);
+    }
+    await _reminders((r) => r.syncActivities([item]));
+  }
+
   int _calculateTotalDays(Trip? trip) {
     if (trip == null) {
       return 3; // sensible default
@@ -105,6 +126,8 @@ class ItineraryController extends StateNotifier<ItineraryState> {
         totalDays: totalDays,
         isLoading: false,
       );
+      // Picks up time changes collaborators synced in.
+      await _reminders((r) => r.syncActivities(items));
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -130,6 +153,7 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     String category = 'sightseeing',
     double? cost,
     String? currency,
+    int? reminderMinutes,
   }) async {
     // Pro Feature Gate: Free tier limited to 3 activities per day
     final isPro = _ref.read(proSubscriptionProvider).isPro;
@@ -184,6 +208,7 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       );
 
       await _dbHelper.insertItineraryItem(newItem.toMap());
+      await _remindAbout(newItem, reminderMinutes);
 
       // If collaborative trip, push immediately to Firestore for real-time collaborator view
       final trips = _ref.read(tripControllerProvider).trips;
@@ -225,6 +250,7 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     String category = 'sightseeing',
     double? cost,
     String? currency,
+    int? reminderMinutes,
   }) async {
     try {
       final index = state.items.indexWhere((i) => i.id == id);
@@ -258,6 +284,7 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       );
 
       await _dbHelper.updateItineraryItem(updatedItem.toMap());
+      await _remindAbout(updatedItem, reminderMinutes);
 
       // If collaborative trip, push immediately to Firestore
       final trips = _ref.read(tripControllerProvider).trips;
@@ -346,6 +373,8 @@ class ItineraryController extends StateNotifier<ItineraryState> {
 
     try {
       await _dbHelper.toggleItineraryItemCompletion(itemId, updated.isCompleted);
+      // A done activity needs no reminder; un-ticking it brings the reminder back.
+      await _reminders((r) => r.syncActivities([updated]));
 
       // If collaborative trip, push update immediately
       final trips = _ref.read(tripControllerProvider).trips;
@@ -368,6 +397,8 @@ class ItineraryController extends StateNotifier<ItineraryState> {
   Future<bool> deleteActivity(String itemId) async {
     try {
       await _dbHelper.deleteItineraryItem(itemId);
+      await _reminders((r) => r.cancelActivity(itemId));
+      await PreferencesService.instance.setActivityReminderMinutes(itemId, null);
       final updatedList = state.items.where((i) => i.id != itemId).toList();
       state = state.copyWith(items: updatedList);
 

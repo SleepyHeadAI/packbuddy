@@ -9,8 +9,10 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
+import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
 import 'preferences_service.dart';
 import 'push_notification_service.dart';
+import 'travel_reminders.dart';
 
 /// Abstract contract for the Smart Notification System in PackBuddy.
 /// Decouples UI and business logic from the underlying notification engine
@@ -41,6 +43,56 @@ abstract class INotificationService {
     required String body,
     String? payload,
   });
+
+  /// Schedules a one-off reminder on the reminders channel. A time not in the future is ignored.
+  Future<void> scheduleReminder({
+    required int id,
+    required DateTime when,
+    required String title,
+    required String body,
+    String? payload,
+  });
+
+  /// Cancels the given notification ids.
+  Future<void> cancelIds(Iterable<int> ids);
+
+  /// Cancels every *scheduled* notification whose id is in [start, end) (see [ReminderIds]).
+  Future<void> cancelIdRange(int start, int end);
+}
+
+/// Notification id spaces (Android ids are 32-bit). Each reminder kind owns a disjoint range, so
+/// one kind can be cancelled or resynced without touching the others.
+abstract final class ReminderIds {
+  /// 48 h / 24 h packing reminders ([LocalNotificationService.generateNotificationId]). Instant
+  /// alerts also hash into this range, but they are never pending, so range cancels skip them.
+  static const int tripStart = 0;
+  static const int tripEnd = 1000000000;
+  static const int documentStart = 1000000000;
+  static const int documentEnd = 1100000000;
+  static const int activityStart = 1100000000;
+  static const int activityEnd = 1200000000;
+  static const int budgetStart = 1200000000;
+  static const int budgetEnd = 1300000000;
+
+  /// Up to 10 reminders per document; [slot] is the index of the lead time.
+  static int document(String docId, int slot) => _id('doc:$docId', documentStart, documentEnd, 10, slot);
+
+  static int activity(String itemId) => _id('act:$itemId', activityStart, activityEnd, 1, 0);
+
+  /// [slot] 0 = 80 % reached, 1 = budget exceeded.
+  static int budget(String tripId, int slot) => _id('bud:$tripId', budgetStart, budgetEnd, 10, slot);
+
+  static int _id(String key, int start, int end, int slots, int slot) =>
+      start + (_fnv1a(key) % ((end - start) ~/ slots)) * slots + slot;
+
+  /// FNV-1a: stable across runs and platforms, unlike `String.hashCode`.
+  static int _fnv1a(String s) {
+    var h = 0x811c9dc5;
+    for (final c in s.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0xffffffff;
+    }
+    return h;
+  }
 }
 
 /// Production implementation of [INotificationService] powered by
@@ -250,7 +302,8 @@ class LocalNotificationService implements INotificationService {
 
   @override
   Future<void> syncAllTripReminders(List<Trip> trips) async {
-    await cancelAll();
+    // Only the packing range: document / activity reminders must survive a trip resync.
+    await cancelIdRange(ReminderIds.tripStart, ReminderIds.tripEnd);
     if (!_prefs.isPackingRemindersEnabled()) return;
 
     for (final trip in trips) {
@@ -304,6 +357,40 @@ class LocalNotificationService implements INotificationService {
       );
     } catch (e) {
       debugPrint('[LocalNotificationService] showInstantNotification error: $e');
+    }
+  }
+
+  @override
+  Future<void> scheduleReminder({
+    required int id,
+    required DateTime when,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (!when.isAfter(DateTime.now())) return;
+    if (!_isInitialized) await initialize();
+    await _scheduleSingleReminder(id: id, scheduledDate: when, title: title, body: body, payload: payload ?? '');
+  }
+
+  @override
+  Future<void> cancelIds(Iterable<int> ids) async {
+    for (final id in ids) {
+      try {
+        await _plugin.cancel(id: id);
+      } catch (e) {
+        debugPrint('[LocalNotificationService] cancel #$id error: $e');
+      }
+    }
+  }
+
+  @override
+  Future<void> cancelIdRange(int start, int end) async {
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      await cancelIds(pending.map((p) => p.id).where((id) => id >= start && id < end));
+    } catch (e) {
+      debugPrint('[LocalNotificationService] cancelIdRange error: $e');
     }
   }
 
@@ -431,13 +518,43 @@ class FakeNotificationService implements INotificationService {
     }
   }
 
+  /// Instant alerts shown (budget thresholds), in order.
+  final List<({int id, String title, String body, String? payload})> instantNotifications = [];
+
+  /// Pending reminders by id ([scheduleReminder]).
+  final Map<int, ({DateTime when, String title, String body, String? payload})> reminders = {};
+  final List<(int, int)> cancelledRanges = [];
+
   @override
   Future<void> showInstantNotification({
     required int id,
     required String title,
     required String body,
     String? payload,
-  }) async {}
+  }) async {
+    instantNotifications.add((id: id, title: title, body: body, payload: payload));
+  }
+
+  @override
+  Future<void> scheduleReminder({
+    required int id,
+    required DateTime when,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    reminders[id] = (when: when, title: title, body: body, payload: payload);
+  }
+
+  @override
+  Future<void> cancelIds(Iterable<int> ids) async => ids.forEach(reminders.remove);
+
+  @override
+  Future<void> cancelIdRange(int start, int end) async {
+    cancelledRanges.add((start, end));
+    reminders.removeWhere((id, _) => id >= start && id < end);
+    if (start <= ReminderIds.tripStart && end >= ReminderIds.tripEnd) scheduledTripIds.clear();
+  }
 }
 
 /// Global Riverpod Provider for [INotificationService]
@@ -465,10 +582,40 @@ class PackingRemindersNotifier extends StateNotifier<bool> {
       final trips = _ref.read(tripControllerProvider).trips;
       await _notificationService.syncAllTripReminders(trips);
     } else {
-      await _notificationService.cancelAll();
+      // Packing reminders only; the other reminder kinds have their own switches.
+      await _notificationService.cancelIdRange(ReminderIds.tripStart, ReminderIds.tripEnd);
     }
   }
 }
+
+/// Settings switch of one Phase 5 reminder kind. Turning it off cancels that kind's range,
+/// turning it on reschedules it from local data.
+class ReminderToggleNotifier extends StateNotifier<bool> {
+  final Ref _ref;
+  final ReminderKind kind;
+
+  ReminderToggleNotifier(this._ref, this.kind)
+      : super(PreferencesService.instance.isReminderEnabled(kind.prefKey));
+
+  Future<void> toggle(bool enabled) async {
+    state = enabled;
+    await PreferencesService.instance.setReminderEnabled(kind.prefKey, enabled);
+    if (enabled) await _ref.read(notificationServiceProvider).requestPermissions();
+    switch (kind) {
+      case ReminderKind.documentExpiry:
+        await _ref.read(vaultControllerProvider.notifier).syncExpiryReminders();
+      case ReminderKind.activity:
+        await _ref.read(tripControllerProvider.notifier).syncActivityReminders();
+      case ReminderKind.budget:
+        break; // instant alerts only: nothing is scheduled ahead
+    }
+  }
+}
+
+final reminderToggleProvider =
+    StateNotifierProvider.family<ReminderToggleNotifier, bool, ReminderKind>(
+  (ref, kind) => ReminderToggleNotifier(ref, kind),
+);
 
 /// Riverpod provider for packing reminders preference toggle
 final packingRemindersProvider =

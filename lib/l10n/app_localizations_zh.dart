@@ -2685,4 +2685,123 @@ class AppLocalizationsZh extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from 欠 $to $amount';
   }
+
+  @override
+  String get searchFilterActivities => '活动';
+
+  @override
+  String get searchTypeActivity => '活动';
+
+  @override
+  String get itineraryOpenInMaps => '在地图中打开';
+
+  @override
+  String get itineraryMapOpenFailed => '无法打开地图应用';
+
+  @override
+  String get activityReminderLabel => '提醒';
+
+  @override
+  String get activityReminderOff => '关闭';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '提前 $minutes 分钟';
+  }
+
+  @override
+  String get activityReminderOneHour => '提前 1 小时';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title即将到期';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后到期（$date）',
+      one: '明天到期（$date）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return '即将开始：$title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return '$time 开始';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return '$time 开始 · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip：已用预算的 80%';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip：已超出预算';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return '已花费 $spent / $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => '证件到期提醒';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle => '在护照、签证或保险到期前提醒';
+
+  @override
+  String get reminderSettingsActivity => '活动提醒';
+
+  @override
+  String get reminderSettingsActivitySubtitle => '在计划的活动开始前提醒';
+
+  @override
+  String get reminderSettingsBudget => '预算提醒';
+
+  @override
+  String get reminderSettingsBudgetSubtitle => '支出达到 80% 和 100% 时提醒';
+
+  @override
+  String get documentExpiryDateLabel => '到期日期';
+
+  @override
+  String get documentExpiryDateAdd => '添加到期日期';
+
+  @override
+  String get documentExpiryDateClear => '移除到期日期';
+
+  @override
+  String get documentExpired => '已过期';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后到期',
+      one: '明天到期',
+      zero: '今天到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return '有效期至 $date';
+  }
 }

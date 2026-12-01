@@ -20,6 +20,7 @@ import 'package:packbuddy/features/vault/domain/document.dart';
 import 'package:packbuddy/features/vault/domain/vault_localization.dart';
 import '../controllers/vault_controller.dart';
 import 'widgets/add_document_sheet.dart';
+import 'widgets/document_expiry_widgets.dart';
 
 /// Fullscreen zoomable document viewer screen supporting images and full in-app PDF viewing with FLAG_SECURE protection
 class DocumentViewerScreen extends ConsumerStatefulWidget {
@@ -274,6 +275,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final titleController = TextEditingController(text: _currentDoc.title);
     String selectedCat = _currentDoc.category;
+    DateTime? expiry = _currentDoc.expiryDate;
 
     final categories = [
       {'key': 'Ticket', 'label': l10n.tickets},
@@ -287,6 +289,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
+          scrollable: true, // fits 320x568 with the keyboard open
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
           backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
           title: Text(
@@ -331,6 +334,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
               ),
+              const SizedBox(height: 16),
+              DocumentExpiryField(
+                value: expiry,
+                onChanged: (date) => setDialogState(() => expiry = date),
+              ),
             ],
           ),
           actions: [
@@ -350,6 +358,8 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                     title: newTitle,
                     category: selectedCat,
                     updatedAt: DateTime.now(),
+                    expiryDate: expiry,
+                    clearExpiryDate: expiry == null,
                   );
                   await ref.read(vaultControllerProvider.notifier).updateDocument(updatedDoc);
                   if (mounted) {
@@ -521,6 +531,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             onPressed: () => _showDeleteDialog(context, ref),
           ),
         ],
+        bottom: _currentDoc.expiryDate == null
+            ? null
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(30),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Center(child: DocumentExpiryBadge(document: _currentDoc)),
+                ),
+              ),
       ),
       body: Center(
         child: _isLoading

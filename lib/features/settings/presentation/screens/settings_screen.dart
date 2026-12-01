@@ -14,6 +14,7 @@ import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/theme_provider.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/core/services/notification_service.dart';
+import 'package:packbuddy/core/services/travel_reminders.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
@@ -358,6 +359,18 @@ class SettingsScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+
+                  for (final (kind, icon, title, subtitle) in [
+                    (ReminderKind.documentExpiry, Icons.event_busy_outlined, l10n.reminderSettingsDocumentExpiry,
+                        l10n.reminderSettingsDocumentExpirySubtitle),
+                    (ReminderKind.activity, Icons.alarm_rounded, l10n.reminderSettingsActivity,
+                        l10n.reminderSettingsActivitySubtitle),
+                    (ReminderKind.budget, Icons.savings_outlined, l10n.reminderSettingsBudget,
+                        l10n.reminderSettingsBudgetSubtitle),
+                  ]) ...[
+                    _buildHairlineDivider(isDark),
+                    _ReminderKindRow(kind: kind, icon: icon, title: title, subtitle: subtitle),
+                  ],
                 ],
               ),
             ),
@@ -880,6 +893,50 @@ class _MarketingNotificationsTileState extends State<_MarketingNotificationsTile
           setState(() => _optIn = value);
           PushNotificationService.instance.setMarketingOptIn(value);
         },
+      ),
+    );
+  }
+}
+
+/// On/off switch of one offline reminder kind (document expiry, activity start, budget).
+class _ReminderKindRow extends ConsumerWidget {
+  final ReminderKind kind;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _ReminderKindRow({required this.kind, required this.icon, required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final enabled = ref.watch(reminderToggleProvider(kind));
+    // Own Material: the surrounding AppCard paints a background that would hide ink splashes.
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile.adaptive(
+        key: Key('reminder_switch_${kind.name}'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        activeTrackColor: AppColors.brandAccent,
+        secondary: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: enabled
+                ? AppColors.brandAccent.withValues(alpha: 0.12)
+                : (isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: enabled ? AppColors.brandAccent : theme.colorScheme.onSurfaceVariant, size: 18),
+        ),
+        title: Text(title, style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+        subtitle: Text(
+          subtitle,
+          style: AppTypography.caption.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 11.5),
+        ),
+        value: enabled,
+        onChanged: (value) => ref.read(reminderToggleProvider(kind).notifier).toggle(value),
       ),
     );
   }

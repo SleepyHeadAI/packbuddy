@@ -117,7 +117,7 @@ class SearchResultTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                _getTypeBadge(result.type),
+                _getTypeBadge(result.type, AppLocalizations.of(context)),
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -137,7 +137,7 @@ class SearchResultTile extends StatelessWidget {
     );
   }
 
-  String _getTypeBadge(SearchResultType type) {
+  String _getTypeBadge(SearchResultType type, AppLocalizations? l10n) {
     switch (type) {
       case SearchResultType.trip:
         return 'Trip';
@@ -147,6 +147,8 @@ class SearchResultTile extends StatelessWidget {
         return 'Doc';
       case SearchResultType.expense:
         return 'Expense';
+      case SearchResultType.itinerary:
+        return l10n?.searchTypeActivity ?? 'Activity';
     }
   }
 }

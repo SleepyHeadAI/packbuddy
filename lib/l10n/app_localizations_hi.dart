@@ -2799,4 +2799,125 @@ class AppLocalizationsHi extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return '$from को $to को $amount देने हैं';
   }
+
+  @override
+  String get searchFilterActivities => 'गतिविधियाँ';
+
+  @override
+  String get searchTypeActivity => 'गतिविधि';
+
+  @override
+  String get itineraryOpenInMaps => 'मैप में खोलें';
+
+  @override
+  String get itineraryMapOpenFailed => 'मैप ऐप नहीं खुल सका';
+
+  @override
+  String get activityReminderLabel => 'रिमाइंडर';
+
+  @override
+  String get activityReminderOff => 'बंद';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return '$minutes मिनट पहले';
+  }
+
+  @override
+  String get activityReminderOneHour => '1 घंटा पहले';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return '$title जल्द समाप्त हो रहा है';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनों में समाप्त होगा ($date)',
+      one: 'कल समाप्त होगा ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'जल्द शुरू: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return '$time बजे शुरू';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return '$time बजे शुरू · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: बजट का 80% उपयोग हुआ';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: बजट पार हो गया';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return '$budget में से $spent खर्च';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'दस्तावेज़ समाप्ति रिमाइंडर';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'पासपोर्ट, वीज़ा या बीमा समाप्त होने से पहले';
+
+  @override
+  String get reminderSettingsActivity => 'गतिविधि रिमाइंडर';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'नियोजित गतिविधियाँ शुरू होने से पहले';
+
+  @override
+  String get reminderSettingsBudget => 'बजट अलर्ट';
+
+  @override
+  String get reminderSettingsBudgetSubtitle => 'जब खर्च 80% और 100% तक पहुँचे';
+
+  @override
+  String get documentExpiryDateLabel => 'समाप्ति तिथि';
+
+  @override
+  String get documentExpiryDateAdd => 'समाप्ति तिथि जोड़ें';
+
+  @override
+  String get documentExpiryDateClear => 'समाप्ति तिथि हटाएँ';
+
+  @override
+  String get documentExpired => 'समाप्त';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनों में समाप्त',
+      one: 'कल समाप्त',
+      zero: 'आज समाप्त',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return '$date तक मान्य';
+  }
 }

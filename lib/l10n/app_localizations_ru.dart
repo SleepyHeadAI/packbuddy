@@ -2816,4 +2816,130 @@ class AppLocalizationsRu extends AppLocalizations {
   String settleUpTransferSemantics(String from, String to, String amount) {
     return 'Долг $from перед $to: $amount';
   }
+
+  @override
+  String get searchFilterActivities => 'Мероприятия';
+
+  @override
+  String get searchTypeActivity => 'Мероприятие';
+
+  @override
+  String get itineraryOpenInMaps => 'Открыть на карте';
+
+  @override
+  String get itineraryMapOpenFailed => 'Не удалось открыть приложение карт';
+
+  @override
+  String get activityReminderLabel => 'Напоминание';
+
+  @override
+  String get activityReminderOff => 'Выкл.';
+
+  @override
+  String activityReminderMinutes(int minutes) {
+    return 'За $minutes мин';
+  }
+
+  @override
+  String get activityReminderOneHour => 'За 1 час';
+
+  @override
+  String notificationDocumentExpiryTitle(String title) {
+    return 'Срок действия «$title» скоро истекает';
+  }
+
+  @override
+  String notificationDocumentExpiryBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Истекает через $days дня ($date)',
+      many: 'Истекает через $days дней ($date)',
+      few: 'Истекает через $days дня ($date)',
+      one: 'Истекает через $days день ($date)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationActivityTitle(String title) {
+    return 'Скоро: $title';
+  }
+
+  @override
+  String notificationActivityBody(String time) {
+    return 'Начало в $time';
+  }
+
+  @override
+  String notificationActivityBodyWithPlace(String time, String place) {
+    return 'Начало в $time · $place';
+  }
+
+  @override
+  String notificationBudget80Title(String trip) {
+    return '$trip: израсходовано 80% бюджета';
+  }
+
+  @override
+  String notificationBudgetExceededTitle(String trip) {
+    return '$trip: бюджет превышен';
+  }
+
+  @override
+  String notificationBudgetBody(String spent, String budget) {
+    return 'Потрачено $spent из $budget';
+  }
+
+  @override
+  String get reminderSettingsDocumentExpiry => 'Напоминания о сроке документов';
+
+  @override
+  String get reminderSettingsDocumentExpirySubtitle =>
+      'До истечения срока паспорта, визы или страховки';
+
+  @override
+  String get reminderSettingsActivity => 'Напоминания о мероприятиях';
+
+  @override
+  String get reminderSettingsActivitySubtitle =>
+      'Перед началом запланированных мероприятий';
+
+  @override
+  String get reminderSettingsBudget => 'Уведомления о бюджете';
+
+  @override
+  String get reminderSettingsBudgetSubtitle =>
+      'Когда расходы достигнут 80% и 100%';
+
+  @override
+  String get documentExpiryDateLabel => 'Срок действия';
+
+  @override
+  String get documentExpiryDateAdd => 'Добавить срок действия';
+
+  @override
+  String get documentExpiryDateClear => 'Удалить срок действия';
+
+  @override
+  String get documentExpired => 'Истёк';
+
+  @override
+  String documentExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Истекает через $days дня',
+      many: 'Истекает через $days дней',
+      few: 'Истекает через $days дня',
+      one: 'Истекает через $days день',
+      zero: 'Истекает сегодня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentValidUntil(String date) {
+    return 'Действует до $date';
+  }
 }

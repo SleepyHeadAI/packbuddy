@@ -13,6 +13,8 @@ import 'package:uuid/uuid.dart';
 import 'package:packbuddy/data/local_db/database_helper.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/core/services/biometric_service.dart';
+import 'package:packbuddy/core/services/notification_service.dart';
+import 'package:packbuddy/core/services/travel_reminders.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/core/services/security_service.dart';
@@ -84,6 +86,18 @@ class VaultController extends StateNotifier<VaultState> {
   }
 
   VaultPinService get _pins => VaultPinService.instance;
+
+  /// Expiry reminders are a side effect: a notification failure never fails the vault write.
+  Future<void> _reminders(Future<void> Function(TravelReminders r) action) async {
+    try {
+      await action(TravelReminders(_ref.read(notificationServiceProvider)));
+    } catch (e) {
+      debugPrint('[VaultController] expiry reminder notice: $e');
+    }
+  }
+
+  /// Reschedules every document's expiry reminders (settings switch, full reload).
+  Future<void> syncExpiryReminders() => _reminders((r) => r.resyncDocuments(state.documents));
 
   /// Loads the hashed PIN record from secure storage for the current user, then refreshes state.
   Future<void> _loadPinState() async {
@@ -255,6 +269,8 @@ class VaultController extends StateNotifier<VaultState> {
         isLoading: false,
         documents: docs,
       );
+      // A trip-filtered list is partial: a full resync would drop the other documents' reminders.
+      if (tripId == null) await syncExpiryReminders();
     } catch (e) {
       if (!mounted) return;
       state = state.copyWith(
@@ -272,6 +288,7 @@ class VaultController extends StateNotifier<VaultState> {
     String? subCategory,
     String? tripId,
     String? notes,
+    DateTime? expiryDate,
   }) async {
     // Feature restriction guard (Phase 3)
     if (_prefs.getRestrictedFeatures().contains('vault_upload')) {
@@ -356,10 +373,12 @@ class VaultController extends StateNotifier<VaultState> {
         createdAt: now,
         updatedAt: now,
         isDeleted: false,
+        expiryDate: expiryDate,
       );
 
       // 4. Persist to SQLite
       await _dbHelper.insertDocument(newDoc);
+      await _reminders((r) => r.syncDocument(newDoc));
 
       // 5. Update state
       state = state.copyWith(
@@ -393,6 +412,7 @@ class VaultController extends StateNotifier<VaultState> {
     String? subCategory,
     String? tripId,
     String? notes,
+    DateTime? expiryDate,
   }) async {
     try {
       final file = await FilePicker.pickFile(
@@ -466,9 +486,11 @@ class VaultController extends StateNotifier<VaultState> {
         createdAt: now,
         updatedAt: now,
         isDeleted: false,
+        expiryDate: expiryDate,
       );
 
       await _dbHelper.insertDocument(newDoc);
+      await _reminders((r) => r.syncDocument(newDoc));
       state = state.copyWith(
         documents: [newDoc, ...state.documents],
       );
@@ -544,6 +566,7 @@ class VaultController extends StateNotifier<VaultState> {
         fileExtension: ext,
       );
       await _dbHelper.insertDocument(docToSave);
+      await _reminders((r) => r.syncDocument(docToSave));
       state = state.copyWith(
         documents: [docToSave, ...state.documents],
       );
@@ -568,6 +591,7 @@ class VaultController extends StateNotifier<VaultState> {
     try {
       final docToSave = updated.copyWith(updatedAt: DateTime.now());
       await _dbHelper.updateDocument(docToSave);
+      await _reminders((r) => r.syncDocument(docToSave));
 
       final index = state.documents.indexWhere((d) => d.id == updated.id);
       final updatedList = List<Document>.from(state.documents);
@@ -594,6 +618,7 @@ class VaultController extends StateNotifier<VaultState> {
   Future<bool> deleteDocument(String docId) async {
     try {
       await _dbHelper.deleteDocument(docId);
+      await _reminders((r) => r.cancelDocument(docId));
 
       state = state.copyWith(
         documents: state.documents.where((d) => d.id != docId).toList(),
@@ -613,6 +638,7 @@ class VaultController extends StateNotifier<VaultState> {
   Future<bool> restoreDocument(Document doc) async {
     try {
       await _dbHelper.insertDocument(doc);
+      await _reminders((r) => r.syncDocument(doc));
       state = state.copyWith(
         documents: [doc, ...state.documents],
       );

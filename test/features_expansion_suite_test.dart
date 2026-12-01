@@ -28,6 +28,9 @@ class MockTripNotifier extends StateNotifier<TripState> implements TripControlle
   void resetState() {}
 
   @override
+  Future<void> syncActivityReminders() async {}
+
+  @override
   Future<void> loadTrips({String? userId}) async {}
 
   @override

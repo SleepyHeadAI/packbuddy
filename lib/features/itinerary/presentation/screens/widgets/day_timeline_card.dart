@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/map_launcher.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
@@ -32,6 +34,17 @@ class DayTimelineCard extends StatelessWidget {
     this.onDelete,
     this.dragHandle,
   });
+
+  Future<void> _openInMaps(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (await MapLauncher.open(item.location ?? '')) return;
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(appL10nFor(languageCode).itineraryMapOpenFailed),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,29 +318,46 @@ class DayTimelineCard extends StatelessWidget {
                     strokeWidth: 1.8,
                   ),
 
-                  // Location
-                  if (item.location != null && item.location!.isNotEmpty) ...[
+                  // Location + one-tap "Open in Maps" (read-only action: viewers get it too)
+                  if (item.location != null && item.location!.trim().isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 13,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            item.location!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    InkWell(
+                      key: ValueKey('open_in_maps_${item.id}'),
+                      onTap: () => _openInMaps(context),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 13,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              item.location!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Tooltip(
+                            message: appL10nFor(languageCode).itineraryOpenInMaps,
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(
+                                Icons.map_outlined,
+                                size: 16,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
 

@@ -1,5 +1,10 @@
+enum DocumentExpiryStatus { none, valid, expiringSoon, expired }
+
 /// Domain entity representing a travel document stored in the Document Vault
 class Document {
+  /// "Expiring soon" window; equals the first expiry reminder (see TravelReminders).
+  static const int expirySoonDays = 30;
+
   final String id;
   final String userId;
   final String title;
@@ -17,8 +22,24 @@ class Document {
   final DateTime updatedAt;
   final bool isDeleted;
 
-  /// Expiry of passports, visas, insurance… (v17 schema; reminders arrive in Phase 5).
+  /// Expiry of passports, visas, insurance… (v17 schema; offline reminders: TravelReminders).
   final DateTime? expiryDate;
+
+  /// Whole calendar days from [now] to the expiry day (negative once expired), null without one.
+  int? daysUntilExpiry(DateTime now) {
+    final e = expiryDate;
+    if (e == null) return null;
+    // UTC dates: no DST hour can turn a day difference into 23 h.
+    return DateTime.utc(e.year, e.month, e.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  }
+
+  /// A document is still valid on its expiry day.
+  DocumentExpiryStatus expiryStatus(DateTime now) {
+    final days = daysUntilExpiry(now);
+    if (days == null) return DocumentExpiryStatus.none;
+    if (days < 0) return DocumentExpiryStatus.expired;
+    return days <= expirySoonDays ? DocumentExpiryStatus.expiringSoon : DocumentExpiryStatus.valid;
+  }
 
   const Document({
     required this.id,
