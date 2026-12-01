@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "여행",
   "searchTypeItem": "짐",
   "searchTypeDoc": "문서",
-  "searchTypeExpense": "지출"
+  "searchTypeExpense": "지출",
+  "updateRequiredTitle": "업데이트 필요",
+  "updateRequiredBody": "이 버전의 PackBuddy는 더 이상 여행을 안전하게 동기화할 수 없습니다. 계속하려면 최신 버전을 설치하세요.",
+  "updateNowButton": "지금 업데이트",
+  "updateReadyMessage": "PackBuddy 새 버전이 준비되었습니다.",
+  "updateRestartButton": "다시 시작"
 }

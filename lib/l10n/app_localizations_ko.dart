@@ -4456,4 +4456,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchTypeExpense => '지출';
+
+  @override
+  String get updateRequiredTitle => '업데이트 필요';
+
+  @override
+  String get updateRequiredBody =>
+      '이 버전의 PackBuddy는 더 이상 여행을 안전하게 동기화할 수 없습니다. 계속하려면 최신 버전을 설치하세요.';
+
+  @override
+  String get updateNowButton => '지금 업데이트';
+
+  @override
+  String get updateReadyMessage => 'PackBuddy 새 버전이 준비되었습니다.';
+
+  @override
+  String get updateRestartButton => '다시 시작';
 }

@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "ทริป",
   "searchTypeItem": "ของ",
   "searchTypeDoc": "เอกสาร",
-  "searchTypeExpense": "ค่าใช้จ่าย"
+  "searchTypeExpense": "ค่าใช้จ่าย",
+  "updateRequiredTitle": "ต้องอัปเดต",
+  "updateRequiredBody": "PackBuddy เวอร์ชันนี้ไม่สามารถซิงค์ทริปของคุณได้อย่างปลอดภัยอีกต่อไป โปรดติดตั้งเวอร์ชันล่าสุดเพื่อใช้งานต่อ",
+  "updateNowButton": "อัปเดตเลย",
+  "updateReadyMessage": "PackBuddy เวอร์ชันใหม่พร้อมแล้ว",
+  "updateRestartButton": "รีสตาร์ท"
 }

@@ -4603,4 +4603,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Chi tiêu';
+
+  @override
+  String get updateRequiredTitle => 'Cần cập nhật';
+
+  @override
+  String get updateRequiredBody =>
+      'Phiên bản PackBuddy này không còn đồng bộ chuyến đi của bạn một cách an toàn. Hãy cài đặt phiên bản mới nhất để tiếp tục.';
+
+  @override
+  String get updateNowButton => 'Cập nhật ngay';
+
+  @override
+  String get updateReadyMessage => 'Phiên bản mới của PackBuddy đã sẵn sàng.';
+
+  @override
+  String get updateRestartButton => 'Khởi động lại';
 }

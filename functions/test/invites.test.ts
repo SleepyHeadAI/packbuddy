@@ -43,6 +43,7 @@ describe('createTripInvite / joinTripByInvite', () => {
     assert.equal(trip.isShared, true);
     assert.ok(trip.updated_at > 1);
     assert.equal(Date.parse(trip.updatedAt), trip.updated_at, 'both timestamp spellings move together');
+    assert.ok(trip.server_updated_at instanceof Timestamp, 'Sync v2: the join is visible to delta reads');
     const invite = (await db().doc(`trip_invites/${code}`).get()).data()!;
     assert.equal(invite.uses, 1);
 

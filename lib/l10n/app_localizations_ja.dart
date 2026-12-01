@@ -4446,4 +4446,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchTypeExpense => '支出';
+
+  @override
+  String get updateRequiredTitle => 'アップデートが必要です';
+
+  @override
+  String get updateRequiredBody =>
+      'このバージョンの PackBuddy では旅行データを安全に同期できなくなりました。続けるには最新バージョンをインストールしてください。';
+
+  @override
+  String get updateNowButton => '今すぐ更新';
+
+  @override
+  String get updateReadyMessage => 'PackBuddy の新しいバージョンの準備ができました。';
+
+  @override
+  String get updateRestartButton => '再起動';
 }

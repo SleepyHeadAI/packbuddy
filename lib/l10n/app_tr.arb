@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "Seyahat",
   "searchTypeItem": "Eşya",
   "searchTypeDoc": "Belge",
-  "searchTypeExpense": "Harcama"
+  "searchTypeExpense": "Harcama",
+  "updateRequiredTitle": "Güncelleme gerekli",
+  "updateRequiredBody": "PackBuddy'nin bu sürümü seyahatlerinizi artık güvenle eşitleyemiyor. Devam etmek için en son sürümü yükleyin.",
+  "updateNowButton": "Şimdi güncelle",
+  "updateReadyMessage": "PackBuddy'nin yeni sürümü hazır.",
+  "updateRestartButton": "Yeniden başlat"
 }

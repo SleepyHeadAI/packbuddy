@@ -16,8 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class Phase7MockVaultController extends StateNotifier<VaultState> implements VaultController {
   String? savedPin;
-  int _lockoutRemaining = 0;
-  int _remainingAttempts = 5;
+  int lockoutRemaining;
+  int remainingAttempts;
 
   bool allowAutoLock = false;
 
@@ -25,13 +25,11 @@ class Phase7MockVaultController extends StateNotifier<VaultState> implements Vau
     bool isLocked = true,
     bool hasPin = true,
     this.savedPin = '1234',
-    int lockoutRemaining = 0,
-    int remainingAttempts = 5,
+    this.lockoutRemaining = 0,
+    this.remainingAttempts = 5,
     List<Document> documents = const [],
     this.allowAutoLock = false,
-  })  : _lockoutRemaining = lockoutRemaining,
-        _remainingAttempts = remainingAttempts,
-        super(VaultState(
+  }) : super(VaultState(
           isLocked: isLocked,
           hasPin: hasPin,
           documents: documents,
@@ -44,9 +42,9 @@ class Phase7MockVaultController extends StateNotifier<VaultState> implements Vau
       state = state.copyWith(isLocked: false);
       return true;
     }
-    _remainingAttempts--;
-    if (_remainingAttempts <= 0) {
-      _lockoutRemaining = 60;
+    remainingAttempts--;
+    if (remainingAttempts <= 0) {
+      lockoutRemaining = 60;
     }
     return false;
   }
@@ -71,18 +69,18 @@ class Phase7MockVaultController extends StateNotifier<VaultState> implements Vau
   }
 
   @override
-  bool isPinLockedOut() => _lockoutRemaining > 0;
+  bool isPinLockedOut() => lockoutRemaining > 0;
 
   @override
-  int getPinLockoutRemainingSeconds() => _lockoutRemaining;
+  int getPinLockoutRemainingSeconds() => lockoutRemaining;
 
   @override
-  int getRemainingPinAttempts() => _remainingAttempts;
+  int getRemainingPinAttempts() => remainingAttempts;
 
   @override
   Future<void> resetFailedPinAttempts() async {
-    _remainingAttempts = 5;
-    _lockoutRemaining = 0;
+    remainingAttempts = 5;
+    lockoutRemaining = 0;
   }
 
   @override

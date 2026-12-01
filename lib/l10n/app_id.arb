@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "Perjalanan",
   "searchTypeItem": "Barang",
   "searchTypeDoc": "Dok",
-  "searchTypeExpense": "Pengeluaran"
+  "searchTypeExpense": "Pengeluaran",
+  "updateRequiredTitle": "Pembaruan diperlukan",
+  "updateRequiredBody": "Versi PackBuddy ini tidak lagi dapat menyinkronkan perjalanan Anda dengan aman. Instal versi terbaru untuk melanjutkan.",
+  "updateNowButton": "Perbarui sekarang",
+  "updateReadyMessage": "Versi baru PackBuddy sudah siap.",
+  "updateRestartButton": "Mulai ulang"
 }

@@ -1,6 +1,12 @@
 import { DocumentData, Timestamp } from 'firebase-admin/firestore';
 
-/** Same numbers as `ProFeatureGate` in lib/core/services/pro_entitlement_service.dart. */
+/**
+ * Server-enforced vault quotas (also in storage.rules). The app reads its free-plan limits from
+ * Firebase Remote Config (lib/core/services/remote_config_service.dart) and clamps the vault
+ * parameters (free_max_vault_docs, free_max_cloud_mb, max_single_file_mb, pro_max_cloud_gb) to
+ * these values, so Remote Config can only tighten them; test/core/remote_config_service_test.dart
+ * keeps both sides equal. Raise a quota here (and in storage.rules) before raising it remotely.
+ */
 export const LIMITS = {
   freeMaxVaultDocs: 5,
   freeMaxBytes: 50 * 1024 * 1024,

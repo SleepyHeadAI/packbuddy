@@ -4607,4 +4607,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Harcama';
+
+  @override
+  String get updateRequiredTitle => 'Güncelleme gerekli';
+
+  @override
+  String get updateRequiredBody =>
+      'PackBuddy\'nin bu sürümü seyahatlerinizi artık güvenle eşitleyemiyor. Devam etmek için en son sürümü yükleyin.';
+
+  @override
+  String get updateNowButton => 'Şimdi güncelle';
+
+  @override
+  String get updateReadyMessage => 'PackBuddy\'nin yeni sürümü hazır.';
+
+  @override
+  String get updateRestartButton => 'Yeniden başlat';
 }

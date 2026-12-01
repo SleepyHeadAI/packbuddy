@@ -4624,4 +4624,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Ausgabe';
+
+  @override
+  String get updateRequiredTitle => 'Update erforderlich';
+
+  @override
+  String get updateRequiredBody =>
+      'Diese PackBuddy-Version kann deine Reisen nicht mehr sicher synchronisieren. Installiere die neueste Version, um fortzufahren.';
+
+  @override
+  String get updateNowButton => 'Jetzt aktualisieren';
+
+  @override
+  String get updateReadyMessage => 'Eine neue PackBuddy-Version ist bereit.';
+
+  @override
+  String get updateRestartButton => 'Neu starten';
 }

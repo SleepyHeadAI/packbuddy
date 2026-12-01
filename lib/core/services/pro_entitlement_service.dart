@@ -1,23 +1,39 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
+import 'package:packbuddy/core/services/remote_config_service.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/travel_map_story_card.dart';
 
-/// Single source of truth for PackBuddy Pro limits & feature gates
+/// Single source of truth for PackBuddy Pro limits & feature gates.
+///
+/// The numeric limits come from Firebase Remote Config with built-in defaults (2 trips, 1 active,
+/// 5 vault docs, 10 MB per file, 50 MB free / 5 GB Pro cloud, 3 activities a day); see
+/// [RemoteConfigService] for the parameter keys, ranges and the server-side quota caps.
 class ProFeatureGate {
   ProFeatureGate._();
 
-  static const int kFreeMaxTrips = 2;
-  static const int kFreeMaxActiveTrips = 1;
-  static const int kFreeMaxVaultDocs = 5;
-  static const int kMaxSingleFileBytes = 10 * 1024 * 1024; // 10 MB strict limit
-  static const int kFreeMaxCloudBytes = 50 * 1024 * 1024; // 50 MB
-  static const int kProMaxCloudBytes = 5 * 1024 * 1024 * 1024; // 5 GB
-  static const int kFreeMaxItineraryActivitiesPerDay = 3;
+  static const int _mb = 1024 * 1024;
+  static int _remote(RemoteInt parameter) =>
+      RemoteConfigService.instance.get(parameter);
+
+  static int get kFreeMaxTrips => _remote(RemoteConfigService.freeMaxTrips);
+  static int get kFreeMaxActiveTrips =>
+      _remote(RemoteConfigService.freeMaxActiveTrips);
+  static int get kFreeMaxVaultDocs =>
+      _remote(RemoteConfigService.freeMaxVaultDocs);
+  static int get kMaxSingleFileBytes =>
+      _remote(RemoteConfigService.maxSingleFileMb) * _mb;
+  static int get kFreeMaxCloudBytes =>
+      _remote(RemoteConfigService.freeMaxCloudMb) * _mb;
+  static int get kProMaxCloudBytes =>
+      _remote(RemoteConfigService.proMaxCloudGb) * 1024 * _mb;
+  static int get kFreeMaxItineraryActivitiesPerDay =>
+      _remote(RemoteConfigService.freeMaxItineraryActivitiesPerDay);
 
   static const Set<StoryCardTheme> kFreeStoryCardThemes = {
     StoryCardTheme.midnight,
@@ -123,7 +139,9 @@ class ProEntitlementService {
   static final ProEntitlementService instance = ProEntitlementService._();
 
   FlutterSecureStorage? _customStorage;
-  FlutterSecureStorage get _storage => _customStorage ?? const FlutterSecureStorage(
+  FlutterSecureStorage get _storage =>
+      _customStorage ??
+      const FlutterSecureStorage(
         aOptions: AndroidOptions(storageNamespace: 'packbuddy_pro_vault'),
       );
 
@@ -180,7 +198,8 @@ class ProEntitlementService {
     return '${scope}_';
   }
 
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _firestoreLiveSubscription;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
+  _firestoreLiveSubscription;
 
   /// Resolves effective Pro status from the stored expiry and clock rollback protection.
   /// There is no offline time limit: a paid user stays Pro offline until `proExpiresAt`.
@@ -207,14 +226,22 @@ class ProEntitlementService {
         // If current device time is more than 5 minutes behind highest recorded timestamp,
         // user may have rolled back the device clock!
         if (now < (maxTs - 300000)) {
-          debugPrint('[ProEntitlement] Clock rollback detected! Pausing offline Pro entitlement.');
-          TelemetryService.instance.logProStatusChanged(isPro: false, source: 'clock_rollback_detected');
+          debugPrint(
+            '[ProEntitlement] Clock rollback detected! Pausing offline Pro entitlement.',
+          );
+          TelemetryService.instance.logProStatusChanged(
+            isPro: false,
+            source: 'clock_rollback_detected',
+          );
           return false;
         }
       }
 
       // Update high-water mark timestamp
-      await _storage.write(key: '$prefix$_keyMaxMonotonicTs', value: now.toString());
+      await _storage.write(
+        key: '$prefix$_keyMaxMonotonicTs',
+        value: now.toString(),
+      );
 
       // 2. Check explicit expiration timestamp (if set)
       final rawExpires = await _storage.read(key: '$prefix$_keyProExpiresAt');
@@ -222,7 +249,11 @@ class ProEntitlementService {
         final expiresAt = int.tryParse(rawExpires);
         if (expiresAt != null && now > expiresAt) {
           debugPrint('[ProEntitlement] Pro subscription expired.');
-          await setProEntitlement(isPro: false, source: 'expired', uid: effectiveUid);
+          await setProEntitlement(
+            isPro: false,
+            source: 'expired',
+            uid: effectiveUid,
+          );
           return false;
         }
       }
@@ -238,7 +269,9 @@ class ProEntitlementService {
   /// Returns the source tag of the currently stored entitlement (uid-scoped).
   Future<String?> currentSource({String? uid}) async {
     try {
-      return await _storage.read(key: '${_prefixFor(uid ?? _safeCurrentUid())}$_keyProSource');
+      return await _storage.read(
+        key: '${_prefixFor(uid ?? _safeCurrentUid())}$_keyProSource',
+      );
     } catch (_) {
       return null;
     }
@@ -258,9 +291,18 @@ class ProEntitlementService {
     final now = DateTime.now().millisecondsSinceEpoch;
 
     try {
-      await _storage.write(key: '$prefix$_keyIsPro', value: isPro ? 'true' : 'false');
-      await _storage.write(key: '$prefix$_keyLastVerifiedAt', value: now.toString());
-      await _storage.write(key: '$prefix$_keyMaxMonotonicTs', value: now.toString());
+      await _storage.write(
+        key: '$prefix$_keyIsPro',
+        value: isPro ? 'true' : 'false',
+      );
+      await _storage.write(
+        key: '$prefix$_keyLastVerifiedAt',
+        value: now.toString(),
+      );
+      await _storage.write(
+        key: '$prefix$_keyMaxMonotonicTs',
+        value: now.toString(),
+      );
       await _storage.write(key: '$prefix$_keyProSource', value: source);
       await _storage.delete(key: '$prefix$_keyStoreMisses');
 
@@ -298,7 +340,12 @@ class ProEntitlementService {
   }) async {
     final effectiveUid = uid ?? _safeCurrentUid();
     if (remoteIsPro) {
-      await setProEntitlement(isPro: true, expiresAt: expiresAt, source: source, uid: effectiveUid);
+      await setProEntitlement(
+        isPro: true,
+        expiresAt: expiresAt,
+        source: source,
+        uid: effectiveUid,
+      );
       return resolveEffectivePro(uid: effectiveUid);
     }
     final existingSource = await currentSource(uid: effectiveUid);
@@ -325,14 +372,27 @@ class ProEntitlementService {
     var misses = 0; // stays 0 on a storage failure, so an unrecorded streak never revokes
     try {
       misses = (int.tryParse(await _storage.read(key: key) ?? '') ?? 0) + 1;
-      if (misses < storeRevokeThreshold) await _storage.write(key: key, value: '$misses');
+      if (misses < storeRevokeThreshold) {
+        await _storage.write(key: key, value: '$misses');
+      }
     } catch (e) {
       debugPrint('[ProEntitlement] Error recording store answer: $e');
     }
-    if (misses < storeRevokeThreshold) return resolveEffectivePro(uid: effectiveUid);
-    debugPrint('[ProEntitlement] Store reports no active subscription twice. Revoking store Pro.');
-    await setProEntitlement(isPro: false, source: 'store_no_active_subscription', uid: effectiveUid);
-    TelemetryService.instance.logProStatusChanged(isPro: false, source: 'store_no_active_subscription');
+    if (misses < storeRevokeThreshold) {
+      return resolveEffectivePro(uid: effectiveUid);
+    }
+    debugPrint(
+      '[ProEntitlement] Store reports no active subscription twice. Revoking store Pro.',
+    );
+    await setProEntitlement(
+      isPro: false,
+      source: 'store_no_active_subscription',
+      uid: effectiveUid,
+    );
+    TelemetryService.instance.logProStatusChanged(
+      isPro: false,
+      source: 'store_no_active_subscription',
+    );
     return false;
   }
 
@@ -355,7 +415,13 @@ class ProEntitlementService {
   }
 
   /// Fields on users/{uid} that actually carry a Pro entitlement.
-  static const List<String> remoteProKeys = ['isPremium', 'is_premium', 'isPro', 'pro', 'adminGrantedPro'];
+  static const List<String> remoteProKeys = [
+    'isPremium',
+    'is_premium',
+    'isPro',
+    'pro',
+    'adminGrantedPro',
+  ];
 
   /// Google Play subscription verified by the `verifyPurchase` / `playRtdn` Cloud Functions
   /// (server-written, client-immutable): `{active, expiresAt, productId, state, ...}`.
@@ -366,7 +432,8 @@ class ProEntitlementService {
   static const String serverVerifiedSource = 'play_server_verified';
 
   static bool hasRemoteProKey(Map<String, dynamic> data) =>
-      remoteProKeys.any(data.containsKey) || data.containsKey(playSubscriptionKey);
+      remoteProKeys.any(data.containsKey) ||
+      data.containsKey(playSubscriptionKey);
 
   static bool remoteProValue(Map<String, dynamic> data) =>
       remoteProKeys.any((k) => data[k] == true) || _playActive(data);
@@ -382,7 +449,8 @@ class ProEntitlementService {
   /// keeps Pro; online, the server's `active: false` (RTDN) revokes it on time anyway.
   static DateTime? remoteExpiresAt(Map<String, dynamic> data) {
     if (!remoteProKeys.any((k) => data[k] == true) && _playActive(data)) {
-      return _toDate((data[playSubscriptionKey] as Map)['expiresAt'])?.add(renewalGrace);
+      return _toDate((data[playSubscriptionKey] as Map)['expiresAt'])
+          ?.add(renewalGrace);
     }
     return _toDate(data['proExpiresAt']);
   }
@@ -405,28 +473,34 @@ class ProEntitlementService {
           .doc(uid)
           .snapshots()
           .listen(
-        (doc) async {
-          if (!doc.exists || doc.data() == null) return;
-          final data = doc.data()!;
-          // Writes that only touch subscription/sync metadata must not change Pro state.
-          if (!hasRemoteProKey(data)) return;
+            (doc) async {
+              if (!doc.exists || doc.data() == null) return;
+              final data = doc.data()!;
+              // Writes that only touch subscription/sync metadata must not change Pro state.
+              if (!hasRemoteProKey(data)) return;
 
-          final source = data['adminGrantedPro'] == true ? 'admin_live_grant' : 'firestore_live_sync';
-          final effective = await applyRemoteEntitlement(
-            remoteIsPro: remoteProValue(data),
-            expiresAt: remoteExpiresAt(data),
-            source: source,
-            uid: uid,
+              final source = data['adminGrantedPro'] == true
+                  ? 'admin_live_grant'
+                  : 'firestore_live_sync';
+              final effective = await applyRemoteEntitlement(
+                remoteIsPro: remoteProValue(data),
+                expiresAt: remoteExpiresAt(data),
+                source: source,
+                uid: uid,
+              );
+
+              onStatusUpdated(effective);
+            },
+            onError: (err) {
+              debugPrint(
+                '[ProEntitlement] Firestore live entitlement stream error: $err',
+              );
+            },
           );
-
-          onStatusUpdated(effective);
-        },
-        onError: (err) {
-          debugPrint('[ProEntitlement] Firestore live entitlement stream error: $err');
-        },
-      );
     } catch (e) {
-      debugPrint('[ProEntitlement] Firestore not initialized or test environment: $e');
+      debugPrint(
+        '[ProEntitlement] Firestore not initialized or test environment: $e',
+      );
     }
   }
 

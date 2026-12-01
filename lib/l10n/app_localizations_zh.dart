@@ -4435,4 +4435,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchTypeExpense => '支出';
+
+  @override
+  String get updateRequiredTitle => '需要更新';
+
+  @override
+  String get updateRequiredBody => '此版本的 PackBuddy 已无法安全同步您的行程。请安装最新版本以继续使用。';
+
+  @override
+  String get updateNowButton => '立即更新';
+
+  @override
+  String get updateReadyMessage => 'PackBuddy 新版本已就绪。';
+
+  @override
+  String get updateRestartButton => '重新启动';
 }

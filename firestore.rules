@@ -337,7 +337,9 @@ service cloud.firestore {
         )) || isAdmin();
       }
 
-      match /{subcollection=**} {
+      // At least one segment: in rules v2 `{x=**}` also matches zero segments, which would let the
+      // owner rewrite documents/{docId} itself past ownerFieldsImmutable() / stampIsServerTime().
+      match /{subcollection}/{rest=**} {
         allow read, write: if (isAuthenticated() && (
           get(/databases/$(database)/documents/documents/$(docId)).data.get('user_id', '') == request.auth.uid ||
           get(/databases/$(database)/documents/documents/$(docId)).data.get('userId', '') == request.auth.uid

@@ -7951,6 +7951,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expense'**
   String get searchTypeExpense;
+
+  /// Title of the blocking screen shown when this app version is below the minimum supported build
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequiredTitle;
+
+  /// Body of the blocking update-required screen
+  ///
+  /// In en, this message translates to:
+  /// **'This version of PackBuddy can no longer sync your trips safely. Install the latest version to continue.'**
+  String get updateRequiredBody;
+
+  /// Button on the update-required screen: starts the Play update or opens the store listing
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNowButton;
+
+  /// Banner text when a background (flexible) update has finished downloading
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of PackBuddy is ready.'**
+  String get updateReadyMessage;
+
+  /// Banner button that installs the downloaded update and restarts the app
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestartButton;
 }
 
 class _AppLocalizationsDelegate

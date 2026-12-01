@@ -4638,4 +4638,20 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Έξοδο';
+
+  @override
+  String get updateRequiredTitle => 'Απαιτείται ενημέρωση';
+
+  @override
+  String get updateRequiredBody =>
+      'Αυτή η έκδοση του PackBuddy δεν μπορεί πλέον να συγχρονίζει με ασφάλεια τα ταξίδια σας. Εγκαταστήστε την τελευταία έκδοση για να συνεχίσετε.';
+
+  @override
+  String get updateNowButton => 'Ενημέρωση τώρα';
+
+  @override
+  String get updateReadyMessage => 'Μια νέα έκδοση του PackBuddy είναι έτοιμη.';
+
+  @override
+  String get updateRestartButton => 'Επανεκκίνηση';
 }

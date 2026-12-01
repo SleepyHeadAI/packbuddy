@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "यात्रा",
   "searchTypeItem": "सामान",
   "searchTypeDoc": "दस्तावेज़",
-  "searchTypeExpense": "खर्च"
+  "searchTypeExpense": "खर्च",
+  "updateRequiredTitle": "अपडेट ज़रूरी है",
+  "updateRequiredBody": "PackBuddy का यह संस्करण अब आपकी यात्राओं को सुरक्षित रूप से सिंक नहीं कर सकता। जारी रखने के लिए नवीनतम संस्करण इंस्टॉल करें।",
+  "updateNowButton": "अभी अपडेट करें",
+  "updateReadyMessage": "PackBuddy का नया संस्करण तैयार है।",
+  "updateRestartButton": "रीस्टार्ट करें"
 }

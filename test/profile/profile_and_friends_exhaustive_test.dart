@@ -201,7 +201,7 @@ void main() {
 
         final ex = tester.takeException();
         if (ex != null) {
-          final renderLines = tester.binding.renderView.toStringDeep().split('\n');
+          final renderLines = tester.binding.renderViews.first.toStringDeep().split('\n');
           for (int i = 0; i < renderLines.length; i++) {
             if (renderLines[i].contains('OVERFLOWING')) {
               for (int j = (i - 8).clamp(0, renderLines.length - 1); j <= (i + 15).clamp(0, renderLines.length - 1); j++) {

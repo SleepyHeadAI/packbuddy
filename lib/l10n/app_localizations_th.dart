@@ -4576,4 +4576,20 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'ค่าใช้จ่าย';
+
+  @override
+  String get updateRequiredTitle => 'ต้องอัปเดต';
+
+  @override
+  String get updateRequiredBody =>
+      'PackBuddy เวอร์ชันนี้ไม่สามารถซิงค์ทริปของคุณได้อย่างปลอดภัยอีกต่อไป โปรดติดตั้งเวอร์ชันล่าสุดเพื่อใช้งานต่อ';
+
+  @override
+  String get updateNowButton => 'อัปเดตเลย';
+
+  @override
+  String get updateReadyMessage => 'PackBuddy เวอร์ชันใหม่พร้อมแล้ว';
+
+  @override
+  String get updateRestartButton => 'รีสตาร์ท';
 }

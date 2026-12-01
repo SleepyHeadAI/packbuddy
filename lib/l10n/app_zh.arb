@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "行程",
   "searchTypeItem": "物品",
   "searchTypeDoc": "文档",
-  "searchTypeExpense": "支出"
+  "searchTypeExpense": "支出",
+  "updateRequiredTitle": "需要更新",
+  "updateRequiredBody": "此版本的 PackBuddy 已无法安全同步您的行程。请安装最新版本以继续使用。",
+  "updateNowButton": "立即更新",
+  "updateReadyMessage": "PackBuddy 新版本已就绪。",
+  "updateRestartButton": "重新启动"
 }

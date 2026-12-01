@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "Viaje",
   "searchTypeItem": "Artículo",
   "searchTypeDoc": "Doc.",
-  "searchTypeExpense": "Gasto"
+  "searchTypeExpense": "Gasto",
+  "updateRequiredTitle": "Actualización necesaria",
+  "updateRequiredBody": "Esta versión de PackBuddy ya no puede sincronizar tus viajes de forma segura. Instala la última versión para continuar.",
+  "updateNowButton": "Actualizar ahora",
+  "updateReadyMessage": "Hay una nueva versión de PackBuddy lista.",
+  "updateRestartButton": "Reiniciar"
 }

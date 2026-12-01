@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "旅行",
   "searchTypeItem": "持ち物",
   "searchTypeDoc": "書類",
-  "searchTypeExpense": "支出"
+  "searchTypeExpense": "支出",
+  "updateRequiredTitle": "アップデートが必要です",
+  "updateRequiredBody": "このバージョンの PackBuddy では旅行データを安全に同期できなくなりました。続けるには最新バージョンをインストールしてください。",
+  "updateNowButton": "今すぐ更新",
+  "updateReadyMessage": "PackBuddy の新しいバージョンの準備ができました。",
+  "updateRestartButton": "再起動"
 }

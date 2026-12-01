@@ -22,8 +22,7 @@ import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 
 class Phase8MockSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
-  Phase8MockSyncEngine([SyncState state = const SyncState(status: SyncStatus.upToDate)])
-      : super(state);
+  Phase8MockSyncEngine([super.state = const SyncState(status: SyncStatus.upToDate)]);
 
   Future<void> syncNow({bool isManual = true}) async {}
 
@@ -75,7 +74,7 @@ class Phase8MockVaultController extends StateNotifier<VaultState> implements Vau
 
 class Phase8MockRemindersNotifier extends StateNotifier<bool>
     implements PackingRemindersNotifier {
-  Phase8MockRemindersNotifier([bool initial = true]) : super(initial);
+  Phase8MockRemindersNotifier([super.initial = true]);
 
   @override
   Future<void> toggle(bool enabled) async {

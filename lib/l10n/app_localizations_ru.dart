@@ -3097,7 +3097,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'minimalLight': 'Скандинавский',
       'monochromeDark': 'Карбон',
       'nordicForest': 'Фьорд',
-      'ocean': 'Глубокий океان',
+      'ocean': 'Глубокий океан',
       'oceanLight': 'Средиземноморье',
       'pastelDream': 'Пастельная мечта',
       'sandLight': 'Сахара',
@@ -4607,4 +4607,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Расход';
+
+  @override
+  String get updateRequiredTitle => 'Требуется обновление';
+
+  @override
+  String get updateRequiredBody =>
+      'Эта версия PackBuddy больше не может безопасно синхронизировать ваши поездки. Установите последнюю версию, чтобы продолжить.';
+
+  @override
+  String get updateNowButton => 'Обновить сейчас';
+
+  @override
+  String get updateReadyMessage => 'Новая версия PackBuddy готова.';
+
+  @override
+  String get updateRestartButton => 'Перезапустить';
 }

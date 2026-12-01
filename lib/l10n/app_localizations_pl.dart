@@ -4610,4 +4610,20 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Wydatek';
+
+  @override
+  String get updateRequiredTitle => 'Wymagana aktualizacja';
+
+  @override
+  String get updateRequiredBody =>
+      'Ta wersja PackBuddy nie może już bezpiecznie synchronizować Twoich podróży. Zainstaluj najnowszą wersję, aby kontynuować.';
+
+  @override
+  String get updateNowButton => 'Zaktualizuj teraz';
+
+  @override
+  String get updateReadyMessage => 'Nowa wersja PackBuddy jest gotowa.';
+
+  @override
+  String get updateRestartButton => 'Uruchom ponownie';
 }

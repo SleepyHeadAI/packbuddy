@@ -4602,4 +4602,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Uitgave';
+
+  @override
+  String get updateRequiredTitle => 'Update vereist';
+
+  @override
+  String get updateRequiredBody =>
+      'Deze versie van PackBuddy kan je reizen niet meer veilig synchroniseren. Installeer de nieuwste versie om verder te gaan.';
+
+  @override
+  String get updateNowButton => 'Nu bijwerken';
+
+  @override
+  String get updateReadyMessage =>
+      'Er staat een nieuwe versie van PackBuddy klaar.';
+
+  @override
+  String get updateRestartButton => 'Opnieuw starten';
 }

@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "Chuyến đi",
   "searchTypeItem": "Đồ dùng",
   "searchTypeDoc": "Tài liệu",
-  "searchTypeExpense": "Chi tiêu"
+  "searchTypeExpense": "Chi tiêu",
+  "updateRequiredTitle": "Cần cập nhật",
+  "updateRequiredBody": "Phiên bản PackBuddy này không còn đồng bộ chuyến đi của bạn một cách an toàn. Hãy cài đặt phiên bản mới nhất để tiếp tục.",
+  "updateNowButton": "Cập nhật ngay",
+  "updateReadyMessage": "Phiên bản mới của PackBuddy đã sẵn sàng.",
+  "updateRestartButton": "Khởi động lại"
 }

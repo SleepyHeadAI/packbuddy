@@ -167,7 +167,8 @@ void main() {
 
   group('#20 Firebase App Check', () {
     test('activated at startup: Play Integrity in release, debug provider otherwise, never crashes', () {
-      final main = File('lib/main.dart').readAsStringSync();
+      // Whitespace-insensitive: main.dart is `dart format`ted (line breaks may move).
+      final main = File('lib/main.dart').readAsStringSync().replaceAll(RegExp(r'\s+'), ' ');
       expect(main, contains('FirebaseAppCheck.instance.activate('));
       expect(main, contains('kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug'));
       expect(main, contains("debugPrint('[AppCheck] Activation notice: \$e');"));

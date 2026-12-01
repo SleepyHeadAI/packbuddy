@@ -4607,4 +4607,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'Pengeluaran';
+
+  @override
+  String get updateRequiredTitle => 'Pembaruan diperlukan';
+
+  @override
+  String get updateRequiredBody =>
+      'Versi PackBuddy ini tidak lagi dapat menyinkronkan perjalanan Anda dengan aman. Instal versi terbaru untuk melanjutkan.';
+
+  @override
+  String get updateNowButton => 'Perbarui sekarang';
+
+  @override
+  String get updateReadyMessage => 'Versi baru PackBuddy sudah siap.';
+
+  @override
+  String get updateRestartButton => 'Mulai ulang';
 }

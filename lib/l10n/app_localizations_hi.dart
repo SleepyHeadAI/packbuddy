@@ -4581,4 +4581,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'खर्च';
+
+  @override
+  String get updateRequiredTitle => 'अपडेट ज़रूरी है';
+
+  @override
+  String get updateRequiredBody =>
+      'PackBuddy का यह संस्करण अब आपकी यात्राओं को सुरक्षित रूप से सिंक नहीं कर सकता। जारी रखने के लिए नवीनतम संस्करण इंस्टॉल करें।';
+
+  @override
+  String get updateNowButton => 'अभी अपडेट करें';
+
+  @override
+  String get updateReadyMessage => 'PackBuddy का नया संस्करण तैयार है।';
+
+  @override
+  String get updateRestartButton => 'रीस्टार्ट करें';
 }

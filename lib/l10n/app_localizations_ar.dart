@@ -4568,4 +4568,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchTypeExpense => 'مصروف';
+
+  @override
+  String get updateRequiredTitle => 'التحديث مطلوب';
+
+  @override
+  String get updateRequiredBody =>
+      'لم يعد بإمكان هذا الإصدار من PackBuddy مزامنة رحلاتك بأمان. ثبّت أحدث إصدار للمتابعة.';
+
+  @override
+  String get updateNowButton => 'حدّث الآن';
+
+  @override
+  String get updateReadyMessage => 'إصدار جديد من PackBuddy جاهز.';
+
+  @override
+  String get updateRestartButton => 'إعادة التشغيل';
 }

@@ -1302,5 +1302,10 @@
   "searchTypeTrip": "رحلة",
   "searchTypeItem": "غرض",
   "searchTypeDoc": "مستند",
-  "searchTypeExpense": "مصروف"
+  "searchTypeExpense": "مصروف",
+  "updateRequiredTitle": "التحديث مطلوب",
+  "updateRequiredBody": "لم يعد بإمكان هذا الإصدار من PackBuddy مزامنة رحلاتك بأمان. ثبّت أحدث إصدار للمتابعة.",
+  "updateNowButton": "حدّث الآن",
+  "updateReadyMessage": "إصدار جديد من PackBuddy جاهز.",
+  "updateRestartButton": "إعادة التشغيل"
 }

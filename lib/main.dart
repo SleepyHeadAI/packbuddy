@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
+
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'core/l10n/locale_provider.dart';
@@ -19,8 +20,10 @@ import 'core/services/vault_pin_service.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/auth_screen.dart';
+
 import 'package:home_widget/home_widget.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
+
 import 'core/services/app_widget_service.dart';
 import 'core/services/telemetry_service.dart';
 import 'core/services/notification_service.dart';
@@ -35,6 +38,9 @@ import 'features/admin/user_moderation_provider.dart';
 import 'features/dashboard/presentation/dashboard_screen.dart';
 import 'features/dashboard/presentation/main_shell_scaffold.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'core/services/app_update_service.dart';
+import 'core/services/remote_config_service.dart';
+import 'core/widgets/app_update_gate.dart';
 import 'data/sync_engine/sync_engine.dart';
 
 void main() async {
@@ -71,12 +77,18 @@ void main() async {
   try {
     if (Firebase.apps.isNotEmpty) {
       await FirebaseAppCheck.instance.activate(
-        androidProvider: kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug,
+        androidProvider: kReleaseMode
+            ? AndroidProvider.playIntegrity
+            : AndroidProvider.debug,
       );
     }
   } catch (e) {
     debugPrint('[AppCheck] Activation notice: $e');
   }
+
+  // Remote Config: cached free-plan limits / update thresholds apply at once (built-in defaults
+  // offline); a fresh fetch runs in the background and never delays startup.
+  await RemoteConfigService.instance.init();
 
   // Initialize PostHog EU Cloud with Session Replay & PII text masking
   try {
@@ -107,13 +119,10 @@ void main() async {
 
   // 120 FPS performance optimizations: boost image cache for smooth fling scrolling
   PaintingBinding.instance.imageCache.maximumSize = 1000;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 100 * 1024 * 1024; // 100 MB
+  PaintingBinding.instance.imageCache.maximumSizeBytes =
+      100 * 1024 * 1024; // 100 MB
 
-  runApp(
-    const ProviderScope(
-      child: PackBuddyApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: PackBuddyApp()));
 }
 
 class PackBuddyApp extends ConsumerStatefulWidget {
@@ -133,6 +142,8 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
     WidgetsBinding.instance.addObserver(this);
     _sessionStartTime = DateTime.now();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Play in-app update (fail-open: never blocks offline or without Google Play).
+      ref.read(appUpdateControllerProvider.notifier).check();
       try {
         final notifService = ref.read(notificationServiceProvider);
         notifService.initialize();
@@ -160,7 +171,9 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
       }
 
       // Cold start from a buddy link: the engine passes the full URI as the initial route.
-      _queueBuddyLink(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
+      _queueBuddyLink(
+        WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+      );
     });
   }
 
@@ -174,7 +187,9 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
 
   /// Warm start: consume buddy links before the Navigator tries to push them as named routes.
   @override
-  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
+  Future<bool> didPushRouteInformation(
+    RouteInformation routeInformation,
+  ) async {
     return _queueBuddyLink(routeInformation.uri.toString());
   }
 
@@ -194,7 +209,10 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
         try {
           final user = ref.read(authUserProvider);
           if (user != null) {
-            ref.read(authServiceProvider).recordSessionDuration(user.uid, elapsed).catchError((_) {});
+            ref
+                .read(authServiceProvider)
+                .recordSessionDuration(user.uid, elapsed)
+                .catchError((_) {});
           }
         } catch (_) {}
       }
@@ -209,10 +227,18 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
       final isVerified = ref.read(isEmailVerifiedProvider);
       final isPassword = ref.read(authControllerProvider).isPasswordProvider;
       if (user != null) {
-        ref.read(authServiceProvider).updateLastActive(user.uid).catchError((_) {});
-        PushNotificationService.instance.syncUserFcmToken(user.uid).catchError((_) {});
+        ref
+            .read(authServiceProvider)
+            .updateLastActive(user.uid)
+            .catchError((_) {});
+        PushNotificationService.instance
+            .syncUserFcmToken(user.uid)
+            .catchError((_) {});
         if (isVerified || !isPassword) {
-          ref.read(syncEngineProvider.notifier).performSync().catchError((_) {});
+          ref
+              .read(syncEngineProvider.notifier)
+              .performSync()
+              .catchError((_) {});
         }
       }
     } else if (state == AppLifecycleState.paused ||
@@ -237,15 +263,13 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
       locale: activeLocale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      navigatorObservers: [
-        PosthogObserver(),
-      ],
+      navigatorObservers: [PosthogObserver()],
       // App-wide system bar styling: status bar icons + Android navigation bar
       // follow the active theme. Screens with an AppBar still override the
       // status bar region via AppBarTheme.systemOverlayStyle (same values).
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppTheme.systemOverlayStyleFor(Theme.of(context).brightness),
-        child: child ?? const SizedBox.shrink(),
+        child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
       ),
       home: const AuthWallGate(),
     );
@@ -255,7 +279,7 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
 /// Notifier managing onboarding tour completion state
 class OnboardingCompletedNotifier extends StateNotifier<bool> {
   OnboardingCompletedNotifier()
-      : super(PreferencesService.instance.isOnboardingCompleted());
+    : super(PreferencesService.instance.isOnboardingCompleted());
 
   Future<void> complete() async {
     await PreferencesService.instance.setOnboardingCompleted(true);
@@ -266,8 +290,8 @@ class OnboardingCompletedNotifier extends StateNotifier<bool> {
 /// Provider exposing whether user has completed or skipped the first-time onboarding tour
 final onboardingCompletedProvider =
     StateNotifierProvider<OnboardingCompletedNotifier, bool>((ref) {
-  return OnboardingCompletedNotifier();
-});
+      return OnboardingCompletedNotifier();
+    });
 
 /// Authentication Wall Gate (Zorunlu Giriş & E-posta Doğrulama Duvarı)
 /// - If first install & unauthenticated: [OnboardingScreen] interactive tour
@@ -290,10 +314,7 @@ class AuthWallGate extends ConsumerWidget {
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: child,
-        );
+        return FadeTransition(opacity: animation, child: child);
       },
       child: _buildGatedScreen(
         user,
@@ -336,7 +357,8 @@ class AuthWallGate extends ConsumerWidget {
     }
 
     // 4. Check provider (password vs social OAuth like Google)
-    final isPasswordProvider = user.providerData.isEmpty ||
+    final isPasswordProvider =
+        user.providerData.isEmpty ||
         user.providerData.any((p) => p.providerId == 'password');
 
     // 5. Unverified email for password accounts -> strictly EmailVerificationScreen
@@ -356,8 +378,6 @@ class AuthWallGate extends ConsumerWidget {
     }
 
     // 7. Fully authenticated, verified, and legally consented -> Main Navigation Shell
-    return const MainShellScaffold(
-      key: ValueKey('authenticated_shell'),
-    );
+    return const MainShellScaffold(key: ValueKey('authenticated_shell'));
   }
 }
