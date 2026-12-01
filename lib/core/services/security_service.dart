@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
 import 'package:encrypt/encrypt.dart' as enc;
@@ -10,6 +11,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import 'preferences_service.dart';
 
 class _CryptParams {
@@ -25,20 +27,34 @@ Uint8List _isolateDecryptBytes(_CryptParams params) {
   final key = enc.Key(params.keyBytes);
   final iv = enc.IV(params.ivBytes);
   final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.cbc));
-  final decrypted = encrypter.decryptBytes(enc.Encrypted(params.payload), iv: iv);
+  final decrypted = encrypter.decryptBytes(
+    enc.Encrypted(params.payload),
+    iv: iv,
+  );
   return Uint8List.fromList(decrypted);
 }
 
 // AES-256-GCM via pointycastle GCMBlockCipher.process (default padding arg makes `encrypt` use the
 // full AEAD process() path, which appends/verifies the 16-byte tag).
 Uint8List _isolateEncryptGcm(_CryptParams params) {
-  final encrypter = enc.Encrypter(enc.AES(enc.Key(params.keyBytes), mode: enc.AESMode.gcm));
-  return Uint8List.fromList(encrypter.encryptBytes(params.payload, iv: enc.IV(params.ivBytes)).bytes);
+  final encrypter = enc.Encrypter(
+    enc.AES(enc.Key(params.keyBytes), mode: enc.AESMode.gcm),
+  );
+  return Uint8List.fromList(
+    encrypter.encryptBytes(params.payload, iv: enc.IV(params.ivBytes)).bytes,
+  );
 }
 
 Uint8List _isolateDecryptGcm(_CryptParams params) {
-  final encrypter = enc.Encrypter(enc.AES(enc.Key(params.keyBytes), mode: enc.AESMode.gcm));
-  return Uint8List.fromList(encrypter.decryptBytes(enc.Encrypted(params.payload), iv: enc.IV(params.ivBytes)));
+  final encrypter = enc.Encrypter(
+    enc.AES(enc.Key(params.keyBytes), mode: enc.AESMode.gcm),
+  );
+  return Uint8List.fromList(
+    encrypter.decryptBytes(
+      enc.Encrypted(params.payload),
+      iv: enc.IV(params.ivBytes),
+    ),
+  );
 }
 
 /// Thrown when the vault key escrow can't be read/written. Callers must retry later instead of
@@ -57,11 +73,27 @@ class SecurityService {
   SecurityService._();
   static final SecurityService instance = SecurityService._();
 
-  static const MethodChannel _channel = MethodChannel('com.sleepyhead.packbuddy/security');
+  static const MethodChannel _channel = MethodChannel(
+    'com.sleepyhead.packbuddy/security',
+  );
 
   /// Magic header to identify PackBuddy encrypted files (PBENC1)
-  static const List<int> magicHeader = [80, 66, 69, 78, 67, 49]; // ASCII 'PBENC1' (legacy AES-CBC, read-only)
-  static const List<int> magicHeaderV2 = [80, 66, 69, 78, 67, 50]; // ASCII 'PBENC2' (AES-256-GCM)
+  static const List<int> magicHeader = [
+    80,
+    66,
+    69,
+    78,
+    67,
+    49,
+  ]; // ASCII 'PBENC1' (legacy AES-CBC, read-only)
+  static const List<int> magicHeaderV2 = [
+    80,
+    66,
+    69,
+    78,
+    67,
+    50,
+  ]; // ASCII 'PBENC2' (AES-256-GCM)
   static const int ivLength = 16; // legacy CBC IV
   static const int gcmNonceLength = 12;
   static const int gcmTagLength = 16;
@@ -105,9 +137,7 @@ class SecurityService {
       const FlutterSecureStorage(
         // #13: a transient Keystore error must not wipe all secure storage; keys are
         // recovered from the escrow instead.
-        aOptions: AndroidOptions(
-          resetOnError: false,
-        ),
+        aOptions: AndroidOptions(resetOnError: false),
       );
 
   bool get _isTesting {
@@ -132,7 +162,10 @@ class SecurityService {
   ///
   /// Throws [VaultKeyUnavailableException] when the escrow can't be read or written (e.g. network
   /// failure). A new key is never generated in that case, so an existing escrow is never overwritten.
-  Future<enc.Key> getOrCreateUserVaultKey({required String userId, bool syncToCloud = true}) async {
+  Future<enc.Key> getOrCreateUserVaultKey({
+    required String userId,
+    bool syncToCloud = true,
+  }) async {
     final cleanUid = userId.trim();
     if (cleanUid.isEmpty) {
       return _getOrCreateKey();
@@ -149,7 +182,9 @@ class SecurityService {
     try {
       base64Key = await _secureStorage.read(key: storageKey);
     } catch (e) {
-      debugPrint('[SecurityService] Secure storage read notice for user $cleanUid: $e');
+      debugPrint(
+        '[SecurityService] Secure storage read notice for user $cleanUid: $e',
+      );
     }
 
     if (base64Key == null || base64Key.isEmpty) {
@@ -160,7 +195,9 @@ class SecurityService {
       } else {
         // 3. Escrow confirmed absent: create a key and escrow it exactly once.
         final candidate = _generateRandomKeyB64();
-        base64Key = syncToCloud ? await _createEscrowIfAbsent(cleanUid, candidate) : candidate;
+        base64Key = syncToCloud
+            ? await _createEscrowIfAbsent(cleanUid, candidate)
+            : candidate;
       }
 
       try {
@@ -243,28 +280,19 @@ class SecurityService {
 
   /// Background check for keys that already live in the Keystore: creates the escrow if it is
   /// missing, and only logs (never overwrites) if a different key is already escrowed.
-  Future<void> _ensureEscrowForExistingKey(String userId, String base64Key) async {
+  Future<void> _ensureEscrowForExistingKey(
+    String userId,
+    String base64Key,
+  ) async {
     try {
       final authoritative = await _createEscrowIfAbsent(userId, base64Key);
       if (authoritative != base64Key) {
-        debugPrint('[SecurityService] Escrow key differs from local Keystore key for $userId; escrow left untouched.');
+        debugPrint(
+          '[SecurityService] Escrow key differs from local Keystore key for $userId; escrow left untouched.',
+        );
       }
     } catch (e) {
       debugPrint('[SecurityService] Escrow ensure notice: $e');
-    }
-  }
-
-  /// Admin vault inspection: reads [targetUserId]'s escrowed key (Firestore rules allow only the
-  /// owner and a verified admin). Never generates, escrows or persists a key on this device.
-  Future<enc.Key?> fetchUserEscrowKeyAsAdmin(String targetUserId) async {
-    final uid = targetUserId.trim();
-    if (uid.isEmpty) return null;
-    try {
-      final escrow = await _readEscrow(uid);
-      return escrow == null ? null : enc.Key(base64Decode(escrow));
-    } catch (e) {
-      debugPrint('[SecurityService] Admin escrow read notice for $uid: $e');
-      return null;
     }
   }
 
@@ -283,7 +311,9 @@ class SecurityService {
       try {
         await firestore.collection('vault_keys').doc(cleanUid).delete();
       } catch (e) {
-        debugPrint('[SecurityService] Error deleting escrow key from Firestore: $e');
+        debugPrint(
+          '[SecurityService] Error deleting escrow key from Firestore: $e',
+        );
       }
     }
   }
@@ -309,7 +339,9 @@ class SecurityService {
         try {
           await _secureStorage.write(key: 'pb_vault_aes_key', value: base64Key);
           await prefs.setVaultEncryptionKey('');
-          debugPrint('[SecurityService] Successfully migrated vault key from SharedPreferences to Keystore');
+          debugPrint(
+            '[SecurityService] Successfully migrated vault key from SharedPreferences to Keystore',
+          );
         } catch (e) {
           debugPrint('[SecurityService] Migration save notice: $e');
         }
@@ -329,7 +361,9 @@ class SecurityService {
       } catch (e) {
         // #12: never persist key material in plaintext SharedPreferences in production.
         if (!_isTesting) {
-          throw StateError('Secure storage unavailable; refusing to store the vault key in plaintext: $e');
+          throw StateError(
+            'Secure storage unavailable; refusing to store the vault key in plaintext: $e',
+          );
         }
         // Headless unit tests only (no platform channel implementation)
         await PreferencesService.instance.setVaultEncryptionKey(base64Key);
@@ -370,7 +404,10 @@ class SecurityService {
     //    mint or escrow a key (syncToCloud: false).
     if (userId != null && userId.isNotEmpty) {
       try {
-        final userKey = await getOrCreateUserVaultKey(userId: userId, syncToCloud: false);
+        final userKey = await getOrCreateUserVaultKey(
+          userId: userId,
+          syncToCloud: false,
+        );
         addKey(userKey, 'user_keystore_or_escrow_key');
       } catch (_) {}
     } else {
@@ -406,36 +443,56 @@ class SecurityService {
 
     // 4. User-specific and deterministic derived keys for each candidate seed (backward compatibility)
     for (final s in seeds) {
-      addKey(_deriveKeyFromString('packbuddy_vault_key_${s}_salt_2026'), 'user_key_salt_2026');
+      addKey(
+        _deriveKeyFromString('packbuddy_vault_key_${s}_salt_2026'),
+        'user_key_salt_2026',
+      );
       addKey(_deriveKeyFromString('pb_vault_$s'), 'pb_vault_short');
       addKey(_deriveKeyFromString('packbuddy_vault_$s'), 'packbuddy_vault');
       addKey(_deriveKeyFromString('vault_key_$s'), 'vault_key');
-      addKey(_deriveKeyFromString('packbuddy_vault_key_${s}_salt_2025'), 'user_key_salt_2025');
-      addKey(_deriveKeyFromString('packbuddy_vault_key_$s'), 'user_key_no_salt');
+      addKey(
+        _deriveKeyFromString('packbuddy_vault_key_${s}_salt_2025'),
+        'user_key_salt_2025',
+      );
+      addKey(
+        _deriveKeyFromString('packbuddy_vault_key_$s'),
+        'user_key_no_salt',
+      );
       addKey(_deriveKeyFromString(s), 'direct_seed');
 
       if (s.contains('@')) {
         final prefix = s.split('@').first;
         if (prefix.isNotEmpty) {
-          addKey(_deriveKeyFromString('packbuddy_vault_key_${prefix}_salt_2026'), 'email_prefix_key');
-          addKey(_deriveKeyFromString('pb_vault_$prefix'), 'email_prefix_pb_vault');
+          addKey(
+            _deriveKeyFromString('packbuddy_vault_key_${prefix}_salt_2026'),
+            'email_prefix_key',
+          );
+          addKey(
+            _deriveKeyFromString('pb_vault_$prefix'),
+            'email_prefix_pb_vault',
+          );
         }
       }
     }
 
     // Empty string UID fallback (if encrypted when user state was uninitialized/offline)
-    addKey(_deriveKeyFromString('packbuddy_vault_key__salt_2026'), 'empty_uid_key');
+    addKey(
+      _deriveKeyFromString('packbuddy_vault_key__salt_2026'),
+      'empty_uid_key',
+    );
     addKey(_deriveKeyFromString('pb_vault_'), 'empty_pb_vault');
 
     return candidates;
   }
 
   /// True for both the current AES-256-GCM format (PBENC2) and the legacy AES-CBC format (PBENC1).
-  bool isEncrypted(Uint8List bytes) => isGcmEncrypted(bytes) || isLegacyCbcEncrypted(bytes);
+  bool isEncrypted(Uint8List bytes) =>
+      isGcmEncrypted(bytes) || isLegacyCbcEncrypted(bytes);
 
   /// PBENC2: header(6) | nonce(12) | ciphertext | GCM tag(16)
   bool isGcmEncrypted(Uint8List bytes) =>
-      _hasHeader(bytes, magicHeaderV2) && bytes.length >= headerLength + gcmNonceLength + gcmTagLength;
+      _hasHeader(bytes, magicHeaderV2) &&
+      bytes.length >= headerLength + gcmNonceLength + gcmTagLength;
 
   /// PBENC1 (legacy, read-only): header(6) | IV(16) | AES-CBC ciphertext
   bool isLegacyCbcEncrypted(Uint8List bytes) =>
@@ -452,7 +509,10 @@ class SecurityService {
   /// Checks whether the provided binary data represents a PDF document (%PDF)
   static bool isPdfBytes(Uint8List bytes) {
     if (bytes.length < 4) return false;
-    return bytes[0] == 0x25 && bytes[1] == 0x50 && bytes[2] == 0x44 && bytes[3] == 0x46; // '%PDF'
+    return bytes[0] == 0x25 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x44 &&
+        bytes[3] == 0x46; // '%PDF'
   }
 
   /// Checks whether the provided binary data represents a supported image format
@@ -461,13 +521,29 @@ class SecurityService {
     // JPEG: FF D8 FF
     if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return true;
     // PNG: 89 50 4E 47
-    if (bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) return true;
+    if (bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47) {
+      return true;
+    }
     // GIF: GIF8
-    if (bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x38) return true;
+    if (bytes[0] == 0x47 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x38) {
+      return true;
+    }
     // WEBP: RIFF....WEBP
     if (bytes.length >= 12 &&
-        bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46 &&
-        bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50) {
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
       return true;
     }
     // BMP: BM (0x42, 0x4D)
@@ -480,7 +556,9 @@ class SecurityService {
   /// Payloads >= 32KB are processed in a background isolate via [compute].
   Future<Uint8List> encryptBytes(Uint8List rawBytes, {String? userId}) async {
     if (rawBytes.isEmpty) return rawBytes;
-    if (isEncrypted(rawBytes)) return rawBytes; // Guard against double-encryption
+    if (isEncrypted(rawBytes)) {
+      return rawBytes; // Guard against double-encryption
+    }
 
     enc.Key key;
     if (userId != null && userId.isNotEmpty) {
@@ -534,10 +612,15 @@ class SecurityService {
     if (isGcmEncrypted(fileBytes)) {
       final key = candidateKey ?? await _resolveDecryptionKey(userId);
       if (key == null) {
-        debugPrint('[SecurityService] Decryption notice: no vault key available for this file.');
+        debugPrint(
+          '[SecurityService] Decryption notice: no vault key available for this file.',
+        );
         return fileBytes;
       }
-      final nonce = fileBytes.sublist(headerLength, headerLength + gcmNonceLength);
+      final nonce = fileBytes.sublist(
+        headerLength,
+        headerLength + gcmNonceLength,
+      );
       final sealed = fileBytes.sublist(headerLength + gcmNonceLength);
       final params = _CryptParams(sealed, key.bytes, nonce);
       try {
@@ -545,13 +628,20 @@ class SecurityService {
             ? await compute(_isolateDecryptGcm, params)
             : _isolateDecryptGcm(params);
       } catch (e) {
-        debugPrint('[SecurityService] Decryption notice: GCM authentication failed ($e).');
+        debugPrint(
+          '[SecurityService] Decryption notice: GCM authentication failed ($e).',
+        );
         return fileBytes;
       }
     }
 
     if (isLegacyCbcEncrypted(fileBytes)) {
-      return _decryptLegacyCbc(fileBytes, userId: userId, extraSeeds: extraSeeds, candidateKey: candidateKey);
+      return _decryptLegacyCbc(
+        fileBytes,
+        userId: userId,
+        extraSeeds: extraSeeds,
+        candidateKey: candidateKey,
+      );
     }
 
     return fileBytes; // Unencrypted legacy file - return as is
@@ -583,7 +673,10 @@ class SecurityService {
         final key = enc.Key(base64Decode(escrow));
         _cachedUserKeys[uid] = key;
         try {
-          await _secureStorage.write(key: _userKeyStorageKey(uid), value: escrow);
+          await _secureStorage.write(
+            key: _userKeyStorageKey(uid),
+            value: escrow,
+          );
         } catch (_) {}
         return key;
       }
@@ -621,7 +714,10 @@ class SecurityService {
           );
         } else {
           final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.cbc));
-          final decrypted = encrypter.decryptBytes(enc.Encrypted(cipherBytes), iv: enc.IV(ivBytes));
+          final decrypted = encrypter.decryptBytes(
+            enc.Encrypted(cipherBytes),
+            iv: enc.IV(ivBytes),
+          );
           list = Uint8List.fromList(decrypted);
         }
 
@@ -640,7 +736,9 @@ class SecurityService {
       return firstValidCandidate;
     }
 
-    debugPrint('[SecurityService] Decryption notice: All legacy candidate keys failed. Returning raw bytes fallback.');
+    debugPrint(
+      '[SecurityService] Decryption notice: All legacy candidate keys failed. Returning raw bytes fallback.',
+    );
     return fileBytes;
   }
 

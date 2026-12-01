@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/bouncy_pressable.dart';
-import '../../../admin/user_moderation_provider.dart';
+import '../../user_moderation_provider.dart';
 import '../../auth_controller.dart';
 
 /// Full-screen styled Security Lock Screen displayed when an account is temporarily or permanently suspended
 class BannedScreen extends ConsumerWidget {
   final UserModerationState moderation;
 
-  const BannedScreen({
-    super.key,
-    required this.moderation,
-  });
+  const BannedScreen({super.key, required this.moderation});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +28,8 @@ class BannedScreen extends ConsumerWidget {
       expiryDate = DateTime.tryParse(moderation.banExpiresAt!);
     }
 
-    final reasonText = moderation.banReason != null && moderation.banReason!.trim().isNotEmpty
+    final reasonText =
+        moderation.banReason != null && moderation.banReason!.trim().isNotEmpty
         ? moderation.banReason!.trim()
         : l10n.adminDefaultBanReason;
 
@@ -50,7 +49,9 @@ class BannedScreen extends ConsumerWidget {
                   height: 100,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.errorPastel.withValues(alpha: isDark ? 0.2 : 0.12),
+                    color: AppColors.errorPastel.withValues(
+                      alpha: isDark ? 0.2 : 0.12,
+                    ),
                     border: Border.all(
                       color: AppColors.errorPastel.withValues(alpha: 0.35),
                       width: 2,
@@ -68,7 +69,9 @@ class BannedScreen extends ConsumerWidget {
 
                 // Main Title
                 Text(
-                  isPermanent ? l10n.adminPermanentBanTitle : l10n.adminTemporaryBanTitle,
+                  isPermanent
+                      ? l10n.adminPermanentBanTitle
+                      : l10n.adminTemporaryBanTitle,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.5,
@@ -98,18 +101,26 @@ class BannedScreen extends ConsumerWidget {
                       Row(
                         children: [
                           Icon(
-                            isPermanent ? Icons.block_rounded : Icons.timer_outlined,
+                            isPermanent
+                                ? Icons.block_rounded
+                                : Icons.timer_outlined,
                             size: 20,
-                            color: isPermanent ? AppColors.errorPastel : AppColors.warningPastel,
+                            color: isPermanent
+                                ? AppColors.errorPastel
+                                : AppColors.warningPastel,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              isPermanent ? l10n.adminPermanentBan : l10n.adminTemporaryBan,
+                              isPermanent
+                                  ? l10n.adminPermanentBan
+                                  : l10n.adminTemporaryBan,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
-                                color: isPermanent ? AppColors.errorPastel : AppColors.warningPastel,
+                                color: isPermanent
+                                    ? AppColors.errorPastel
+                                    : AppColors.warningPastel,
                               ),
                             ),
                           ),
@@ -176,7 +187,9 @@ class BannedScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.3,
+                          ),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),

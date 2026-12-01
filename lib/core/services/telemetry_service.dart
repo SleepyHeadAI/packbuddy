@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
@@ -58,7 +59,9 @@ class TelemetryService {
         : 'phc_zJWTksx4JFN95rKAsfPxR9fUeQLFyM9ArCb9ZUkVjLeK';
 
     if (effectiveApiKey.isEmpty) {
-      debugPrint('[TelemetryService] POSTHOG_API_KEY is not configured. Running in secure offline mode.');
+      debugPrint(
+        '[TelemetryService] POSTHOG_API_KEY is not configured. Running in secure offline mode.',
+      );
       return;
     }
     try {
@@ -135,10 +138,7 @@ class TelemetryService {
     _record('\$identify', {'user_id': uid, ...userProps});
 
     try {
-      await Posthog().identify(
-        userId: uid,
-        userProperties: userProps,
-      );
+      await Posthog().identify(userId: uid, userProperties: userProps);
     } catch (e) {
       debugPrint('[TelemetryService] identifyUser error: $e');
     }
@@ -161,10 +161,7 @@ class TelemetryService {
   }) async {
     _record('\$screen', {'screen_name': screenName, ...?properties});
     try {
-      await Posthog().screen(
-        screenName: screenName,
-        properties: properties,
-      );
+      await Posthog().screen(screenName: screenName, properties: properties);
     } catch (e) {
       debugPrint('[TelemetryService] logScreen error: $e');
     }
@@ -186,10 +183,7 @@ class TelemetryService {
     _record('trip_created', props);
 
     try {
-      await Posthog().capture(
-        eventName: 'trip_created',
-        properties: props,
-      );
+      await Posthog().capture(eventName: 'trip_created', properties: props);
     } catch (e) {
       debugPrint('[TelemetryService] logTripCreated error: $e');
     }
@@ -209,10 +203,7 @@ class TelemetryService {
     _record('expense_logged', props);
 
     try {
-      await Posthog().capture(
-        eventName: 'expense_logged',
-        properties: props,
-      );
+      await Posthog().capture(eventName: 'expense_logged', properties: props);
     } catch (e) {
       debugPrint('[TelemetryService] logExpenseLogged error: $e');
     }
@@ -232,10 +223,7 @@ class TelemetryService {
     _record('checklist_action', props);
 
     try {
-      await Posthog().capture(
-        eventName: 'checklist_action',
-        properties: props,
-      );
+      await Posthog().capture(eventName: 'checklist_action', properties: props);
     } catch (e) {
       debugPrint('[TelemetryService] logChecklistAction error: $e');
     }
@@ -276,10 +264,7 @@ class TelemetryService {
     _record('paywall_viewed', props);
 
     try {
-      await Posthog().capture(
-        eventName: 'paywall_viewed',
-        properties: props,
-      );
+      await Posthog().capture(eventName: 'paywall_viewed', properties: props);
     } catch (e) {
       debugPrint('[TelemetryService] logPaywallViewed error: $e');
     }
@@ -297,10 +282,7 @@ class TelemetryService {
     _record('pro_gate_hit', props);
 
     try {
-      await Posthog().capture(
-        eventName: 'pro_gate_hit',
-        properties: props,
-      );
+      await Posthog().capture(eventName: 'pro_gate_hit', properties: props);
     } catch (e) {
       debugPrint('[TelemetryService] logProGateHit error: $e');
     }
@@ -311,17 +293,11 @@ class TelemetryService {
     required String productId,
     required String plan,
   }) async {
-    final props = <String, Object>{
-      'product_id': productId,
-      'plan': plan,
-    };
+    final props = <String, Object>{'product_id': productId, 'plan': plan};
     _record('purchase_started', props);
 
     try {
-      await Posthog().capture(
-        eventName: 'purchase_started',
-        properties: props,
-      );
+      await Posthog().capture(eventName: 'purchase_started', properties: props);
     } catch (e) {
       debugPrint('[TelemetryService] logPurchaseStarted error: $e');
     }
@@ -351,12 +327,8 @@ class TelemetryService {
   }
 
   /// Captures restored subscription
-  Future<void> logPurchaseRestored({
-    required String source,
-  }) async {
-    final props = <String, Object>{
-      'source': source,
-    };
+  Future<void> logPurchaseRestored({required String source}) async {
+    final props = <String, Object>{'source': source};
     _record('purchase_restored', props);
 
     try {
@@ -374,10 +346,7 @@ class TelemetryService {
     required bool isPro,
     required String source,
   }) async {
-    final props = <String, Object>{
-      'is_pro': isPro,
-      'source': source,
-    };
+    final props = <String, Object>{'is_pro': isPro, 'source': source};
     _record('pro_status_changed', props);
 
     try {
@@ -435,10 +404,7 @@ class TelemetryService {
     required String setting,
     required String value,
   }) async {
-    final props = <String, Object>{
-      'setting': setting,
-      'value': value,
-    };
+    final props = <String, Object>{'setting': setting, 'value': value};
     _record('preference_changed', props);
 
     try {
@@ -448,29 +414,6 @@ class TelemetryService {
       );
     } catch (e) {
       debugPrint('[TelemetryService] logPreferenceChanged error: $e');
-    }
-  }
-
-  /// Captures executive administrative actions (pro grants/revocations, document moderations, deletions)
-  Future<void> logAdminAction({
-    required String action,
-    required String targetUid,
-    Map<String, Object>? details,
-  }) async {
-    final props = <String, Object>{
-      'action': action,
-      'target_uid': targetUid,
-      ...?details,
-    };
-    _record('admin_action', props);
-
-    try {
-      await Posthog().capture(
-        eventName: 'admin_action',
-        properties: props,
-      );
-    } catch (e) {
-      debugPrint('[TelemetryService] logAdminAction error: $e');
     }
   }
 }

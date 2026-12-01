@@ -1,11 +1,13 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/services/preferences_service.dart';
-import '../auth/auth_controller.dart';
+import 'auth_controller.dart';
 
 /// Moderation state of current authenticated user
 class UserModerationState {
@@ -48,7 +50,9 @@ class UserModerationState {
   }) {
     return UserModerationState(
       banStatus: banStatus ?? this.banStatus,
-      banExpiresAt: clearBanExpiresAt ? null : (banExpiresAt ?? this.banExpiresAt),
+      banExpiresAt: clearBanExpiresAt
+          ? null
+          : (banExpiresAt ?? this.banExpiresAt),
       banReason: clearBanReason ? null : (banReason ?? this.banReason),
       restrictedFeatures: restrictedFeatures ?? this.restrictedFeatures,
     );
@@ -60,16 +64,18 @@ class UserModerationNotifier extends StateNotifier<UserModerationState> {
   final FirebaseFirestore? firestore;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _sub;
 
-  UserModerationNotifier({
-    PreferencesService? prefs,
-    this.firestore,
-  })  : _prefs = prefs ?? PreferencesService.instance,
-        super(UserModerationState(
+  UserModerationNotifier({PreferencesService? prefs, this.firestore})
+    : _prefs = prefs ?? PreferencesService.instance,
+      super(
+        UserModerationState(
           banStatus: (prefs ?? PreferencesService.instance).getBanStatus(),
-          banExpiresAt: (prefs ?? PreferencesService.instance).getBanExpiresAt(),
+          banExpiresAt: (prefs ?? PreferencesService.instance)
+              .getBanExpiresAt(),
           banReason: (prefs ?? PreferencesService.instance).getBanReason(),
-          restrictedFeatures: (prefs ?? PreferencesService.instance).getRestrictedFeatures(),
-        ));
+          restrictedFeatures: (prefs ?? PreferencesService.instance)
+              .getRestrictedFeatures(),
+        ),
+      );
 
   void listenToUser(String uid) {
     _sub?.cancel();
@@ -87,35 +93,40 @@ class UserModerationNotifier extends StateNotifier<UserModerationState> {
     if (!isFirebaseReady && firestore == null) return;
     final effectiveDb = firestore ?? FirebaseFirestore.instance;
 
-    _sub = effectiveDb.collection('users').doc(uid).snapshots().listen(
-      (snapshot) {
-        if (!snapshot.exists || snapshot.data() == null) return;
-        final data = snapshot.data()!;
+    _sub = effectiveDb
+        .collection('users')
+        .doc(uid)
+        .snapshots()
+        .listen(
+          (snapshot) {
+            if (!snapshot.exists || snapshot.data() == null) return;
+            final data = snapshot.data()!;
 
-        final banStatus = (data['banStatus'] as String?) ?? 'none';
-        final banExpiresAt = data['banExpiresAt'] as String?;
-        final banReason = data['banReason'] as String?;
-        final features = (data['restrictedFeatures'] as List<dynamic>?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            <String>[];
+            final banStatus = (data['banStatus'] as String?) ?? 'none';
+            final banExpiresAt = data['banExpiresAt'] as String?;
+            final banReason = data['banReason'] as String?;
+            final features =
+                (data['restrictedFeatures'] as List<dynamic>?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                <String>[];
 
-        _prefs.setBanStatus(banStatus, uid: uid);
-        _prefs.setBanExpiresAt(banExpiresAt, uid: uid);
-        _prefs.setBanReason(banReason, uid: uid);
-        _prefs.setRestrictedFeatures(features, uid: uid);
+            _prefs.setBanStatus(banStatus, uid: uid);
+            _prefs.setBanExpiresAt(banExpiresAt, uid: uid);
+            _prefs.setBanReason(banReason, uid: uid);
+            _prefs.setRestrictedFeatures(features, uid: uid);
 
-        state = UserModerationState(
-          banStatus: banStatus,
-          banExpiresAt: banExpiresAt,
-          banReason: banReason,
-          restrictedFeatures: features,
+            state = UserModerationState(
+              banStatus: banStatus,
+              banExpiresAt: banExpiresAt,
+              banReason: banReason,
+              restrictedFeatures: features,
+            );
+          },
+          onError: (err) {
+            debugPrint('[UserModerationNotifier] snapshot error: $err');
+          },
         );
-      },
-      onError: (err) {
-        debugPrint('[UserModerationNotifier] snapshot error: $err');
-      },
-    );
   }
 
   void reset() {
@@ -133,17 +144,17 @@ class UserModerationNotifier extends StateNotifier<UserModerationState> {
 
 final userModerationProvider =
     StateNotifierProvider<UserModerationNotifier, UserModerationState>((ref) {
-  final notifier = UserModerationNotifier();
-  ref.listen<User?>(authUserProvider, (prev, next) {
-    if (next != null) {
-      notifier.listenToUser(next.uid);
-    } else {
-      notifier.reset();
-    }
-  });
-  final currentUser = ref.read(authUserProvider);
-  if (currentUser != null) {
-    notifier.listenToUser(currentUser.uid);
-  }
-  return notifier;
-});
+      final notifier = UserModerationNotifier();
+      ref.listen<User?>(authUserProvider, (prev, next) {
+        if (next != null) {
+          notifier.listenToUser(next.uid);
+        } else {
+          notifier.reset();
+        }
+      });
+      final currentUser = ref.read(authUserProvider);
+      if (currentUser != null) {
+        notifier.listenToUser(currentUser.uid);
+      }
+      return notifier;
+    });

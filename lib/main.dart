@@ -34,7 +34,7 @@ import 'features/auth/presentation/screens/legal_consent_screen.dart';
 import 'features/auth/legal_consent_provider.dart';
 import 'features/profile/domain/buddy_link.dart';
 import 'features/profile/presentation/controllers/friends_controller.dart';
-import 'features/admin/user_moderation_provider.dart';
+import 'features/auth/user_moderation_provider.dart';
 import 'features/dashboard/presentation/dashboard_screen.dart';
 import 'features/dashboard/presentation/main_shell_scaffold.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';

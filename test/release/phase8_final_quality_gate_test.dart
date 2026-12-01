@@ -23,7 +23,6 @@ import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/core/widgets/app_update_gate.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
-import 'package:packbuddy/features/admin/admin_service.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/auth/auth_screen.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
@@ -528,7 +527,6 @@ Widget _app(_Case c, String lang, bool dark) {
       }),
       packingRemindersProvider.overrideWith((ref) => _Reminders()),
       notificationServiceProvider.overrideWithValue(FakeNotificationService()),
-      isAdminProvider.overrideWith((ref) => false),
       vaultPinResetVerifierProvider.overrideWithValue(_PasswordVerifier()),
       appUpdateControllerProvider.overrideWith((ref) => _Update(c.update)),
     ],

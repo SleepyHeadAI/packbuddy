@@ -18,8 +18,8 @@
 | Security | `lib/core/services/security_service.dart` |
 | Offline sync | `lib/data/sync_engine/sync_engine.dart` |
 | Billing (mock RC) | `lib/features/settings/data/mock_revenuecat_service.dart` |
-| Admin backend | `lib/features/admin/admin_service.dart` |
-| Admin UI (large) | `lib/features/admin/admin_dashboard_screen.dart` |
+| Web admin panel | `admin-panel/` (React + Vite; `src/config/featureRegistry.ts`) |
+| Admin callables / stats rollup | `functions/src/admin/` |
 | Firestore rules | `firestore.rules` |
 | Storage rules | `storage.rules` |
 
@@ -28,7 +28,7 @@ Features live in `lib/features/<feature>/{data,presentation/{controllers,screens
 ## Hard rules
 1. **Tests:** never run the full `flutter test` unless explicitly asked.
    Always target files: `flutter test test/<path>_test.dart --reporter compact`.
-2. **Large files** (e.g. `admin_dashboard_screen.dart`): never read top to bottom.
+2. **Large files** (e.g. `sync_engine.dart`, `auth_service.dart`): never read top to bottom.
    Grep first, then Read only the needed line range (offset/limit).
 3. **Localization:** only read/edit `app_en.arb` and `app_tr.arb`.
    Do not read the other 18 ARB files or generated `app_localizations_*.dart`.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { featureRegistry, registryParams } from '../config/featureRegistry';
+import contract from '../../schema-contract.json';
+import { featureRegistry, registryParams, LiveMetric } from '../config/featureRegistry';
 import { isResidue } from './consent';
 import { toCsv } from './export';
 import { rcDiff, rcValueError, RcParam } from './rc';
@@ -129,5 +130,22 @@ describe('feature registry', () => {
       ...(f.charts ?? []).flatMap((c) => ('buckets' in c.source ? c.source.buckets.map((b) => b.value) : [])),
     ]);
     for (const s of specs) if ('live' in s) expect(allowed).toContain(s.live);
+  });
+
+  it('queries only fields the mobile app or the server writes (schema-contract.json)', () => {
+    const fields = contract as unknown as Record<string, string[]>;
+    const metrics: LiveMetric[] = featureRegistry.flatMap((f) => [
+      ...(f.kpis ?? []).flatMap((k) => [k.value, ...(k.of ? [k.of] : [])]),
+      ...(f.charts ?? []).flatMap((c) => ('buckets' in c.source ? c.source.buckets.map((b) => b.value) : [])),
+    ]).filter((s): s is LiveMetric => 'live' in s);
+    const unknown: string[] = [];
+    for (const m of metrics) {
+      const known = [...(fields[m.live] ?? []), ...(fields[`${m.live}:server`] ?? [])];
+      if (!fields[m.live]) continue; // collections written by functions / the panel itself
+      for (const field of [...(m.where ?? []).map((c) => c[0]), ...(m.sum ? [m.sum] : []), ...(m.avg ? [m.avg] : [])]) {
+        if (!known.includes(field.split('.')[0])) unknown.push(`${m.live}.${field}`);
+      }
+    }
+    expect(unknown).toEqual([]);
   });
 });

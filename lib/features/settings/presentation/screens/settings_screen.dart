@@ -22,8 +22,6 @@ import 'package:packbuddy/features/vault/presentation/controllers/vault_controll
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/admin/admin_service.dart';
-import 'package:packbuddy/features/admin/admin_dashboard_screen.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/home_widget_preview_card.dart';
 import 'package:packbuddy/core/services/biometric_service.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -54,7 +52,6 @@ class SettingsScreen extends ConsumerWidget {
     final proState = ref.watch(proSubscriptionProvider);
     final vaultState = ref.watch(vaultControllerProvider);
     final packingRemindersEnabled = ref.watch(packingRemindersProvider);
-    final isAdmin = ref.watch(isAdminProvider);
     final authUser = ref.watch(authUserProvider);
     final profileState = ref.watch(profileControllerProvider);
     final theme = Theme.of(context);
@@ -125,29 +122,6 @@ class SettingsScreen extends ConsumerWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
-                  // Admin Tile (if authorized)
-                  if (isAdmin) ...[
-                    _SettingsTile(
-                      icon: Icons.admin_panel_settings_rounded,
-                      iconColor: AppColors.brandAccent,
-                      iconBgColor: AppColors.brandAccent.withValues(
-                        alpha: 0.12,
-                      ),
-                      title: l10n.adminDashboard,
-                      badge: 'EXECUTIVE',
-                      badgeColor: AppColors.brandAccent,
-                      subtitle: l10n.adminDashboardDesc,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const AdminDashboardScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    _buildHairlineDivider(isDark),
-                  ],
-
                   // User Profile Tile
                   InkWell(
                     onTap: () {

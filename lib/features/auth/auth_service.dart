@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -7,14 +8,15 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+
 import '../../core/constants/app_constants.dart';
+import '../../core/services/app_info.dart';
 import '../../core/services/server_functions.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/services/currency_service.dart';
 import '../../core/services/live_location_service.dart';
 import '../../core/services/security_service.dart';
 import '../../data/local_db/database_helper.dart';
-import '../admin/admin_service.dart';
 import '../profile/domain/user_profile.dart';
 import '../travel_map/data/travel_map_service.dart';
 
@@ -25,7 +27,8 @@ class AccountDeletionException implements Exception {
   final List<String> failures;
   AccountDeletionException(this.code, [this.failures = const []]);
   @override
-  String toString() => 'AccountDeletionException($code): ${failures.join('; ')}';
+  String toString() =>
+      'AccountDeletionException($code): ${failures.join('; ')}';
 }
 
 /// Contract defining authentication operations for PackBuddy
@@ -113,13 +116,11 @@ class FirebaseAuthService implements AuthService {
     FirebaseAuth? firebaseAuth,
     GoogleSignIn? googleSignIn,
     FirebaseFirestore? firestore,
-  })  : _auth = firebaseAuth,
-        _googleSignIn = googleSignIn ??
-            GoogleSignIn(
-              serverClientId: _defaultServerClientId,
-            ),
-        // ignore: prefer_initializing_formals
-        _firestore = firestore;
+  }) : _auth = firebaseAuth,
+       _googleSignIn =
+           googleSignIn ?? GoogleSignIn(serverClientId: _defaultServerClientId),
+       // ignore: prefer_initializing_formals
+       _firestore = firestore;
 
   bool get _isFirebaseReady {
     try {
@@ -133,7 +134,9 @@ class FirebaseAuthService implements AuthService {
     try {
       return _auth ??= FirebaseAuth.instance;
     } catch (e) {
-      debugPrint('[FirebaseAuthService] FirebaseAuth instance resolution error: $e');
+      debugPrint(
+        '[FirebaseAuthService] FirebaseAuth instance resolution error: $e',
+      );
       rethrow;
     }
   }
@@ -174,10 +177,7 @@ class FirebaseAuthService implements AuthService {
     } on FirebaseAuthException {
       rethrow;
     } catch (e) {
-      throw FirebaseAuthException(
-        code: 'unknown',
-        message: e.toString(),
-      );
+      throw FirebaseAuthException(code: 'unknown', message: e.toString());
     }
   }
 
@@ -201,7 +201,9 @@ class FirebaseAuthService implements AuthService {
         } catch (_) {}
         await credential.user?.sendEmailVerification();
       } catch (verificationError) {
-        debugPrint('[FirebaseAuthService] sendEmailVerification warning: $verificationError');
+        debugPrint(
+          '[FirebaseAuthService] sendEmailVerification warning: $verificationError',
+        );
       }
 
       if (credential.user != null) {
@@ -212,10 +214,7 @@ class FirebaseAuthService implements AuthService {
     } on FirebaseAuthException {
       rethrow;
     } catch (e) {
-      throw FirebaseAuthException(
-        code: 'unknown',
-        message: e.toString(),
-      );
+      throw FirebaseAuthException(code: 'unknown', message: e.toString());
     }
   }
 
@@ -228,22 +227,29 @@ class FirebaseAuthService implements AuthService {
         return null;
       }
 
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
       final OAuthCredential credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      final userCredential = await _firebaseAuth.signInWithCredential(credential);
+      final userCredential = await _firebaseAuth.signInWithCredential(
+        credential,
+      );
       if (userCredential.user != null) {
         unawaited(syncUserProfile(userCredential.user!));
       }
       return userCredential;
     } on FirebaseAuthException catch (e) {
-      debugPrint('[FirebaseAuthService] Firebase Auth error during Google Sign-In: [${e.code}] ${e.message}');
+      debugPrint(
+        '[FirebaseAuthService] Firebase Auth error during Google Sign-In: [${e.code}] ${e.message}',
+      );
       rethrow;
     } catch (e, stackTrace) {
-      debugPrint('[FirebaseAuthService] Google Sign-In exception: $e\n$stackTrace');
+      debugPrint(
+        '[FirebaseAuthService] Google Sign-In exception: $e\n$stackTrace',
+      );
       throw FirebaseAuthException(
         code: 'google-sign-in-failed',
         message: e.toString(),
@@ -254,10 +260,7 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() async {
     try {
-      await Future.wait([
-        _firebaseAuth.signOut(),
-        _googleSignIn.signOut(),
-      ]);
+      await Future.wait([_firebaseAuth.signOut(), _googleSignIn.signOut()]);
     } catch (e) {
       debugPrint('[FirebaseAuthService] Error during signOut: $e');
       try {
@@ -385,51 +388,48 @@ class FirebaseAuthService implements AuthService {
       // If remote user document exists and specifies Pro (checking isPremium, is_premium, isPro, pro), it is the authoritative source of truth.
       // Super admin accounts automatically retain Pro entitlement.
       // If it's a new registration or converting guest, inherit local device pro status.
-      final bool remoteHasIsPremium = remoteExists &&
+      final bool remoteHasIsPremium =
+          remoteExists &&
           remoteData != null &&
           (remoteData.containsKey('isPremium') ||
               remoteData.containsKey('is_premium') ||
               remoteData.containsKey('isPro') ||
               remoteData.containsKey('pro'));
-      final bool remoteIsPremium = remoteHasIsPremium &&
+      final bool remoteIsPremium =
+          remoteHasIsPremium &&
           ((remoteData['isPremium'] == true) ||
               (remoteData['is_premium'] == true) ||
               (remoteData['isPro'] == true) ||
               (remoteData['pro'] == true));
       // Pro is resolved strictly per uid. A device-level flag from another account
       // must never transfer Pro to this account (A2).
-      final bool localScopedPro = PreferencesService.instance.isProUser(uid: user.uid);
-      final bool isSuperAdmin = user.email?.trim().toLowerCase() == kAdminEmail;
+      final bool localScopedPro = PreferencesService.instance.isProUser(
+        uid: user.uid,
+      );
 
-      final bool effectiveIsPremium = isSuperAdmin ||
-          remoteIsPremium ||
-          localScopedPro;
+      final bool effectiveIsPremium = remoteIsPremium || localScopedPro;
 
-      await PreferencesService.instance.setProUser(effectiveIsPremium, uid: user.uid);
-
-      // If user has effective Pro but remote was not marked Pro, persist to Firestore (admin authorized only)
-      if (effectiveIsPremium && !remoteIsPremium && isSuperAdmin) {
-        try {
-          await userDocRef.set({
-            'isPremium': true,
-            'is_premium': true,
-            'isPro': true,
-            'pro': true,
-            'proSyncedAt': DateTime.now().toIso8601String(),
-          }, SetOptions(merge: true));
-        } catch (e) {
-          debugPrint('[FirebaseAuthService] Error syncing effective pro to Firestore: $e');
-        }
-      }
+      await PreferencesService.instance.setProUser(
+        effectiveIsPremium,
+        uid: user.uid,
+      );
 
       // CHECKLIST SEEDING & CLEARING CLOUD SYNCHRONIZATION:
-      final remoteHasSeededChecklist = remoteData?['hasSeededChecklist'] as bool?;
-      final remoteHasClearedChecklist = remoteData?['hasClearedChecklist'] as bool?;
+      final remoteHasSeededChecklist =
+          remoteData?['hasSeededChecklist'] as bool?;
+      final remoteHasClearedChecklist =
+          remoteData?['hasClearedChecklist'] as bool?;
       if (remoteHasSeededChecklist != null) {
-        await PreferencesService.instance.setSeededChecklist(remoteHasSeededChecklist, uid: user.uid);
+        await PreferencesService.instance.setSeededChecklist(
+          remoteHasSeededChecklist,
+          uid: user.uid,
+        );
       }
       if (remoteHasClearedChecklist != null) {
-        await PreferencesService.instance.setClearedChecklist(remoteHasClearedChecklist, uid: user.uid);
+        await PreferencesService.instance.setClearedChecklist(
+          remoteHasClearedChecklist,
+          uid: user.uid,
+        );
       }
       if (remoteHasClearedChecklist == true) {
         try {
@@ -449,30 +449,50 @@ class FirebaseAuthService implements AuthService {
       final remoteCountryCode = remoteData?['countryCode'] as String?;
       final remoteCountryName = remoteData?['countryName'] as String?;
       final remoteCurrencyCode = remoteData?['currencyCode'] as String?;
-      final hasManualCurrency = PreferencesService.instance.hasUserSelectedCurrency(uid: user.uid);
+      final hasManualCurrency = PreferencesService.instance
+          .hasUserSelectedCurrency(uid: user.uid);
 
       String countryCode = remoteCountryCode ?? '';
       String countryName = remoteCountryName ?? '';
       String currencyCode = remoteCurrencyCode ?? '';
 
       if (hasManualCurrency) {
-        currencyCode = PreferencesService.instance.getDefaultCurrency(uid: user.uid) ??
+        currencyCode =
+            PreferencesService.instance.getDefaultCurrency(uid: user.uid) ??
             (currencyCode.isNotEmpty ? currencyCode : 'USD');
       } else if (currencyCode.isEmpty) {
         final detected = CountryDetector.detectCountry();
         countryCode = detected.code;
         countryName = detected.name;
         currencyCode = detected.defaultCurrency;
-        await PreferencesService.instance.setDefaultCurrency(currencyCode, uid: user.uid);
-        await PreferencesService.instance.setCountryCode(countryCode, uid: user.uid);
-        await PreferencesService.instance.setCountryName(countryName, uid: user.uid);
+        await PreferencesService.instance.setDefaultCurrency(
+          currencyCode,
+          uid: user.uid,
+        );
+        await PreferencesService.instance.setCountryCode(
+          countryCode,
+          uid: user.uid,
+        );
+        await PreferencesService.instance.setCountryName(
+          countryName,
+          uid: user.uid,
+        );
       } else {
-        await PreferencesService.instance.setDefaultCurrency(currencyCode, uid: user.uid);
+        await PreferencesService.instance.setDefaultCurrency(
+          currencyCode,
+          uid: user.uid,
+        );
         if (countryCode.isNotEmpty) {
-          await PreferencesService.instance.setCountryCode(countryCode, uid: user.uid);
+          await PreferencesService.instance.setCountryCode(
+            countryCode,
+            uid: user.uid,
+          );
         }
         if (countryName.isNotEmpty) {
-          await PreferencesService.instance.setCountryName(countryName, uid: user.uid);
+          await PreferencesService.instance.setCountryName(
+            countryName,
+            uid: user.uid,
+          );
         }
       }
 
@@ -483,8 +503,10 @@ class FirebaseAuthService implements AuthService {
       }
 
       // 15-DAY GRACE PERIOD DELETION & AUTO-RECOVERY CHECK
-      final remoteDeletionStatus = remoteData?['deletionStatus'] as String? ?? 'none';
-      final remoteScheduledDeletion = remoteData?['scheduledPermanentDeletionAt'] as String?;
+      final remoteDeletionStatus =
+          remoteData?['deletionStatus'] as String? ?? 'none';
+      final remoteScheduledDeletion =
+          remoteData?['scheduledPermanentDeletionAt'] as String?;
       if (remoteDeletionStatus == 'pending_deletion') {
         DateTime? scheduledAt;
         if (remoteScheduledDeletion != null) {
@@ -494,15 +516,25 @@ class FirebaseAuthService implements AuthService {
         if (scheduledAt != null && nowUtc.isAfter(scheduledAt)) {
           // 15 Days Expired: Permanently purge all user collections in Firestore
           try {
-            final collections = ['trips', 'expenses', 'checklist_items', 'documents'];
+            final collections = [
+              'trips',
+              'expenses',
+              'checklist_items',
+              'documents',
+            ];
             for (final coll in collections) {
-              final snap = await firestore.collection(coll).where('user_id', isEqualTo: user.uid).get();
+              final snap = await firestore
+                  .collection(coll)
+                  .where('user_id', isEqualTo: user.uid)
+                  .get();
               for (final doc in snap.docs) {
                 await doc.reference.delete();
               }
             }
           } catch (e) {
-            debugPrint('[FirebaseAuthService] Error purging expired user data: $e');
+            debugPrint(
+              '[FirebaseAuthService] Error purging expired user data: $e',
+            );
           }
           await userDocRef.set({
             'deletionStatus': 'none',
@@ -528,38 +560,58 @@ class FirebaseAuthService implements AuthService {
       final banStatus = (remoteData?['banStatus'] as String?) ?? 'none';
       final banExpiresAt = remoteData?['banExpiresAt'] as String?;
       final banReason = remoteData?['banReason'] as String?;
-      final restrictedFeatures = (remoteData?['restrictedFeatures'] as List<dynamic>?)
+      final restrictedFeatures =
+          (remoteData?['restrictedFeatures'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           <String>[];
 
       await PreferencesService.instance.setBanStatus(banStatus, uid: user.uid);
-      await PreferencesService.instance.setBanExpiresAt(banExpiresAt, uid: user.uid);
+      await PreferencesService.instance.setBanExpiresAt(
+        banExpiresAt,
+        uid: user.uid,
+      );
       await PreferencesService.instance.setBanReason(banReason, uid: user.uid);
-      await PreferencesService.instance.setRestrictedFeatures(restrictedFeatures, uid: user.uid);
+      await PreferencesService.instance.setRestrictedFeatures(
+        restrictedFeatures,
+        uid: user.uid,
+      );
 
       // VAULT SECURITY: the vault PIN is device-local only (salted hash in secure storage, C3).
       // It is never read from Firestore; legacy plaintext copies are deleted from the profile.
-      final remoteVaultBiometric = remoteData?['vaultBiometricEnabled'] as bool?;
+      final remoteVaultBiometric =
+          remoteData?['vaultBiometricEnabled'] as bool?;
       if (remoteData != null &&
-          (remoteData.containsKey('vaultPin') || remoteData.containsKey('vaultPinUpdatedAt'))) {
+          (remoteData.containsKey('vaultPin') ||
+              remoteData.containsKey('vaultPinUpdatedAt'))) {
         try {
           await userDocRef.update({
             'vaultPin': FieldValue.delete(),
             'vaultPinUpdatedAt': FieldValue.delete(),
           });
         } catch (e) {
-          debugPrint('[FirebaseAuthService] legacy vaultPin cleanup notice: $e');
+          debugPrint(
+            '[FirebaseAuthService] legacy vaultPin cleanup notice: $e',
+          );
         }
       }
 
       if (remoteVaultBiometric != null) {
-        await PreferencesService.instance.setVaultBiometricEnabled(remoteVaultBiometric, uid: user.uid);
+        await PreferencesService.instance.setVaultBiometricEnabled(
+          remoteVaultBiometric,
+          uid: user.uid,
+        );
       } else {
-        final localBio = PreferencesService.instance.isVaultBiometricEnabled(uid: user.uid) ||
+        final localBio =
+            PreferencesService.instance.isVaultBiometricEnabled(
+              uid: user.uid,
+            ) ||
             PreferencesService.instance.isVaultBiometricEnabled();
         if (localBio) {
-          await PreferencesService.instance.setVaultBiometricEnabled(true, uid: user.uid);
+          await PreferencesService.instance.setVaultBiometricEnabled(
+            true,
+            uid: user.uid,
+          );
           await userDocRef.set({
             'vaultBiometricEnabled': true,
             'vaultBiometricUpdatedAt': now,
@@ -572,13 +624,20 @@ class FirebaseAuthService implements AuthService {
       try {
         await TravelMapService.instance.syncWithCloud(uid: user.uid);
       } catch (e) {
-        debugPrint('[FirebaseAuthService] Travel map sync in syncUserProfile notice: $e');
+        debugPrint(
+          '[FirebaseAuthService] Travel map sync in syncUserProfile notice: $e',
+        );
       }
 
       // LEGAL CONSENT & DATA PRIVACY AGREEMENT RESTORATION:
-      if (remoteExists && remoteData != null && remoteData['legalConsentAccepted'] == true) {
-        final remoteVersion = remoteData['legalConsentVersion'] as String? ?? PreferencesService.currentLegalConsentVersion;
-        final remoteAnalytics = remoteData['legalAnalyticsConsent'] as bool? ?? false;
+      if (remoteExists &&
+          remoteData != null &&
+          remoteData['legalConsentAccepted'] == true) {
+        final remoteVersion =
+            remoteData['legalConsentVersion'] as String? ??
+            PreferencesService.currentLegalConsentVersion;
+        final remoteAnalytics =
+            remoteData['legalAnalyticsConsent'] as bool? ?? false;
         await PreferencesService.instance.setLegalConsentAccepted(
           true,
           uid: user.uid,
@@ -587,16 +646,18 @@ class FirebaseAuthService implements AuthService {
         );
       }
 
-      final remoteCreatedAt =
-          remoteExists && remoteData != null ? remoteData['createdAt'] : null;
+      final remoteCreatedAt = remoteExists && remoteData != null
+          ? remoteData['createdAt']
+          : null;
       final effectiveCreatedAt =
           (remoteCreatedAt is String && remoteCreatedAt.isNotEmpty)
-              ? remoteCreatedAt
-              : createdAt;
+          ? remoteCreatedAt
+          : createdAt;
 
       // KVKK/GDPR: IP-derived location is written to the profile only with analytics consent
       // (restored above for returning users).
-      final hasAnalyticsConsent = PreferencesService.instance.isAnalyticsConsentGiven(uid: user.uid);
+      final hasAnalyticsConsent = PreferencesService.instance
+          .isAnalyticsConsentGiven(uid: user.uid);
       LiveLocationResult? liveLoc;
       if (hasAnalyticsConsent) {
         try {
@@ -615,49 +676,69 @@ class FirebaseAuthService implements AuthService {
       // If Firestore doesn't have it, check local offline profile cache or dedicated user avatar preference.
       // Fall back to Firebase Auth / Google photoURL only for brand new profiles without any existing avatar.
       // Under NO circumstance should user.photoURL (which is null or default Google photo) overwrite an existing chosen avatar!
-      final remotePhotoUrl = (remoteData?['photoUrl'] ?? remoteData?['photoURL']) as String?;
+      final remotePhotoUrl =
+          (remoteData?['photoUrl'] ?? remoteData?['photoURL']) as String?;
       String? resolvedPhotoUrl;
 
       if (remotePhotoUrl != null && remotePhotoUrl.trim().isNotEmpty) {
         resolvedPhotoUrl = remotePhotoUrl.trim();
       } else {
         // Check local cache if cloud was missing it or if offline selection occurred
-        final cachedJson = PreferencesService.instance.getCachedUserProfile(user.uid);
+        final cachedJson = PreferencesService.instance.getCachedUserProfile(
+          user.uid,
+        );
         if (cachedJson != null && cachedJson.isNotEmpty) {
           try {
-            final cachedProfile = UserProfile.fromJson(cachedJson, fallbackUid: user.uid);
-            if (cachedProfile.photoUrl != null && cachedProfile.photoUrl!.trim().isNotEmpty) {
+            final cachedProfile = UserProfile.fromJson(
+              cachedJson,
+              fallbackUid: user.uid,
+            );
+            if (cachedProfile.photoUrl != null &&
+                cachedProfile.photoUrl!.trim().isNotEmpty) {
               resolvedPhotoUrl = cachedProfile.photoUrl!.trim();
             }
           } catch (_) {}
         }
         // Also check dedicated avatar preference backup
         if (resolvedPhotoUrl == null || resolvedPhotoUrl.isEmpty) {
-          final dedicatedAvatar = PreferencesService.instance.getUserAvatar(uid: user.uid);
+          final dedicatedAvatar = PreferencesService.instance.getUserAvatar(
+            uid: user.uid,
+          );
           if (dedicatedAvatar != null && dedicatedAvatar.trim().isNotEmpty) {
             resolvedPhotoUrl = dedicatedAvatar.trim();
           }
         }
         // Fall back to Auth photoURL only if no prior avatar exists and this is a brand new user
-        if ((resolvedPhotoUrl == null || resolvedPhotoUrl.isEmpty) && !remoteExists) {
+        if ((resolvedPhotoUrl == null || resolvedPhotoUrl.isEmpty) &&
+            !remoteExists) {
           resolvedPhotoUrl = photoUrl;
         }
       }
 
       // If we resolved a valid photoUrl, ensure it is mirrored to dedicated storage for instant offline access
       if (resolvedPhotoUrl != null && resolvedPhotoUrl.isNotEmpty) {
-        unawaited(PreferencesService.instance.setUserAvatar(resolvedPhotoUrl, uid: user.uid));
+        unawaited(
+          PreferencesService.instance.setUserAvatar(
+            resolvedPhotoUrl,
+            uid: user.uid,
+          ),
+        );
       }
 
       // DISPLAY NAME RESOLUTION:
       // Preserve existing custom display name from Firestore if Auth user.displayName is null/empty
-      final remoteDisplayName = (remoteData?['displayName'] ?? remoteData?['name']) as String?;
-      final effectiveDisplayName = (remoteDisplayName != null && remoteDisplayName.trim().isNotEmpty)
+      final remoteDisplayName =
+          (remoteData?['displayName'] ?? remoteData?['name']) as String?;
+      final effectiveDisplayName =
+          (remoteDisplayName != null && remoteDisplayName.trim().isNotEmpty)
           ? remoteDisplayName.trim()
-          : (displayName != null && displayName.trim().isNotEmpty ? displayName.trim() : null);
+          : (displayName != null && displayName.trim().isNotEmpty
+                ? displayName.trim()
+                : null);
 
       final activeTheme = PreferencesService.instance.getThemeMode().name;
-      final activeLocale = PreferencesService.instance.getLocale()?.languageCode ?? 'tr';
+      final activeLocale =
+          PreferencesService.instance.getLocale()?.languageCode ?? 'tr';
 
       final updateFields = <String, dynamic>{
         'uid': user.uid,
@@ -672,12 +753,19 @@ class FirebaseAuthService implements AuthService {
         'lastActiveAt': now,
         'lastInactivityWarningAt': null,
         'inactivityWarningCount': 0,
-        'countryCode': (countryCode.isNotEmpty && countryCode != 'US') || liveLoc == null
+        'countryCode':
+            (countryCode.isNotEmpty && countryCode != 'US') || liveLoc == null
             ? countryCode
-            : (liveLoc.countryCode.isNotEmpty ? liveLoc.countryCode : countryCode),
-        'countryName': (countryName.isNotEmpty && countryName != 'United States') || liveLoc == null
+            : (liveLoc.countryCode.isNotEmpty
+                  ? liveLoc.countryCode
+                  : countryCode),
+        'countryName':
+            (countryName.isNotEmpty && countryName != 'United States') ||
+                liveLoc == null
             ? countryName
-            : (liveLoc.countryName.isNotEmpty ? liveLoc.countryName : countryName),
+            : (liveLoc.countryName.isNotEmpty
+                  ? liveLoc.countryName
+                  : countryName),
         'currencyCode': currencyCode,
         if (liveLoc != null) ...{
           'liveCountryCode': liveLoc.countryCode,
@@ -691,11 +779,12 @@ class FirebaseAuthService implements AuthService {
         'banExpiresAt': banExpiresAt,
         'banReason': banReason,
         'restrictedFeatures': restrictedFeatures,
+        ...await appInfoFields(),
       };
 
-      // Only update Pro fields if super admin, on initial creation, or when not elevating Pro status.
+      // Only update Pro fields on initial creation or when not elevating Pro status.
       // This protects against Firestore security rules self-upgrade rejection for normal users.
-      if (isSuperAdmin || !effectiveIsPremium || !remoteExists) {
+      if (!effectiveIsPremium || !remoteExists) {
         updateFields['isPremium'] = effectiveIsPremium;
         updateFields['is_premium'] = effectiveIsPremium;
         updateFields['isPro'] = effectiveIsPremium;
@@ -705,7 +794,9 @@ class FirebaseAuthService implements AuthService {
       await userDocRef.set(updateFields, SetOptions(merge: true));
 
       // Ensure Vault AES-256 Key Escrow and multi-device key synchronization
-      unawaited(SecurityService.instance.getOrCreateUserVaultKey(userId: user.uid));
+      unawaited(
+        SecurityService.instance.getOrCreateUserVaultKey(userId: user.uid),
+      );
 
       return effectiveIsPremium;
     } catch (e) {
@@ -717,7 +808,8 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> requestAccountDeletion(String uid) async {
     try {
-      final firestore = _firestore ?? (_isFirebaseReady ? FirebaseFirestore.instance : null);
+      final firestore =
+          _firestore ?? (_isFirebaseReady ? FirebaseFirestore.instance : null);
       if (firestore != null) {
         final nowUtc = DateTime.now().toUtc();
         final scheduledAt = nowUtc.add(const Duration(days: 15));
@@ -764,8 +856,11 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<void> deleteAccountPermanently(String uid, {String? password}) async {
-    if (serverDeletionEnabled) return _deleteAccountOnServer(uid, password: password);
-    final firestore = _firestore ?? (_isFirebaseReady ? FirebaseFirestore.instance : null);
+    if (serverDeletionEnabled) {
+      return _deleteAccountOnServer(uid, password: password);
+    }
+    final firestore =
+        _firestore ?? (_isFirebaseReady ? FirebaseFirestore.instance : null);
     final user = _auth?.currentUser;
 
     // 1. Re-authentication FIRST
@@ -780,7 +875,8 @@ class FirebaseAuthService implements AuthService {
     int expenseCount = 0;
     int accountAgeDays = 0;
     final bool isPro = PreferencesService.instance.isProUser(uid: uid);
-    final locale = PreferencesService.instance.getLocale()?.languageCode ?? 'tr';
+    final locale =
+        PreferencesService.instance.getLocale()?.languageCode ?? 'tr';
 
     try {
       final localTrips = await DatabaseHelper.instance.getTrips(userId: uid);
@@ -792,15 +888,21 @@ class FirebaseAuthService implements AuthService {
         }
       }
       countryCount = visitedCountries.length;
-      final localItems = await DatabaseHelper.instance.getChecklistItems(userId: uid);
+      final localItems = await DatabaseHelper.instance.getChecklistItems(
+        userId: uid,
+      );
       itemCount = localItems.length;
-      final localExpenses = await DatabaseHelper.instance.getExpenses(userId: uid);
+      final localExpenses = await DatabaseHelper.instance.getExpenses(
+        userId: uid,
+      );
       expenseCount = localExpenses.length;
     } catch (_) {}
 
     try {
       if (user?.metadata.creationTime != null) {
-        accountAgeDays = DateTime.now().difference(user!.metadata.creationTime!).inDays;
+        accountAgeDays = DateTime.now()
+            .difference(user!.metadata.creationTime!)
+            .inDays;
       }
     } catch (_) {}
 
@@ -821,7 +923,9 @@ class FirebaseAuthService implements AuthService {
           'platform': Platform.operatingSystem,
         });
       } catch (e) {
-        debugPrint('[FirebaseAuthService] Failed to archive deleted account metrics: $e');
+        debugPrint(
+          '[FirebaseAuthService] Failed to archive deleted account metrics: $e',
+        );
       }
 
       // 2c. Purge all user-owned Firestore data
@@ -841,11 +945,15 @@ class FirebaseAuthService implements AuthService {
     try {
       await SecurityService.instance.deleteUserEscrowKey(uid);
     } catch (e) {
-      debugPrint('[FirebaseAuthService] Error deleting local/escrow vault key: $e');
+      debugPrint(
+        '[FirebaseAuthService] Error deleting local/escrow vault key: $e',
+      );
     }
 
     if (failures.isNotEmpty) {
-      debugPrint('[FirebaseAuthService] Account deletion incomplete: $failures');
+      debugPrint(
+        '[FirebaseAuthService] Account deletion incomplete: $failures',
+      );
       throw AccountDeletionException('data_purge_incomplete', failures);
     }
 
@@ -854,7 +962,9 @@ class FirebaseAuthService implements AuthService {
       try {
         await firestore.collection('users').doc(uid).delete();
       } catch (e) {
-        throw AccountDeletionException('data_purge_incomplete', ['users/$uid: $e']);
+        throw AccountDeletionException('data_purge_incomplete', [
+          'users/$uid: $e',
+        ]);
       }
     }
 
@@ -874,9 +984,13 @@ class FirebaseAuthService implements AuthService {
       await user.getIdToken(true); // carry the new auth_time
     }
     try {
-      await ServerFunctions.call('deleteAccount', {'platform': Platform.operatingSystem});
+      await ServerFunctions.call('deleteAccount', {
+        'platform': Platform.operatingSystem,
+      });
     } catch (e) {
-      throw AccountDeletionException('data_purge_incomplete', ['server: ${ServerFunctions.reasonOf(e)}']);
+      throw AccountDeletionException('data_purge_incomplete', [
+        'server: ${ServerFunctions.reasonOf(e)}',
+      ]);
     }
     try {
       await SecurityService.instance.deleteUserEscrowKey(uid);
@@ -937,7 +1051,10 @@ class FirebaseAuthService implements AuthService {
       await guard(coll, () async {
         final refs = <String, DocumentReference<Map<String, dynamic>>>{};
         for (final field in const ['user_id', 'userId']) {
-          final snap = await firestore.collection(coll).where(field, isEqualTo: uid).get();
+          final snap = await firestore
+              .collection(coll)
+              .where(field, isEqualTo: uid)
+              .get();
           for (final d in snap.docs) {
             refs[d.id] = d.reference;
           }
@@ -953,32 +1070,50 @@ class FirebaseAuthService implements AuthService {
       });
     }
 
-    await guard('vault_keys', () => firestore.collection('vault_keys').doc(uid).delete());
+    await guard(
+      'vault_keys',
+      () => firestore.collection('vault_keys').doc(uid).delete(),
+    );
 
-    await guard('usernames', () => _deleteQueryInBatches(
-          firestore,
-          firestore.collection('usernames').where('uid', isEqualTo: uid),
-        ));
+    await guard(
+      'usernames',
+      () => _deleteQueryInBatches(
+        firestore,
+        firestore.collection('usernames').where('uid', isEqualTo: uid),
+      ),
+    );
 
-    await guard('friendships', () => _deleteQueryInBatches(
-          firestore,
-          firestore.collection('friendships').where('users', arrayContains: uid),
-        ));
+    await guard(
+      'friendships',
+      () => _deleteQueryInBatches(
+        firestore,
+        firestore.collection('friendships').where('users', arrayContains: uid),
+      ),
+    );
 
-    await guard('notifications', () => _deleteQueryInBatches(
-          firestore,
-          firestore.collection('users').doc(uid).collection('notifications'),
-        ));
+    await guard(
+      'notifications',
+      () => _deleteQueryInBatches(
+        firestore,
+        firestore.collection('users').doc(uid).collection('notifications'),
+      ),
+    );
 
-    await guard('sessions', () => _deleteQueryInBatches(
-          firestore,
-          firestore.collection('users').doc(uid).collection('sessions'),
-        ));
+    await guard(
+      'sessions',
+      () => _deleteQueryInBatches(
+        firestore,
+        firestore.collection('users').doc(uid).collection('sessions'),
+      ),
+    );
 
-    await guard('user_feedback', () => _deleteQueryInBatches(
-          firestore,
-          firestore.collection('user_feedback').where('user_id', isEqualTo: uid),
-        ));
+    await guard(
+      'user_feedback',
+      () => _deleteQueryInBatches(
+        firestore,
+        firestore.collection('user_feedback').where('user_id', isEqualTo: uid),
+      ),
+    );
   }
 
   static Future<void> _deleteQueryInBatches(
@@ -1016,12 +1151,14 @@ class FirebaseAuthService implements AuthService {
         'lastActiveAt': now,
         'lastInactivityWarningAt': null,
         'inactivityWarningCount': 0,
+        ...await appInfoFields(),
       };
 
       // KVKK/GDPR: IP-derived city/country only with the user's analytics consent.
       if (PreferencesService.instance.isAnalyticsConsentGiven(uid: uid)) {
         try {
-          final liveLoc = await LiveLocationService.instance.detectLiveLocation();
+          final liveLoc = await LiveLocationService.instance
+              .detectLiveLocation();
           if (liveLoc.countryCode.isNotEmpty) {
             updateData['liveCountryCode'] = liveLoc.countryCode;
             updateData['liveCountryName'] = liveLoc.countryName;
@@ -1031,7 +1168,10 @@ class FirebaseAuthService implements AuthService {
         } catch (_) {}
       }
 
-      await firestore.collection('users').doc(uid).set(updateData, SetOptions(merge: true));
+      await firestore
+          .collection('users')
+          .doc(uid)
+          .set(updateData, SetOptions(merge: true));
     } catch (_) {}
   }
 
@@ -1041,7 +1181,9 @@ class FirebaseAuthService implements AuthService {
       await PreferencesService.instance.recordSession(seconds, uid: uid);
       if (!_isFirebaseReady && _firestore == null) return;
       // KVKK/GDPR: session telemetry and IP location reach Firestore only with analytics consent.
-      if (!PreferencesService.instance.isAnalyticsConsentGiven(uid: uid)) return;
+      if (!PreferencesService.instance.isAnalyticsConsentGiven(uid: uid)) {
+        return;
+      }
       final firestore = _firestore ?? FirebaseFirestore.instance;
       final now = DateTime.now().toIso8601String();
       final updateData = <String, dynamic>{
@@ -1063,13 +1205,18 @@ class FirebaseAuthService implements AuthService {
         }
       } catch (_) {}
 
-      await firestore.collection('users').doc(uid).set(updateData, SetOptions(merge: true));
+      await firestore
+          .collection('users')
+          .doc(uid)
+          .set(updateData, SetOptions(merge: true));
       try {
-        await firestore.collection('users').doc(uid).collection('sessions').add({
-          'durationSeconds': seconds,
-          'timestamp': FieldValue.serverTimestamp(),
-          'createdAt': now,
-        });
+        await firestore.collection('users').doc(uid).collection('sessions').add(
+          {
+            'durationSeconds': seconds,
+            'timestamp': FieldValue.serverTimestamp(),
+            'createdAt': now,
+          },
+        );
       } catch (_) {}
     } catch (_) {}
   }

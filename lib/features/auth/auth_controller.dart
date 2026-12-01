@@ -1,8 +1,11 @@
 import '../../data/sync_engine/sync_engine.dart';
+
 import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/local_db/database_helper.dart';
 import '../../core/services/telemetry_service.dart';
 import '../../core/services/notification_service.dart';
@@ -15,7 +18,7 @@ import '../budget/presentation/controllers/trip_controller.dart';
 import '../checklist/presentation/controllers/checklist_controller.dart';
 import '../vault/presentation/controllers/vault_controller.dart';
 import '../travel_map/presentation/controllers/travel_map_controller.dart';
-import '../admin/user_moderation_provider.dart';
+import 'user_moderation_provider.dart';
 import '../profile/presentation/controllers/profile_controller.dart';
 
 /// State representation for Authentication operations
@@ -66,7 +69,8 @@ class AuthState {
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       isInitialized: isInitialized ?? this.isInitialized,
-      wasAccountRestoredFromDeletion: wasAccountRestoredFromDeletion ?? this.wasAccountRestoredFromDeletion,
+      wasAccountRestoredFromDeletion:
+          wasAccountRestoredFromDeletion ?? this.wasAccountRestoredFromDeletion,
     );
   }
 
@@ -83,12 +87,12 @@ class AuthState {
 
   @override
   int get hashCode => Object.hash(
-        user?.uid,
-        user?.emailVerified,
-        isLoading,
-        errorMessage,
-        isInitialized,
-      );
+    user?.uid,
+    user?.emailVerified,
+    isLoading,
+    errorMessage,
+    isInitialized,
+  );
 }
 
 /// Riverpod StateNotifier controlling authentication lifecycle
@@ -97,42 +101,48 @@ class AuthController extends StateNotifier<AuthState> {
   final Ref? _ref;
   StreamSubscription<User?>? _authSubscription;
 
-  bool get wasAccountRestoredFromDeletion => state.wasAccountRestoredFromDeletion;
+  bool get wasAccountRestoredFromDeletion =>
+      state.wasAccountRestoredFromDeletion;
 
   void acknowledgeAccountRestored() {
     state = state.copyWith(wasAccountRestoredFromDeletion: false);
   }
 
   AuthController(this._authService, [this._ref])
-      : super(AuthState(
-          user: _authService.currentUser,
-          isInitialized: true,
-        )) {
+    : super(AuthState(user: _authService.currentUser, isInitialized: true)) {
     _init();
   }
 
   Future<void> _syncProfileAndNotify(User user) async {
     try {
       final isPro = await _authService.syncUserProfile(user);
-      _ref?.read(proSubscriptionProvider.notifier).updateProStatus(isPro, uid: user.uid);
+      _ref
+          ?.read(proSubscriptionProvider.notifier)
+          .updateProStatus(isPro, uid: user.uid);
       _ref?.read(currencyProvider.notifier).loadForUser(uid: user.uid);
       _ref?.read(vaultControllerProvider.notifier).refreshSecurityState();
-      _ref?.read(travelMapControllerProvider.notifier).loadCountries(userId: user.uid);
+      _ref
+          ?.read(travelMapControllerProvider.notifier)
+          .loadCountries(userId: user.uid);
 
       int? totalStorage;
       try {
-        totalStorage = await DatabaseHelper.instance.getTotalVaultStorageBytes(userId: user.uid);
+        totalStorage = await DatabaseHelper.instance.getTotalVaultStorageBytes(
+          userId: user.uid,
+        );
       } catch (_) {}
 
       // F3: analytics only with this account's explicit consent; identify by uid only (no PII).
       await TelemetryService.instance.applyConsent(
         PreferencesService.instance.isAnalyticsConsentGiven(uid: user.uid),
       );
-      unawaited(TelemetryService.instance.identifyUser(
-        uid: user.uid,
-        isPro: isPro,
-        totalStorageBytes: totalStorage,
-      ));
+      unawaited(
+        TelemetryService.instance.identifyUser(
+          uid: user.uid,
+          isPro: isPro,
+          totalStorageBytes: totalStorage,
+        ),
+      );
     } catch (_) {}
   }
 
@@ -151,24 +161,48 @@ class AuthController extends StateNotifier<AuthState> {
           if (r != null) {
             try {
               // 1. Initial quick load from local SQLite/Prefs
-              r.read(tripControllerProvider.notifier).loadTrips(userId: user.uid);
-              r.read(checklistControllerProvider.notifier).loadItems(userId: user.uid);
-              r.read(vaultControllerProvider.notifier).loadDocuments(userId: user.uid);
-              r.read(travelMapControllerProvider.notifier).loadCountries(userId: user.uid);
+              r
+                  .read(tripControllerProvider.notifier)
+                  .loadTrips(userId: user.uid);
+              r
+                  .read(checklistControllerProvider.notifier)
+                  .loadItems(userId: user.uid);
+              r
+                  .read(vaultControllerProvider.notifier)
+                  .loadDocuments(userId: user.uid);
+              r
+                  .read(travelMapControllerProvider.notifier)
+                  .loadCountries(userId: user.uid);
               r.read(currencyProvider.notifier).loadForUser(uid: user.uid);
-              r.read(proSubscriptionProvider.notifier).reloadForUser(uid: user.uid);
+              r
+                  .read(proSubscriptionProvider.notifier)
+                  .reloadForUser(uid: user.uid);
               r.read(profileControllerProvider.notifier).loadProfile(user.uid);
 
               // 2. Immediate two-way Cloud Sync upon login:
               // Pulls all remote trips, expenses, documents, checklist items, and travel map countries
               // from Firestore into local storage, then refreshes the controllers!
-              r.read(syncEngineProvider.notifier).performSync().then((_) {
-                r.read(tripControllerProvider.notifier).loadTrips(userId: user.uid);
-                r.read(checklistControllerProvider.notifier).loadItems(userId: user.uid);
-                r.read(vaultControllerProvider.notifier).loadDocuments(userId: user.uid);
-                r.read(travelMapControllerProvider.notifier).loadCountries(userId: user.uid);
-                r.read(profileControllerProvider.notifier).loadProfile(user.uid);
-              }).catchError((_) {});
+              r
+                  .read(syncEngineProvider.notifier)
+                  .performSync()
+                  .then((_) {
+                    r
+                        .read(tripControllerProvider.notifier)
+                        .loadTrips(userId: user.uid);
+                    r
+                        .read(checklistControllerProvider.notifier)
+                        .loadItems(userId: user.uid);
+                    r
+                        .read(vaultControllerProvider.notifier)
+                        .loadDocuments(userId: user.uid);
+                    r
+                        .read(travelMapControllerProvider.notifier)
+                        .loadCountries(userId: user.uid);
+                    r
+                        .read(profileControllerProvider.notifier)
+                        .loadProfile(user.uid);
+                  })
+                  .catchError((_) {});
             } catch (_) {}
           }
         } else {
@@ -465,11 +499,12 @@ class AuthController extends StateNotifier<AuthState> {
 }
 
 /// Global Riverpod controller provider for Auth
-final authControllerProvider =
-    StateNotifierProvider<AuthController, AuthState>((ref) {
-  final service = ref.watch(authServiceProvider);
-  return AuthController(service, ref);
-});
+final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
+  (ref) {
+    final service = ref.watch(authServiceProvider);
+    return AuthController(service, ref);
+  },
+);
 
 /// Direct reactive user provider
 final authUserProvider = Provider<User?>((ref) {
@@ -478,7 +513,9 @@ final authUserProvider = Provider<User?>((ref) {
 
 /// Direct reactive email verification status provider
 final isEmailVerifiedProvider = Provider<bool>((ref) {
-  return ref.watch(authControllerProvider.select((state) => state.isEmailVerified));
+  return ref.watch(
+    authControllerProvider.select((state) => state.isEmailVerified),
+  );
 });
 
 /// Convenience provider for authentication status
@@ -488,5 +525,7 @@ final isAuthenticatedProvider = Provider<bool>((ref) {
 
 /// Convenience provider for email verification requirement gate
 final requiresEmailVerificationProvider = Provider<bool>((ref) {
-  return ref.watch(authControllerProvider.select((state) => state.requiresEmailVerification));
+  return ref.watch(
+    authControllerProvider.select((state) => state.requiresEmailVerification),
+  );
 });

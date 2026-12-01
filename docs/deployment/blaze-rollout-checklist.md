@@ -74,7 +74,7 @@ sürümlerinin yazmaları reddedilmez.
    ```
    `storage.rules` Firestore’u okuduğu (kota) için CLI, Storage servis ajanına Firestore okuma izni vermeyi sorar → **Evet**.
    Reddedilirse kasa yüklemeleri reddedilir.
-5. [ ] Doğrula: admin paneli açılıyor, bir kullanıcının kasa belgesi görüntülenebiliyor, denetim kaydı yazılıyor;
+5. [ ] Doğrula: web admin paneli (15. adım) açılıyor, bir kullanıcının kasa belgesi görüntülenebiliyor, denetim kaydı yazılıyor;
    normal hesapla kasa yüklemesi çalışıyor; paylaşımlı seyahatte izleyici (viewer) rolündeki hesap harcama ekleyemiyor,
    düzenleyici (editor) ekleyebiliyor; “Ödendi” işaretlemesi `settlements` koleksiyonuna yazılıyor.
 
@@ -244,10 +244,24 @@ Sunucu koleksiyonları için ek composite indeks gerekmez; uygulama indeksleri 3
    ```
 3. [ ] Doğrula: Console → Firestore → Indexes’te yalnızca 3. adımdaki 9 indeks kalır.
 
+## 15. Web admin paneli (`packbuddy-admin.web.app`)
+
+Ayrıntılar: [admin-panel/README.md](../../admin-panel/README.md).
+
+1. [ ] Web uygulaması + Hosting sitesi: `firebase apps:create web "PackBuddy Admin"`, `firebase hosting:sites:create packbuddy-admin`;
+   `admin-panel/.env` (`.env.example`) doldurulur; Auth yetkili alan adlarına `packbuddy-admin.web.app` eklenir.
+2. [ ] Storage CORS (kasa önizlemesi): `gcloud storage buckets update gs://packbuddy-1.firebasestorage.app --cors-file=admin-panel/storage-cors.json`
+3. [ ] PostHog hunisi: `firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY`, `functions/.env.packbuddy-1` → `POSTHOG_PROJECT_ID=…`
+4. [ ] Deploy: `firebase deploy --only firestore,functions,hosting:packbuddy-admin --project packbuddy-1`
+   (denetim kaydı kuralı, `admin_stats`/`admin_jobs`, audit/feedback indeksleri, 9 admin fonksiyonu, panel).
+5. [ ] Doğrula: admin claim’siz Google hesabı anında çıkarılır; admin hesabıyla Bakım → “Analitik özeti üret” çalışır,
+   Genel Bakış grafikleri dolar; bir kasa belgesi destek no + gerekçe ile açılır ve Denetim’de `view_vault_document` görünür;
+   Remote Config sayfasında bir değer değiştirilip fark ekranından yayınlanır.
+
 ## Bilinen sınırlar / sonraki işler
 
-- Uygulama içi admin menüsü hâlâ `kAdminEmail` ile gösteriliyor (yalnızca arayüz). Yetki kurallarda claim’dedir;
-  ikinci bir admin için claim + istemci kontrolü birlikte güncellenmelidir.
+- Mobil uygulamada admin arayüzü yok; yönetim yalnızca web panelinden (`admin-panel/`) yapılır. İkinci bir admin için
+  yalnızca `admin:claim -- grant` yeterlidir.
 - Callable’larda App Check zorlaması kapalı. Play Integrity metrikleri temiz görününce `onCall({ enforceAppCheck: true }, …)`
   ile açılabilir (debug derlemeleri için debug token kaydı gerekir).
 - Kota tetikleyicisi limit aşan nesneyi siler; `documents/{id}` meta verisindeki `storagePath` olduğu gibi kalır

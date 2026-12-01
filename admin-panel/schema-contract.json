@@ -1,0 +1,24 @@
+{
+  "$comment": "Firestore fields the web admin panel (admin-panel/src) and the stats rollup (functions/src/admin/stats.ts) read, per collection. `<collection>` lists what the mobile app writes; `<collection>:server` lists fields written only by Cloud Functions / the admin panel. Checked by test/admin_panel/admin_schema_contract_test.dart (app side) and admin-panel/src/lib/lib.test.ts (panel queries).",
+  "users": [
+    "uid", "email", "displayName", "emailVerified", "provider", "createdAt", "lastLoginAt", "lastActiveAt",
+    "appPlatform", "appVersion", "appBuild", "appLanguage", "appThemeMode", "countryCode", "homeCity",
+    "legalAnalyticsConsent", "legalConsentVersion", "legalConsentDate", "marketingNotificationsOptIn", "marketingConsentUpdatedAt",
+    "liveCountryCode", "liveCountryName", "liveCity", "liveLocationUpdatedAt", "sessionCount", "totalSessionSeconds", "lastSessionSeconds",
+    "fcmTokens", "banStatus", "banExpiresAt", "banReason", "restrictedFeatures", "deletionStatus", "scheduledPermanentDeletionAt"
+  ],
+  "users:server": [
+    "playSubscription", "vaultUsage", "adminGrantedPro", "isPremium", "proExpiresAt", "latestAdminWarning",
+    "inactivityWarningCount", "lastInactivityWarningAt"
+  ],
+  "users/sessions": ["durationSeconds", "timestamp"],
+  "trips": [
+    "id", "user_id", "title", "destination", "countryCode", "startDate", "endDate", "createdAt", "isShared",
+    "collaborators", "transportMode", "defaultCurrency", "is_deleted"
+  ],
+  "expenses": ["id", "user_id", "title", "amount", "currency", "category", "date", "is_deleted"],
+  "checklist_items": ["id", "user_id", "isPacked", "is_deleted"],
+  "itinerary_items": ["id", "user_id", "category", "is_deleted"],
+  "documents": ["id", "user_id", "title", "category", "fileType", "storagePath", "cloudDataBase64", "is_deleted"],
+  "user_feedback": ["id", "user_id", "user_email", "message", "created_at", "status"]
+}

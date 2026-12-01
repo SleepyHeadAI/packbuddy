@@ -16,7 +16,7 @@ import 'package:packbuddy/features/auth/auth_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/banned_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/legal_consent_screen.dart';
-import 'package:packbuddy/features/admin/user_moderation_provider.dart';
+import 'package:packbuddy/features/auth/user_moderation_provider.dart';
 import 'package:packbuddy/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:packbuddy/features/budget/presentation/screens/trips_screen.dart';
 import 'package:packbuddy/features/budget/presentation/screens/trip_detail_screen.dart';
@@ -74,25 +74,28 @@ class FakeLocaleNotifier extends LocaleNotifier {
   }
 }
 
-class FakeTripController extends StateNotifier<TripState> implements TripController {
+class FakeTripController extends StateNotifier<TripState>
+    implements TripController {
   FakeTripController([TripState? state])
-      : super(state ?? const TripState(isLoading: false, trips: []));
+    : super(state ?? const TripState(isLoading: false, trips: []));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakeChecklistNotifier extends StateNotifier<ChecklistState> implements ChecklistNotifier {
+class FakeChecklistNotifier extends StateNotifier<ChecklistState>
+    implements ChecklistNotifier {
   FakeChecklistNotifier([ChecklistState? state])
-      : super(state ?? const ChecklistState(isLoading: false, items: []));
+    : super(state ?? const ChecklistState(isLoading: false, items: []));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakeVaultController extends StateNotifier<VaultState> implements VaultController {
+class FakeVaultController extends StateNotifier<VaultState>
+    implements VaultController {
   FakeVaultController([VaultState? state])
-      : super(state ?? const VaultState(isLoading: false, documents: []));
+    : super(state ?? const VaultState(isLoading: false, documents: []));
 
   int _failedAttempts = 0;
 
@@ -121,15 +124,17 @@ class FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakeRevenueCatNotifier extends StateNotifier<ProSubscriptionState> implements MockRevenueCatNotifier {
+class FakeRevenueCatNotifier extends StateNotifier<ProSubscriptionState>
+    implements MockRevenueCatNotifier {
   FakeRevenueCatNotifier([ProSubscriptionState? state])
-      : super(state ?? const ProSubscriptionState(isPro: true));
+    : super(state ?? const ProSubscriptionState(isPro: true));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakePackingRemindersNotifier extends StateNotifier<bool> implements PackingRemindersNotifier {
+class FakePackingRemindersNotifier extends StateNotifier<bool>
+    implements PackingRemindersNotifier {
   FakePackingRemindersNotifier([super.state = true]);
 
   @override
@@ -146,7 +151,10 @@ void main() {
     });
     await PreferencesService.init();
     await PreferencesService.instance.setOnboardingCompleted(true);
-    await PreferencesService.instance.setLegalConsentAccepted(true, uid: 'test-user-id');
+    await PreferencesService.instance.setLegalConsentAccepted(
+      true,
+      uid: 'test-user-id',
+    );
   });
 
   const testViewports = [
@@ -159,8 +167,26 @@ void main() {
   const primaryTestLangs = ['tr', 'en', 'de', 'ru', 'ar', 'ja'];
 
   const all20Languages = [
-    'ar', 'de', 'el', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja',
-    'ko', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh',
+    'ar',
+    'de',
+    'el',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'sv',
+    'th',
+    'tr',
+    'vi',
+    'zh',
   ];
 
   final now = DateTime(2026, 6, 1);
@@ -215,19 +241,26 @@ void main() {
         localeProvider.overrideWith((ref) => FakeLocaleNotifier(locale)),
         authUserProvider.overrideWithValue(FakeUser()),
         tripControllerProvider.overrideWith(
-          (ref) => FakeTripController(TripState(isLoading: false, trips: [testTrip])),
+          (ref) => FakeTripController(
+            TripState(isLoading: false, trips: [testTrip]),
+          ),
         ),
         checklistControllerProvider.overrideWith(
-          (ref) => FakeChecklistNotifier(ChecklistState(isLoading: false, items: [testItem])),
+          (ref) => FakeChecklistNotifier(
+            ChecklistState(isLoading: false, items: [testItem]),
+          ),
         ),
         vaultControllerProvider.overrideWith(
-          (ref) => FakeVaultController(VaultState(isLoading: false, documents: [testDoc])),
+          (ref) => FakeVaultController(
+            VaultState(isLoading: false, documents: [testDoc]),
+          ),
         ),
         syncEngineProvider.overrideWith(
           (ref) => FakeSyncEngine(const SyncState(status: SyncStatus.upToDate)),
         ),
         proSubscriptionProvider.overrideWith(
-          (ref) => FakeRevenueCatNotifier(const ProSubscriptionState(isPro: true)),
+          (ref) =>
+              FakeRevenueCatNotifier(const ProSubscriptionState(isPro: true)),
         ),
         packingRemindersProvider.overrideWith(
           (ref) => FakePackingRemindersNotifier(true),
@@ -240,7 +273,8 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: screen,
@@ -251,8 +285,93 @@ void main() {
   group('Comprehensive Screen & Window Quality Audit', () {
     // 1. OnboardingScreen across Viewports & Languages
     for (final size in testViewports) {
-      testWidgets('1. OnboardingScreen renders at ${size.width}x${size.height} across languages without overflow', (tester) async {
-        tester.view.physicalSize = size;
+      testWidgets(
+        '1. OnboardingScreen renders at ${size.width}x${size.height} across languages without overflow',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
+
+          for (final lang in primaryTestLangs) {
+            await tester.pumpWidget(
+              buildTestScope(
+                screen: const OnboardingScreen(isReplay: true),
+                langCode: lang,
+              ),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(
+              tester.takeException(),
+              isNull,
+              reason:
+                  'OnboardingScreen overflow in $lang at ${size.width}x${size.height}',
+            );
+            expect(find.byType(OnboardingScreen), findsOneWidget);
+          }
+        },
+      );
+    }
+
+    // 2. AuthScreen (Sign-In and Sign-Up) on 320x568
+    testWidgets(
+      '2. AuthScreen (Sign In & Sign Up) renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(screen: const AuthScreen(), langCode: lang),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'AuthScreen SignIn overflow in $lang on 320x568',
+          );
+
+          final signUpButton = find.text(
+            AppLocalizations.of(tester.element(find.byType(AuthScreen)))!
+                .authSignUp,
+          );
+          if (signUpButton.evaluate().isNotEmpty) {
+            await tester.tap(signUpButton.first);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            final err = tester.takeException();
+            if (err != null) {
+              for (final ro in tester.allRenderObjects) {
+                if (ro.toString().contains('OVERFLOWING')) {
+                  debugPrint(
+                    'FOUND OVERFLOWING IN AuthScreen SignUp:\n${ro.toStringDeep()}',
+                  );
+                }
+              }
+            }
+            expect(
+              err,
+              isNull,
+              reason: 'AuthScreen SignUp overflow in $lang on 320x568',
+            );
+          }
+        }
+      },
+    );
+
+    // 3. EmailVerificationScreen
+    testWidgets(
+      '3. EmailVerificationScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() {
           tester.view.resetPhysicalSize();
@@ -262,304 +381,305 @@ void main() {
         for (final lang in primaryTestLangs) {
           await tester.pumpWidget(
             buildTestScope(
-              screen: const OnboardingScreen(isReplay: true),
+              screen: const EmailVerificationScreen(),
               langCode: lang,
             ),
           );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
-          expect(tester.takeException(), isNull, reason: 'OnboardingScreen overflow in $lang at ${size.width}x${size.height}');
-          expect(find.byType(OnboardingScreen), findsOneWidget);
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'EmailVerificationScreen overflow in $lang on 320x568',
+          );
         }
-      });
-    }
+      },
+    );
 
-    // 2. AuthScreen (Sign-In and Sign-Up) on 320x568
-    testWidgets('2. AuthScreen (Sign In & Sign Up) renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    // 4. BannedScreen (Temporary and Permanent Ban)
+    testWidgets(
+      '4. BannedScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const AuthScreen(),
-            langCode: lang,
-          ),
+        final moderation = UserModerationState(
+          banStatus: 'temporary',
+          banReason: 'Security audit violation detected by admin',
+          banExpiresAt: DateTime.now()
+              .add(const Duration(days: 7))
+              .toIso8601String(),
         );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'AuthScreen SignIn overflow in $lang on 320x568');
 
-        final signUpButton = find.text(AppLocalizations.of(tester.element(find.byType(AuthScreen)))!.authSignUp);
-        if (signUpButton.evaluate().isNotEmpty) {
-          await tester.tap(signUpButton.first);
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: BannedScreen(moderation: moderation),
+              langCode: lang,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'BannedScreen overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
+
+    // 5. LegalConsentScreen across all 20 languages on 320x568
+    testWidgets(
+      '5. LegalConsentScreen renders across all 20 languages on 320x568 without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in all20Languages) {
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: const LegalConsentScreen(isMandatoryGate: true),
+              langCode: lang,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'LegalConsentScreen mandatory overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
+
+    // 6. DashboardScreen on 320x568
+    testWidgets(
+      '6. DashboardScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(screen: const DashboardScreen(), langCode: lang),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'DashboardScreen overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
+
+    // 7. TripsScreen & TripDetailScreen
+    testWidgets(
+      '7. TripsScreen & TripDetailScreen render cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(screen: const TripsScreen(), langCode: lang),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'TripsScreen overflow in $lang on 320x568',
+          );
+
+          // TripDetailScreen
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: TripDetailScreen(trip: testTrip),
+              langCode: lang,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'TripDetailScreen overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
+
+    // 8. TripComparisonScreen
+    testWidgets(
+      '8. TripComparisonScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: const TripComparisonScreen(),
+              langCode: lang,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'TripComparisonScreen overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
+
+    // 9. ChecklistScreen
+    testWidgets(
+      '9. ChecklistScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(screen: const ChecklistScreen(), langCode: lang),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'ChecklistScreen overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
+
+    // 10. TravelMapScreen
+    testWidgets(
+      '10. TravelMapScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(screen: const TravelMapScreen(), langCode: lang),
+          );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
           final err = tester.takeException();
           if (err != null) {
             for (final ro in tester.allRenderObjects) {
               if (ro.toString().contains('OVERFLOWING')) {
-                debugPrint('FOUND OVERFLOWING IN AuthScreen SignUp:\n${ro.toStringDeep()}');
+                debugPrint(
+                  'FOUND OVERFLOWING IN TravelMapScreen:\n${ro.toStringDeep()}',
+                );
               }
             }
           }
-          expect(err, isNull, reason: 'AuthScreen SignUp overflow in $lang on 320x568');
+          expect(
+            err,
+            isNull,
+            reason: 'TravelMapScreen overflow in $lang on 320x568',
+          );
         }
-      }
-    });
-
-    // 3. EmailVerificationScreen
-    testWidgets('3. EmailVerificationScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const EmailVerificationScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'EmailVerificationScreen overflow in $lang on 320x568');
-      }
-    });
-
-    // 4. BannedScreen (Temporary and Permanent Ban)
-    testWidgets('4. BannedScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final moderation = UserModerationState(
-        banStatus: 'temporary',
-        banReason: 'Security audit violation detected by admin',
-        banExpiresAt: DateTime.now().add(const Duration(days: 7)).toIso8601String(),
-      );
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: BannedScreen(moderation: moderation),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'BannedScreen overflow in $lang on 320x568');
-      }
-    });
-
-    // 5. LegalConsentScreen across all 20 languages on 320x568
-    testWidgets('5. LegalConsentScreen renders across all 20 languages on 320x568 without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in all20Languages) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const LegalConsentScreen(isMandatoryGate: true),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'LegalConsentScreen mandatory overflow in $lang on 320x568');
-      }
-    });
-
-    // 6. DashboardScreen on 320x568
-    testWidgets('6. DashboardScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const DashboardScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'DashboardScreen overflow in $lang on 320x568');
-      }
-    });
-
-    // 7. TripsScreen & TripDetailScreen
-    testWidgets('7. TripsScreen & TripDetailScreen render cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const TripsScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'TripsScreen overflow in $lang on 320x568');
-
-        // TripDetailScreen
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: TripDetailScreen(trip: testTrip),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'TripDetailScreen overflow in $lang on 320x568');
-      }
-    });
-
-    // 8. TripComparisonScreen
-    testWidgets('8. TripComparisonScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const TripComparisonScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'TripComparisonScreen overflow in $lang on 320x568');
-      }
-    });
-
-    // 9. ChecklistScreen
-    testWidgets('9. ChecklistScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const ChecklistScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'ChecklistScreen overflow in $lang on 320x568');
-      }
-    });
-
-    // 10. TravelMapScreen
-    testWidgets('10. TravelMapScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const TravelMapScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        final err = tester.takeException();
-        if (err != null) {
-          for (final ro in tester.allRenderObjects) {
-            if (ro.toString().contains('OVERFLOWING')) {
-              debugPrint('FOUND OVERFLOWING IN TravelMapScreen:\n${ro.toStringDeep()}');
-            }
-          }
-        }
-        expect(err, isNull, reason: 'TravelMapScreen overflow in $lang on 320x568');
-      }
-    });
+      },
+    );
 
     // 11. VaultScreen
-    testWidgets('11. VaultScreen renders cleanly on 320x568 across languages without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      '11. VaultScreen renders cleanly on 320x568 across languages without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const VaultScreen(),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'VaultScreen overflow in $lang on 320x568');
-      }
-    });
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(screen: const VaultScreen(), langCode: lang),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'VaultScreen overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
 
     // 12. SettingsScreen with 1.25x Text Scaling
-    testWidgets('12. SettingsScreen renders cleanly on 320x568 with textScaleFactor 1.25 across languages', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      '12. SettingsScreen renders cleanly on 320x568 with textScaleFactor 1.25 across languages',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in primaryTestLangs) {
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const SettingsScreen(),
-            langCode: lang,
-            textScale: 1.25,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'SettingsScreen text scale overflow in $lang on 320x568');
-      }
-    });
+        for (final lang in primaryTestLangs) {
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: const SettingsScreen(),
+              langCode: lang,
+              textScale: 1.25,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'SettingsScreen text scale overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
 
     // 13. FeedbackSheet
-    testWidgets('13. FeedbackSheet renders on 320x568 without overflow', (tester) async {
+    testWidgets('13. FeedbackSheet renders on 320x568 without overflow', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -576,46 +696,63 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'FeedbackSheet overflow in $lang on 320x568');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'FeedbackSheet overflow in $lang on 320x568',
+        );
       }
     });
 
     // 14. EmergencyGuideSheet & AirlineGuideSheet
-    testWidgets('14. EmergencyGuideSheet & AirlineGuideSheet render on 320x568 without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      '14. EmergencyGuideSheet & AirlineGuideSheet render on 320x568 without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in primaryTestLangs) {
-        // EmergencyGuideSheet
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: Scaffold(body: EmergencyGuideSheet(trip: testTrip)),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'EmergencyGuideSheet overflow in $lang on 320x568');
+        for (final lang in primaryTestLangs) {
+          // EmergencyGuideSheet
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: Scaffold(body: EmergencyGuideSheet(trip: testTrip)),
+              langCode: lang,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'EmergencyGuideSheet overflow in $lang on 320x568',
+          );
 
-        // AirlineGuideSheet
-        await tester.pumpWidget(
-          buildTestScope(
-            screen: const Scaffold(body: AirlineGuideSheet()),
-            langCode: lang,
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'AirlineGuideSheet overflow in $lang on 320x568');
-      }
-    });
+          // AirlineGuideSheet
+          await tester.pumpWidget(
+            buildTestScope(
+              screen: const Scaffold(body: AirlineGuideSheet()),
+              langCode: lang,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'AirlineGuideSheet overflow in $lang on 320x568',
+          );
+        }
+      },
+    );
 
     // 15. AddTripSheet, AddExpenseSheet, AddPackingItemSheet, AddDocumentSheet & QuickActionsSheet
-    testWidgets('15. Modal sheets render on 320x568 without overflow', (tester) async {
+    testWidgets('15. Modal sheets render on 320x568 without overflow', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -633,7 +770,11 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'AddTripSheet overflow in $lang on 320x568');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'AddTripSheet overflow in $lang on 320x568',
+        );
 
         // AddExpenseSheet
         await tester.pumpWidget(
@@ -649,7 +790,11 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'AddExpenseSheet overflow in $lang on 320x568');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'AddExpenseSheet overflow in $lang on 320x568',
+        );
 
         // AddPackingItemSheet
         await tester.pumpWidget(
@@ -662,7 +807,11 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'AddPackingItemSheet overflow in $lang on 320x568');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'AddPackingItemSheet overflow in $lang on 320x568',
+        );
 
         // AddDocumentSheet
         await tester.pumpWidget(
@@ -679,11 +828,17 @@ void main() {
         if (err != null) {
           for (final ro in tester.allRenderObjects) {
             if (ro.toString().contains('OVERFLOWING')) {
-              debugPrint('FOUND OVERFLOWING IN AddDocumentSheet:\n${ro.toStringDeep()}');
+              debugPrint(
+                'FOUND OVERFLOWING IN AddDocumentSheet:\n${ro.toStringDeep()}',
+              );
             }
           }
         }
-        expect(err, isNull, reason: 'AddDocumentSheet overflow in $lang on 320x568');
+        expect(
+          err,
+          isNull,
+          reason: 'AddDocumentSheet overflow in $lang on 320x568',
+        );
 
         // QuickActionsSheet
         await tester.pumpWidget(
@@ -707,7 +862,11 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
-        expect(tester.takeException(), isNull, reason: 'QuickActionsSheet overflow in $lang on 320x568');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'QuickActionsSheet overflow in $lang on 320x568',
+        );
       }
     });
   });

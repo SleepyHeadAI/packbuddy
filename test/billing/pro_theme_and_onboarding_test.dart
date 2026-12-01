@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
-import 'package:packbuddy/features/admin/admin_service.dart';
 import 'package:packbuddy/features/auth/auth_screen.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
@@ -32,27 +31,6 @@ class MockUser extends Fake implements User {
   });
 }
 
-class FakeAdminService extends Fake implements AdminService {
-  bool toggledProValue = false;
-  String? toggledUid;
-
-  @override
-  Future<void> toggleUserProStatus(String uid, bool isPremium) async {
-    toggledUid = uid;
-    toggledProValue = isPremium;
-    await PreferencesService.instance.setProUser(isPremium, uid: uid);
-  }
-
-  @override
-  Future<AdminPlatformMetrics> fetchMetrics() async => const AdminPlatformMetrics();
-
-  @override
-  Future<List<AdminUserModel>> fetchUsers() async => [];
-
-  @override
-  Future<AdminDetailedAnalytics> fetchDetailedAnalytics() async => const AdminDetailedAnalytics();
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -69,13 +47,22 @@ void main() {
 
     test('User can switch theme and it persists properly', () async {
       await PreferencesService.instance.setThemeMode(ThemeMode.dark);
-      expect(PreferencesService.instance.getThemeMode(), equals(ThemeMode.dark));
+      expect(
+        PreferencesService.instance.getThemeMode(),
+        equals(ThemeMode.dark),
+      );
 
       await PreferencesService.instance.setThemeMode(ThemeMode.system);
-      expect(PreferencesService.instance.getThemeMode(), equals(ThemeMode.system));
+      expect(
+        PreferencesService.instance.getThemeMode(),
+        equals(ThemeMode.system),
+      );
 
       await PreferencesService.instance.setThemeMode(ThemeMode.light);
-      expect(PreferencesService.instance.getThemeMode(), equals(ThemeMode.light));
+      expect(
+        PreferencesService.instance.getThemeMode(),
+        equals(ThemeMode.light),
+      );
     });
   });
 
@@ -87,10 +74,9 @@ void main() {
 
     test('Admin granting Pro persists across simulated app reinstallation', () async {
       const targetUid = 'user_reinstall_pro_123';
-      final fakeAdminService = FakeAdminService();
 
-      // 1. Admin grants Pro to user
-      await fakeAdminService.toggleUserProStatus(targetUid, true);
+      // 1. Admin grants Pro (web admin panel writes the flags; the app mirrors them locally)
+      await PreferencesService.instance.setProUser(true, uid: targetUid);
       expect(PreferencesService.instance.isProUser(uid: targetUid), isTrue);
 
       // 2. SIMULATE APP REINSTALL: All local SharedPreferences are wiped clean!
@@ -109,7 +95,8 @@ void main() {
         'pro': true,
       };
 
-      final bool remoteHasPro = (remoteDocData['isPremium'] == true) ||
+      final bool remoteHasPro =
+          (remoteDocData['isPremium'] == true) ||
           (remoteDocData['is_premium'] == true) ||
           (remoteDocData['isPro'] == true) ||
           (remoteDocData['pro'] == true);
@@ -117,17 +104,11 @@ void main() {
       expect(remoteHasPro, isTrue);
 
       // Restore locally
-      await PreferencesService.instance.setProUser(remoteHasPro, uid: targetUid);
-      expect(PreferencesService.instance.isProUser(uid: targetUid), isTrue);
-    });
-
-    test('Super admin email always retains Pro entitlement', () {
-      final adminUser = MockUser(
-        uid: 'super_admin_uid_777',
-        email: kAdminEmail,
+      await PreferencesService.instance.setProUser(
+        remoteHasPro,
+        uid: targetUid,
       );
-      final isSuperAdmin = adminUser.email?.trim().toLowerCase() == kAdminEmail;
-      expect(isSuperAdmin, isTrue);
+      expect(PreferencesService.instance.isProUser(uid: targetUid), isTrue);
     });
   });
 
@@ -141,91 +122,96 @@ void main() {
       expect(PreferencesService.instance.isOnboardingCompleted(), isFalse);
     });
 
-    testWidgets('AuthWallGate shows OnboardingScreen on first install when unauthenticated', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const AuthWallGate(),
+    testWidgets(
+      'AuthWallGate shows OnboardingScreen on first install when unauthenticated',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: const AuthWallGate(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Should display OnboardingScreen on cold start
-      expect(find.byType(OnboardingScreen), findsOneWidget);
-      expect(find.text('Plan Trips Effortlessly'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
-    });
+        // Should display OnboardingScreen on cold start
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+        expect(find.text('Plan Trips Effortlessly'), findsOneWidget);
+        expect(find.text('Skip'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Tapping Skip on OnboardingScreen transitions smoothly to AuthScreen', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const AuthWallGate(),
+    testWidgets(
+      'Tapping Skip on OnboardingScreen transitions smoothly to AuthScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: const AuthWallGate(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(OnboardingScreen), findsOneWidget);
+        expect(find.byType(OnboardingScreen), findsOneWidget);
 
-      // Tap Skip button
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
+        // Tap Skip button
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
 
-      // Now onboarding flag is completed and user sees AuthScreen!
-      expect(PreferencesService.instance.isOnboardingCompleted(), isTrue);
-      expect(find.byType(AuthScreen), findsOneWidget);
-    });
+        // Now onboarding flag is completed and user sees AuthScreen!
+        expect(PreferencesService.instance.isOnboardingCompleted(), isTrue);
+        expect(find.byType(AuthScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('OnboardingScreen displays language selector pill in top-right and allows switching languages dynamically', (tester) async {
-      tester.view.physicalSize = const Size(1000, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'OnboardingScreen displays language selector pill in top-right and allows switching languages dynamically',
+      (tester) async {
+        tester.view.physicalSize = const Size(1000, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await PreferencesService.instance.setOnboardingCompleted(false);
-      await PreferencesService.instance.setLocale(const Locale('tr'));
+        await PreferencesService.instance.setOnboardingCompleted(false);
+        await PreferencesService.instance.setLocale(const Locale('tr'));
 
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: PackBuddyApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(const ProviderScope(child: PackBuddyApp()));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(OnboardingScreen), findsOneWidget);
-      // Verify language pill is present with TR code
-      expect(find.text('TR'), findsOneWidget);
-      expect(find.text('Zahmetsiz Seyahat Planlaması'), findsOneWidget);
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+        // Verify language pill is present with TR code
+        expect(find.text('TR'), findsOneWidget);
+        expect(find.text('Zahmetsiz Seyahat Planlaması'), findsOneWidget);
 
-      // Tap language selector pill
-      await tester.tap(find.text('TR'));
-      await tester.pumpAndSettle();
+        // Tap language selector pill
+        await tester.tap(find.text('TR'));
+        await tester.pumpAndSettle();
 
-      // Modal bottom sheet with languages should open
-      expect(find.textContaining('English'), findsOneWidget);
-      expect(find.textContaining('Deutsch'), findsOneWidget);
+        // Modal bottom sheet with languages should open
+        expect(find.textContaining('English'), findsOneWidget);
+        expect(find.textContaining('Deutsch'), findsOneWidget);
 
-      // Select English
-      await tester.tap(find.textContaining('English'));
-      await tester.pumpAndSettle();
+        // Select English
+        await tester.tap(find.textContaining('English'));
+        await tester.pumpAndSettle();
 
-      // Onboarding screen should now be in English!
-      expect(find.text('EN'), findsOneWidget);
-      expect(find.text('Plan Trips Effortlessly'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
-      expect(find.text('Next'), findsOneWidget);
-    });
+        // Onboarding screen should now be in English!
+        expect(find.text('EN'), findsOneWidget);
+        expect(find.text('Plan Trips Effortlessly'), findsOneWidget);
+        expect(find.text('Skip'), findsOneWidget);
+        expect(find.text('Next'), findsOneWidget);
+      },
+    );
   });
 }

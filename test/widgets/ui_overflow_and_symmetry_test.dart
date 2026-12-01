@@ -32,9 +32,6 @@ import 'package:packbuddy/features/checklist/presentation/screens/widgets/airlin
 import 'package:packbuddy/features/checklist/presentation/screens/widgets/add_packing_item_sheet.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/email_verification_screen.dart';
-import 'package:packbuddy/features/admin/admin_service.dart';
-import 'package:packbuddy/features/admin/admin_controller.dart';
-import 'package:packbuddy/features/admin/admin_dashboard_screen.dart';
 
 // =============================================================================
 // FAKES & TEST FIXTURES
@@ -64,7 +61,7 @@ class FakeUser extends Fake implements User {
 class FakeTripController extends StateNotifier<TripState>
     implements TripController {
   FakeTripController([TripState? state])
-      : super(state ?? const TripState(isLoading: false, trips: []));
+    : super(state ?? const TripState(isLoading: false, trips: []));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -73,7 +70,7 @@ class FakeTripController extends StateNotifier<TripState>
 class FakeChecklistNotifier extends StateNotifier<ChecklistState>
     implements ChecklistNotifier {
   FakeChecklistNotifier([ChecklistState? state])
-      : super(state ?? const ChecklistState(isLoading: false, items: []));
+    : super(state ?? const ChecklistState(isLoading: false, items: []));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -82,7 +79,7 @@ class FakeChecklistNotifier extends StateNotifier<ChecklistState>
 class FakeVaultController extends StateNotifier<VaultState>
     implements VaultController {
   FakeVaultController([VaultState? state])
-      : super(state ?? const VaultState(isLoading: false, documents: []));
+    : super(state ?? const VaultState(isLoading: false, documents: []));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -98,7 +95,7 @@ class FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
 class FakeRevenueCatNotifier extends StateNotifier<ProSubscriptionState>
     implements MockRevenueCatNotifier {
   FakeRevenueCatNotifier([ProSubscriptionState? state])
-      : super(state ?? const ProSubscriptionState(isPro: true));
+    : super(state ?? const ProSubscriptionState(isPro: true));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -107,15 +104,6 @@ class FakeRevenueCatNotifier extends StateNotifier<ProSubscriptionState>
 class FakePackingRemindersNotifier extends StateNotifier<bool>
     implements PackingRemindersNotifier {
   FakePackingRemindersNotifier([super.state = true]);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => Future.value();
-}
-
-class FakeAdminController extends StateNotifier<AdminState>
-    implements AdminController {
-  FakeAdminController([AdminState? state])
-      : super(state ?? const AdminState(isLoading: false));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -190,7 +178,8 @@ void main() {
 
   final sampleDoc2 = Document(
     id: 'doc-stress-2',
-    title: 'Elektronische Bordkarte und Transitgenehmigung für Hin- und Rückflug',
+    title:
+        'Elektronische Bordkarte und Transitgenehmigung für Hin- und Rückflug',
     category: 'Biletler',
     subCategory: 'Uçak Bileti',
     fileType: 'pdf',
@@ -199,39 +188,6 @@ void main() {
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
   );
-
-  final sampleAdminMetrics = const AdminPlatformMetrics(
-    totalUsers: 14250,
-    verifiedUsers: 12890,
-    proUsers: 6420,
-    totalTrips: 34210,
-    totalExpenses: 89740,
-    totalDocuments: 15420,
-    totalChecklistItems: 125600,
-  );
-
-  final sampleAdminUsers = [
-    AdminUserModel(
-      uid: 'user-admin-1',
-      email: 'sleepyheadaitr@gmail.com',
-      displayName: 'Maximilian Fürst von Bismarck-Schönhausen',
-      emailVerified: true,
-      isPremium: true,
-      provider: 'google.com',
-      lastLoginAt: DateTime(2026, 10, 13, 14, 30),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-    AdminUserModel(
-      uid: 'user-stress-2',
-      email: 'konstantin.konstantinopolsky.travels@international-domain.org',
-      displayName: 'Константин Константинопольский',
-      emailVerified: false,
-      isPremium: false,
-      provider: 'password',
-      lastLoginAt: DateTime(2026, 10, 12, 10, 15),
-      createdAt: DateTime(2026, 2, 1),
-    ),
-  ];
 
   /// Helper to wrap screens with standardized Riverpod scope and text scaling
   Widget buildStressApp({
@@ -263,24 +219,13 @@ void main() {
           ),
         ),
         proSubscriptionProvider.overrideWith(
-          (ref) => FakeRevenueCatNotifier(
-            const ProSubscriptionState(isPro: true),
-          ),
+          (ref) =>
+              FakeRevenueCatNotifier(const ProSubscriptionState(isPro: true)),
         ),
         packingRemindersProvider.overrideWith(
           (ref) => FakePackingRemindersNotifier(true),
         ),
-        isAdminProvider.overrideWithValue(true),
         authUserProvider.overrideWithValue(FakeUser()),
-        adminControllerProvider.overrideWith(
-          (ref) => FakeAdminController(
-            AdminState(
-              isLoading: false,
-              metrics: sampleAdminMetrics,
-              allUsers: sampleAdminUsers,
-            ),
-          ),
-        ),
         ...extraOverrides,
       ],
       child: MaterialApp(
@@ -290,9 +235,8 @@ void main() {
         locale: locale,
         builder: (context, child) {
           return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(1.15),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.15)),
             child: child!,
           );
         },
@@ -323,287 +267,234 @@ void main() {
         final locale = localeEntry.value;
 
         testWidgets(
-            '1. DashboardScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+          '1. DashboardScreen renders zero overflows on $sizeName in $localeName',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
+            });
 
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const DashboardScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+            await tester.pumpWidget(
+              buildStressApp(screen: const DashboardScreen(), locale: locale),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
 
-          expect(tester.takeException(), isNull);
-          expect(find.byType(DashboardScreen), findsOneWidget);
-        });
+            expect(tester.takeException(), isNull);
+            expect(find.byType(DashboardScreen), findsOneWidget);
+          },
+        );
 
         testWidgets(
-            '2. TripsScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+          '2. TripsScreen renders zero overflows on $sizeName in $localeName',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
+            });
 
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const TripsScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+            await tester.pumpWidget(
+              buildStressApp(screen: const TripsScreen(), locale: locale),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
 
-          final err = tester.takeException();
-          if (err != null) {
-            for (final ro in tester.allRenderObjects) {
-              if (ro.toString().contains('OVERFLOWING')) {
-                debugPrint('FOUND OVERFLOWING IN TripsScreen:\n${ro.toStringDeep()}');
+            final err = tester.takeException();
+            if (err != null) {
+              for (final ro in tester.allRenderObjects) {
+                if (ro.toString().contains('OVERFLOWING')) {
+                  debugPrint(
+                    'FOUND OVERFLOWING IN TripsScreen:\n${ro.toStringDeep()}',
+                  );
+                }
               }
             }
-          }
-          expect(err, isNull);
-          expect(find.byType(TripsScreen), findsOneWidget);
-        });
+            expect(err, isNull);
+            expect(find.byType(TripsScreen), findsOneWidget);
+          },
+        );
 
         testWidgets(
-            '3. ChecklistScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+          '3. ChecklistScreen renders zero overflows on $sizeName in $localeName',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
+            });
 
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const ChecklistScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+            await tester.pumpWidget(
+              buildStressApp(screen: const ChecklistScreen(), locale: locale),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
 
-          expect(tester.takeException(), isNull);
-          expect(find.byType(ChecklistScreen), findsOneWidget);
-        });
+            expect(tester.takeException(), isNull);
+            expect(find.byType(ChecklistScreen), findsOneWidget);
+          },
+        );
 
         testWidgets(
-            '4. VaultScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+          '4. VaultScreen renders zero overflows on $sizeName in $localeName',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
+            });
 
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const VaultScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+            await tester.pumpWidget(
+              buildStressApp(screen: const VaultScreen(), locale: locale),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
 
-          expect(tester.takeException(), isNull);
-          expect(find.byType(VaultScreen), findsOneWidget);
-        });
+            expect(tester.takeException(), isNull);
+            expect(find.byType(VaultScreen), findsOneWidget);
+          },
+        );
 
         testWidgets(
-            '5. SettingsScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+          '5. SettingsScreen renders zero overflows on $sizeName in $localeName',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
+            });
 
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const SettingsScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+            await tester.pumpWidget(
+              buildStressApp(screen: const SettingsScreen(), locale: locale),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
 
-          expect(tester.takeException(), isNull);
-          expect(find.byType(SettingsScreen), findsOneWidget);
-        });
+            expect(tester.takeException(), isNull);
+            expect(find.byType(SettingsScreen), findsOneWidget);
+          },
+        );
 
         testWidgets(
-            '6. AuthScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+          '6. AuthScreen renders zero overflows on $sizeName in $localeName',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
+            });
 
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const AuthScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+            await tester.pumpWidget(
+              buildStressApp(screen: const AuthScreen(), locale: locale),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
 
-          final err = tester.takeException();
-          if (err != null) {
-            for (final ro in tester.allRenderObjects) {
-              if (ro.toString().contains('OVERFLOWING')) {
-                debugPrint('FOUND OVERFLOWING RENDER OBJECT:\n${ro.toStringDeep()}');
+            final err = tester.takeException();
+            if (err != null) {
+              for (final ro in tester.allRenderObjects) {
+                if (ro.toString().contains('OVERFLOWING')) {
+                  debugPrint(
+                    'FOUND OVERFLOWING RENDER OBJECT:\n${ro.toStringDeep()}',
+                  );
+                }
               }
             }
-          }
-          expect(err, isNull);
-          expect(find.byType(AuthScreen), findsOneWidget);
-        });
-
-        testWidgets(
-            '7. AdminDashboardScreen renders zero overflows on $sizeName in $localeName',
-            (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
-
-          await tester.pumpWidget(
-            buildStressApp(
-              screen: const AdminDashboardScreen(),
-              locale: locale,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
-
-          expect(tester.takeException(), isNull);
-          expect(find.byType(AdminDashboardScreen), findsOneWidget);
-        });
+            expect(err, isNull);
+            expect(find.byType(AuthScreen), findsOneWidget);
+          },
+        );
       }
     }
 
     testWidgets(
-        '8a. PaywallSheet renders zero overflows with 1.15x text scale',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      '8a. PaywallSheet renders zero overflows with 1.15x text scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await tester.pumpWidget(
-        buildStressApp(
-          screen: const Scaffold(body: PaywallSheet()),
-          locale: const Locale('de'),
-        ),
-      );
-      await tester.pump();
-      final err = tester.takeException();
-      if (err != null) {
-        for (final ro in tester.allRenderObjects) {
-          if (ro.toString().contains('OVERFLOWING')) {
-            debugPrint('FOUND OVERFLOW IN PaywallSheet:\n${ro.toStringDeep()}');
+        await tester.pumpWidget(
+          buildStressApp(
+            screen: const Scaffold(body: PaywallSheet()),
+            locale: const Locale('de'),
+          ),
+        );
+        await tester.pump();
+        final err = tester.takeException();
+        if (err != null) {
+          for (final ro in tester.allRenderObjects) {
+            if (ro.toString().contains('OVERFLOWING')) {
+              debugPrint(
+                'FOUND OVERFLOW IN PaywallSheet:\n${ro.toStringDeep()}',
+              );
+            }
           }
         }
-      }
-      expect(err, isNull);
-    });
+        expect(err, isNull);
+      },
+    );
 
     testWidgets(
-        '8b. AddTripSheet renders zero overflows with 1.15x text scale',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      '8b. AddTripSheet renders zero overflows with 1.15x text scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await tester.pumpWidget(
-        buildStressApp(
-          screen: const Scaffold(body: AddTripSheet()),
-          locale: const Locale('de'),
-        ),
-      );
-      await tester.pump();
-      final err = tester.takeException();
-      if (err != null) {
-        for (final ro in tester.allRenderObjects) {
-          if (ro.toString().contains('OVERFLOWING')) {
-            debugPrint('FOUND OVERFLOW IN AddTripSheet:\n${ro.toStringDeep()}');
+        await tester.pumpWidget(
+          buildStressApp(
+            screen: const Scaffold(body: AddTripSheet()),
+            locale: const Locale('de'),
+          ),
+        );
+        await tester.pump();
+        final err = tester.takeException();
+        if (err != null) {
+          for (final ro in tester.allRenderObjects) {
+            if (ro.toString().contains('OVERFLOWING')) {
+              debugPrint(
+                'FOUND OVERFLOW IN AddTripSheet:\n${ro.toStringDeep()}',
+              );
+            }
           }
         }
-      }
-      expect(err, isNull);
-    });
+        expect(err, isNull);
+      },
+    );
 
     testWidgets(
-        '8c. AddExpenseSheet renders zero overflows with 1.15x text scale',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      '8c. AddExpenseSheet renders zero overflows with 1.15x text scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await tester.pumpWidget(
-        buildStressApp(
-          screen: const Scaffold(
-            body: AddExpenseSheet(
-              tripId: 'trip-stress-1',
-              defaultCurrency: 'EUR',
+        await tester.pumpWidget(
+          buildStressApp(
+            screen: const Scaffold(
+              body: AddExpenseSheet(
+                tripId: 'trip-stress-1',
+                defaultCurrency: 'EUR',
+              ),
             ),
-          ),
-          locale: const Locale('de'),
-        ),
-      );
-      await tester.pump();
-      final err = tester.takeException();
-      if (err != null) {
-        for (final ro in tester.allRenderObjects) {
-          if (ro.toString().contains('OVERFLOWING')) {
-            debugPrint('FOUND OVERFLOW IN AddExpenseSheet:\n${ro.toStringDeep()}');
-          }
-        }
-      }
-      expect(err, isNull);
-    });
-    testWidgets(
-        '8d. AirlineGuideSheet renders zero overflows in German, Russian, and Arabic',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      for (final lang in ['de', 'ru', 'ar', 'tr']) {
-        await tester.pumpWidget(
-          buildStressApp(
-            screen: const Scaffold(body: AirlineGuideSheet()),
-            locale: Locale(lang),
+            locale: const Locale('de'),
           ),
         );
         await tester.pump();
@@ -611,102 +502,153 @@ void main() {
         if (err != null) {
           for (final ro in tester.allRenderObjects) {
             if (ro.toString().contains('OVERFLOWING')) {
-              debugPrint('FOUND OVERFLOW IN AirlineGuideSheet ($lang):\n${ro.toStringDeep()}');
+              debugPrint(
+                'FOUND OVERFLOW IN AddExpenseSheet:\n${ro.toStringDeep()}',
+              );
             }
           }
         }
-        expect(err, isNull, reason: 'AirlineGuideSheet overflowed in $lang');
-      }
-    });
+        expect(err, isNull);
+      },
+    );
+    testWidgets(
+      '8d. AirlineGuideSheet renders zero overflows in German, Russian, and Arabic',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final lang in ['de', 'ru', 'ar', 'tr']) {
+          await tester.pumpWidget(
+            buildStressApp(
+              screen: const Scaffold(body: AirlineGuideSheet()),
+              locale: Locale(lang),
+            ),
+          );
+          await tester.pump();
+          final err = tester.takeException();
+          if (err != null) {
+            for (final ro in tester.allRenderObjects) {
+              if (ro.toString().contains('OVERFLOWING')) {
+                debugPrint(
+                  'FOUND OVERFLOW IN AirlineGuideSheet ($lang):\n${ro.toStringDeep()}',
+                );
+              }
+            }
+          }
+          expect(err, isNull, reason: 'AirlineGuideSheet overflowed in $lang');
+        }
+      },
+    );
 
     testWidgets(
-        '8e. AddPackingItemSheet renders zero overflows in German, Russian, and Turkish',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      '8e. AddPackingItemSheet renders zero overflows in German, Russian, and Turkish',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in ['de', 'ru', 'tr']) {
-        await tester.pumpWidget(
-          buildStressApp(
-            screen: const Scaffold(body: AddPackingItemSheet()),
-            locale: Locale(lang),
-          ),
-        );
-        await tester.pump();
-        final err = tester.takeException();
-        if (err != null) {
-          for (final ro in tester.allRenderObjects) {
-            if (ro.toString().contains('OVERFLOWING')) {
-              debugPrint('FOUND OVERFLOW IN AddPackingItemSheet ($lang):\n${ro.toStringDeep()}');
+        for (final lang in ['de', 'ru', 'tr']) {
+          await tester.pumpWidget(
+            buildStressApp(
+              screen: const Scaffold(body: AddPackingItemSheet()),
+              locale: Locale(lang),
+            ),
+          );
+          await tester.pump();
+          final err = tester.takeException();
+          if (err != null) {
+            for (final ro in tester.allRenderObjects) {
+              if (ro.toString().contains('OVERFLOWING')) {
+                debugPrint(
+                  'FOUND OVERFLOW IN AddPackingItemSheet ($lang):\n${ro.toStringDeep()}',
+                );
+              }
             }
           }
+          expect(
+            err,
+            isNull,
+            reason: 'AddPackingItemSheet overflowed in $lang',
+          );
         }
-        expect(err, isNull, reason: 'AddPackingItemSheet overflowed in $lang');
-      }
-    });
+      },
+    );
 
     testWidgets(
-        '8f. OnboardingScreen renders zero overflows on iPhone SE in German and Russian',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      '8f. OnboardingScreen renders zero overflows on iPhone SE in German and Russian',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in ['de', 'ru', 'tr']) {
-        await tester.pumpWidget(
-          buildStressApp(
-            screen: const OnboardingScreen(isReplay: true),
-            locale: Locale(lang),
-          ),
-        );
-        await tester.pump();
-        final err = tester.takeException();
-        if (err != null) {
-          for (final ro in tester.allRenderObjects) {
-            if (ro.toString().contains('OVERFLOWING')) {
-              debugPrint('FOUND OVERFLOW IN OnboardingScreen ($lang):\n${ro.toStringDeep()}');
+        for (final lang in ['de', 'ru', 'tr']) {
+          await tester.pumpWidget(
+            buildStressApp(
+              screen: const OnboardingScreen(isReplay: true),
+              locale: Locale(lang),
+            ),
+          );
+          await tester.pump();
+          final err = tester.takeException();
+          if (err != null) {
+            for (final ro in tester.allRenderObjects) {
+              if (ro.toString().contains('OVERFLOWING')) {
+                debugPrint(
+                  'FOUND OVERFLOW IN OnboardingScreen ($lang):\n${ro.toStringDeep()}',
+                );
+              }
             }
           }
+          expect(err, isNull, reason: 'OnboardingScreen overflowed in $lang');
         }
-        expect(err, isNull, reason: 'OnboardingScreen overflowed in $lang');
-      }
-    });
+      },
+    );
 
     testWidgets(
-        '8g. EmailVerificationScreen renders zero overflows on iPhone SE in Russian and Arabic',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      '8g. EmailVerificationScreen renders zero overflows on iPhone SE in Russian and Arabic',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      for (final lang in ['ru', 'ar', 'de', 'tr']) {
-        await tester.pumpWidget(
-          buildStressApp(
-            screen: const EmailVerificationScreen(),
-            locale: Locale(lang),
-          ),
-        );
-        await tester.pump();
-        final err = tester.takeException();
-        if (err != null) {
-          for (final ro in tester.allRenderObjects) {
-            if (ro.toString().contains('OVERFLOWING')) {
-              debugPrint('FOUND OVERFLOW IN EmailVerificationScreen ($lang):\n${ro.toStringDeep()}');
+        for (final lang in ['ru', 'ar', 'de', 'tr']) {
+          await tester.pumpWidget(
+            buildStressApp(
+              screen: const EmailVerificationScreen(),
+              locale: Locale(lang),
+            ),
+          );
+          await tester.pump();
+          final err = tester.takeException();
+          if (err != null) {
+            for (final ro in tester.allRenderObjects) {
+              if (ro.toString().contains('OVERFLOWING')) {
+                debugPrint(
+                  'FOUND OVERFLOW IN EmailVerificationScreen ($lang):\n${ro.toStringDeep()}',
+                );
+              }
             }
           }
+          expect(
+            err,
+            isNull,
+            reason: 'EmailVerificationScreen overflowed in $lang',
+          );
         }
-        expect(err, isNull, reason: 'EmailVerificationScreen overflowed in $lang');
-      }
-    });
+      },
+    );
   });
 }
