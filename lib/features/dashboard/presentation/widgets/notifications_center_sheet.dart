@@ -10,7 +10,6 @@ import 'package:packbuddy/core/services/notification_service.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
-import 'package:packbuddy/features/dashboard/presentation/dashboard_localization.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/core/services/push_notification_service.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
@@ -789,7 +788,7 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        DashboardLocalization.adminBadge(lang),
+                                        appL10nFor(lang).dashAdminBadge,
                                         style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -806,7 +805,7 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        DashboardLocalization.discountBadge(lang, item.discountPercent!),
+                                        appL10nFor(lang).dashDiscountBadge(item.discountPercent!),
                                         style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -823,7 +822,7 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        DashboardLocalization.dealBadge(lang),
+                                        appL10nFor(lang).dashDealBadge,
                                         style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -840,7 +839,7 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        DashboardLocalization.noticeBadge(lang),
+                                        appL10nFor(lang).dashNoticeBadge,
                                         style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -875,7 +874,7 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               Text(
-                                DashboardLocalization.viewOffer(lang),
+                                appL10nFor(lang).dashViewOffer,
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,

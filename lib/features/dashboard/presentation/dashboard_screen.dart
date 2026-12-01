@@ -18,7 +18,7 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../budget/domain/country.dart';
-import '../../budget/domain/city_localization.dart';
+import '../../budget/domain/city_names.dart';
 import '../../budget/domain/trip.dart';
 import '../../budget/presentation/controllers/trip_controller.dart';
 import '../../budget/presentation/screens/trips_screen.dart';
@@ -38,7 +38,6 @@ import '../../travel_map/presentation/controllers/travel_map_controller.dart';
 import '../../travel_map/presentation/screens/travel_map_screen.dart';
 import '../../../core/l10n/language_selector_sheet.dart';
 import 'widgets/notifications_center_sheet.dart';
-import 'dashboard_localization.dart';
 import 'widgets/horizontal_currency_converter_card.dart';
 import 'widgets/dashboard_customize_sheet.dart';
 import 'widgets/dashboard_mini_cards.dart';
@@ -49,6 +48,8 @@ import '../../profile/presentation/controllers/profile_controller.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
 import '../../profile/presentation/screens/widgets/collaborator_avatar_stack.dart';
 import 'package:packbuddy/features/search/presentation/screens/global_search_screen.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Customizable, clean, and elegant Dashboard for PackBuddy with live Riverpod state integration.
 ///
@@ -174,7 +175,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     } else if (hour >= 18 && hour < 23) {
       return l10n.goodEvening;
     } else {
-      return DashboardLocalization.goodNight(lang);
+      return appL10nFor(lang).dashGoodNight;
     }
   }
 
@@ -289,31 +290,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     switch (syncState.status) {
       case SyncStatus.syncing:
-        syncLabel = DashboardLocalization.syncStatusBanner(lang, 'syncing');
+        syncLabel = appL10nFor(lang).dashSyncStatusBanner('syncing');
         syncIcon = AppIcons.refresh;
         syncBgColor = AppColors.infoPastel.withValues(alpha: 0.15);
         syncTextColor = AppColors.infoPastel;
         break;
       case SyncStatus.upToDate:
-        syncLabel = DashboardLocalization.syncStatusBanner(lang, 'upToDate');
+        syncLabel = appL10nFor(lang).dashSyncStatusBanner('upToDate');
         syncIcon = AppIcons.cloudDone;
         syncBgColor = AppColors.successPastel.withValues(alpha: 0.15);
         syncTextColor = AppColors.successPastel;
         break;
       case SyncStatus.failed:
-        syncLabel = DashboardLocalization.syncStatusBanner(lang, 'failed');
+        syncLabel = appL10nFor(lang).dashSyncStatusBanner('failed');
         syncIcon = AppIcons.cloudOff;
         syncBgColor = AppColors.errorPastel.withValues(alpha: 0.15);
         syncTextColor = AppColors.errorPastel;
         break;
       case SyncStatus.noInternet:
-        syncLabel = DashboardLocalization.syncStatusBanner(lang, 'noInternet');
+        syncLabel = appL10nFor(lang).dashSyncStatusBanner('noInternet');
         syncIcon = AppIcons.cloudOff;
         syncBgColor = theme.colorScheme.secondaryContainer.withValues(alpha: 0.7);
         syncTextColor = theme.colorScheme.secondary;
         break;
       case SyncStatus.idle:
-        syncLabel = DashboardLocalization.syncStatusBanner(lang, 'idle');
+        syncLabel = appL10nFor(lang).dashSyncStatusBanner('idle');
         syncIcon = AppIcons.cloudSync;
         syncBgColor = theme.colorScheme.primaryContainer.withValues(alpha: 0.7);
         syncTextColor = theme.colorScheme.primary;
@@ -912,8 +913,8 @@ class _HorizontalGreetingBar extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final hour = DateTime.now().hour;
     final isDayTime = hour >= 5 && hour < 18;
-    final cleanGreeting = DashboardLocalization.timeGreetingClean(lang, hour);
-    final travelerTitle = DashboardLocalization.travelerTitle(lang);
+    final cleanGreeting = appL10nFor(lang).timeGreeting(hour);
+    final travelerTitle = appL10nFor(lang).dashTravelerTitle;
 
     final displayName = (userName != null && userName!.trim().isNotEmpty)
         ? userName!.trim()
@@ -1280,7 +1281,7 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
         ? AppColors.brandAccent.withValues(alpha: 0.12)
         : AppColors.brandAccent.withValues(alpha: 0.18);
 
-    final rawDest = CityLocalization.localizeDestination(trip.destination, lang);
+    final rawDest = CityNames.localizeDestination(trip.destination, lang);
     final cleanDest = stripLeadingFlags(rawDest);
 
     return BouncyPressable(
@@ -1600,7 +1601,7 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                       final isCurrent = t.id == trip.id;
                       final tCountry = Country.findByCode(t.countryCode);
                       final rawTDest = t.destination.isNotEmpty
-                          ? CityLocalization.localizeDestination(t.destination, lang)
+                          ? CityNames.localizeDestination(t.destination, lang)
                           : t.title;
                       final cleanTDest = stripLeadingFlags(rawTDest);
 

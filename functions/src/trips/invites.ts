@@ -24,9 +24,12 @@ export function normalizeInviteCode(raw: string): string | null {
 
 const isOwner = (trip: FirebaseFirestore.DocumentData, uid: string) => trip.user_id === uid || trip.userId === uid;
 
-/** Trip docs carry both spellings (Trip.toJson); the app reads `updatedAt` first for sync ordering. */
+/**
+ * Trip docs carry both spellings (Trip.toJson); the app reads `updatedAt` first for sync ordering.
+ * `server_updated_at` is the Sync v2 delta cursor: without it members would never see the change.
+ */
 export function tripTimestamps(now = new Date()) {
-  return { updatedAt: now.toISOString(), updated_at: now.getTime() };
+  return { updatedAt: now.toISOString(), updated_at: now.getTime(), server_updated_at: FieldValue.serverTimestamp() };
 }
 
 /** Callable: the trip owner gets a time- and use-limited invite code (an existing live one is reused). */

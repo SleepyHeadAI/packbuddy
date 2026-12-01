@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Card presenting real-time breakdown of local SQLite records waiting to be pushed to cloud
 class PendingChangesCard extends StatelessWidget {
@@ -53,11 +53,11 @@ class PendingChangesCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ConnectivityLocalization.getPendingChanges(languageCode),
+                      appL10nFor(languageCode).connPendingChanges,
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                     ),
                     Text(
-                      ConnectivityLocalization.getPendingChangesSummary(languageCode, totalPending),
+                      appL10nFor(languageCode).connPendingChangesSummary(totalPending),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -77,28 +77,28 @@ class PendingChangesCard extends StatelessWidget {
                 if (trips > 0)
                   _buildChip(
                     icon: Icons.flight_takeoff_rounded,
-                    label: ConnectivityLocalization.tripsCountLabel(languageCode, trips),
+                    label: appL10nFor(languageCode).connTripsCountLabel(trips),
                     theme: theme,
                     isDark: isDark,
                   ),
                 if (checklist > 0)
                   _buildChip(
                     icon: Icons.checklist_rounded,
-                    label: ConnectivityLocalization.itemsCountLabel(languageCode, checklist),
+                    label: appL10nFor(languageCode).connItemsCountLabel(checklist),
                     theme: theme,
                     isDark: isDark,
                   ),
                 if (expenses > 0)
                   _buildChip(
                     icon: Icons.receipt_long_rounded,
-                    label: ConnectivityLocalization.expensesCountLabel(languageCode, expenses),
+                    label: appL10nFor(languageCode).connExpensesCountLabel(expenses),
                     theme: theme,
                     isDark: isDark,
                   ),
                 if (documents > 0)
                   _buildChip(
                     icon: Icons.description_rounded,
-                    label: ConnectivityLocalization.documentsCountLabel(languageCode, documents),
+                    label: appL10nFor(languageCode).connDocumentsCountLabel(documents),
                     theme: theme,
                     isDark: isDark,
                   ),

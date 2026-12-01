@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/features/connectivity/presentation/controllers/connectivity_controller.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/sync_status_screen.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage persistent connectivity & sync banner displaying network status,
 /// active synchronizations, and quick access to diagnostic sync logs.
@@ -39,14 +39,14 @@ class ConnectivityBanner extends ConsumerWidget {
         bannerBg = isDark ? const Color(0xFF422006) : const Color(0xFFFEF3C7);
         bannerFg = isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E);
         icon = Icons.wifi_off_rounded;
-        message = ConnectivityLocalization.getOfflineBanner(langCode);
+        message = appL10nFor(langCode).connOfflineBanner;
         break;
 
       case SyncStatus.failed:
         bannerBg = isDark ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2);
         bannerFg = isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
         icon = Icons.cloud_off_rounded;
-        message = ConnectivityLocalization.getSyncFailedBanner(langCode);
+        message = appL10nFor(langCode).connSyncFailedBanner;
         trailingAction = InkWell(
           onTap: () {
             ref.read(connectivityControllerProvider.notifier).triggerManualSync();
@@ -59,7 +59,7 @@ class ConnectivityBanner extends ConsumerWidget {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              ConnectivityLocalization.getRetry(langCode),
+              appL10nFor(langCode).connRetry,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,

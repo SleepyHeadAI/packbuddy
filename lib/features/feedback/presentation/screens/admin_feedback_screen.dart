@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import '../../data/feedback_service.dart';
-import '../../domain/feedback_localization.dart';
 import '../../domain/user_feedback.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Screen in the Executive Admin Panel displaying all submitted user suggestions and feedback
 class AdminFeedbackScreen extends StatefulWidget {
@@ -127,7 +127,7 @@ class _AdminFeedbackScreenState extends State<AdminFeedbackScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                FeedbackL10n.getAdminTitle(langCode),
+                appL10nFor(langCode).feedbackAdminTitle,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -161,7 +161,7 @@ class _AdminFeedbackScreenState extends State<AdminFeedbackScreen> {
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              FeedbackL10n.getAdminNoFeedback(langCode),
+                              appL10nFor(langCode).feedbackAdminNoFeedback,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13,

@@ -16,11 +16,11 @@ import '../../features/travel_map/domain/travel_country.dart';
 import '../../features/travel_map/presentation/screens/travel_map_screen.dart';
 import '../utils/currency_formatter.dart';
 import '../l10n/app_l10n_lookup.dart';
-import 'app_widget_localization.dart';
 import 'currency_service.dart';
 import 'preferences_service.dart';
 import 'widget_card_renderer.dart';
 import 'widget_map_renderer.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// App Widget Payload model for iOS WidgetKit / Android AppWidgets (Feature F-9)
 class AppWidgetData {
@@ -420,18 +420,18 @@ class AppWidgetService {
 
         // Pre-formatted localized texts for native Android AppWidget based on ALL modes simultaneously
         // 1. World Map
-        final worldAppName = AppWidgetLocalization.getWorldHeader(lang);
+        final worldAppName = appL10nFor(lang).widgetWorldHeader;
         final worldDays = worldPercentStr;
-        final worldTitle = AppWidgetLocalization.getVisitedTitle(lang, visitedCount);
-        final worldSubtitle = AppWidgetLocalization.getExplorationRateLabel(lang);
-        final worldStat1 = AppWidgetLocalization.getVisitedStatLabel(lang, visitedCount);
+        final worldTitle = appL10nFor(lang).widgetVisitedTitle(visitedCount);
+        final worldSubtitle = appL10nFor(lang).widgetExplorationRateLabel;
+        final worldStat1 = appL10nFor(lang).widgetVisitedStatLabel(visitedCount);
         final showWishlist = PreferencesService.instance.isWidgetShowWishlist();
         final showContinents = PreferencesService.instance.isWidgetShowContinents();
         final worldStat2 = showWishlist
-            ? AppWidgetLocalization.getWishlistStatLabel(lang, wishlistCount)
+            ? appL10nFor(lang).widgetWishlistStatLabel(wishlistCount)
             : '';
         final worldStat3 = showContinents
-            ? AppWidgetLocalization.getContinentsStatLabel(lang, continentsCount)
+            ? appL10nFor(lang).widgetContinentsStatLabel(continentsCount)
             : '';
         final worldTheme = PreferencesService.instance.getWidgetThemeForMode('world_map');
 
@@ -443,9 +443,9 @@ class AppWidgetService {
         await HomeWidget.saveWidgetData<String>('world_map_stat2', worldStat2);
         await HomeWidget.saveWidgetData<String>('world_map_stat3', worldStat3);
         await HomeWidget.saveWidgetData<int>('map_lived_count', livedCount);
-        await HomeWidget.saveWidgetData<String>('world_map_lived_stat', '● ${AppWidgetLocalization.getLegendLived(lang)} ($livedCount)');
-        await HomeWidget.saveWidgetData<String>('trip_packing_label', AppWidgetLocalization.getPackingLabel(lang));
-        await HomeWidget.saveWidgetData<String>('trip_spent_label', AppWidgetLocalization.getSpentLabel(lang));
+        await HomeWidget.saveWidgetData<String>('world_map_lived_stat', '● ${appL10nFor(lang).widgetLegendLived} ($livedCount)');
+        await HomeWidget.saveWidgetData<String>('trip_packing_label', appL10nFor(lang).widgetPackingLabel);
+        await HomeWidget.saveWidgetData<String>('trip_spent_label', appL10nFor(lang).widgetSpentLabel);
         await HomeWidget.saveWidgetData<String>('world_map_theme', worldTheme);
         await HomeWidget.saveWidgetData<bool>('map_show_continents', showContinents);
         await HomeWidget.saveWidgetData<bool>('map_show_wishlist', showWishlist);
@@ -458,7 +458,7 @@ class AppWidgetService {
         );
 
         // 2. Currency Converter
-        final currencyAppName = AppWidgetLocalization.getCurrencyHeader(lang);
+        final currencyAppName = appL10nFor(lang).widgetCurrencyHeader;
         final currencyDays = lastTo;
         final currencyAmtFmt = lastAmount.truncateToDouble() == lastAmount ? lastAmount.toInt().toString() : lastAmount.toStringAsFixed(2);
         final currencyTitle = '$currencyAmtFmt $lastFrom = $convertedResultStr';
@@ -484,10 +484,10 @@ class AppWidgetService {
         await HomeWidget.saveWidgetData<String>('currency_converter_stat2', currencyStat2);
         await HomeWidget.saveWidgetData<String>('currency_converter_stat3', currencyStat3);
         await HomeWidget.saveWidgetData<String>('currency_converter_theme', currencyTheme);
-        await HomeWidget.saveWidgetData<String>('currency_converter_conversions_title', AppWidgetLocalization.getQuickConversionsLabel(lang));
-        await HomeWidget.saveWidgetData<String>('currency_converter_live_status', AppWidgetLocalization.getLiveRatesLabel(lang));
-        await HomeWidget.saveWidgetData<String>('currency_converter_sync_status', AppWidgetLocalization.getAutoSyncLabel(lang));
-        await HomeWidget.saveWidgetData<String>('currency_converter_offline_status', AppWidgetLocalization.getOfflineReadyLabel(lang));
+        await HomeWidget.saveWidgetData<String>('currency_converter_conversions_title', appL10nFor(lang).widgetQuickConversionsLabel);
+        await HomeWidget.saveWidgetData<String>('currency_converter_live_status', appL10nFor(lang).widgetLiveRatesLabel);
+        await HomeWidget.saveWidgetData<String>('currency_converter_sync_status', appL10nFor(lang).widgetAutoSyncLabel);
+        await HomeWidget.saveWidgetData<String>('currency_converter_offline_status', appL10nFor(lang).widgetOfflineReadyLabel);
         await HomeWidget.saveWidgetData<String>('currency_conv_1', conv1);
         await HomeWidget.saveWidgetData<String>('currency_conv_2', conv2);
         await HomeWidget.saveWidgetData<String>('currency_conv_3', conv3);
@@ -501,24 +501,24 @@ class AppWidgetService {
         await HomeWidget.saveWidgetData<String>('currency_reverse_rate', reverseRateStr);
 
         // 3. Quick Expense
-        final expenseAppName = AppWidgetLocalization.getExpenseHeader(lang);
+        final expenseAppName = appL10nFor(lang).widgetExpenseHeader;
         const expenseDays = '+';
         final expenseTitle = payload.budgetSpent ?? CurrencyFormatter.format(0, currency: userCurrency);
         final expenseSubtitle = remainingBudgetStr != null
-            ? '${AppWidgetLocalization.getShowRemainingBudgetLabel(lang)}: $remainingBudgetStr'
+            ? '${appL10nFor(lang).widgetShowRemainingBudgetLabel}: $remainingBudgetStr'
             : (upcomingTrip?.title ?? 'PackBuddy');
         final expenseStat1 = '💳 ${payload.budgetSpent ?? CurrencyFormatter.format(0, currency: userCurrency)}';
-        final expenseStat2 = remainingBudgetStr != null ? '💰 $remainingBudgetStr' : AppWidgetLocalization.getAddAction(lang);
+        final expenseStat2 = remainingBudgetStr != null ? '💰 $remainingBudgetStr' : appL10nFor(lang).widgetAddAction;
         final expenseStat3 = lastExpenseText ?? '';
         final expenseTheme = PreferencesService.instance.getWidgetThemeForMode('quick_expense');
 
-        final spentLabel = AppWidgetLocalization.getSpentLabel(lang);
-        final spentBudgetLabel = AppWidgetLocalization.getSpentBudgetLabel(lang);
-        final remainingBudgetTitle = AppWidgetLocalization.getRemainingBudgetTitle(lang);
-        final lastExpenseLabel = AppWidgetLocalization.getLastExpenseLabel(lang);
-        final noLastExpenseText = AppWidgetLocalization.getNoExpensesLoggedLabel(lang);
-        final addExpenseLabel = AppWidgetLocalization.getAddExpenseActionLabel(lang);
-        final quickLogBadge = AppWidgetLocalization.getQuickLogBadge(lang);
+        final spentLabel = appL10nFor(lang).widgetSpentLabel;
+        final spentBudgetLabel = appL10nFor(lang).widgetSpentBudgetLabel;
+        final remainingBudgetTitle = appL10nFor(lang).widgetRemainingBudgetTitle;
+        final lastExpenseLabel = appL10nFor(lang).widgetLastExpenseLabel;
+        final noLastExpenseText = appL10nFor(lang).widgetNoExpensesLoggedLabel;
+        final addExpenseLabel = appL10nFor(lang).widgetAddExpenseActionLabel;
+        final quickLogBadge = appL10nFor(lang).widgetQuickLogBadge;
         final showRemaining = PreferencesService.instance.isWidgetShowRemainingBudget();
         final showLast = PreferencesService.instance.isWidgetShowLastExpense();
 
@@ -553,33 +553,33 @@ class AppWidgetService {
         String tripStat3;
 
         if (hasUpcomingTrip && (payload.tripTitle?.isNotEmpty ?? false)) {
-          tripAppName = AppWidgetLocalization.getTripHeader(lang);
+          tripAppName = appL10nFor(lang).widgetTripHeader;
           tripDays = daysUntil > 0
-              ? '$daysUntil${AppWidgetLocalization.getDaysSuffix(lang)}'
+              ? '$daysUntil${appL10nFor(lang).widgetDaysSuffix}'
               : (daysUntil == 0
-                  ? AppWidgetLocalization.formatDaysUntil(lang, 0)
-                  : AppWidgetLocalization.formatDaysUntil(lang, -1));
+                  ? appL10nFor(lang).daysUntil(0)
+                  : appL10nFor(lang).daysUntil(-1));
           tripTitle = payload.tripTitle ?? 'PackBuddy';
           tripSubtitle = (payload.destination?.isNotEmpty ?? false)
               ? payload.destination!
-              : AppWidgetLocalization.getCountdownActive(lang);
+              : appL10nFor(lang).widgetCountdownActive;
           tripStat1 = PreferencesService.instance.isWidgetShowPacking()
-              ? '🎒 ${payload.packedItems}/${payload.totalItems} ${AppWidgetLocalization.getPackingLabel(lang).toLowerCase()}'
+              ? '🎒 ${payload.packedItems}/${payload.totalItems} ${appL10nFor(lang).widgetPackingLabel.toLowerCase()}'
               : '';
           tripStat2 = PreferencesService.instance.isWidgetShowBudget()
               ? (payload.budgetSpent ?? '')
               : '';
           tripStat3 = payload.budgetTotal != null
-              ? '${AppWidgetLocalization.getBudgetLabel(lang)}: ${payload.budgetTotal}'
+              ? '${appL10nFor(lang).widgetBudgetLabel}: ${payload.budgetTotal}'
               : '';
         } else {
           tripAppName = 'PackBuddy';
           tripDays = '✈️';
-          tripTitle = AppWidgetLocalization.getTripHeader(lang);
-          tripSubtitle = AppWidgetLocalization.getDefaultDestination(lang);
-          tripStat1 = '🎒 ${AppWidgetLocalization.getPackingLabel(lang)}';
-          tripStat2 = AppWidgetLocalization.getWorldMapModeLabel(lang);
-          tripStat3 = AppWidgetLocalization.getWorldHeader(lang);
+          tripTitle = appL10nFor(lang).widgetTripHeader;
+          tripSubtitle = appL10nFor(lang).widgetDefaultDestination;
+          tripStat1 = '🎒 ${appL10nFor(lang).widgetPackingLabel}';
+          tripStat2 = appL10nFor(lang).widgetWorldMapModeLabel;
+          tripStat3 = appL10nFor(lang).widgetWorldHeader;
         }
         final tripTheme = PreferencesService.instance.getWidgetThemeForMode('trip');
 

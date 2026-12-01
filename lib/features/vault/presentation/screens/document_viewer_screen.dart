@@ -17,10 +17,10 @@ import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/services/security_service.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
-import 'package:packbuddy/features/vault/domain/vault_localization.dart';
 import '../controllers/vault_controller.dart';
 import 'widgets/add_document_sheet.dart';
 import 'widgets/document_expiry_widgets.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Fullscreen zoomable document viewer screen supporting images and full in-app PDF viewing with FLAG_SECURE protection
 class DocumentViewerScreen extends ConsumerStatefulWidget {
@@ -587,7 +587,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                           ),
                           onPressed: () => _loadFileBytes(forceCloud: true),
                           icon: const Icon(Icons.cloud_download_rounded, size: 16),
-                          label: Text(VaultLocalization.reloadFromCloud(lang)),
+                          label: Text(appL10nFor(lang).vaultReloadFromCloud),
                         ),
                       ],
                     ),
@@ -612,7 +612,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                                 const Icon(Icons.broken_image_rounded, size: 48, color: Colors.white54),
                                 const SizedBox(height: 12),
                                 Text(
-                                  VaultLocalization.imageLoadFailed(lang),
+                                  appL10nFor(lang).vaultImageLoadFailed,
                                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(height: 16),
@@ -628,7 +628,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                                       ),
                                       onPressed: () => _loadFileBytes(forceCloud: true),
                                       icon: const Icon(Icons.cloud_download_rounded, size: 16),
-                                      label: Text(VaultLocalization.reloadCloud(lang)),
+                                      label: Text(appL10nFor(lang).vaultReloadCloud),
                                     ),
                                     FilledButton.icon(
                                       onPressed: () => _openFileExternally(context),

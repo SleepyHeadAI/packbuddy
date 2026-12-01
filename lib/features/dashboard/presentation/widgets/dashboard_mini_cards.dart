@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/bouncy_pressable.dart';
-import '../dashboard_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Mini Companion Card for World Travel Map with Hero animations
 class DashboardMiniTravelMap extends StatelessWidget {
@@ -112,7 +111,7 @@ class DashboardMiniTravelMap extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$visitedCountriesCount ${DashboardLocalization.countriesVisited(Localizations.localeOf(context).languageCode)}',
+                  '$visitedCountriesCount ${appL10nFor(Localizations.localeOf(context).languageCode).dashCountriesVisited}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 10.5,
@@ -222,7 +221,7 @@ class DashboardMiniVault extends StatelessWidget {
                   child: Material(
                     type: MaterialType.transparency,
                     child: Text(
-                      DashboardLocalization.sectionVault(lang),
+                      appL10nFor(lang).dashSectionVault,
                       style: AppTypography.titleSmall.copyWith(
                         fontWeight: FontWeight.w700,
                         fontSize: 12.5,
@@ -236,7 +235,7 @@ class DashboardMiniVault extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   docCount == 0
-                      ? DashboardLocalization.offlineAndEncrypted(lang)
+                      ? appL10nFor(lang).dashOfflineAndEncrypted
                       : '$docCount ${l10n.documentsSaved}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -466,7 +465,7 @@ class DashboardMiniTripComparison extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  DashboardLocalization.compareRoutesAndBudget(lang),
+                  appL10nFor(lang).dashCompareRoutesAndBudget,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 10.5,
@@ -560,7 +559,7 @@ class DashboardMiniBuddies extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              FriendLocalization.getDashboardBuddiesCardTitle(lang),
+              appL10nFor(lang).friendDashboardBuddiesCardTitle,
               style: AppTypography.titleSmall.copyWith(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
@@ -572,8 +571,8 @@ class DashboardMiniBuddies extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               friendsCount > 0
-                  ? '$friendsCount ${FriendLocalization.getFriends(lang).toLowerCase()}'
-                  : FriendLocalization.getAddFriend(lang),
+                  ? '$friendsCount ${appL10nFor(lang).friendFriends.toLowerCase()}'
+                  : appL10nFor(lang).friendAddFriend,
               style: TextStyle(
                 fontSize: 11.5,
                 color: theme.colorScheme.onSurfaceVariant,

@@ -4,9 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/profile/domain/animal_avatar.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/travel_badge.dart';
 import 'package:packbuddy/features/profile/domain/travel_style.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
@@ -24,6 +22,8 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/travel_s
 import 'package:packbuddy/features/profile/presentation/widgets/avatar_picker_sheet.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 void main() {
   group('UserProfile Model Tests', () {
@@ -136,7 +136,7 @@ void main() {
     });
   });
 
-  group('ProfileLocalization Tests', () {
+  group('Profile l10n Tests', () {
     test('Returns non-empty strings across all 20 supported languages', () {
       final langs = [
         'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
@@ -144,27 +144,27 @@ void main() {
       ];
 
       for (final lang in langs) {
-        expect(ProfileLocalization.getTitle(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getEditProfile(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getDisplayName(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getHomeCountry(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getBio(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getBioHint(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getTravelStats(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getTotalTrips(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getCountriesVisited(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getPackingItems(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getVaultDocuments(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getMemberSince(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getAccountSecurity(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getSave(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getProfileUpdated(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getChangePhoto(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getChooseFromGallery(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getRemovePhoto(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getCuteAnimalAvatars(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getSelectAvatar(lang).isNotEmpty, isTrue);
-        expect(ProfileLocalization.getPhotoUpdated(lang).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileTitle.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileEditProfile.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileDisplayName.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileHomeCountry.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileBio.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileBioHint.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileTravelStats.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileTotalTrips.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileCountriesVisited.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profilePackingItems.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileVaultDocuments.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileMemberSince.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileAccountSecurity.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileSave.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileProfileUpdated.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileChangePhoto.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileChooseFromGallery.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileRemovePhoto.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileCuteAnimalAvatars.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profileSelectAvatar.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).profilePhotoUpdated.isNotEmpty, isTrue);
       }
     });
   });
@@ -729,15 +729,15 @@ void main() {
       expect(fromJson.travelStyles, equals(['beach', 'foodie']));
     });
 
-    test('FriendLocalization returns non-empty strings across all supported languages', () {
+    test('Friend l10n returns non-empty strings across all supported languages', () {
       const langs = ['tr', 'en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja', 'ko', 'ar'];
       for (final l in langs) {
-        expect(FriendLocalization.getFriends(l).isNotEmpty, isTrue);
-        expect(FriendLocalization.getFriendRequests(l).isNotEmpty, isTrue);
-        expect(FriendLocalization.getAddFriend(l).isNotEmpty, isTrue);
-        expect(FriendLocalization.getSearchHint(l).isNotEmpty, isTrue);
-        expect(FriendLocalization.getNoFriendsTitle(l).isNotEmpty, isTrue);
-        expect(FriendLocalization.getMyQrCode(l).isNotEmpty, isTrue);
+        expect(appL10nFor(l).friendFriends.isNotEmpty, isTrue);
+        expect(appL10nFor(l).friendFriendRequests.isNotEmpty, isTrue);
+        expect(appL10nFor(l).friendAddFriend.isNotEmpty, isTrue);
+        expect(appL10nFor(l).friendSearchHint.isNotEmpty, isTrue);
+        expect(appL10nFor(l).friendNoFriendsTitle.isNotEmpty, isTrue);
+        expect(appL10nFor(l).friendMyQrCode.isNotEmpty, isTrue);
       }
     });
 
@@ -819,37 +819,37 @@ void main() {
   });
 
   group('Phase 3: Friend Profile & Presence Tests', () {
-    test('PresenceFormatter formats smart activity timestamps accurately', () {
+    test('Presence l10n formats smart activity timestamps accurately', () {
       final now = DateTime.now();
 
       // Null -> Offline
-      expect(PresenceFormatter.format(null, 'tr'), contains('Çevrimdışı'));
-      expect(PresenceFormatter.format(null, 'en'), contains('Offline'));
+      expect(appL10nFor('tr').presence(null), contains('Çevrimdışı'));
+      expect(appL10nFor('en').presence(null), contains('Offline'));
 
       // < 5 min -> Currently active
       final justNow = now.subtract(const Duration(minutes: 2));
-      expect(PresenceFormatter.format(justNow, 'tr'), equals('🟢 Şu an aktif'));
-      expect(PresenceFormatter.format(justNow, 'en'), equals('🟢 Active now'));
+      expect(appL10nFor('tr').presence(justNow), equals('🟢 Şu an aktif'));
+      expect(appL10nFor('en').presence(justNow), equals('🟢 Active now'));
 
       // 30 min -> 30m ago
       final thirtyMin = now.subtract(const Duration(minutes: 30));
-      expect(PresenceFormatter.format(thirtyMin, 'tr'), equals('🟡 30 dk önce aktifti'));
-      expect(PresenceFormatter.format(thirtyMin, 'en'), equals('🟡 Active 30m ago'));
+      expect(appL10nFor('tr').presence(thirtyMin), equals('🟡 30 dk önce aktifti'));
+      expect(appL10nFor('en').presence(thirtyMin), equals('🟡 Active 30m ago'));
 
       // 4 hours -> 4h ago
       final fourHours = now.subtract(const Duration(hours: 4));
-      expect(PresenceFormatter.format(fourHours, 'tr'), equals('🟡 4 saat önce aktifti'));
-      expect(PresenceFormatter.format(fourHours, 'en'), equals('🟡 Active 4h ago'));
+      expect(appL10nFor('tr').presence(fourHours), equals('🟡 4 saat önce aktifti'));
+      expect(appL10nFor('en').presence(fourHours), equals('🟡 Active 4h ago'));
 
       // 1 day -> yesterday
       final oneDay = now.subtract(const Duration(days: 1, hours: 2));
-      expect(PresenceFormatter.format(oneDay, 'tr'), equals('⚪ Dün aktifti'));
-      expect(PresenceFormatter.format(oneDay, 'en'), equals('⚪ Active yesterday'));
+      expect(appL10nFor('tr').presence(oneDay), equals('⚪ Dün aktifti'));
+      expect(appL10nFor('en').presence(oneDay), equals('⚪ Active yesterday'));
 
       // 3 days -> 3d ago
       final threeDays = now.subtract(const Duration(days: 3));
-      expect(PresenceFormatter.format(threeDays, 'tr'), equals('⚪ 3 gün önce aktifti'));
-      expect(PresenceFormatter.format(threeDays, 'en'), equals('⚪ Active 3d ago'));
+      expect(appL10nFor('tr').presence(threeDays), equals('⚪ 3 gün önce aktifti'));
+      expect(appL10nFor('en').presence(threeDays), equals('⚪ Active 3d ago'));
     });
 
     testWidgets('FriendProfileScreen renders friend info, presence, badges and invite button', (tester) async {

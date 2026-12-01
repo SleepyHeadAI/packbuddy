@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/help/domain/faq_item.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage expandable FAQ tile presenting questions with smooth disclosure
 class FaqExpansionTile extends StatefulWidget {
@@ -26,9 +26,9 @@ class _FaqExpansionTileState extends State<FaqExpansionTile> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final question = HelpLocalization.getQuestion(widget.item.id, widget.languageCode);
-    final answer = HelpLocalization.getAnswer(widget.item.id, widget.languageCode);
-    final categoryName = HelpLocalization.getCategoryName(widget.item.category, widget.languageCode);
+    final question = appL10nFor(widget.languageCode).helpQuestion(widget.item.id);
+    final answer = appL10nFor(widget.languageCode).helpAnswer(widget.item.id);
+    final categoryName = appL10nFor(widget.languageCode).helpCategoryName(widget.item.category);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

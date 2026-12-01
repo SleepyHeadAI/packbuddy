@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../dashboard_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Interactive modal sheet allowing users to drag-and-drop reorder and toggle
 /// any dashboard section (including wide cards and mini boxes).
@@ -106,57 +106,57 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
     switch (id) {
       case 'active_trip':
         return _SectionMeta(
-          title: DashboardLocalization.sectionActiveTrip(lang),
-          badge: DashboardLocalization.wideCard(lang),
+          title: appL10nFor(lang).dashSectionActiveTrip,
+          badge: appL10nFor(lang).dashWideCard,
           icon: Icons.flight_takeoff_rounded,
           iconColor: theme.colorScheme.primary,
         );
       case 'luggage_checklist':
         return _SectionMeta(
-          title: DashboardLocalization.sectionLuggageChecklist(lang),
-          badge: DashboardLocalization.wideCard(lang),
+          title: appL10nFor(lang).dashSectionLuggageChecklist,
+          badge: appL10nFor(lang).dashWideCard,
           icon: Icons.luggage_rounded,
           iconColor: AppColors.secondaryLight,
         );
       case 'currency_converter':
         return _SectionMeta(
-          title: DashboardLocalization.sectionCurrencyConverter(lang),
-          badge: DashboardLocalization.wideCard(lang),
+          title: appL10nFor(lang).dashSectionCurrencyConverter,
+          badge: appL10nFor(lang).dashWideCard,
           icon: Icons.currency_exchange_rounded,
           iconColor: const Color(0xFFD97706),
         );
       case 'mini_travel_map':
         return _SectionMeta(
-          title: DashboardLocalization.sectionTravelMap(lang),
-          badge: DashboardLocalization.miniBox(lang),
+          title: appL10nFor(lang).dashSectionTravelMap,
+          badge: appL10nFor(lang).dashMiniBox,
           icon: Icons.public_rounded,
           iconColor: const Color(0xFF10B981),
         );
       case 'mini_vault':
         return _SectionMeta(
-          title: DashboardLocalization.sectionVault(lang),
-          badge: DashboardLocalization.miniBox(lang),
+          title: appL10nFor(lang).dashSectionVault,
+          badge: appL10nFor(lang).dashMiniBox,
           icon: Icons.shield_rounded,
           iconColor: const Color(0xFF8B5CF6),
         );
       case 'mini_all_trips':
         return _SectionMeta(
-          title: DashboardLocalization.sectionAllTrips(lang),
-          badge: DashboardLocalization.miniBox(lang),
+          title: appL10nFor(lang).dashSectionAllTrips,
+          badge: appL10nFor(lang).dashMiniBox,
           icon: Icons.account_balance_wallet_rounded,
           iconColor: theme.colorScheme.primary,
         );
       case 'mini_trip_comparison':
         return _SectionMeta(
-          title: DashboardLocalization.sectionTripComparison(lang),
-          badge: DashboardLocalization.miniBox(lang),
+          title: appL10nFor(lang).dashSectionTripComparison,
+          badge: appL10nFor(lang).dashMiniBox,
           icon: Icons.compare_arrows_rounded,
           iconColor: const Color(0xFF6366F1),
         );
       default:
         return _SectionMeta(
           title: id,
-          badge: DashboardLocalization.miniBox(lang),
+          badge: appL10nFor(lang).dashMiniBox,
           icon: Icons.dashboard_customize_rounded,
           iconColor: theme.colorScheme.primary,
         );
@@ -195,7 +195,7 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    DashboardLocalization.customizeHome(lang),
+                    appL10nFor(lang).dashCustomizeHome,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.3,
@@ -203,7 +203,7 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DashboardLocalization.customizeSubtitle(lang),
+                    appL10nFor(lang).dashCustomizeSubtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontSize: 11,
@@ -216,7 +216,7 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
               onPressed: _reset,
               icon: const Icon(Icons.restart_alt_rounded, size: 16),
               label: Text(
-                DashboardLocalization.resetDefault(lang),
+                appL10nFor(lang).dashResetDefault,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
               style: TextButton.styleFrom(

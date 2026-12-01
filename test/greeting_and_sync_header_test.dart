@@ -6,11 +6,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
-import 'package:packbuddy/features/dashboard/presentation/dashboard_localization.dart';
 import 'package:packbuddy/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 class MockUser extends Fake implements User {
   @override
@@ -243,12 +244,12 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
     });
 
-    testWidgets('DashboardLocalization clean greetings have no redundant Traveler title', (tester) async {
+    testWidgets('Dashboard l10n clean greetings have no redundant Traveler title', (tester) async {
       for (final lang in testLanguages) {
-        final morning = DashboardLocalization.timeGreetingClean(lang, 8);
-        final afternoon = DashboardLocalization.timeGreetingClean(lang, 14);
-        final evening = DashboardLocalization.timeGreetingClean(lang, 20);
-        final night = DashboardLocalization.timeGreetingClean(lang, 2);
+        final morning = appL10nFor(lang).timeGreeting(8);
+        final afternoon = appL10nFor(lang).timeGreeting(14);
+        final evening = appL10nFor(lang).timeGreeting(20);
+        final night = appL10nFor(lang).timeGreeting(2);
 
         expect(morning.isNotEmpty, isTrue);
         expect(afternoon.isNotEmpty, isTrue);

@@ -3,8 +3,8 @@
 /// Source: Wikidata capital (P36) labels, curated for the 20 supported
 /// languages. Turkish values mirror [TravelCountry.capital]; entries equal to
 /// the English name are omitted and resolved via the English fallback.
-class CapitalLocalization {
-  CapitalLocalization._();
+class CapitalNames {
+  CapitalNames._();
 
   /// Returns the capital of [countryCode] in [languageCode], falling back to
   /// English and finally to [fallback] (the Turkish dataset value).

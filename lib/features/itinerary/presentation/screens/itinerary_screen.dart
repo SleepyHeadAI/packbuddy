@@ -6,12 +6,12 @@ import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
-import 'package:packbuddy/features/itinerary/domain/itinerary_localization.dart';
 import 'package:packbuddy/features/itinerary/presentation/controllers/itinerary_controller.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/widgets/add_activity_sheet.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/widgets/day_timeline_card.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage Day-by-Day Itinerary Screen for a specific trip
 class ItineraryScreen extends ConsumerStatefulWidget {
@@ -81,7 +81,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              ItineraryLocalization.getItineraryTitle(langCode),
+              appL10nFor(langCode).itinItineraryTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 fontSize: 16.5,
@@ -122,7 +122,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
           if (canEdit)
           IconButton(
             icon: const Icon(Icons.add_rounded),
-            tooltip: ItineraryLocalization.getAddActivity(langCode),
+            tooltip: appL10nFor(langCode).itinAddActivity,
             onPressed: () {
               AddActivitySheet.show(
                 context,
@@ -150,7 +150,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
         },
         icon: const Icon(Icons.add_rounded),
         label: Text(
-          ItineraryLocalization.getAddActivity(langCode),
+          appL10nFor(langCode).itinAddActivity,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -193,7 +193,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                     ),
                     child: Center(
                       child: Text(
-                        ItineraryLocalization.getDay(langCode, dayNum),
+                        appL10nFor(langCode).itinDay(dayNum),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -216,7 +216,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
             child: Row(
               children: [
                 Text(
-                  ItineraryLocalization.getDay(langCode, selectedDay),
+                  appL10nFor(langCode).itinDay(selectedDay),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
@@ -233,7 +233,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      ItineraryLocalization.completedBadge(langCode, dayCompletedCount, dayTotalCount),
+                      appL10nFor(langCode).itinCompletedBadge(dayCompletedCount, dayTotalCount),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -361,12 +361,12 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-        title: Text(ItineraryLocalization.getDeleteConfirmTitle(langCode)),
-        content: Text(ItineraryLocalization.getDeleteConfirmMessage(langCode)),
+        title: Text(appL10nFor(langCode).itinDeleteConfirmTitle),
+        content: Text(appL10nFor(langCode).itinDeleteConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(ItineraryLocalization.getCancel(langCode)),
+            child: Text(appL10nFor(langCode).itinCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -374,7 +374,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(ItineraryLocalization.getDelete(langCode)),
+            child: Text(appL10nFor(langCode).itinDelete),
           ),
         ],
       ),
@@ -418,7 +418,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                ItineraryLocalization.getNoActivities(langCode),
+                appL10nFor(langCode).itinNoActivities,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
@@ -427,7 +427,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                ItineraryLocalization.getNoActivitiesHint(langCode),
+                appL10nFor(langCode).itinNoActivitiesHint,
                 style: TextStyle(
                   fontSize: 12.5,
                   color: theme.colorScheme.onSurfaceVariant,

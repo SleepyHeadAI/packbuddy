@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/travel_badge.dart';
 import 'package:packbuddy/features/profile/domain/travel_style.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Bento card showcasing the user's chosen travel personality styles
 /// and automatically computed gamified travel achievement badges.
@@ -124,7 +124,7 @@ class TravelBadgesCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          ProfileLocalization.getRequirement(languageCode),
+                          appL10nFor(languageCode).profileRequirement,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -172,8 +172,8 @@ class TravelBadgesCard extends StatelessWidget {
                     ),
                     child: Text(
                       badge.isUnlocked
-                          ? ProfileLocalization.getUnlocked(languageCode)
-                          : ProfileLocalization.getLocked(languageCode),
+                          ? appL10nFor(languageCode).profileUnlocked
+                          : appL10nFor(languageCode).profileLocked,
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -272,7 +272,7 @@ class TravelBadgesCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  ProfileLocalization.getAllBadges(languageCode),
+                                  appL10nFor(languageCode).profileAllBadges,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -281,11 +281,7 @@ class TravelBadgesCard extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  ProfileLocalization.getBadgesUnlockedSummary(
-                                    languageCode,
-                                    unlockedCount,
-                                    badges.length,
-                                  ),
+                                  appL10nFor(languageCode).profileBadgesUnlockedSummary(unlockedCount, badges.length),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -322,7 +318,7 @@ class TravelBadgesCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  ProfileLocalization.getProgress(languageCode),
+                                  appL10nFor(languageCode).profileProgress,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -360,21 +356,21 @@ class TravelBadgesCard extends StatelessWidget {
                       child: Row(
                         children: [
                           _buildFilterChip(
-                            label: '${ProfileLocalization.getAllTab(languageCode)} (${badges.length})',
+                            label: '${appL10nFor(languageCode).profileAllTab} (${badges.length})',
                             isSelected: filter == 'all',
                             onTap: () => setModalState(() => filter = 'all'),
                             theme: theme,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: '${ProfileLocalization.getEarnedTab(languageCode)} ($unlockedCount)',
+                            label: '${appL10nFor(languageCode).profileEarnedTab} ($unlockedCount)',
                             isSelected: filter == 'unlocked',
                             onTap: () => setModalState(() => filter = 'unlocked'),
                             theme: theme,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: '${ProfileLocalization.getLockedTab(languageCode)} (${badges.length - unlockedCount})',
+                            label: '${appL10nFor(languageCode).profileLockedTab} (${badges.length - unlockedCount})',
                             isSelected: filter == 'locked',
                             onTap: () => setModalState(() => filter = 'locked'),
                             theme: theme,
@@ -390,7 +386,7 @@ class TravelBadgesCard extends StatelessWidget {
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          ProfileLocalization.getTapBadgeHint(languageCode),
+                          appL10nFor(languageCode).profileTapBadgeHint,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -627,7 +623,7 @@ class TravelBadgesCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  ProfileLocalization.getTravelStyles(languageCode),
+                  appL10nFor(languageCode).profileTravelStyles,
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -641,7 +637,7 @@ class TravelBadgesCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   child: Text(
-                    ProfileLocalization.getEditProfile(languageCode),
+                    appL10nFor(languageCode).profileEditProfile,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -703,7 +699,7 @@ class TravelBadgesCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        ProfileLocalization.getTravelStylesSubtitle(languageCode),
+                        appL10nFor(languageCode).profileTravelStylesSubtitle,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -741,7 +737,7 @@ class TravelBadgesCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  ProfileLocalization.getBadgesAndAchievements(languageCode),
+                  appL10nFor(languageCode).profileBadgesAndAchievements,
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -779,7 +775,7 @@ class TravelBadgesCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        ProfileLocalization.getViewAll(languageCode),
+                        appL10nFor(languageCode).profileViewAll,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,

@@ -26,7 +26,7 @@ import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/auth/auth_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/legal_consent_screen.dart';
-import 'package:packbuddy/features/budget/domain/city_localization.dart';
+import 'package:packbuddy/features/budget/domain/city_names.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/budget/presentation/screens/trip_detail_screen.dart';
@@ -43,7 +43,7 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/world_ma
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/settings_screen.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
-import 'package:packbuddy/features/travel_map/data/capital_localization.dart';
+import 'package:packbuddy/features/travel_map/data/capital_names.dart';
 import 'package:packbuddy/features/travel_map/data/world_countries_data.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
@@ -404,22 +404,22 @@ void main() {
   // 3. Geo data coverage
   // ---------------------------------------------------------------------------
   group('3. Geographic data coverage', () {
-    test('CapitalLocalization covers every country in WorldCountriesData', () {
+    test('CapitalNames covers every country in WorldCountriesData', () {
       const missingMarker = '__MISSING__';
       final missing = <String>[];
       for (final c in WorldCountriesData.allCountries) {
-        final en = CapitalLocalization.getCapitalName(c.code, 'en', fallback: missingMarker);
+        final en = CapitalNames.getCapitalName(c.code, 'en', fallback: missingMarker);
         if (en == missingMarker || en.trim().isEmpty) missing.add(c.code);
         for (final lang in all20Languages) {
-          final name = CapitalLocalization.getCapitalName(c.code, lang, fallback: missingMarker);
+          final name = CapitalNames.getCapitalName(c.code, lang, fallback: missingMarker);
           if (name == missingMarker || name.trim().isEmpty) missing.add('${c.code}/$lang');
         }
       }
       expect(missing, isEmpty, reason: 'Capitals missing: ${missing.take(30).join(', ')}');
     });
 
-    test('CityLocalization has 285 cities with all 7 non-Latin scripts filled', () {
-      final cities = CityLocalization.popularCities;
+    test('CityNames has 285 cities with all 7 non-Latin scripts filled', () {
+      final cities = CityNames.popularCities;
       expect(cities.length, 285);
       final ids = cities.map((c) => c.id).toSet();
       expect(ids.length, cities.length, reason: 'Duplicate city ids');

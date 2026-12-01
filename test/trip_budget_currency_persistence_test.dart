@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
-import 'package:packbuddy/features/budget/domain/budget_localization.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/expense_controller.dart';
@@ -13,6 +12,7 @@ import 'package:packbuddy/features/budget/presentation/screens/trip_detail_scree
 import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_analytics_card.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_progress_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 class FakeTripNotifier extends StateNotifier<TripState> implements TripController {
   FakeTripNotifier(List<Trip> initialTrips)
@@ -283,16 +283,16 @@ void main() {
       ),
     ];
 
-    test('7. BudgetLocalization provides non-empty translations for all 20 supported languages', () {
+    test('7. Budget l10n provides non-empty translations for all 20 supported languages', () {
       final supportedLocales = AppLocalizations.supportedLocales;
       expect(supportedLocales.length, 20);
 
       for (final locale in supportedLocales) {
         final lang = locale.languageCode;
-        final makeTrip = BudgetLocalization.makeTripCurrency(lang, 'USD');
-        final setBase = BudgetLocalization.setAsBaseCurrency(lang, 'USD');
-        final updated = BudgetLocalization.tripCurrencyUpdated(lang, 'USD');
-        final viewing = BudgetLocalization.viewingIn(lang, 'USD');
+        final makeTrip = appL10nFor(lang).budgetMakeTripCurrency('USD');
+        final setBase = appL10nFor(lang).budgetSetAsBaseCurrency('USD');
+        final updated = appL10nFor(lang).budgetTripCurrencyUpdated('USD');
+        final viewing = appL10nFor(lang).budgetViewingIn('USD');
 
         expect(makeTrip.isNotEmpty, isTrue, reason: '$lang makeTrip is empty');
         expect(makeTrip.contains('USD'), isTrue, reason: '$lang makeTrip missing currency');

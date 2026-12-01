@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:packbuddy/features/budget/domain/country_localization.dart';
+import 'package:packbuddy/features/budget/domain/country_names.dart';
 import 'package:packbuddy/features/travel_map/data/globe_world_data.dart';
 import 'package:packbuddy/features/travel_map/data/travel_map_service.dart';
 import 'package:packbuddy/features/travel_map/data/world_countries_data.dart';
@@ -83,13 +83,13 @@ void main() {
       expect(filteredVisited.map((c) => c.code).toSet(), containsAll(['TR', 'FR', 'DE']));
     });
 
-    test('CountryLocalization handles XK, NC and CY in Turkish and English', () {
-      expect(CountryLocalization.getCountryName('XK', 'tr'), 'Kosova');
-      expect(CountryLocalization.getCountryName('XK', 'en'), 'Kosovo');
-      expect(CountryLocalization.getCountryName('NC', 'tr'), 'Kuzey Kıbrıs Türk Cumhuriyeti');
-      expect(CountryLocalization.getCountryName('NC', 'en'), 'Northern Cyprus');
-      expect(CountryLocalization.getCountryName('CY', 'tr'), 'Güney Kıbrıs');
-      expect(CountryLocalization.getCountryName('CY', 'en'), 'Cyprus');
+    test('CountryNames handles XK, NC and CY in Turkish and English', () {
+      expect(CountryNames.getCountryName('XK', 'tr'), 'Kosova');
+      expect(CountryNames.getCountryName('XK', 'en'), 'Kosovo');
+      expect(CountryNames.getCountryName('NC', 'tr'), 'Kuzey Kıbrıs Türk Cumhuriyeti');
+      expect(CountryNames.getCountryName('NC', 'en'), 'Northern Cyprus');
+      expect(CountryNames.getCountryName('CY', 'tr'), 'Güney Kıbrıs');
+      expect(CountryNames.getCountryName('CY', 'en'), 'Cyprus');
     });
 
     test('TravelCountry.parseStatus handles legacy string formats, case-insensitivity and Turkish terms', () {

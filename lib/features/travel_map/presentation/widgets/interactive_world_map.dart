@@ -7,13 +7,13 @@ import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
-import 'package:packbuddy/features/budget/domain/country_localization.dart';
 import 'package:packbuddy/features/travel_map/data/world_countries_data.dart';
 import 'package:packbuddy/features/travel_map/data/world_map_instructions.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/country_flag.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'globe_3d_viewer.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Interactive vector-based World Travel Map widget with direct country polygon coloring,
 /// 2D / 3D Globe mode toggle, single-finger panning, pinch-to-zoom, and Cyprus/Kosovo support.
@@ -313,7 +313,7 @@ class _InteractiveWorldMapState extends State<InteractiveWorldMap> {
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                   Text(
-                    '${ContinentLocalization.getContinentName(country.continent, currentLocale)} • ${country.capital}',
+                    '${appL10nFor(currentLocale).continentContinentName(country.continent)} • ${country.capital}',
                     style: TextStyle(
                       fontSize: 11.5,
                       color: theme.colorScheme.onSurfaceVariant,

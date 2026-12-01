@@ -14,7 +14,6 @@ import 'package:packbuddy/features/budget/presentation/controllers/expense_contr
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/core/services/app_widget_service.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/budget/domain/settle_up.dart';
 import 'package:packbuddy/features/budget/presentation/trip_member_directory.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
@@ -22,6 +21,7 @@ import 'package:packbuddy/features/profile/presentation/controllers/friends_cont
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'currency_picker_sheet.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Modal bottom sheet to add or edit an expense with multi-currency, payment method, dynamic category, and notes
 class AddExpenseSheet extends ConsumerStatefulWidget {
@@ -372,8 +372,8 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
       trip: trip,
       expenses: ref.watch(expenseControllerProvider(widget.tripId)).expenses,
       friends: ref.watch(friendsControllerProvider).friends,
-      youLabel: CollaborationLocalization.getYou(lang),
-      memberLabel: CollaborationLocalization.getCollaborator(lang),
+      youLabel: appL10nFor(lang).collabYou,
+      memberLabel: appL10nFor(lang).collabCollaborator,
       myUid: authUser?.uid,
       myEmail: authUser?.email,
       myName: _myName,
@@ -410,7 +410,7 @@ class _AddExpenseSheetState extends ConsumerState<AddExpenseSheet> {
                 Flexible(
                   child: Text(
                     directory.isMe(id)
-                        ? '${CollaborationLocalization.getYou(lang)} (${CollaborationLocalization.getOwner(lang)})'
+                        ? '${appL10nFor(lang).collabYou} (${appL10nFor(lang).collabOwner})'
                         : directory.labelOf(id),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

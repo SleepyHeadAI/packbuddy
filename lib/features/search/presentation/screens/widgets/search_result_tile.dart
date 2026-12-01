@@ -140,13 +140,13 @@ class SearchResultTile extends StatelessWidget {
   String _getTypeBadge(SearchResultType type, AppLocalizations? l10n) {
     switch (type) {
       case SearchResultType.trip:
-        return 'Trip';
+        return l10n?.searchTypeTrip ?? 'Trip';
       case SearchResultType.packingItem:
-        return 'Item';
+        return l10n?.searchTypeItem ?? 'Item';
       case SearchResultType.document:
-        return 'Doc';
+        return l10n?.searchTypeDoc ?? 'Doc';
       case SearchResultType.expense:
-        return 'Expense';
+        return l10n?.searchTypeExpense ?? 'Expense';
       case SearchResultType.itinerary:
         return l10n?.searchTypeActivity ?? 'Activity';
     }

@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 import '../local_db/database_helper.dart';
+import 'sync_merge.dart';
 import '../../core/constants/app_constants.dart';
 import '../../features/budget/domain/trip.dart';
 import '../../features/budget/domain/expense.dart';
@@ -91,6 +93,15 @@ class SyncState {
 }
 
 /// Internal signal: a vault file upload was skipped for quota / size reasons (metadata still syncs).
+/// Firestore traffic of the latest full sync (Sync v2: one owner query per collection, delta
+/// reads past the last server stamp, field-level writes).
+class SyncRunStats {
+  int queries = 0;
+  int docsRead = 0;
+  int writes = 0;
+  int conflicts = 0;
+}
+
 class _QuotaSkip implements Exception {
   const _QuotaSkip();
 }
@@ -99,9 +110,6 @@ class _QuotaSkip implements Exception {
 class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   /// Billing protection (#1): background heartbeat every 30 min, only while the app is in the foreground.
   static const Duration heartbeatInterval = Duration(minutes: 30);
-
-  /// Delta queries look back this much before last_synced_at to tolerate device clock skew.
-  static const int deltaSafetyMarginMs = 5 * 60 * 1000;
 
   /// users/{uid}.lastActiveAt is written at most this often (#3).
   static const Duration lastActiveWriteInterval = Duration(hours: 1);
@@ -452,16 +460,17 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       if (!snap.exists || snap.data() == null) return;
       try {
         final updatedTrip = Trip.fromJson(snap.data()!);
+        final currentUid = _currentUid;
         if (updatedTrip.isDeleted) {
           await _dbHelper.hardDeleteTrip(tripId);
         } else {
           final localDeleted = await _dbHelper.getDeletedTrips();
           final isLocallyDeleted = localDeleted.any((d) => d.id == updatedTrip.id && !updatedTrip.updatedAt.isAfter(d.updatedAt));
           if (!isLocallyDeleted) {
-            await _dbHelper.insertTrip(updatedTrip);
+            final local = await _dbHelper.getTripById(tripId, userId: currentUid);
+            await _dbHelper.insertTrip(Trip.fromJson(await _absorbRemote('trips', updatedTrip.toJson(), local?.toJson())));
           }
         }
-        final currentUid = _authInstance?.currentUser?.uid ?? FirebaseAuth.instance.currentUser?.uid;
         if (currentUid != null) {
           ref?.read(tripControllerProvider.notifier).loadTrips(userId: currentUid);
         }
@@ -498,7 +507,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               final localDeleted = await _dbHelper.getDeletedChecklistItems();
               final isLocallyDeleted = localDeleted.any((d) => d.id == item.id && !item.updatedAt.isAfter(d.updatedAt));
               if (!isLocallyDeleted) {
-                await _dbHelper.insertChecklistItem(item);
+                final local = await _dbHelper.getChecklistItemById(item.id);
+                await _dbHelper.insertChecklistItem(
+                    PackingItem.fromJson(await _absorbRemote('checklist_items', item.toJson(), local?.toJson())));
               }
             }
             changed = true;
@@ -538,7 +549,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               final localDeleted = await _dbHelper.getDeletedExpenses();
               final isLocallyDeleted = localDeleted.any((d) => d.id == exp.id && !exp.updatedAt.isAfter(d.updatedAt));
               if (!isLocallyDeleted) {
-                await _dbHelper.insertExpense(exp);
+                final local = await _dbHelper.getExpenseById(exp.id);
+                await _dbHelper.insertExpense(Expense.fromJson(await _absorbRemote('expenses', exp.toJson(), local?.toJson())));
               }
             }
             changed = true;
@@ -580,7 +592,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   d['id'] == item.id &&
                   !item.updatedAt.isAfter(DateTime.fromMillisecondsSinceEpoch((d['updated_at'] as num).toInt())));
               if (!isLocallyDeleted) {
-                await _dbHelper.insertItineraryItem(item.toMap());
+                final local = (await _dbHelper.getItineraryItemsByTrip(tripId))
+                    .where((row) => row['id'] == item.id)
+                    .map((row) => ItineraryItem.fromMap(row).toMap())
+                    .firstOrNull;
+                await _dbHelper.insertItineraryItem(await _absorbRemote('itinerary_items', item.toMap(), local));
               }
             }
             changed = true;
@@ -631,19 +647,64 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     debugPrint('[SyncEngine] Started real-time live stream for shared trip $tripId');
   }
 
+  /// Firestore when Firebase is configured (or a test instance was injected), otherwise null.
+  FirebaseFirestore? get _firestoreOrNull {
+    if (_firestoreInstance != null) return _firestoreInstance;
+    try {
+      return Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? get _currentUid {
+    try {
+      return _authInstance?.currentUser?.uid ?? FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Sync v2 instant push: only the fields changed since the record's base are written
+  /// (collaborators as arrayUnion/arrayRemove), so a concurrent edit of another field or a
+  /// member joining on the server is never overwritten. A record without a base is sent whole.
+  Future<void> _pushRecord(String collection, Map<String, dynamic> json, {Set<String> exclude = const {}}) async {
+    final firestore = _firestoreOrNull;
+    if (firestore == null) return;
+    final id = json['id'] as String;
+    final base = await _dbHelper.getSyncBase(collection, id);
+    final ref = firestore.collection(collection).doc(id);
+    for (final write in SyncMerge.writes(json, base, exclude: exclude)) {
+      await ref.set(write, SetOptions(merge: true));
+    }
+    await _dbHelper.setSyncBase(collection, id, {
+      ...json,
+      for (final key in exclude)
+        if (base != null && base.containsKey(key)) key: base[key],
+    });
+  }
+
+  /// Applies a server snapshot of a shared record: a pending (not yet pushed) local edit is
+  /// merged field by field instead of being overwritten; the snapshot becomes the new base.
+  Future<Map<String, dynamic>> _absorbRemote(
+    String collection,
+    Map<String, dynamic> remote,
+    Map<String, dynamic>? local,
+  ) async {
+    final id = remote['id'] as String;
+    final base = await _dbHelper.getSyncBase(collection, id);
+    await _dbHelper.setSyncBase(collection, id, remote);
+    if (local == null || (base != null && !SyncMerge.differs(local, base))) return remote;
+    return SyncMerge.merge(local: local, remote: remote, base: base).merged;
+  }
+
   /// Immediately pushes a trip update to Cloud Firestore (for instant collaboration sync)
   Future<void> pushTrip(Trip trip) async {
     try {
-      bool isFirebaseReady = false;
-      try {
-        isFirebaseReady = Firebase.apps.isNotEmpty;
-      } catch (_) {}
-      if (!isFirebaseReady && _firestoreInstance == null) return;
-      final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
-      final json = trip.toJson();
-      // mergeFields replaces each field whole: a removed member's `memberRoles` key is dropped
-      // (merge: true would deep-merge the map and keep it).
-      await firestore.collection('trips').doc(trip.id).set(json, SetOptions(mergeFields: json.keys.toList()));
+      final uid = _currentUid;
+      // Membership fields are owner-only in firestore.rules.
+      await _pushRecord('trips', trip.toJson(),
+          exclude: uid == null || trip.isOwnedBy(uid) ? const {} : SyncMerge.ownerOnlyFields);
     } catch (e) {
       debugPrint('[SyncEngine] pushTrip error: $e');
     }
@@ -652,16 +713,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   /// Immediately pushes an expense update to Cloud Firestore (for instant collaboration sync)
   Future<void> pushExpense(Expense expense) async {
     try {
-      bool isFirebaseReady = false;
-      try {
-        isFirebaseReady = Firebase.apps.isNotEmpty;
-      } catch (_) {}
-      if (!isFirebaseReady && _firestoreInstance == null) return;
-      final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
-      await firestore
-          .collection('expenses')
-          .doc(expense.id)
-          .set(expense.toJson(), SetOptions(merge: true));
+      await _pushRecord('expenses', expense.toJson());
     } catch (e) {
       debugPrint('[SyncEngine] pushExpense error: $e');
     }
@@ -670,16 +722,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   /// Immediately pushes an itinerary item update to Cloud Firestore (for instant collaboration sync)
   Future<void> pushItineraryItem(ItineraryItem item) async {
     try {
-      bool isFirebaseReady = false;
-      try {
-        isFirebaseReady = Firebase.apps.isNotEmpty;
-      } catch (_) {}
-      if (!isFirebaseReady && _firestoreInstance == null) return;
-      final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
-      await firestore
-          .collection('itinerary_items')
-          .doc(item.id)
-          .set(item.toMap(), SetOptions(merge: true));
+      await _pushRecord('itinerary_items', item.toMap());
     } catch (e) {
       debugPrint('[SyncEngine] pushItineraryItem error: $e');
     }
@@ -701,6 +744,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             'is_deleted': 1,
             'isDeleted': true,
             'updated_at': DateTime.now().millisecondsSinceEpoch,
+            SyncMerge.serverStamp: FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
     } catch (_) {}
   }
@@ -720,6 +764,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           .set({
             'is_deleted': 1,
             'updated_at': DateTime.now().millisecondsSinceEpoch,
+            SyncMerge.serverStamp: FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
     } catch (_) {}
   }
@@ -733,7 +778,12 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       } catch (_) {}
       if (!isFirebaseReady && _firestoreInstance == null) return;
       final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
-      await firestore.collection('settlements').doc(settlement.id).set(settlement.toJson(), SetOptions(merge: true));
+      final json = settlement.toJson();
+      await firestore
+          .collection('settlements')
+          .doc(settlement.id)
+          .set({...json, SyncMerge.serverStamp: FieldValue.serverTimestamp()}, SetOptions(merge: true));
+      await _dbHelper.setSyncBase('settlements', settlement.id, json);
     } catch (e) {
       debugPrint('[SyncEngine] pushSettlement notice: $e');
     }
@@ -753,6 +803,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         'is_deleted': 1,
         'isDeleted': true,
         'updated_at': DateTime.now().millisecondsSinceEpoch,
+        SyncMerge.serverStamp: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (_) {}
   }
@@ -783,6 +834,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           for (final id in identities) FieldPath(['memberRoles', id]): FieldValue.delete(),
           'updated_at': now.millisecondsSinceEpoch,
           'updatedAt': now.toIso8601String(),
+          SyncMerge.serverStamp: FieldValue.serverTimestamp(),
         }).timeout(const Duration(seconds: 15));
       } catch (e) {
         debugPrint('[SyncEngine] leaveSharedTrip failed: $e');
@@ -898,6 +950,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       return false;
     }
   }
+
+  SyncRunStats _lastRunStats = SyncRunStats();
+
+  /// Firestore traffic of the latest full sync.
+  SyncRunStats get lastRunStats => _lastRunStats;
 
   bool _isSyncing = false;
   Future<void>? _activeSyncFuture;
@@ -1060,25 +1117,30 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
       int processedItems = 0;
       final syncStartTime = DateTime.now().millisecondsSinceEpoch;
-
-      // Delta Sync: Fetch last_synced_at timestamp from local SQLite tableSyncMetadata
-      final lastSyncedAt = await _dbHelper.getLastSyncedAt() ?? 0;
+      final stats = _lastRunStats = SyncRunStats();
 
       // Firestore WriteBatch: Queue all remote mutations into batches
       WriteBatch batch = firestore.batch();
       int batchOpCount = 0;
-      // D1: any failed batch means remote state is incomplete, so last_synced_at must not advance
-      // (otherwise the failed local changes would be skipped by the next delta sync forever).
+      // D1: any failed batch means remote state is incomplete, so the delta cursors and
+      // last_synced_at must not advance (the next sync re-reads and retries).
       bool batchCommitFailed = false;
+
+      // Sync v2 bases (server JSON per record after this sync, see SyncMerge). A pushed record's
+      // base only counts once its batch committed; all land in SQLite with the local upserts.
+      final pendingBases = <(String, String), Map<String, dynamic>>{};
+      final confirmedBases = <(String, String), Map<String, dynamic>>{};
 
       Future<void> commitPendingBatch() async {
         if (batchOpCount == 0) return;
         try {
           await batch.commit();
+          confirmedBases.addAll(pendingBases);
         } catch (e) {
           batchCommitFailed = true;
-          debugPrint('[SyncEngine] Batch commit FAILED (last_synced_at will not advance): $e');
+          debugPrint('[SyncEngine] Batch commit FAILED (cursors will not advance): $e');
         } finally {
+          pendingBases.clear();
           batch = firestore.batch();
           batchOpCount = 0;
         }
@@ -1119,9 +1181,6 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           .map((t) => t.id)
           .toSet();
       bool writable(String? tripId) => tripId == null || !readOnlyTripIds.contains(tripId);
-      // Membership fields are owner-only in the rules; other members never send them.
-      Map<String, dynamic> tripJson(Trip t) =>
-          t.isOwnedBy(uid) ? t.toJson() : (t.toJson()..remove('collaborators')..remove('memberRoles'));
 
       // ===================================================================
       // ALGORITHM STEP 1: Process Soft-Deleted Records with LWW Conflict Check
@@ -1327,260 +1386,232 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       await commitPendingBatch();
 
       // ===================================================================
-      // ALGORITHM STEP 2: Bidirectional Reconciliation with Last-Write-Wins (LWW)
-      // Multi-tenant & Delta Sync with WriteBatch & SQLite Transactions
+      // ALGORITHM STEP 2 (Sync v2): field-level three-way reconciliation
+      // One canonical owner query (`user_id`) per collection, delta reads on the server commit
+      // time, and only changed fields written back (see SyncMerge).
       // ===================================================================
 
-      // #1 Real delta sync: after the first full sync only documents changed since
-      // last_synced_at (minus a clock-skew margin) are read. Needs composite indexes
-      // (owner field + updated_at); if one is missing the query falls back to a full read.
-      final int deltaSince = lastSyncedAt > 0 ? lastSyncedAt - deltaSafetyMarginMs : 0;
-
-      Future<QuerySnapshot<Map<String, dynamic>>> getWithDelta(Query<Map<String, dynamic>> base) async {
-        if (deltaSince <= 0) return base.get();
-        try {
-          return await base.where('updated_at', isGreaterThan: deltaSince).get();
-        } catch (e) {
-          debugPrint('[SyncEngine] Delta query fallback to full read (index missing?): $e');
-          return base.get();
-        }
-      }
-
-      // Helper to fetch documents from Firestore supporting both snake_case (user_id) and camelCase (userId).
-      Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> fetchDualDocs(
-        String collectionName,
+      // Delta cursors: each query reads past the newest `server_updated_at` it saw last time, so
+      // device clock skew can never hide a change. A query without a cursor (first sync, a newly
+      // shared trip) reads everything once; cursors advance only when every batch committed.
+      final newCursors = <String, int>{};
+      Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> pull(
+        List<String> cursorKeys,
+        Query<Map<String, dynamic>> query,
       ) async {
-        final results = <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
-
-        // Query 1: user_id == uid (primary snake_case column)
-        try {
-          final snap1 = await getWithDelta(firestore
-              .collection(collectionName)
-              .where('user_id', isEqualTo: uid));
-          for (final doc in snap1.docs) {
-            results[doc.id] = doc;
+        final known = [for (final key in cursorKeys) await _dbHelper.getLastSyncedAt(key: 'cursor:$key')];
+        final since = known.any((c) => c == null || c <= 0) ? 0 : known.whereType<int>().reduce(math.min);
+        stats.queries++;
+        QuerySnapshot<Map<String, dynamic>> snap;
+        if (since > 0) {
+          try {
+            snap = await query
+                .where(SyncMerge.serverStamp, isGreaterThan: Timestamp.fromMicrosecondsSinceEpoch(since))
+                .get();
+          } catch (e) {
+            debugPrint('[SyncEngine] Delta query fallback to full read (index missing?): $e');
+            snap = await query.get();
           }
-        } catch (e) {
-          debugPrint('[SyncEngine] Query by user_id on $collectionName notice: $e');
+        } else {
+          snap = await query.get();
         }
-
-        // Query 2: userId == uid (legacy / cross-platform camelCase compatibility)
-        try {
-          final snap2 = await getWithDelta(firestore
-              .collection(collectionName)
-              .where('userId', isEqualTo: uid));
-          for (final doc in snap2.docs) {
-            results[doc.id] = doc;
-          }
-        } catch (e) {
-          debugPrint('[SyncEngine] Query by userId on $collectionName notice: $e');
+        stats.docsRead += snap.docs.length;
+        // 1 marks "read in full once": documents without a stamp predate Sync v2 and are unchanged.
+        var newest = math.max(since, 1);
+        for (final doc in snap.docs) {
+          final stamp = doc.data()[SyncMerge.serverStamp];
+          if (stamp is Timestamp) newest = math.max(newest, stamp.microsecondsSinceEpoch);
         }
-
-        return results.values.toList();
+        for (var i = 0; i < cursorKeys.length; i++) {
+          newCursors[cursorKeys[i]] = math.max(known[i] ?? 0, newest);
+        }
+        return snap.docs;
       }
 
-      // 2.1 Reconcile Trips with Delta Sync & LWW (Owner trips + Shared collaborative trips)
-      final remoteTripsDocs = await fetchDualDocs('trips');
-      final remoteTripsMap = <String, Trip>{};
-      for (final doc in remoteTripsDocs) {
-        try {
-          final data = Map<String, dynamic>.from(doc.data());
-          data['id'] = (data['id'] != null && data['id'].toString().isNotEmpty) ? data['id'] : doc.id;
-          data['user_id'] = data['user_id'] ?? data['userId'] ?? uid;
-          data['userId'] = data['userId'] ?? data['user_id'] ?? uid;
-          final trip = Trip.fromJson(data);
-          if (trip.isDeleted || tripIdsToHardDelete.contains(trip.id)) {
-            continue;
-          }
-          remoteTripsMap[doc.id] = trip;
-        } catch (e) {
-          debugPrint('[SyncEngine] Trip parsing notice: $e');
-        }
-      }
-
-      // Also pull collaborative trips where user is a participant
-      try {
-        final collabSnap = await getWithDelta(firestore
-            .collection('trips')
-            .where('collaborators', arrayContains: uid));
-        for (final doc in collabSnap.docs) {
+      // Server documents of one collection as normalized model JSON, keyed by document id.
+      // Soft-deleted ones stay in: a remote deletion merges into the local copy like any edit.
+      void collect(
+        Map<String, Map<String, dynamic>> into,
+        Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+        Map<String, dynamic> Function(Map<String, dynamic> data) normalize,
+        List<String> hardDeleted,
+      ) {
+        for (final doc in docs) {
+          if (hardDeleted.contains(doc.id)) continue;
           try {
             final data = Map<String, dynamic>.from(doc.data());
-            data['id'] = (data['id'] != null && data['id'].toString().isNotEmpty) ? data['id'] : doc.id;
-            final trip = Trip.fromJson(data);
-            if (trip.isDeleted || tripIdsToHardDelete.contains(trip.id)) {
-              continue;
-            }
-            remoteTripsMap[doc.id] = trip;
-          } catch (_) {}
-        }
-      } catch (_) {}
-
-      final userEmail = _authInstance?.currentUser?.email ?? FirebaseAuth.instance.currentUser?.email;
-      if (userEmail != null && userEmail.isNotEmpty) {
-        try {
-          final collabEmailSnap = await getWithDelta(firestore
-              .collection('trips')
-              .where('collaborators', arrayContains: userEmail));
-          for (final doc in collabEmailSnap.docs) {
-            try {
-              final data = Map<String, dynamic>.from(doc.data());
-              data['id'] = (data['id'] != null && data['id'].toString().isNotEmpty) ? data['id'] : doc.id;
-              final trip = Trip.fromJson(data);
-              if (trip.isDeleted || tripIdsToHardDelete.contains(trip.id)) {
-                continue;
-              }
-              remoteTripsMap[doc.id] = trip;
-            } catch (_) {}
+            final id = data['id']?.toString();
+            data['id'] = (id != null && id.isNotEmpty) ? id : doc.id;
+            into[doc.id] = normalize(data);
+          } catch (e) {
+            debugPrint('[SyncEngine] ${doc.reference.parent.id} parsing notice: $e');
           }
-        } catch (_) {}
+        }
+      }
+
+      // Field-level reconcile of one record. Returns the JSON to store locally, or null when the
+      // local copy is already current. Writes go to the batch; the new base is staged with them.
+      Future<Map<String, dynamic>?> syncRecord(
+        String collection,
+        String id, {
+        required Map<String, dynamic>? local,
+        required Map<String, dynamic>? remote,
+        required Map<String, dynamic>? base,
+        required bool canPush,
+        Set<String> exclude = const {},
+      }) async {
+        if (local == null) {
+          if (remote == null || remote['is_deleted'] == 1) return null;
+          confirmedBases[(collection, id)] = remote;
+          processedItems++;
+          return remote;
+        }
+        var target = local;
+        var reference = base;
+        Map<String, dynamic>? toStore;
+        if (remote != null) {
+          final result = SyncMerge.merge(local: local, remote: remote, base: base);
+          stats.conflicts += result.conflicts;
+          target = result.merged;
+          reference = remote;
+          if (SyncMerge.differs(target, local)) toStore = target;
+        } else if (base != null && !SyncMerge.differs(local, base)) {
+          return null; // unchanged on both sides
+        }
+        final writes = canPush ? SyncMerge.writes(target, reference, exclude: exclude) : const <Map<String, Object?>>[];
+        if (writes.isEmpty) {
+          if (reference != null) confirmedBases[(collection, id)] = reference;
+        } else {
+          final docRef = firestore.collection(collection).doc(id);
+          for (final write in writes) {
+            batch.set(docRef, write, SetOptions(merge: true));
+          }
+          stats.writes += writes.length;
+          // The server copy after these writes; excluded (owner-only) fields keep the server value.
+          pendingBases[(collection, id)] = {
+            ...target,
+            for (final key in exclude)
+              if (reference != null && reference.containsKey(key)) key: reference[key],
+          };
+          batchOpCount += writes.length - 1;
+          await queueBatchOp();
+        }
+        if (toStore != null || writes.isNotEmpty) processedItems++;
+        return toStore;
+      }
+
+      // 2.1 Trips: owned (canonical `user_id`) + shared where the user is a collaborator
+      final tripBases = await _dbHelper.getSyncBases('trips');
+      final remoteTrips = <String, Map<String, dynamic>>{};
+      Map<String, dynamic> tripFromDoc(Map<String, dynamic> d) => Trip.fromJson(d).toJson();
+      try {
+        collect(remoteTrips, await pull(['trips:owner'], firestore.collection('trips').where('user_id', isEqualTo: uid)),
+            tripFromDoc, tripIdsToHardDelete);
+      } catch (e) {
+        debugPrint('[SyncEngine] Trip pull notice: $e');
+      }
+      final userEmail = myEmail;
+      for (final member in [uid, if (userEmail != null && userEmail.isNotEmpty) userEmail]) {
+        try {
+          collect(
+              remoteTrips,
+              await pull(['trips:member:$member'], firestore.collection('trips').where('collaborators', arrayContains: member)),
+              tripFromDoc,
+              tripIdsToHardDelete);
+        } catch (e) {
+          debugPrint('[SyncEngine] Shared trip pull notice: $e');
+        }
       }
 
       final localTrips = await _dbHelper.getTrips(userId: uid, includeDeleted: false);
-      final localTripsMap = <String, Trip>{for (final t in localTrips) t.id: t};
-
       for (final localTrip in localTrips) {
-        final remoteTrip = remoteTripsMap[localTrip.id];
-        if (remoteTrip == null) {
-          // If remote not returned by delta query, check if local was updated since last sync
-          if ((lastSyncedAt == 0 || localTrip.updatedAt.millisecondsSinceEpoch > lastSyncedAt) &&
-              writable(localTrip.id)) {
-            batch.set(
-              firestore.collection('trips').doc(localTrip.id),
-              tripJson(localTrip),
-              SetOptions(mergeFields: tripJson(localTrip).keys.toList()),
-            );
-            await queueBatchOp();
-            processedItems++;
-          }
-        } else if (localTrip.updatedAt.isAfter(remoteTrip.updatedAt)) {
-          // LWW: Local modification is newer -> Overwrite Firestore (read-only trips never push)
-          if (!writable(localTrip.id)) continue;
-          batch.set(
-            firestore.collection('trips').doc(localTrip.id),
-            tripJson(localTrip),
-            SetOptions(mergeFields: tripJson(localTrip).keys.toList()),
-          );
-          await queueBatchOp();
-          processedItems++;
-        } else if (remoteTrip.updatedAt.isAfter(localTrip.updatedAt)) {
-          // LWW: Remote modification is newer -> Overwrite local SQLite
-          tripsToUpsertLocal.add(remoteTrip);
-          processedItems++;
-        }
+        final stored = await syncRecord(
+          'trips',
+          localTrip.id,
+          local: localTrip.toJson(),
+          remote: remoteTrips.remove(localTrip.id),
+          base: tripBases[localTrip.id],
+          canPush: writable(localTrip.id),
+          // Membership fields are owner-only in the rules; other members never send them.
+          exclude: localTrip.isOwnedBy(uid) ? const {} : SyncMerge.ownerOnlyFields,
+        );
+        if (stored != null) tripsToUpsertLocal.add(Trip.fromJson(stored));
+      }
+      for (final entry in remoteTrips.entries) {
+        final stored = await syncRecord('trips', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        if (stored != null) tripsToUpsertLocal.add(Trip.fromJson(stored));
       }
 
-      for (final entry in remoteTripsMap.entries) {
-        if (tripIdsToHardDelete.contains(entry.key)) continue;
-        if (!localTripsMap.containsKey(entry.key)) {
-          tripsToUpsertLocal.add(entry.value);
-          processedItems++;
-        }
-      }
-
-      // 2.2 Reconcile Expenses with Delta Sync & LWW
-      final remoteExpensesDocs = await fetchDualDocs('expenses');
-      final remoteExpensesMap = <String, Expense>{};
-      for (final doc in remoteExpensesDocs) {
-        try {
-          final data = Map<String, dynamic>.from(doc.data());
-          data['id'] = (data['id'] != null && data['id'].toString().isNotEmpty) ? data['id'] : doc.id;
-          final exp = Expense.fromJson(data);
-          if (exp.isDeleted || expenseIdsToHardDelete.contains(exp.id)) {
-            continue;
-          }
-          remoteExpensesMap[doc.id] = exp;
-        } catch (e) {
-          debugPrint('[SyncEngine] Expense parsing notice: $e');
-        }
-      }
-
-      // Also pull expenses for active shared trips (#2: one whereIn query per 30 trips, not N+1)
-      final sharedTripIds = localTrips.where((t) => t.isCollaborative).map((t) => t.id).toList();
-      for (var i = 0; i < sharedTripIds.length; i += whereInChunkSize) {
-        final chunk = sharedTripIds.sublist(i, (i + whereInChunkSize).clamp(0, sharedTripIds.length));
-        {
+      // Trip-scoped records of shared trips are read per trip (whereIn chunks of 30, not N+1);
+      // each trip keeps its own cursor so a newly joined trip is read in full once.
+      // Trips pulled just now count too, so a fresh device gets their records in its first sync.
+      final sharedTripIds = {
+        for (final t in [...localTrips, ...tripsToUpsertLocal])
+          if (t.isCollaborative && !t.isDeleted) t.id,
+      }.toList();
+      Future<void> pullShared(
+        String collection,
+        Map<String, Map<String, dynamic>> into,
+        Map<String, dynamic> Function(Map<String, dynamic> data) normalize,
+        List<String> hardDeleted,
+      ) async {
+        for (var i = 0; i < sharedTripIds.length; i += whereInChunkSize) {
+          final chunk = sharedTripIds.sublist(i, math.min(i + whereInChunkSize, sharedTripIds.length));
           try {
-            final sharedExpSnap = await getWithDelta(firestore
-                .collection('expenses')
-                .where('trip_id', whereIn: chunk));
-            for (final doc in sharedExpSnap.docs) {
-              try {
-                final data = Map<String, dynamic>.from(doc.data());
-                data['id'] = doc.id;
-                final exp = Expense.fromJson(data);
-                if (exp.isDeleted || expenseIdsToHardDelete.contains(exp.id)) {
-                  continue;
-                }
-                remoteExpensesMap[doc.id] = exp;
-              } catch (_) {}
-            }
-          } catch (_) {}
+            collect(
+                into,
+                await pull([for (final id in chunk) '$collection:trip:$id'],
+                    firestore.collection(collection).where('trip_id', whereIn: chunk)),
+                normalize,
+                hardDeleted);
+          } catch (e) {
+            debugPrint('[SyncEngine] Shared $collection pull notice: $e');
+          }
         }
       }
+
+      // 2.2 Expenses (owned + every expense of shared trips)
+      final expenseBases = await _dbHelper.getSyncBases('expenses');
+      final remoteExpenses = <String, Map<String, dynamic>>{};
+      Map<String, dynamic> expenseFromDoc(Map<String, dynamic> d) => Expense.fromJson(d).toJson();
+      try {
+        collect(remoteExpenses,
+            await pull(['expenses:owner'], firestore.collection('expenses').where('user_id', isEqualTo: uid)),
+            expenseFromDoc, expenseIdsToHardDelete);
+      } catch (e) {
+        debugPrint('[SyncEngine] Expense pull notice: $e');
+      }
+      await pullShared('expenses', remoteExpenses, expenseFromDoc, expenseIdsToHardDelete);
 
       final localExpenses = await _dbHelper.getExpenses(userId: uid, includeDeleted: false);
-      final localExpensesMap = <String, Expense>{for (final e in localExpenses) e.id: e};
-
       for (final localExpense in localExpenses) {
-        final remoteExpense = remoteExpensesMap[localExpense.id];
-        if (remoteExpense == null) {
-          if ((lastSyncedAt == 0 || localExpense.updatedAt.millisecondsSinceEpoch > lastSyncedAt) &&
-              writable(localExpense.tripId)) {
-            batch.set(
-              firestore.collection('expenses').doc(localExpense.id),
-              localExpense.toJson(),
-              SetOptions(merge: true),
-            );
-            await queueBatchOp();
-            processedItems++;
-          }
-        } else if (localExpense.updatedAt.isAfter(remoteExpense.updatedAt)) {
-          // LWW: Local modification is newer -> Overwrite Firestore
-          if (!writable(localExpense.tripId)) continue;
-          batch.set(
-            firestore.collection('expenses').doc(localExpense.id),
-            localExpense.toJson(),
-            SetOptions(merge: true),
-          );
-          await queueBatchOp();
-          processedItems++;
-        } else if (remoteExpense.updatedAt.isAfter(localExpense.updatedAt)) {
-          // LWW: Remote modification is newer -> Overwrite local SQLite
-          expensesToUpsertLocal.add(remoteExpense);
-          processedItems++;
-        }
+        final stored = await syncRecord(
+          'expenses',
+          localExpense.id,
+          local: localExpense.toJson(),
+          remote: remoteExpenses.remove(localExpense.id),
+          base: expenseBases[localExpense.id],
+          canPush: writable(localExpense.tripId),
+        );
+        if (stored != null) expensesToUpsertLocal.add(Expense.fromJson(stored));
+      }
+      for (final entry in remoteExpenses.entries) {
+        final stored = await syncRecord('expenses', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        if (stored != null) expensesToUpsertLocal.add(Expense.fromJson(stored));
       }
 
-      for (final entry in remoteExpensesMap.entries) {
-        if (expenseIdsToHardDelete.contains(entry.key)) continue;
-        if (!localExpensesMap.containsKey(entry.key)) {
-          expensesToUpsertLocal.add(entry.value);
-          processedItems++;
-        }
-      }
-
-      // 2.3 Reconcile Documents with Delta Sync & LWW
-      final remoteDocsList = await fetchDualDocs('documents');
-      final remoteDocsMap = <String, Document>{};
-      for (final doc in remoteDocsList) {
-        try {
-          final data = Map<String, dynamic>.from(doc.data());
-          data['id'] = (data['id'] != null && data['id'].toString().isNotEmpty) ? data['id'] : doc.id;
-          data['user_id'] = data['user_id'] ?? data['userId'] ?? uid;
-          data['userId'] = data['userId'] ?? data['user_id'] ?? uid;
-          final d = Document.fromJson(data);
-          if (d.isDeleted || docIdsToHardDelete.contains(d.id)) {
-            continue;
-          }
-          remoteDocsMap[doc.id] = d;
-        } catch (e) {
-          debugPrint('[SyncEngine] Document parsing notice: $e');
-        }
+      // 2.3 Documents (private vault metadata; file bytes go to Storage, never Firestore)
+      final docBases = await _dbHelper.getSyncBases('documents');
+      final remoteDocs = <String, Map<String, dynamic>>{};
+      try {
+        collect(remoteDocs,
+            await pull(['documents:owner'], firestore.collection('documents').where('user_id', isEqualTo: uid)),
+            (d) => Document.fromJson(d).toJson(), docIdsToHardDelete);
+      } catch (e) {
+        debugPrint('[SyncEngine] Document pull notice: $e');
       }
 
       final localDocs = await _dbHelper.getDocuments(userId: uid, includeDeleted: false);
-      final localDocsMap = <String, Document>{for (final d in localDocs) d.id: d};
 
       final isProUser = PreferencesService.instance.isProUser(uid: uid);
       int runningVaultBytes = await _dbHelper.getTotalVaultStorageBytes(userId: uid);
@@ -1588,7 +1619,6 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
       for (final localDoc in localDocs) {
         var docToPush = localDoc;
-        var uploadedThisSync = false;
         // Upload to Firebase Storage with AES-256 binary encryption. If the upload can't happen
         // now, the document is left for the next sync: file bytes are never written to Firestore (C4).
         if ((docToPush.storagePath == null || docToPush.storagePath!.isEmpty) &&
@@ -1651,7 +1681,6 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                 clearCloudData: true,
               );
               docsToUpsertLocal.add(docToPush);
-              uploadedThisSync = true;
             }
           } on _QuotaSkip {
             // Fall through: metadata push still happens (file stays local until space is available).
@@ -1661,73 +1690,39 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           }
         }
 
-        // Metadata only: any legacy plaintext payload is stripped (and cleared remotely via merge).
-        final docJson = docToPush.copyWith(userId: uid, clearCloudData: true).toJson();
-
-        final remoteDoc = remoteDocsMap[docToPush.id];
-        final bool remoteMissingStorage = remoteDoc != null &&
-            (remoteDoc.storagePath == null || remoteDoc.storagePath!.isEmpty) &&
-            (docToPush.storagePath != null && docToPush.storagePath!.isNotEmpty);
-        final bool remoteHasPlaintext = remoteDoc != null &&
-            remoteDoc.cloudDataBase64 != null &&
-            remoteDoc.cloudDataBase64!.isNotEmpty;
-
-        if (remoteDoc == null || remoteMissingStorage || remoteHasPlaintext || uploadedThisSync) {
-          if (lastSyncedAt == 0 ||
-              docToPush.updatedAt.millisecondsSinceEpoch > lastSyncedAt ||
-              remoteMissingStorage ||
-              remoteHasPlaintext ||
-              uploadedThisSync) {
-            batch.set(
-              firestore.collection('documents').doc(docToPush.id),
-              docJson,
-              SetOptions(merge: true),
-            );
-            await queueBatchOp();
-            processedItems++;
-          }
-        } else if (docToPush.updatedAt.isAfter(remoteDoc.updatedAt)) {
-          // LWW: Local modification is newer -> Overwrite Firestore
-          batch.set(
-            firestore.collection('documents').doc(docToPush.id),
-            docJson,
-            SetOptions(merge: true),
-          );
-          await queueBatchOp();
-          processedItems++;
-        } else if (remoteDoc.updatedAt.isAfter(docToPush.updatedAt)) {
-          // LWW: Remote modification is newer -> Overwrite local SQLite
-          docsToUpsertLocal.add(remoteDoc);
-          processedItems++;
-        }
+        // Metadata only: any legacy plaintext payload is stripped (and cleared remotely, since
+        // the field differs from the server copy).
+        final stored = await syncRecord(
+          'documents',
+          docToPush.id,
+          local: docToPush.copyWith(userId: uid, clearCloudData: true).toJson(),
+          remote: remoteDocs.remove(docToPush.id),
+          base: docBases[docToPush.id],
+          canPush: true,
+        );
+        if (stored != null) docsToUpsertLocal.add(Document.fromJson(stored));
+      }
+      for (final entry in remoteDocs.entries) {
+        final stored = await syncRecord('documents', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        if (stored != null) docsToUpsertLocal.add(Document.fromJson(stored));
       }
 
-      for (final entry in remoteDocsMap.entries) {
-        if (docIdsToHardDelete.contains(entry.key)) continue;
-        if (!localDocsMap.containsKey(entry.key)) {
-          docsToUpsertLocal.add(entry.value);
-          processedItems++;
-        }
-      }
-
-      // 2.4 Reconcile Checklist Items with Delta Sync & LWW (with Cross-ID Canonical Deduplication)
+      // 2.4 Checklist Items (field-level, with Cross-ID Canonical Deduplication)
       await _dbHelper.deduplicateChecklistItems(userId: uid);
-      final remoteItemsDocs = await fetchDualDocs('checklist_items');
+      final itemBases = await _dbHelper.getSyncBases('checklist_items');
       final remoteItemsMap = <String, PackingItem>{};
-      for (final doc in remoteItemsDocs) {
-        try {
-          final data = Map<String, dynamic>.from(doc.data());
-          data['id'] = (data['id'] != null && data['id'].toString().isNotEmpty) ? data['id'] : doc.id;
-          data['user_id'] = data['user_id'] ?? data['userId'] ?? uid;
-          data['userId'] = data['userId'] ?? data['user_id'] ?? uid;
-          final item = PackingItem.fromJson(data);
-          if (item.isDeleted || itemIdsToHardDelete.contains(item.id)) {
-            continue;
-          }
-          remoteItemsMap[doc.id] = item;
-        } catch (e) {
-          debugPrint('[SyncEngine] PackingItem parsing notice: $e');
-        }
+      final remoteItemJson = <String, Map<String, dynamic>>{};
+      try {
+        collect(
+            remoteItemJson,
+            await pull(['checklist_items:owner'], firestore.collection('checklist_items').where('user_id', isEqualTo: uid)),
+            (d) => PackingItem.fromJson(d).toJson(),
+            itemIdsToHardDelete);
+      } catch (e) {
+        debugPrint('[SyncEngine] Checklist pull notice: $e');
+      }
+      for (final entry in remoteItemJson.entries) {
+        if (entry.value['is_deleted'] != 1) remoteItemsMap[entry.key] = PackingItem.fromJson(entry.value);
       }
 
       final localItems = await _dbHelper.getChecklistItems(userId: uid, includeDeleted: false);
@@ -1787,31 +1782,19 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             itemIdsToHardDelete.add(localItem.id);
             continue;
           }
-          if ((lastSyncedAt == 0 || localItem.updatedAt.millisecondsSinceEpoch > lastSyncedAt) &&
-              writable(localItem.tripId)) {
-            batch.set(
-              firestore.collection('checklist_items').doc(localItem.id),
-              localItem.copyWith(userId: uid).toJson(),
-              SetOptions(merge: true),
-            );
-            await queueBatchOp();
-            processedItems++;
-          }
-        } else if (localItem.updatedAt.isAfter(remoteItem.updatedAt)) {
-          // LWW: Local modification is newer -> Overwrite Firestore
-          if (!writable(localItem.tripId)) continue;
-          batch.set(
-            firestore.collection('checklist_items').doc(localItem.id),
-            localItem.copyWith(userId: uid).toJson(),
-            SetOptions(merge: true),
-          );
-          await queueBatchOp();
-          processedItems++;
-        } else if (remoteItem.updatedAt.isAfter(localItem.updatedAt)) {
-          // LWW: Remote modification is newer -> Overwrite local SQLite
-          itemsToUpsertLocal.add(remoteItem);
-          processedItems++;
         }
+        final stored = await syncRecord(
+          'checklist_items',
+          localItem.id,
+          local: localItem.copyWith(userId: uid).toJson(),
+          // A remote soft-delete still merges in (it is filtered out of the dedup groups).
+          remote: (remoteItem != null || remoteItemJson[localItem.id]?['is_deleted'] == 1)
+              ? remoteItemJson[localItem.id]
+              : null,
+          base: itemBases[localItem.id],
+          canPush: writable(localItem.tripId),
+        );
+        if (stored != null) itemsToUpsertLocal.add(PackingItem.fromJson(stored));
       }
 
       for (final entry in sanitizedRemoteMap.entries) {
@@ -1835,141 +1818,82 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             if (rItem.isPacked && !matchingLocal.isPacked) {
               final updatedLocal = matchingLocal.copyWith(isPacked: true, updatedAt: DateTime.now());
               itemsToUpsertLocal.add(updatedLocal);
-              batch.set(
-                firestore.collection('checklist_items').doc(matchingLocal.id),
-                updatedLocal.copyWith(userId: uid).toJson(),
-                SetOptions(merge: true),
+              await syncRecord(
+                'checklist_items',
+                matchingLocal.id,
+                local: updatedLocal.copyWith(userId: uid).toJson(),
+                remote: null,
+                base: itemBases[matchingLocal.id],
+                canPush: true,
               );
-              await queueBatchOp();
             }
             batch.delete(firestore.collection('checklist_items').doc(rItem.id));
             await queueBatchOp();
           } else {
-            itemsToUpsertLocal.add(rItem);
-            processedItems++;
+            final stored = await syncRecord('checklist_items', rItem.id,
+                local: null, remote: remoteItemJson[rItem.id], base: null, canPush: false);
+            if (stored != null) itemsToUpsertLocal.add(PackingItem.fromJson(stored));
           }
         }
       }
 
-      // 2.5 Reconcile Itinerary Items with Delta Sync & LWW
-      final remoteItinDocs = await fetchDualDocs('itinerary_items');
-      final remoteItinMap = <String, ItineraryItem>{};
-      for (final doc in remoteItinDocs) {
-        try {
-          final data = Map<String, dynamic>.from(doc.data());
-          data['id'] = doc.id;
-          final item = ItineraryItem.fromMap(data);
-          if (item.isDeleted || itinIdsToHardDelete.contains(item.id)) {
-            continue;
-          }
-          remoteItinMap[doc.id] = item;
-        } catch (e) {
-          debugPrint('[SyncEngine] Itinerary item parsing notice: $e');
-        }
+      // 2.5 Itinerary Items (owned + every item of shared trips)
+      final itinBases = await _dbHelper.getSyncBases('itinerary_items');
+      final remoteItin = <String, Map<String, dynamic>>{};
+      Map<String, dynamic> itinFromDoc(Map<String, dynamic> d) => ItineraryItem.fromMap(d).toMap();
+      try {
+        collect(remoteItin,
+            await pull(['itinerary_items:owner'], firestore.collection('itinerary_items').where('user_id', isEqualTo: uid)),
+            itinFromDoc, itinIdsToHardDelete);
+      } catch (e) {
+        debugPrint('[SyncEngine] Itinerary pull notice: $e');
       }
-
-      // Also pull itinerary items for active shared collaborative trips (#2: whereIn chunks of 30)
-      final sharedItinTripIds = localTrips.where((t) => t.isCollaborative).map((t) => t.id).toList();
-      for (var i = 0; i < sharedItinTripIds.length; i += whereInChunkSize) {
-        final chunk = sharedItinTripIds.sublist(i, (i + whereInChunkSize).clamp(0, sharedItinTripIds.length));
-        {
-          try {
-            final sharedItinSnap = await getWithDelta(firestore
-                .collection('itinerary_items')
-                .where('trip_id', whereIn: chunk));
-            for (final doc in sharedItinSnap.docs) {
-              try {
-                final data = Map<String, dynamic>.from(doc.data());
-                data['id'] = doc.id;
-                final item = ItineraryItem.fromMap(data);
-                if (item.isDeleted || itinIdsToHardDelete.contains(item.id)) {
-                  continue;
-                }
-                remoteItinMap[doc.id] = item;
-              } catch (_) {}
-            }
-          } catch (_) {}
-        }
-      }
+      await pullShared('itinerary_items', remoteItin, itinFromDoc, itinIdsToHardDelete);
 
       final rawLocalItin = await _dbHelper.getItineraryItems(userId: uid, includeDeleted: false);
-      final localItin = rawLocalItin.map((m) => ItineraryItem.fromMap(m)).toList();
-      final localItinMap = <String, ItineraryItem>{for (final i in localItin) i.id: i};
-
-      for (final localItem in localItin) {
-        final remoteItem = remoteItinMap[localItem.id];
-        if (remoteItem == null) {
-          if ((lastSyncedAt == 0 || localItem.updatedAt.millisecondsSinceEpoch > lastSyncedAt) &&
-              writable(localItem.tripId)) {
-            batch.set(
-              firestore.collection('itinerary_items').doc(localItem.id),
-              localItem.toMap(),
-              SetOptions(merge: true),
-            );
-            await queueBatchOp();
-            processedItems++;
-          }
-        } else if (localItem.updatedAt.isAfter(remoteItem.updatedAt)) {
-          if (!writable(localItem.tripId)) continue;
-          batch.set(
-            firestore.collection('itinerary_items').doc(localItem.id),
-            localItem.toMap(),
-            SetOptions(merge: true),
-          );
-          await queueBatchOp();
-          processedItems++;
-        } else if (remoteItem.updatedAt.isAfter(localItem.updatedAt)) {
-          itinToUpsertLocal.add(remoteItem);
-          processedItems++;
-        }
+      for (final localItem in rawLocalItin.map(ItineraryItem.fromMap)) {
+        final stored = await syncRecord(
+          'itinerary_items',
+          localItem.id,
+          local: localItem.toMap(),
+          remote: remoteItin.remove(localItem.id),
+          base: itinBases[localItem.id],
+          canPush: writable(localItem.tripId),
+        );
+        if (stored != null) itinToUpsertLocal.add(ItineraryItem.fromMap(stored));
+      }
+      for (final entry in remoteItin.entries) {
+        final stored = await syncRecord('itinerary_items', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        if (stored != null) itinToUpsertLocal.add(ItineraryItem.fromMap(stored));
       }
 
-      for (final entry in remoteItinMap.entries) {
-        if (itinIdsToHardDelete.contains(entry.key)) continue;
-        if (!localItinMap.containsKey(entry.key)) {
-          itinToUpsertLocal.add(entry.value);
-          processedItems++;
-        }
-      }
-
-      // 2.6 Settlements of shared trips (v17). Records are immutable, so only presence syncs:
-      // pull the ones missing locally, push the ones this user recorded that are missing remotely.
-      final remoteSettlements = <String, Settlement>{};
-      for (var i = 0; i < sharedTripIds.length; i += whereInChunkSize) {
-        final chunk = sharedTripIds.sublist(i, (i + whereInChunkSize).clamp(0, sharedTripIds.length));
-        try {
-          final snap = await getWithDelta(firestore.collection('settlements').where('trip_id', whereIn: chunk));
-          for (final doc in snap.docs) {
-            final settlement = Settlement.fromMap({...doc.data(), 'id': doc.id});
-            if (!settlement.isDeleted && !settlementIdsToHardDelete.contains(settlement.id)) {
-              remoteSettlements[settlement.id] = settlement;
-            }
-          }
-        } catch (e) {
-          debugPrint('[SyncEngine] Settlement pull notice: $e');
-        }
-      }
+      // 2.6 Settlements of shared trips (v17). Records are immutable, so only presence and the
+      // undo flag sync: pull new ones, apply remote undos, push the ones this user recorded.
+      final settlementBases = await _dbHelper.getSyncBases('settlements');
+      final remoteSettlements = <String, Map<String, dynamic>>{};
+      await pullShared('settlements', remoteSettlements, (d) => Settlement.fromMap(d).toJson(), settlementIdsToHardDelete);
       final localSettlements = await _dbHelper.getSettlements();
       final localSettlementIds = localSettlements.map((e) => e.id).toSet();
       for (final settlement in localSettlements) {
-        if (!remoteSettlements.containsKey(settlement.id) &&
+        final remote = remoteSettlements[settlement.id];
+        if (remote != null) {
+          if (remote['is_deleted'] == 1) {
+            settlementIdsToHardDelete.add(settlement.id);
+          } else {
+            confirmedBases[('settlements', settlement.id)] = remote;
+          }
+        } else if (!settlementBases.containsKey(settlement.id) &&
             settlement.userId == uid &&
-            writable(settlement.tripId) &&
-            (lastSyncedAt == 0 || settlement.updatedAt.millisecondsSinceEpoch > lastSyncedAt)) {
-          batch.set(
-            firestore.collection('settlements').doc(settlement.id),
-            settlement.toJson(),
-            SetOptions(merge: true),
-          );
-          await queueBatchOp();
-          processedItems++;
+            writable(settlement.tripId)) {
+          await syncRecord('settlements', settlement.id,
+              local: settlement.toJson(), remote: null, base: null, canPush: true);
         }
       }
-      for (final settlement in remoteSettlements.values) {
-        if (!localSettlementIds.contains(settlement.id)) {
-          settlementsToUpsertLocal.add(settlement);
-          processedItems++;
-        }
+      for (final entry in remoteSettlements.entries) {
+        if (localSettlementIds.contains(entry.key) || entry.value['is_deleted'] == 1) continue;
+        settlementsToUpsertLocal.add(Settlement.fromMap(entry.value));
+        confirmedBases[('settlements', entry.key)] = entry.value;
+        processedItems++;
       }
 
       // Commit any pending Firestore WriteBatch operations
@@ -2223,19 +2147,35 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         // Deduplicate checklist items atomically in SQLite after sync upsert
         await _dbHelper.deduplicateChecklistItems(executor: txn, userId: uid);
 
-        // 3. Advance last_synced_at only when every Firestore batch committed (D1)
+        // 3. Sync v2 bases: atomic with the upserts above, dropped for hard-deleted records
+        for (final entry in confirmedBases.entries) {
+          await _dbHelper.setSyncBase(entry.key.$1, entry.key.$2, entry.value, executor: txn);
+        }
+        for (final (collection, ids) in [
+          ('trips', tripIdsToHardDelete),
+          ('expenses', expenseIdsToHardDelete),
+          ('documents', docIdsToHardDelete),
+          ('checklist_items', itemIdsToHardDelete),
+          ('itinerary_items', itinIdsToHardDelete),
+          ('settlements', settlementIdsToHardDelete),
+        ]) {
+          for (final id in ids) {
+            await _dbHelper.deleteSyncBase(collection, id, executor: txn);
+          }
+        }
+
+        // 4. Advance the delta cursors and last_synced_at only when every batch committed (D1)
         if (!batchCommitFailed) {
-          await txn.insert(
-            AppConstants.tableSyncMetadata,
-            {
-              'key': 'sync_engine_last_synced_at',
-              'value': DateTime.fromMillisecondsSinceEpoch(syncStartTime).toIso8601String(),
-              'last_synced_at': syncStartTime,
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          final syncedAt = DateTime.fromMillisecondsSinceEpoch(syncStartTime).toIso8601String();
+          for (final entry in {...newCursors.map((k, v) => MapEntry('cursor:$k', v)), 'sync_engine_last_synced_at': syncStartTime}.entries) {
+            await txn.insert(
+              AppConstants.tableSyncMetadata,
+              {'key': entry.key, 'value': syncedAt, 'last_synced_at': entry.value},
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
         } else {
-          debugPrint('[SyncEngine] Skipping last_synced_at update: at least one batch failed.');
+          debugPrint('[SyncEngine] Skipping cursor / last_synced_at update: at least one batch failed.');
         }
       });
 
@@ -2271,6 +2211,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       _recordSyncLog(
         status: 'upToDate',
         itemsSynced: processedItems,
+        conflictsResolved: stats.conflicts,
         timestamp: DateTime.fromMillisecondsSinceEpoch(syncStartTime),
       );
 

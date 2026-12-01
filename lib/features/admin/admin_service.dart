@@ -5,13 +5,14 @@ import '../../core/services/email_dispatch_service.dart';
 import '../../core/l10n/app_l10n_lookup.dart';
 import '../../core/services/notification_service.dart';
 import '../../data/local_db/database_helper.dart';
+import '../../data/sync_engine/sync_merge.dart';
 import '../budget/domain/country.dart';
 import '../budget/domain/trip.dart';
 import '../budget/domain/expense.dart';
 import '../vault/domain/document.dart';
 import '../travel_map/data/world_countries_data.dart';
 import '../travel_map/domain/travel_country.dart';
-import '../budget/domain/country_localization.dart';
+import '../budget/domain/country_names.dart';
 import '../profile/domain/friendship.dart';
 import '../profile/domain/travel_style.dart';
 import '../profile/domain/travel_badge.dart';
@@ -1901,7 +1902,7 @@ class FirebaseAdminService implements AdminService {
       final count = e.value;
       final country = _findCountry(code);
       final flag = country?.flag ?? _countryCodeToFlag(code);
-      final name = country?.nameTr ?? CountryLocalization.getCountryName(code, 'tr') ?? code;
+      final name = country?.nameTr ?? CountryNames.getCountryName(code, 'tr') ?? code;
       final continent = country?.continent ?? 'Global';
       final percentage = totalCount > 0 ? (count / totalCount) : 0.0;
 
@@ -2733,6 +2734,7 @@ class FirebaseAdminService implements AdminService {
         'isDeleted': true,
         'updated_at': DateTime.now().millisecondsSinceEpoch,
         'updatedAt': DateTime.now().toIso8601String(),
+        SyncMerge.serverStamp: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
       await recordAuditLog(

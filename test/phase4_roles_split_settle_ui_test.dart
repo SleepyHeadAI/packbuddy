@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/settlement.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
@@ -27,6 +26,7 @@ import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 class _FakeUser extends Fake implements User {
   _FakeUser(this.uid, {this.email});
@@ -246,7 +246,7 @@ void main() {
           expect(find.text(l10n.settleUpTitle), findsOneWidget);
           expect(find.text('Ahmet Yılmaz'), findsOneWidget);
           expect(find.text('Ayşe'), findsOneWidget);
-          expect(find.text('${CollaborationLocalization.getCollaborator(locale.languageCode)} 1'), findsOneWidget);
+          expect(find.text('${appL10nFor(locale.languageCode).collabCollaborator} 1'), findsOneWidget);
           expect(find.text(_rawUid), findsNothing);
           expect(find.text(l10n.settleUpMarkPaid), findsNWidgets(3), reason: 'owner settles any transfer, $where');
         }

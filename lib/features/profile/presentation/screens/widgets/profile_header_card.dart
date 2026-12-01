@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/avatar_picker_sheet.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage header card displaying user avatar, name, bio, and country
 class ProfileHeaderCard extends StatelessWidget {
@@ -130,7 +129,7 @@ class ProfileHeaderCard extends StatelessWidget {
           Text(
             profile.displayName?.isNotEmpty == true
                 ? profile.displayName!
-                : ProfileLocalization.getDefaultTravelerName(languageCode),
+                : appL10nFor(languageCode).profileDefaultTravelerName,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
@@ -279,7 +278,7 @@ class ProfileHeaderCard extends StatelessWidget {
                     onPressed: onFriendsTap,
                     icon: const Icon(Icons.people_alt_rounded, size: 16),
                     label: Text(
-                      FriendLocalization.getFriends(languageCode),
+                      appL10nFor(languageCode).friendFriends,
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -297,7 +296,7 @@ class ProfileHeaderCard extends StatelessWidget {
                   onPressed: onEditTap,
                   icon: const Icon(Icons.edit_rounded, size: 16),
                   label: Text(
-                    ProfileLocalization.getEditProfile(languageCode),
+                    appL10nFor(languageCode).profileEditProfile,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

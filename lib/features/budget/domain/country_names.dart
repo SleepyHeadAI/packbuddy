@@ -1,68 +1,7 @@
-/// Comprehensive Country & Continent Name Localization across all 20 supported languages:
-/// ar, de, el, en, es, fr, hi, id, it, ja, ko, nl, pl, pt, ru, sv, th, tr, vi, zh
-class ContinentLocalization {
-  ContinentLocalization._();
-
-  static const Map<String, Map<String, String>> _continentTranslations = {
-    'Europe': {
-      'en': 'Europe', 'tr': 'Avrupa', 'es': 'Europa', 'de': 'Europa', 'fr': 'Europe',
-      'it': 'Europa', 'pt': 'Europa', 'ru': 'Европа', 'ar': 'أوروبا', 'ja': 'ヨーロッパ',
-      'ko': '유럽', 'zh': '欧洲', 'nl': 'Europa', 'pl': 'Europa', 'sv': 'Europa',
-      'th': 'ยุโรป', 'vi': 'Châu Âu', 'hi': 'यूरोप', 'el': 'Ευρώπη', 'id': 'Eropa',
-    },
-    'Asia': {
-      'en': 'Asia', 'tr': 'Asya', 'es': 'Asia', 'de': 'Asien', 'fr': 'Asie',
-      'it': 'Asia', 'pt': 'Ásia', 'ru': 'Азия', 'ar': 'آسيا', 'ja': 'アジア',
-      'ko': '아시아', 'zh': '亚洲', 'nl': 'Azië', 'pl': 'Azja', 'sv': 'Asien',
-      'th': 'เอเชีย', 'vi': 'Châu Á', 'hi': 'एशिया', 'el': 'Ασία', 'id': 'Asia',
-    },
-    'Americas': {
-      'en': 'Americas', 'tr': 'Amerika', 'es': 'América', 'de': 'Amerika', 'fr': 'Amériques',
-      'it': 'Americhe', 'pt': 'Américas', 'ru': 'Америка', 'ar': 'الأمريكتان', 'ja': 'アメリカ',
-      'ko': '아메리카', 'zh': '美洲', 'nl': 'Amerika', 'pl': 'Ameryka', 'sv': 'Amerika',
-      'th': 'อเมริกา', 'vi': 'Châu Mỹ', 'hi': 'अमेरिका', 'el': 'Αμερική', 'id': 'Amerika',
-    },
-    'Africa': {
-      'en': 'Africa', 'tr': 'Afrika', 'es': 'África', 'de': 'Afrika', 'fr': 'Afrique',
-      'it': 'Africa', 'pt': 'África', 'ru': 'Африка', 'ar': 'أفريقيا', 'ja': 'アフリカ',
-      'ko': '아프리카', 'zh': '非洲', 'nl': 'Afrika', 'pl': 'Afryka', 'sv': 'Afrika',
-      'th': 'แอฟริกา', 'vi': 'Châu Phi', 'hi': 'अफ़्रीका', 'el': 'Αφρική', 'id': 'Afrika',
-    },
-    'Oceania': {
-      'en': 'Oceania', 'tr': 'Okyanusya', 'es': 'Oceanía', 'de': 'Ozeanien', 'fr': 'Océanie',
-      'it': 'Oceania', 'pt': 'Oceania', 'ru': 'Океания', 'ar': 'أوقيانوسيا', 'ja': 'オセアニア',
-      'ko': '오세아니아', 'zh': '大洋洲', 'nl': 'Oceanië', 'pl': 'Oceania', 'sv': 'Oceanien',
-      'th': 'โอเชียเนีย', 'vi': 'Châu Đại Dương', 'hi': 'ओशिनिया', 'el': 'Ωκεανία', 'id': 'Oseania',
-    },
-    'Antarctica': {
-      'en': 'Antarctica', 'tr': 'Antarktika', 'es': 'Antártida', 'de': 'Antarktis', 'fr': 'Antarctique',
-      'it': 'Antartide', 'pt': 'Antártida', 'ru': 'Антарктида', 'ar': 'القارة القطبية الجنوبية', 'ja': '南極大陸',
-      'ko': '남극', 'zh': '南极洲', 'nl': 'Antarctica', 'pl': 'Antarktyda', 'sv': 'Antarktis',
-      'th': 'แอนตาร์กติกา', 'vi': 'Châu Nam Cực', 'hi': 'अंटार्कटिका', 'el': 'Ανταρκτική', 'id': 'Antartika',
-    },
-  };
-
-  /// Resolves the localized continent name for a given continent and language code.
-  /// Normalizes regional variants (e.g. zh_CN -> zh, pt_BR -> pt, ja_JP -> ja).
-  static String getContinentName(String continent, String languageCode) {
-    final lang = _normalizeLanguageCode(languageCode);
-    final map = _continentTranslations[continent];
-    if (map != null && map.containsKey(lang)) {
-      return map[lang]!;
-    }
-    return continent;
-  }
-
-  static String _normalizeLanguageCode(String raw) {
-    final lower = raw.toLowerCase().trim();
-    if (lower.startsWith('zh')) return 'zh';
-    final parts = lower.split(RegExp(r'[-_]'));
-    return parts.isNotEmpty ? parts.first : 'en';
-  }
-}
-
-class CountryLocalization {
-  CountryLocalization._();
+/// Country names in the 20 supported languages (reference data keyed by ISO code; continent
+/// names are in the ARB files as `continentContinentName`).
+class CountryNames {
+  CountryNames._();
 
   static const Map<String, Map<String, String>> _countryTranslations = {
     'AD': {

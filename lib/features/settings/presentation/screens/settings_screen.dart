@@ -27,21 +27,17 @@ import 'package:packbuddy/features/settings/presentation/screens/widgets/home_wi
 import 'package:packbuddy/core/services/biometric_service.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:packbuddy/core/l10n/language_selector_sheet.dart';
-import 'package:packbuddy/features/feedback/domain/feedback_localization.dart';
 import 'package:packbuddy/features/feedback/presentation/widgets/feedback_sheet.dart';
 import 'package:packbuddy/shared/widgets/app_logo.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/push_notification_service.dart';
-import 'package:packbuddy/core/services/legal_consent_localization.dart';
 import 'package:packbuddy/features/auth/presentation/screens/legal_consent_screen.dart';
 import 'package:packbuddy/features/help/presentation/screens/help_screen.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/sync_status_screen.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
 import 'package:packbuddy/features/profile/presentation/screens/profile_screen.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Complete Settings screen organized into modern Inset-Grouped cards.
 /// Replaces boxy balloon piles with cohesive Apple-grade grouped preference cards.
@@ -176,7 +172,7 @@ class SettingsScreen extends ConsumerWidget {
                                       ? profileState.profile!.displayName!
                                       : (authUser?.displayName?.isNotEmpty == true
                                           ? authUser!.displayName!
-                                          : ProfileLocalization.getTitle(currentLocale.languageCode)),
+                                          : appL10nFor(currentLocale.languageCode).profileTitle),
                                   style: AppTypography.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14.5,
@@ -451,7 +447,7 @@ class SettingsScreen extends ConsumerWidget {
                       },
                       icon: const Icon(AppIcons.history, size: 15),
                       label: Text(
-                        ConnectivityLocalization.getSyncStatusTitle(Localizations.localeOf(context).languageCode),
+                        appL10nFor(Localizations.localeOf(context).languageCode).connSyncStatusTitle,
                         style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, fontSize: 12),
                       ),
                     ),
@@ -591,7 +587,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // 5. Group: Support, Feedback & Legal
-            _SectionHeader(title: LegalConsentLocalization.getTitle(currentLocale.languageCode)),
+            _SectionHeader(title: appL10nFor(currentLocale.languageCode).legalTitle),
             const SizedBox(height: 8),
             AppCard(
               borderRadius: AppRadius.card,
@@ -620,8 +616,8 @@ class SettingsScreen extends ConsumerWidget {
                     icon: AppIcons.bulb,
                     iconColor: AppColors.brandAccent,
                     iconBgColor: AppColors.brandAccent.withValues(alpha: 0.12),
-                    title: FeedbackL10n.getTitle(Localizations.localeOf(context).languageCode),
-                    subtitle: FeedbackL10n.getSubtitle(Localizations.localeOf(context).languageCode),
+                    title: appL10nFor(Localizations.localeOf(context).languageCode).feedbackTitle,
+                    subtitle: appL10nFor(Localizations.localeOf(context).languageCode).feedbackSubtitle,
                     onTap: () => FeedbackSheet.show(context),
                   ),
                   _buildHairlineDivider(isDark),
@@ -631,8 +627,8 @@ class SettingsScreen extends ConsumerWidget {
                     icon: AppIcons.help,
                     iconColor: const Color(0xFF0F766E),
                     iconBgColor: const Color(0xFF0F766E).withValues(alpha: 0.12),
-                    title: HelpLocalization.getTitle(Localizations.localeOf(context).languageCode),
-                    subtitle: HelpLocalization.getSubtitle(Localizations.localeOf(context).languageCode),
+                    title: appL10nFor(Localizations.localeOf(context).languageCode).helpTitle,
+                    subtitle: appL10nFor(Localizations.localeOf(context).languageCode).helpSubtitle,
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const HelpScreen()),
@@ -646,12 +642,8 @@ class SettingsScreen extends ConsumerWidget {
                     icon: AppIcons.legal,
                     iconColor: const Color(0xFF64748B),
                     iconBgColor: const Color(0xFF64748B).withValues(alpha: 0.12),
-                    title: LegalConsentLocalization.getTitle(currentLocale.languageCode),
-                    subtitle: LegalConsentLocalization.getAcceptedStatus(
-                      currentLocale.languageCode,
-                      PreferencesService.instance.getLegalConsentVersion(),
-                      PreferencesService.instance.getLegalConsentDate(),
-                    ),
+                    title: appL10nFor(currentLocale.languageCode).legalTitle,
+                    subtitle: appL10nFor(currentLocale.languageCode).legalAcceptedStatus(PreferencesService.instance.getLegalConsentVersion()),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(

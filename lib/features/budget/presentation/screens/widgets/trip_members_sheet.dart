@@ -5,7 +5,6 @@ import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
@@ -14,6 +13,7 @@ import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'share_trip_sheet.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Trip crew: owner + collaborators with their role (editor / viewer). The owner switches
 /// roles, removes members and invites new ones; a collaborator (any role) can leave the trip.
@@ -209,9 +209,9 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
       if (mine && members.any((m) => m.isMe)) continue;
       final friend = CollaboratorAvatarStack.matchFriend(c, friends);
       final label = mine
-          ? CollaborationLocalization.getYou(lang)
+          ? appL10nFor(lang).collabYou
           : (friend == null && CollaboratorAvatarStack.looksLikeUid(c))
-              ? CollaborationLocalization.getCollaborator(lang)
+              ? appL10nFor(lang).collabCollaborator
               : CollaboratorAvatarStack.labelFor(c, friends);
       final role = mine ? trip.roleOf(me?.uid, email: me?.email) : trip.roleOfEntry(c);
       members.add((entry: c, label: label, photoUrl: friend?.photoUrl, isMe: mine, role: role));
@@ -219,8 +219,8 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
 
     final ownerFriend = isOwner ? null : friends.where((f) => f.uid == trip.userId).firstOrNull;
     final ownerLabel = isOwner
-        ? CollaborationLocalization.getYou(lang)
-        : (ownerFriend?.displayName ?? ownerFriend?.username ?? CollaborationLocalization.getOwner(lang));
+        ? appL10nFor(lang).collabYou
+        : (ownerFriend?.displayName ?? ownerFriend?.username ?? appL10nFor(lang).collabOwner);
 
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
@@ -269,7 +269,7 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        CollaborationLocalization.getCollaboratorsCount(lang, members.length + 1),
+                        appL10nFor(lang).collabCollaboratorsCount(members.length + 1),
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -286,7 +286,7 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
                 children: [
                   _MemberTile(
                     label: ownerLabel,
-                    role: CollaborationLocalization.getOwner(lang),
+                    role: appL10nFor(lang).collabOwner,
                     isOwnerRole: true,
                     photoUrl: ownerFriend?.photoUrl,
                     isMe: isOwner,

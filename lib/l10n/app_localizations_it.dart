@@ -2948,4 +2948,1675 @@ class AppLocalizationsIt extends AppLocalizations {
   String documentValidUntil(String date) {
     return 'Valido fino al $date';
   }
+
+  @override
+  String get widgetHeaderSubtitle =>
+      'Statistiche in tempo reale per viaggi e mappa del mondo';
+
+  @override
+  String get widgetAutoModeLabel => '🌟 Automatico (Smart)';
+
+  @override
+  String get widgetTripModeLabel => '✈️ Viaggio Attivo';
+
+  @override
+  String get widgetWorldMapModeLabel => '🌍 Mappa del Mondo';
+
+  @override
+  String get widgetCurrencyConverterModeLabel => '💱 Convertitore di Valuta';
+
+  @override
+  String get widgetQuickExpenseModeLabel => '💰 Spesa Rapida';
+
+  @override
+  String get widgetCurrencyHeader => 'PackBuddy • Valute';
+
+  @override
+  String get widgetExpenseHeader => 'PackBuddy • Budget';
+
+  @override
+  String get widgetShowContinentsLabel => 'Mostra statistiche continenti';
+
+  @override
+  String get widgetShowWishlistLabel => 'Mostra paesi desiderati';
+
+  @override
+  String get widgetShowLiveRateLabel => 'Mostra indicatore live / offline';
+
+  @override
+  String get widgetShowReverseRateLabel => 'Mostra tasso di cambio inverso';
+
+  @override
+  String get widgetShowRemainingBudgetLabel => 'Mostra budget rimanente';
+
+  @override
+  String get widgetShowLastExpenseLabel => 'Mostra ultima spesa';
+
+  @override
+  String get widgetWorldHeader => 'PackBuddy • Mondo';
+
+  @override
+  String get widgetTripHeader => 'PackBuddy • Viaggio';
+
+  @override
+  String widgetVisitedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Paesi Visitati',
+      zero: 'Mappa del Mondo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetContinentsSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Continenti Esplorati',
+      zero: 'Segna i paesi sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetExplorationRateLabel => 'Tasso di Esplorazione';
+
+  @override
+  String widgetVisitedStatLabel(int count) {
+    return '✈️ $count Visitato';
+  }
+
+  @override
+  String widgetWishlistStatLabel(int count) {
+    return '🌟 $count Desiderati';
+  }
+
+  @override
+  String widgetContinentsStatLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '🌍 $count Continenti',
+      one: '🌍 $count Continente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetLegendLived => 'Vissuto';
+
+  @override
+  String get widgetLegendVisited => 'Visitato';
+
+  @override
+  String get widgetLegendWishlist => 'Desiderato';
+
+  @override
+  String get widgetDaysSuffix => 'g';
+
+  @override
+  String widgetFormatDaysUntil(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Mancano $days giorni',
+      zero: 'Oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetDefaultDestination => 'Pianifica il tuo prossimo viaggio';
+
+  @override
+  String get widgetPackingLabel => 'Bagagli';
+
+  @override
+  String get widgetSpentLabel => 'Speso';
+
+  @override
+  String get widgetBudgetLabel => 'Budget';
+
+  @override
+  String get widgetCountdownActive => 'Conto alla rovescia attivo';
+
+  @override
+  String get widgetThemeSectionTitle => 'Tema e Colori del Widget';
+
+  @override
+  String get widgetDarkThemesCategory => 'Scuro';
+
+  @override
+  String get widgetLightThemesCategory => 'Chiaro';
+
+  @override
+  String widgetThemeName(String themeKey) {
+    String _temp0 = intl.Intl.selectLogic(themeKey, {
+      'cherryBlossom': 'Sakura',
+      'cyberpunk': 'Cyberpunk',
+      'emerald': 'Aurora',
+      'galaxy': 'Galassia',
+      'goldenHour': 'Ora d\'Oro',
+      'light': 'Chiaro Minimale',
+      'matcha': 'Matcha',
+      'minimalLight': 'Nordico',
+      'monochromeDark': 'Carbonio',
+      'nordicForest': 'Fiordo',
+      'ocean': 'Oceano Profondo',
+      'oceanLight': 'Mediterraneo',
+      'pastelDream': 'Sogno Pastello',
+      'sandLight': 'Sahara',
+      'sunset': 'Ambra Tramonto',
+      'vintageSepia': 'Pergamena',
+      'volcano': 'Vulcano',
+      'other': 'Blu Notte',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetSpentBudgetLabel => 'Budget speso';
+
+  @override
+  String get widgetRemainingBudgetTitle => 'Budget rimanente';
+
+  @override
+  String get widgetLastExpenseLabel => 'Ultima spesa';
+
+  @override
+  String get widgetNoExpensesLoggedLabel => 'Nessuna spesa registrata';
+
+  @override
+  String get widgetAddExpenseActionLabel => '+ Aggiungi spesa';
+
+  @override
+  String get widgetQuickLogBadge => 'Registrazione rapida';
+
+  @override
+  String get widgetQuickConversionsLabel => 'Conversioni rapide';
+
+  @override
+  String get widgetLiveRatesLabel => 'Tassi in tempo reale';
+
+  @override
+  String get widgetAutoSyncLabel => '✓ Sincronizzazione bidirezionale auto';
+
+  @override
+  String get widgetOfflineReadyLabel => 'Pronto offline';
+
+  @override
+  String get widgetDefaultTripTitle => 'Viaggio a Roma';
+
+  @override
+  String get widgetAddAction => '+ Aggiungi';
+
+  @override
+  String get legalTitle => 'Termini di servizio e Consenso';
+
+  @override
+  String get legalSubtitle =>
+      'Informativa legale e consenso esplicito per la raccolta, la crittografia e il trattamento dei tuoi dati personali.';
+
+  @override
+  String get legalTabSummary => 'Riepilogo e Permessi';
+
+  @override
+  String get legalTabArticles => 'Testo legale completo';
+
+  @override
+  String get legalReviewButtonLabel => 'Vedi accordo';
+
+  @override
+  String get legalMandatoryTermsCheckbox =>
+      'Ho letto, compreso e accetto i Termini di servizio e l\'Informativa sulla privacy. (Obbligatorio)';
+
+  @override
+  String get legalMandatoryDataConsentCheckbox =>
+      'Presto il mio consenso esplicito al trattamento e alla conservazione sicura dei miei dati personali e di viaggio. (Obbligatorio)';
+
+  @override
+  String get legalOptionalAnalyticsCheckbox =>
+      'Consento la raccolta di statistiche d\'uso e report sugli errori (PostHog EU) per migliorare l\'app. (Facoltativo)';
+
+  @override
+  String get legalMandatoryAnalyticsCheckbox =>
+      'Consento la raccolta di statistiche d\'uso e report sugli errori (PostHog EU) per migliorare l\'app. (Facoltativo)';
+
+  @override
+  String get legalPrivacyPolicyLink => 'Informativa sulla privacy';
+
+  @override
+  String get legalTermsLink => 'Termini di servizio';
+
+  @override
+  String get legalAcceptButton => 'Accetta e Continua';
+
+  @override
+  String get legalDeclineButton => 'Rifiuta ed Esci';
+
+  @override
+  String get legalDeclineDialogTitle => 'Rifiutare il consenso?';
+
+  @override
+  String get legalDeclineDialogContent =>
+      'In conformità al GDPR, PackBuddy non può essere utilizzata senza il consenso al trattamento dei dati. Verrà effettuato il logout. Sei sicuro di voler uscire?';
+
+  @override
+  String get legalValidationMustAccept =>
+      'Seleziona le caselle obbligatorie per continuare.';
+
+  @override
+  String legalAcceptedStatus(String version) {
+    return 'Accordo accettato: Versione $version';
+  }
+
+  @override
+  String get legalCloseButton => 'Chiudi';
+
+  @override
+  String get storyWorldTravelerHeader => 'VIAGGIATORE DEL MONDO';
+
+  @override
+  String get storyMinimalQuote =>
+      '\"Il mondo è un libro e chi non viaggia ne legge solo una pagina.\"';
+
+  @override
+  String storyShowcaseExploredBadge(int count) {
+    return '$count PAESI ESPLORATI';
+  }
+
+  @override
+  String get storyJourneyLogHeader => 'DIARIO DI VIAGGIO';
+
+  @override
+  String get storyExplorationRateHeader => 'TASSO DI ESPLORAZIONE';
+
+  @override
+  String storyCountriesCountBadge(int count) {
+    return '$count PAESI';
+  }
+
+  @override
+  String storyContinentsCountBadge(int count) {
+    return '$count CONTINENTI';
+  }
+
+  @override
+  String get storyPostcardHeader => 'CARTOLINA';
+
+  @override
+  String storyPostcardCaption(int count) {
+    return '🌍 Ricordo di Viaggio nel Mondo • $count Paesi Esplorati';
+  }
+
+  @override
+  String storyPostcardNote(int visitedCount, int continentsCount) {
+    return 'Ricordi di viaggio indimenticabili in $visitedCount paesi e $continentsCount continenti.';
+  }
+
+  @override
+  String get storyInfographicHeader => 'INFOGRAFICA';
+
+  @override
+  String get storyVisaPendingBadge => '★ VISTO IN ATTESA ★';
+
+  @override
+  String get storyTargetDestinationsHeader => 'DESTINAZIONI PREVISTE';
+
+  @override
+  String get storyReadyForTakeoffHint =>
+      'Pronto al decollo • Segna il tuo primo paese visitato';
+
+  @override
+  String get storyVisaAdmittedStamp => '★ AMMESSO ★';
+
+  @override
+  String get storyNextRadarHeader => 'PROSSIMO SUL RADAR';
+
+  @override
+  String get storyHorizonAwaitsHeader => 'L\'ORIZZONTE ATTENDE';
+
+  @override
+  String get storyExplorerEmptyPrompt =>
+      'Ogni grande viaggio inizia con un singolo passo • Inizia ad esplorare nuovi paesi';
+
+  @override
+  String get storyNewAdventuresPrompt =>
+      'Nuove rotte, nuove avventure • Inizia ad esplorare';
+
+  @override
+  String storyThemeName(String themeKey) {
+    String _temp0 = intl.Intl.selectLogic(themeKey, {
+      'cherryBlossom': 'Sakura',
+      'cyberpunk': 'Cyberpunk',
+      'emerald': 'Aurora',
+      'galaxy': 'Galassia',
+      'goldenHour': 'Ora Dorata',
+      'matcha': 'Matcha',
+      'midnight': 'Mezzanotte',
+      'minimalLight': 'Nordico',
+      'monochromeDark': 'Carbonio',
+      'nordicForest': 'Fiordo',
+      'oceanLight': 'Mediterraneo',
+      'pastelDream': 'Sogno Pastello',
+      'sandLight': 'Sahara',
+      'sunset': 'Tramonto',
+      'vintageSepia': 'Pergamena',
+      'volcano': 'Vulcano',
+      'other': 'Custom',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String storyLayoutName(String layout) {
+    String _temp0 = intl.Intl.selectLogic(layout, {
+      'passport': 'Passaporto',
+      'minimal': 'Minimale',
+      'showcase': 'Vetrina',
+      'journey': 'Viaggio',
+      'polaroid': 'Cartolina',
+      'infographic': 'Infografica',
+      'other': 'Classico',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String budgetMakeTripCurrency(String currency) {
+    return 'Imposta $currency valuta viaggio';
+  }
+
+  @override
+  String budgetSetAsBaseCurrency(String currency) {
+    return 'Imposta $currency come valuta principale del viaggio';
+  }
+
+  @override
+  String budgetTripCurrencyUpdated(String currency) {
+    return 'Valuta del viaggio aggiornata a $currency';
+  }
+
+  @override
+  String budgetViewingIn(String currency) {
+    return 'Visualizzazione in $currency';
+  }
+
+  @override
+  String get budgetChartTypeCategory => 'Categoria';
+
+  @override
+  String get budgetChartTypePayment => 'Metodo di pagamento';
+
+  @override
+  String get budgetChartTypeTimeline => 'Trend giornaliero';
+
+  @override
+  String get budgetDeepStatsTitle => 'Statistiche dettagliate e analisi';
+
+  @override
+  String get budgetAverageTransaction => 'Spesa media';
+
+  @override
+  String get budgetHighestExpense => 'Spesa più alta';
+
+  @override
+  String get budgetLowestExpense => 'Spesa più bassa';
+
+  @override
+  String get budgetPeakSpendDay => 'Giorno di picco';
+
+  @override
+  String get budgetCashVsCard => 'Contanti / Carta';
+
+  @override
+  String get budgetSafeDailySpend => 'Budget giornaliero sicuro';
+
+  @override
+  String get budgetCategoryDiversity => 'Varietà di categorie';
+
+  @override
+  String budgetTimelineDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count giorni)',
+      one: '($count giorno)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetPeakLabel(String formattedAmount) {
+    return 'Picco: $formattedAmount';
+  }
+
+  @override
+  String get budgetDeepStatsCollapse => 'Tocca per comprimere';
+
+  @override
+  String get budgetDeepStatsExplore => 'Esplora analisi dettagliate';
+
+  @override
+  String budgetFormatRatioPercent(int cardPct, int cashPct) {
+    return '$cardPct% / $cashPct%';
+  }
+
+  @override
+  String get budgetCardVsCashSubtitle => 'Carta / Contanti';
+
+  @override
+  String budgetFormatCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorie',
+      one: '$count categoria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetFormatTopCategory(String categoryName) {
+    return 'Picco: $categoryName';
+  }
+
+  @override
+  String get budgetPerRemainingDay => 'Per giorno rimanente';
+
+  @override
+  String get budgetDailyAverage => 'Media giornaliera';
+
+  @override
+  String budgetCountriesCovered(int count) {
+    return '$count paesi coperti';
+  }
+
+  @override
+  String budgetAllTripDestinations(int count) {
+    return 'Tutte le destinazioni ($count)';
+  }
+
+  @override
+  String get collabYou => 'Tu';
+
+  @override
+  String get collabAddedByYou => 'Aggiunto da te';
+
+  @override
+  String get collabLiveSharedTrip => 'Viaggio Condiviso dal Vivo';
+
+  @override
+  String get collabCollaborator => 'Collaboratore';
+
+  @override
+  String collabCollaboratorsCount(int count) {
+    return '$count collaboratori';
+  }
+
+  @override
+  String get collabOwner => 'Organizzatore';
+
+  @override
+  String continentContinentName(String continent) {
+    String _temp0 = intl.Intl.selectLogic(continent, {
+      'Europe': 'Europa',
+      'Asia': 'Asia',
+      'Americas': 'Americhe',
+      'Africa': 'Africa',
+      'Oceania': 'Oceania',
+      'Antarctica': 'Antartide',
+      'other': '$continent',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get connOfflineBanner =>
+      'Sei offline — Le modifiche verranno sincronizzate alla riconnessione';
+
+  @override
+  String get connSyncingBanner => 'Sincronizzazione in corso...';
+
+  @override
+  String get connSyncFailedBanner => 'Sincronizzazione non riuscita — Riprova';
+
+  @override
+  String get connRetry => 'Riprova';
+
+  @override
+  String get connSyncStatusTitle => 'Stato di Sincronizzazione e Log';
+
+  @override
+  String get connSyncStatusSubtitle =>
+      'Sincronizzazione bidirezionale e risoluzione automatica';
+
+  @override
+  String get connOnlineStatus => 'Online (Cloud attivo)';
+
+  @override
+  String get connOfflineStatus => 'Offline (Database locale attivo)';
+
+  @override
+  String get connLastSync => 'Ultima sincronizzazione';
+
+  @override
+  String get connPendingChanges => 'Modifiche locali in attesa';
+
+  @override
+  String get connSyncNow => 'Sincronizza ora';
+
+  @override
+  String get connSyncHistory => 'Cronologia sincronizzazioni';
+
+  @override
+  String get connNoHistory =>
+      'Nessun evento di sincronizzazione ancora registrato.';
+
+  @override
+  String get connClearHistory => 'Cancella cronologia';
+
+  @override
+  String connPendingChangesSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiche locali in attesa di sincronizzazione',
+      zero: 'Tutti i dati locali sono sincronizzati con il cloud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connTripsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Viaggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connItemsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Oggetti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connExpensesCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Spese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connDocumentsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Documenti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connSyncStatusTitleForStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'noInternet': 'Nessuna connessione',
+      'upToDate': 'Sincronizzazione riuscita',
+      'other': 'Errore di sincronizzazione',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String connItemsSyncedSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi sincronizzati con il cloud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connNeverSynced => 'Mai sincronizzato';
+
+  @override
+  String get dashTravelerTitle => 'Viaggiatore';
+
+  @override
+  String dashSyncStatusBanner(String statusKey) {
+    String _temp0 = intl.Intl.selectLogic(statusKey, {
+      'failed': 'Errore sync',
+      'noInternet': 'Offline',
+      'syncing': 'Sincronizzazione...',
+      'upToDate': 'Aggiornato',
+      'other': 'Sincronizza',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dashGoodNight => 'Buonanotte, Viaggiatore 🌙';
+
+  @override
+  String dashGreetingUser(String name) {
+    return 'Ciao, $name';
+  }
+
+  @override
+  String get dashCustomizeHome => 'Personalizza Home';
+
+  @override
+  String get dashCustomizeSubtitle =>
+      'Trascina per riordinare o nascondere le sezioni';
+
+  @override
+  String get dashResetDefault => 'Reimposta';
+
+  @override
+  String get dashWideCard => 'Scheda ampia';
+
+  @override
+  String get dashMiniBox => 'Mini riquadro';
+
+  @override
+  String get dashSectionActiveTrip => 'Viaggio attivo';
+
+  @override
+  String get dashSectionLuggageChecklist => 'Bagagli & Lista';
+
+  @override
+  String get dashSectionCurrencyConverter => 'Convertitore valuta live';
+
+  @override
+  String get dashSectionTravelMap => 'Mappa di esplorazione del mondo';
+
+  @override
+  String get dashSectionVault => 'Cassaforte documenti';
+
+  @override
+  String get dashSectionTripComparison => 'Confronta viaggi';
+
+  @override
+  String get dashSectionAllTrips => 'I miei viaggi e budget';
+
+  @override
+  String get dashOfflineAndEncrypted => 'Offline e crittografato';
+
+  @override
+  String get dashCountriesVisited => 'Paesi visitati';
+
+  @override
+  String get dashCompareRoutesAndBudget => 'Confronta percorsi e budget';
+
+  @override
+  String dashVaultLockedTitle(String time) {
+    return 'Cassaforte bloccata ($time)';
+  }
+
+  @override
+  String get dashVaultLockedDesc =>
+      'Troppi tentativi errati (5/5). Per la tua sicurezza, la cassaforte è temporaneamente bloccata per 10 minuti. Puoi attendere o reimpostarla con \"PIN dimenticato\".';
+
+  @override
+  String get dashVaultLockedSnackbar =>
+      'Troppi tentativi errati (5/5). Cassaforte bloccata per 10 minuti.';
+
+  @override
+  String dashVaultRemainingAttempts(int remaining, int max) {
+    return 'Tentativi rimasti: $remaining/$max';
+  }
+
+  @override
+  String dashVaultIncorrectPinBanner(int remaining, int max) {
+    return 'PIN errato! Tentativi rimasti: $remaining/$max';
+  }
+
+  @override
+  String get dashAdminBadge => 'Admin';
+
+  @override
+  String dashDiscountBadge(int percent) {
+    return '$percent% SCONTO';
+  }
+
+  @override
+  String get dashDealBadge => 'Offerta';
+
+  @override
+  String get dashNoticeBadge => 'Avviso';
+
+  @override
+  String get dashViewOffer => 'Vedi offerta →';
+
+  @override
+  String get feedbackTitle => 'Suggerimenti e Feedback';
+
+  @override
+  String get feedbackSubtitle =>
+      'Aiutaci a migliorare PackBuddy. Condividi con noi le tue idee e opinioni.';
+
+  @override
+  String get feedbackInputHint =>
+      'Scrivi qui il tuo suggerimento o feedback (massimo 1000 caratteri)...';
+
+  @override
+  String get feedbackAttachImage => 'Allega immagine (Opzionale)';
+
+  @override
+  String get feedbackSubmit => 'Invia suggerimento';
+
+  @override
+  String get feedbackSuccess =>
+      'Il tuo feedback è stato inviato con successo. Grazie per il tuo contributo!';
+
+  @override
+  String get feedbackEmptyError => 'Inserisci un testo prima di inviare.';
+
+  @override
+  String get feedbackAdminTitle => 'Suggerimenti Utenti';
+
+  @override
+  String get feedbackAdminNoFeedback => 'Nessun suggerimento ricevuto finora.';
+
+  @override
+  String get helpTitle => 'Aiuto e FAQ';
+
+  @override
+  String get helpSubtitle => 'Domande frequenti, guide e supporto';
+
+  @override
+  String get helpSearchHint => 'Cerca domanda o parola chiave...';
+
+  @override
+  String get helpAllTopics => 'Tutti';
+
+  @override
+  String helpCategoryName(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'account': 'Account e Privacy',
+      'budget': 'Viaggi e Budget',
+      'checklist': 'Valigia e Lista',
+      'general': 'Generale',
+      'pro': 'PackBuddy Pro',
+      'sync': 'Sincronizzazione Cloud',
+      'vault': 'Cassaforte e Sicurezza',
+      'other': '$category',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get helpContactUs => 'Non hai trovato la risposta?';
+
+  @override
+  String get helpContactUsSubtitle =>
+      'Il nostro team di supporto è a tua completa disposizione.';
+
+  @override
+  String get helpSendEmail => 'Contatta il supporto';
+
+  @override
+  String get helpReplayWalkthrough => 'Ripeti il tour guidato';
+
+  @override
+  String get helpNoResultsFound =>
+      'Nessuna domanda o guida corrispondente trovata.';
+
+  @override
+  String helpQuestion(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'accountDeletion': 'Come posso cancellare il mio account e i miei dati?',
+      'airlineBaggage':
+          'Dove trovo le franchigie bagaglio e le dimensioni delle compagnie?',
+      'collaborativeTrips':
+          'Come funzionano i viaggi condivisi e i codici di invito?',
+      'currencyConversion':
+          'Come tracciare e convertire le spese in diverse valute?',
+      'dataExportPrivacy':
+          'I miei documenti personali e i miei dati sono al sicuro?',
+      'multiDeviceAccess': 'Posso usare lo stesso account su più dispositivi?',
+      'offlineOperation': 'L\'app funziona offline senza connessione internet?',
+      'packBuddyProBenefits':
+          'Quali funzionalità include l\'abbonamento PackBuddy Pro?',
+      'restorePurchases':
+          'Come ripristino il mio abbonamento Pro su un nuovo dispositivo?',
+      'smartTemplates': 'Come si usano i modelli intelligenti di valigia?',
+      'twoWaySync':
+          'Quando si attiva la sincronizzazione bidirezionale sul cloud?',
+      'vaultBiometrics':
+          'Come uso l\'impronta digitale o il Face ID per la Cassaforte?',
+      'vaultPinForgot': 'Cosa devo fare se dimentico il PIN della Cassaforte?',
+      'whatIsPackBuddy': 'Cos\'è PackBuddy e come funziona?',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String helpAnswer(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'accountDeletion': 'Vai su Impostazioni > Sicurezza e Account e seleziona \"Elimina account\". Il tuo account entrerà in un periodo di grazia di 15 giorni prima della cancellazione permanente di tutti i dati.',
+      'airlineBaggage': 'Tocca \"Guida Compagnie Aeree\" nella scheda Valigia per consultare le franchigie, le dimensioni e i limiti di peso per bagaglio a mano e da stiva di oltre 50 compagnie aeree.',
+      'collaborativeTrips': 'Apri un viaggio, tocca \"Condividi\" e genera un codice invito. Quando i tuoi compagni di viaggio inseriscono questo codice in PackBuddy, potrete collaborare in tempo reale su liste e spese.',
+      'currencyConversion': 'PackBuddy supporta oltre 50 valute mondiali. Quando registri una spesa, scegli la valuta locale; l\'app la convertirà automaticamente nella valuta principale del viaggio usando tassi di cambio memorizzati anche offline.',
+      'dataExportPrivacy': 'I tuoi documenti della cassaforte sono crittografati localmente con AES e isolati con rigide regole di sicurezza su Firestore. I tuoi dati personali non vengono mai venduti né condivisi.',
+      'multiDeviceAccess': 'Sì! Accedi con lo stesso account Google o e-mail su smartphone e tablet; tutti i tuoi viaggi, documenti e liste rimarranno perfettamente sincronizzati.',
+      'offlineOperation': 'Sì! PackBuddy è progettato per funzionare offline. Tutti i viaggi, le checklist e le spese sono salvati localmente in SQLite. Puoi gestire tutto senza connessione internet; non appena ti riconnetti, i dati si sincronizzano automaticamente con il cloud.',
+      'packBuddyProBenefits': 'PackBuddy Pro offre: viaggi illimitati, maggiore spazio per la cassaforte cloud, collaborazione nei viaggi, analisi avanzate del budget e accesso completo alla guida bagagli delle compagnie aeree.',
+      'restorePurchases': 'Vai su Impostazioni > PackBuddy Pro e tocca \"Ripristina acquisti\" per riattivare istantaneamente il tuo abbonamento Google Play o Apple App Store sul nuovo dispositivo.',
+      'smartTemplates': 'Nella scheda Valigia, tocca \"Modelli\" per aggiungere con un tocco pacchetti pronti per Vacanza estiva, Settimana bianca, Viaggio di lavoro, Campeggio o Viaggio in famiglia.',
+      'twoWaySync': 'La sincronizzazione si avvia automaticamente all\'apertura dell\'app, al ripristino della connessione o alla modifica di un dato, unendo i dati senza conflitti in base ai timestamp.',
+      'vaultBiometrics': 'Vai su Impostazioni > Sicurezza o all\'interno della Cassaforte e attiva lo \"Sblocco biometrico\". Potrai aprire la tua cassaforte cifrata usando Face ID, Touch ID o impronta digitale.',
+      'vaultPinForgot': 'Nella schermata della Cassaforte, tocca \"PIN dimenticato\" per avviare il ripristino via e-mail. Gli utenti che hanno effettuato l\'accesso con Google possono reimpostarlo confermando la propria identità.',
+      'whatIsPackBuddy': 'PackBuddy è un assistente di viaggio minimalista e offline che ti aiuta a organizzare ogni dettaglio: gestione del budget multivaluta, liste bagagli intelligenti, cassaforte documenti crittografata e mappa del mondo interattiva.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get itinItineraryTitle => 'Itinerario';
+
+  @override
+  String itinDay(int dayNumber) {
+    return 'Giorno $dayNumber';
+  }
+
+  @override
+  String get itinAddActivity => 'Aggiungi attività';
+
+  @override
+  String get itinEditActivity => 'Modifica attività';
+
+  @override
+  String get itinActivityTitle => 'Titolo dell\'attività';
+
+  @override
+  String get itinRequired => 'Obbligatorio';
+
+  @override
+  String get itinTitleRequired => 'Inserisci un titolo per l\'attività';
+
+  @override
+  String get itinTime => 'Ora';
+
+  @override
+  String get itinStartTime => 'Inizio';
+
+  @override
+  String get itinEndTime => 'Fine / Ritorno';
+
+  @override
+  String get itinFlexible => 'Flessibile';
+
+  @override
+  String get itinOptional => 'Opzionale';
+
+  @override
+  String get itinCost => 'Costo';
+
+  @override
+  String get itinDeleteConfirmTitle => 'Elimina attività';
+
+  @override
+  String get itinDeleteConfirmMessage =>
+      'Sei sicuro di voler eliminare questa attività?';
+
+  @override
+  String get itinCancel => 'Annulla';
+
+  @override
+  String get itinLocation => 'Luogo';
+
+  @override
+  String get itinCategory => 'Categoria';
+
+  @override
+  String get itinNotes => 'Note e dettagli';
+
+  @override
+  String get itinSave => 'Salva';
+
+  @override
+  String get itinDelete => 'Elimina';
+
+  @override
+  String get itinNoActivities => 'Nessuna attività programmata per oggi';
+
+  @override
+  String get itinNoActivitiesHint =>
+      'Tocca il pulsante in basso per iniziare a pianificare.';
+
+  @override
+  String itinCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'activity': 'Attività e Avventura',
+      'food': 'Cibo e Ristorazione',
+      'lodging': 'Alloggio e Hotel',
+      'shopping': 'Shopping',
+      'transit': 'Trasporti e Viaggio',
+      'other': 'Visite e Attrazioni',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get itinActivityTitleHint => 'es. Visita alla Torre Eiffel';
+
+  @override
+  String get itinLocationHint => 'Luogo / Indirizzo';
+
+  @override
+  String get itinCostHint => 'Importo stimato (es. 25)';
+
+  @override
+  String get itinNotesHint => 'ID prenotazione, promemoria...';
+
+  @override
+  String itinCompletedBadge(int completed, int total) {
+    return '$completed / $total completati';
+  }
+
+  @override
+  String itinItinerarySubtitle(int count, int completed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attività pianificate ($completed completate)',
+      zero: 'Pianifica le attività giorno per giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendFriends => 'Amici di viaggio';
+
+  @override
+  String get friendFriendRequests => 'Richieste';
+
+  @override
+  String get friendAddFriend => 'Aggiungi amico';
+
+  @override
+  String get friendSearchHint => 'Cerca per @nomeutente...';
+
+  @override
+  String get friendSendRequest => 'Invia richiesta';
+
+  @override
+  String get friendRequestSent => 'Richiesta inviata';
+
+  @override
+  String get friendAccept => 'Accetta';
+
+  @override
+  String get friendDecline => 'Rifiuta';
+
+  @override
+  String get friendCancelRequest => 'Annulla richiesta';
+
+  @override
+  String get friendRemoveFriend => 'Rimuovi dagli amici';
+
+  @override
+  String get friendNoFriendsTitle => 'Nessun amico di viaggio';
+
+  @override
+  String get friendNoFriendsSubtitle =>
+      'Cerca amici per nome utente o condividi il tuo codice QR personale.';
+
+  @override
+  String get friendNoRequests => 'Nessuna richiesta in sospeso';
+
+  @override
+  String get friendIncomingRequests => 'Richieste ricevute';
+
+  @override
+  String get friendOutgoingRequests => 'Richieste inviate';
+
+  @override
+  String get friendMyQrCode => 'Il mio codice QR & Link';
+
+  @override
+  String get friendShareInviteLink => 'Condividi link di invito';
+
+  @override
+  String get friendCopy => 'Copia';
+
+  @override
+  String get friendShare => 'Condividi';
+
+  @override
+  String get friendCopyLink => 'Copia link';
+
+  @override
+  String get friendShareLink => 'Condividi link';
+
+  @override
+  String get friendCopiedToClipboard => 'Link copiato negli appunti ✨';
+
+  @override
+  String get friendUserNotFound =>
+      'Nessun viaggiatore trovato con questo nome utente';
+
+  @override
+  String get friendAlreadyFriends => 'Siete già amici di viaggio ✨';
+
+  @override
+  String get friendCannotAddSelf => 'Non puoi aggiungere te stesso';
+
+  @override
+  String get friendDashboardBuddiesCardTitle => 'Amici di Viaggio';
+
+  @override
+  String friendMutualCountries(int count) {
+    return '$count paesi visitati in comune ✨';
+  }
+
+  @override
+  String get friendNoMutualCountries =>
+      'Nessun paese in comune ancora. Scoprite una nuova rotta insieme! 🗺️';
+
+  @override
+  String get friendInviteToTrip => 'Invita a un viaggio';
+
+  @override
+  String get friendTravelAffinity => 'Affinità di viaggio e Punti in comune';
+
+  @override
+  String get friendAddFromFriends => 'Aggiungi da amici';
+
+  @override
+  String get friendAssignedTo => 'Chi lo porta?';
+
+  @override
+  String get friendUnassigned => 'Non assegnato';
+
+  @override
+  String friendInvitedToTrip(String tripTitle) {
+    return 'Invitato a $tripTitle! ✈️';
+  }
+
+  @override
+  String get friendYou => 'Tu';
+
+  @override
+  String get friendBuddy => 'Amico';
+
+  @override
+  String get friendCancel => 'Annulla';
+
+  @override
+  String get friendNoPlannedTrips =>
+      'Non hai ancora viaggi pianificati. Crea prima un viaggio! ✈️';
+
+  @override
+  String friendShareInviteText(String name, String url) {
+    return 'Diventa compagno di viaggio su PackBuddy con $name! 🧳✈️\n$url';
+  }
+
+  @override
+  String get friendShareInviteSubject => 'Invito di viaggio PackBuddy';
+
+  @override
+  String get profileTitle => 'Il Mio Profilo';
+
+  @override
+  String get profileEditProfile => 'Modifica Profilo';
+
+  @override
+  String get profileDisplayName => 'Nome e Cognome';
+
+  @override
+  String get profileBio => 'Biografia';
+
+  @override
+  String get profileBioHint =>
+      'Raccontaci qualcosa di te e della tua passione per i viaggi...';
+
+  @override
+  String get profileHomeCountry => 'Paese di Residenza';
+
+  @override
+  String get profileTravelStats => 'Statistiche di Viaggio';
+
+  @override
+  String get profileTotalTrips => 'Viaggi';
+
+  @override
+  String get profileCountriesVisited => 'Paesi Visitati';
+
+  @override
+  String get profilePackingItems => 'Oggetti in Valigia';
+
+  @override
+  String get profileVaultDocuments => 'Documenti Cassaforte';
+
+  @override
+  String get profileMemberSince => 'Membro dal';
+
+  @override
+  String get profileAccountSecurity => 'Informazioni Account';
+
+  @override
+  String get profileSave => 'Salva';
+
+  @override
+  String get profileProfileUpdated => 'Profilo aggiornato con successo ✨';
+
+  @override
+  String get profileChangePhoto => 'Cambia Foto';
+
+  @override
+  String get profileChooseFromGallery => 'Scegli dalla galleria';
+
+  @override
+  String get profileRemovePhoto => 'Rimuovi Foto';
+
+  @override
+  String get profileCuteAnimalAvatars =>
+      'Avatar di Animali Carini (20 Personaggi)';
+
+  @override
+  String get profileSelectAvatar => 'Seleziona Foto Profilo';
+
+  @override
+  String get profilePhotoUpdated => 'Foto del profilo aggiornata ✨';
+
+  @override
+  String get profileAll => 'Tutti';
+
+  @override
+  String get profilePets => 'Domestici';
+
+  @override
+  String get profileForest => 'Foresta';
+
+  @override
+  String get profileWild => 'Selvatici';
+
+  @override
+  String get profileSpecial => 'Acquatici e Carini';
+
+  @override
+  String get profileDefaultTravelerName => 'Viaggiatore PackBuddy';
+
+  @override
+  String get profileSelectCountry => 'Seleziona paese';
+
+  @override
+  String get profileEmailStatus => 'Stato Email';
+
+  @override
+  String get profileVerified => 'Verificato';
+
+  @override
+  String get profileUnverified => 'Non verificato';
+
+  @override
+  String get profileSignInMethod => 'Metodo di Accesso';
+
+  @override
+  String get profileEmailAndPassword => 'Email e Password';
+
+  @override
+  String get profilePlannedRoutesSubtitle => 'rotte pianificate';
+
+  @override
+  String profileWorldShareSubtitle(String percent) {
+    return '$percent% (mondo)';
+  }
+
+  @override
+  String get profileLuggageItemsSubtitle => 'oggetti in valigia';
+
+  @override
+  String get profileEncryptedDocsSubtitle => 'file crittografati';
+
+  @override
+  String get profileUsername => 'Nome utente';
+
+  @override
+  String get profileUsernameHint => 'esempio_viaggiatore (3-20 caratteri)';
+
+  @override
+  String get profileUsernameHelper =>
+      'I tuoi amici possono cercarti e aggiungerti con questo nome';
+
+  @override
+  String get profileUsernameInvalid =>
+      'Solo lettere minuscole, numeri e trattini bassi (3-20 caratteri)';
+
+  @override
+  String get profileTravelStatus => 'Stato di viaggio';
+
+  @override
+  String get profileTravelStatusHint => 'Es.: Facendo i bagagli per Roma 🧳';
+
+  @override
+  String get profileTravelStyles => 'Il mio stile di viaggio';
+
+  @override
+  String get profileTravelStylesSubtitle =>
+      'Scegli fino a 3 stili che ti descrivono al meglio';
+
+  @override
+  String get profileBadgesAndAchievements =>
+      'Traguardi e Distintivi di Viaggio';
+
+  @override
+  String get profileViewAll => 'Mostra tutto';
+
+  @override
+  String get profileAllBadges => 'Tutti i Distintivi e Obiettivi';
+
+  @override
+  String get profileAllTab => 'Tutti';
+
+  @override
+  String get profileEarnedTab => 'Sbloccati';
+
+  @override
+  String get profileLockedTab => 'Bloccati';
+
+  @override
+  String get profileTapBadgeHint => 'Tocca un distintivo per i dettagli';
+
+  @override
+  String profileBadgesUnlockedSummary(int unlocked, int total) {
+    return '$unlocked / $total distintivi sbloccati';
+  }
+
+  @override
+  String get profileProgress => 'Progresso';
+
+  @override
+  String get profileRequirement => 'Requisito';
+
+  @override
+  String get profileLocked => 'Bloccato';
+
+  @override
+  String get profileUnlocked => 'Sbloccato ✨';
+
+  @override
+  String get searchSearch => 'Cerca';
+
+  @override
+  String get searchSearchHint => 'Cerca viaggi, valigia, documenti, spese...';
+
+  @override
+  String get searchFilterAll => 'Tutti';
+
+  @override
+  String get searchFilterTrips => 'Viaggi';
+
+  @override
+  String get searchFilterPacking => 'Valigia';
+
+  @override
+  String get searchFilterDocuments => 'Documenti';
+
+  @override
+  String get searchFilterExpenses => 'Spese';
+
+  @override
+  String get searchRecentSearches => 'Ricerche recenti';
+
+  @override
+  String get searchClear => 'Cancella';
+
+  @override
+  String get searchNoResults => 'Nessun risultato trovato';
+
+  @override
+  String get searchNoResultsHint =>
+      'Prova con una parola chiave o un filtro diverso.';
+
+  @override
+  String get searchStartTyping =>
+      'Inizia a digitare per cercare tra i tuoi viaggi e oggetti';
+
+  @override
+  String get vaultReloadFromCloud => 'Ricarica dal cloud';
+
+  @override
+  String get vaultImageLoadFailed => 'Impossibile caricare l\'immagine';
+
+  @override
+  String get vaultReloadCloud => 'Scarica dal cloud';
+
+  @override
+  String get widgetDaysUntilPast => 'Pronto';
+
+  @override
+  String get dashGreetingNight => 'Buonanotte';
+
+  @override
+  String get dashGreetingMorning => 'Buongiorno';
+
+  @override
+  String get dashGreetingAfternoon => 'Buon pomeriggio';
+
+  @override
+  String get dashGreetingEvening => 'Buonasera';
+
+  @override
+  String collabAddedBy(String name) {
+    return 'Da $name';
+  }
+
+  @override
+  String friendRemoveFriendConfirm(String name) {
+    return 'Vuoi rimuovere $name dai tuoi compagni di viaggio?';
+  }
+
+  @override
+  String get friendRemoveFriendConfirmGeneric =>
+      'Vuoi rimuovere questo viaggiatore dai tuoi compagni di viaggio?';
+
+  @override
+  String friendSelectTripToInvite(String name) {
+    return 'A quale viaggio vorresti invitare $name?';
+  }
+
+  @override
+  String get friendSelectTripToInviteGeneric =>
+      'A quale viaggio vorresti invitare il tuo amico?';
+
+  @override
+  String storyAtlasArchiveHeader(String percent) {
+    return 'ARCHIVIO ATLAS • $percent%';
+  }
+
+  @override
+  String get presenceOffline => '⚪ Non in linea';
+
+  @override
+  String get presenceActiveNow => '🟢 Attivo ora';
+
+  @override
+  String presenceMinutesAgo(int minutes) {
+    return '🟡 Attivo ${minutes}m fa';
+  }
+
+  @override
+  String presenceHoursAgo(int hours) {
+    return '🟡 Attivo ${hours}h fa';
+  }
+
+  @override
+  String get presenceYesterday => '⚪ Attivo ieri';
+
+  @override
+  String presenceDaysAgo(int days) {
+    return '⚪ Attivo ${days}g fa';
+  }
+
+  @override
+  String presenceWeeksAgo(int weeks) {
+    return '⚪ Attivo $weeks sett fa';
+  }
+
+  @override
+  String get legalCategory1Title => '1. Account & Identity Data';
+
+  @override
+  String get legalCategory1Subtitle =>
+      'Registration, session, and profile management';
+
+  @override
+  String get legalCategory1Bullet1 =>
+      'Email address, full name / display name, and Firebase UID identifier are collected.';
+
+  @override
+  String get legalCategory1Bullet2 =>
+      'Active session duration, last active time, and account creation date are recorded.';
+
+  @override
+  String get legalCategory1Bullet3 =>
+      'Passwords are cryptographic hashes (scrypt/PBKDF2); nobody, including platform administrators, can view raw passwords.';
+
+  @override
+  String get legalCategory2Title => '2. Travel, Luggage & Packing Data';
+
+  @override
+  String get legalCategory2Subtitle =>
+      'Trip organization and checklist cloud synchronization';
+
+  @override
+  String get legalCategory2Bullet1 =>
+      'Created trips, destinations, departure/return dates, and trip budgets are stored.';
+
+  @override
+  String get legalCategory2Bullet2 =>
+      'Luggage profiles (brand, dimensions, tare weight, airline limits, photos) are synced to cloud.';
+
+  @override
+  String get legalCategory2Bullet3 =>
+      'Packing checklists, items, categories, and custom weights are securely stored in Google Cloud Firestore.';
+
+  @override
+  String get legalCategory2Bullet4 =>
+      'Visited countries and pins on your travel map are saved to your account.';
+
+  @override
+  String get legalCategory3Title => '3. Encrypted Document Vault (AES-256)';
+
+  @override
+  String get legalCategory3Subtitle =>
+      'Passports, boarding passes, and bookings';
+
+  @override
+  String get legalCategory3Bullet1 =>
+      'Passports, flight tickets, hotel reservations, and private photos added to Vault are stored AES-256 (GCM) encrypted on your device and in the cloud backup.';
+
+  @override
+  String get legalCategory3Bullet2 =>
+      'Your encryption key is held in secure escrow so you can recover your documents on a new device. Only you and an authorized PackBuddy administrator (for support and security review, with audit logging) can access your documents.';
+
+  @override
+  String get legalCategory3Bullet3 =>
+      'Vault PIN code is stored solely as a salted cryptographic hash.';
+
+  @override
+  String get legalCategory3Bullet4 =>
+      'Android FLAG_SECURE prevents screenshots and unauthorized third-party spyware recording while Vault is open.';
+
+  @override
+  String get legalCategory4Title => '4. Biometric Authentication Guarantee';
+
+  @override
+  String get legalCategory4Subtitle =>
+      'Fingerprint and Face ID safety guarantee';
+
+  @override
+  String get legalCategory4Bullet1 =>
+      'Biometric data (fingerprints, Face ID) is NEVER transmitted to PackBuddy servers, Firebase, or third parties.';
+
+  @override
+  String get legalCategory4Bullet2 =>
+      'Biometric authentication is executed entirely on your local device hardware chip (Apple Secure Enclave or Android Hardware Keystore).';
+
+  @override
+  String get legalCategory4Bullet3 =>
+      'Our application only receives a boolean pass/fail validation token.';
+
+  @override
+  String get legalCategory5Title => '5. Hardware & Device Permissions';
+
+  @override
+  String get legalCategory5Subtitle =>
+      'Camera, media, notification, and widget permissions';
+
+  @override
+  String get legalCategory5Bullet1 =>
+      'Camera: Used solely for capturing luggage photos or scanning vault documents upon user action. Never runs in background.';
+
+  @override
+  String get legalCategory5Bullet2 =>
+      'Photo Library / Storage: Used solely to select tickets and photos you choose to import.';
+
+  @override
+  String get legalCategory5Bullet3 =>
+      'Notifications: Used for departure alarms, packing reminders, and critical account security alerts via local/FCM channels.';
+
+  @override
+  String get legalCategory5Bullet4 =>
+      'Home Screen Widget: Syncs trip countdowns and exchange rates to lock/home screen widgets via system IPC.';
+
+  @override
+  String get legalCategory6Title => '6. Network Geolocation & Live Currency';
+
+  @override
+  String get legalCategory6Subtitle =>
+      'Coarse IP lookup for automatic travel currencies';
+
+  @override
+  String get legalCategory6Bullet1 =>
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.';
+
+  @override
+  String get legalCategory6Bullet2 =>
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+
+  @override
+  String get legalCategory7Title =>
+      '7. Analytics & Telemetry (PostHog EU Cloud)';
+
+  @override
+  String get legalCategory7Subtitle =>
+      'Strict PII masking and application stability monitoring';
+
+  @override
+  String get legalCategory7Bullet1 =>
+      'PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.';
+
+  @override
+  String get legalCategory7Bullet2 =>
+      'Strict PII Masking: maskAllTexts and maskAllImages flags are active. Private notes, vault documents, and photos are NEVER captured or visible to telemetry.';
+
+  @override
+  String get legalCategory7Bullet3 =>
+      'You may opt out of non-essential analytics at any time via the consent toggles.';
+
+  @override
+  String get legalCategory8Title => '8. User Rights & Data Deletion';
+
+  @override
+  String get legalCategory8Subtitle =>
+      'GDPR Articles 15-22 and KVKK Article 11 compliance';
+
+  @override
+  String get legalCategory8Bullet1 =>
+      'You have the legal right to request access, rectification, and portability of your stored personal data.';
+
+  @override
+  String get legalCategory8Bullet2 =>
+      'You may permanently erase your account, all trips, luggage, and vault documents at any time via the \"Delete Account\" option (Right to be Forgotten).';
+
+  @override
+  String get legalCategory8Bullet3 =>
+      'All communications are secured with TLS 1.3 encryption and Google Cloud enterprise storage.';
+
+  @override
+  String get legalArticle1Title => 'Parties, Scope & Statutory Framework';
+
+  @override
+  String get legalArticle1Content =>
+      'This Master User Agreement and Data Consent Agreement (\"Agreement\") is entered into by and between PackBuddy (\"Application\", \"Platform\", \"Data Controller\") and any individual who downloads, installs, registers with, or accesses the service (\"User\").\n\nThis Agreement is drafted in compliance with the General Data Protection Regulation (GDPR - Regulation EU 2016/679), the Turkish Personal Data Protection Law (KVKK No. 6698), the California Consumer Privacy Act / California Privacy Rights Act (CCPA/CPRA), Apple App Store Review Guideline 5.1 (Data Privacy), and Google Play User Data Policies, governing mutual legal rights and responsibilities.';
+
+  @override
+  String get legalArticle2Title =>
+      'Categories of Personal Data Collected and Processed';
+
+  @override
+  String get legalArticle2Content =>
+      'PackBuddy collects, encrypts, and stores the following categories of data:\n\na) Identity & Authentication Data: Email address, display name, Firebase Authentication UID, avatar URL, registration timestamp, last active timestamp, session duration, and session count.\n\nb) Travel & Itinerary Data: Trip names, destinations, departure/return dates, travel notes, visited countries, and world travel map markings.\n\nc) Luggage & Packing Data: Luggage profiles (brand, dimensions, tare weight, airline allowances, luggage photos), packing checklists, item descriptions, categories, quantities, and custom weights.\n\nd) Budget & Expense Data: Expenses, expenditure categories, currencies, and exchange rates.\n\ne) Sensitive Document Vault: Passport copies, flight tickets, hotel reservations, and private photos. These are stored AES-256 (GCM) encrypted on the device and in the cloud backup; the encryption key is held in escrow for recovery, and only the user and an authorized PackBuddy administrator (for support and security review, with audit logging) can access them.\n\nf) Vault Master PIN: Maintained solely as a salted cryptographic hash; plaintext PIN is never stored.';
+
+  @override
+  String get legalArticle3Title => 'Purposes and Legal Grounds for Processing';
+
+  @override
+  String get legalArticle3Content =>
+      'Data is processed under GDPR Article 6 and applicable privacy laws for the following legitimate purposes:\n\n• User identity verification, authentication, and platform security;\n• Synchronizing itineraries, luggage, and packing checklists across user devices;\n• Computing luggage allowances and overweight warnings;\n• Encrypting and protecting sensitive travel documents locally;\n• Determining applicable local currencies and real-time exchange rates based on network region;\n• Executing our contractual obligations and explicit user consent.';
+
+  @override
+  String get legalArticle4Title =>
+      'Biometric Data Processing & Local Security Guarantee';
+
+  @override
+  String get legalArticle4Content =>
+      'The User may elect to enable Fingerprint (Touch ID) or Facial Recognition (Face ID / Biometric Prompt) to unlock the Document Vault.\n\nSTATUTORY GUARANTEE: Biometric identifiers are NEVER transmitted to, stored on, or processed by PackBuddy servers, Google Firebase, or third parties. Biometric matching is handled exclusively by the local hardware security chip of your device (Apple Secure Enclave or Android Hardware Keystore). PackBuddy receives solely a cryptographic boolean pass/fail status token.';
+
+  @override
+  String get legalArticle5Title => 'Hardware & System Permissions';
+
+  @override
+  String get legalArticle5Content =>
+      'The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.';
+
+  @override
+  String get legalArticle6Title => 'Location, IP Geolocation & Timezone';
+
+  @override
+  String get legalArticle6Content =>
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+
+  @override
+  String get legalArticle7Title =>
+      'Analytics, Telemetry & PostHog (EU Cloud) Safeguards';
+
+  @override
+  String get legalArticle7Content =>
+      'To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.';
+
+  @override
+  String get legalArticle8Title =>
+      'Billing, In-App Purchases & Financial Security';
+
+  @override
+  String get legalArticle8Content =>
+      'PackBuddy Pro subscriptions are processed exclusively through Google Play Billing and Apple App Store in-app purchases.\n\nCredit card numbers, bank account details, and billing information are NEVER collected, stored, or processed by PackBuddy. All financial transactions are managed under PCI-DSS standards by Google LLC and Apple Inc. PackBuddy handles only receipt tokens and entitlement flags.';
+
+  @override
+  String get legalArticle9Title =>
+      'User Rights & Permanent Data Deletion (GDPR & KVKK)';
+
+  @override
+  String get legalArticle9Content =>
+      'Under GDPR Articles 15-22 and KVKK Article 11, users possess the right to:\n\na) Request information and confirmation regarding their processed personal data;\nb) Request data portability and export of checklists and trips;\nc) Rectify incomplete or inaccurate personal data;\nd) Permanently delete their account and all cloud and local records at any time using the \"Delete Account\" feature (Right to be Forgotten).\n\nUpon account deletion, all trips, luggage records, and encrypted vault files are permanently purged from both cloud servers and the local device.';
+
+  @override
+  String get legalArticle10Title =>
+      'Effective Date, Amendments & Legal Contact';
+
+  @override
+  String get legalArticle10Content =>
+      'This Agreement becomes legally binding upon the User checking the mandatory checkboxes and clicking \"Accept & Continue\".\n\nThe timestamp of acceptance, agreement version (v1.0.0), and User UID are securely recorded for compliance auditing. In the event of material revisions, renewed consent will be requested.\n\nFor data privacy inquiries or exercising statutory rights, users may contact the Data Controller via in-app feedback or official support channels.';
+
+  @override
+  String get searchTypeTrip => 'Viaggio';
+
+  @override
+  String get searchTypeItem => 'Oggetto';
+
+  @override
+  String get searchTypeDoc => 'Doc';
+
+  @override
+  String get searchTypeExpense => 'Spesa';
 }

@@ -6,7 +6,6 @@ import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/country_picker_sheet.dart';
 import 'package:packbuddy/features/profile/data/profile_service.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/travel_style.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/avatar_picker_sheet.dart';
@@ -102,7 +101,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
         if (_selectedStyles.length >= 3) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(ProfileLocalization.getTravelStylesSubtitle(widget.languageCode)),
+              content: Text(appL10nFor(widget.languageCode).profileTravelStylesSubtitle),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -122,7 +121,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
     if (usernameRaw.isNotEmpty && !ProfileService.isValidUsername(usernameRaw)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(ProfileLocalization.getUsernameInvalid(widget.languageCode)),
+          content: Text(appL10nFor(widget.languageCode).profileUsernameInvalid),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -153,7 +152,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(ProfileLocalization.getProfileUpdated(widget.languageCode)),
+            content: Text(appL10nFor(widget.languageCode).profileProfileUpdated),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -167,7 +166,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
     final isDark = theme.brightness == Brightness.dark;
     final lang = widget.languageCode;
 
-    String countryText = ProfileLocalization.getSelectCountry(lang);
+    String countryText = appL10nFor(lang).profileSelectCountry;
     if (_selectedCountryCode != null && _selectedCountryCode!.isNotEmpty) {
       final c = Country.findByCode(_selectedCountryCode!);
       if (c != null) {
@@ -203,7 +202,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    ProfileLocalization.getEditProfile(lang),
+                    appL10nFor(lang).profileEditProfile,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -254,7 +253,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                         },
                         icon: const Icon(Icons.photo_camera_rounded, size: 15),
                         label: Text(
-                          ProfileLocalization.getChangePhoto(lang),
+                          appL10nFor(lang).profileChangePhoto,
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
                         ),
                       ),
@@ -267,14 +266,14 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
 
             // Display Name Field
             Text(
-              ProfileLocalization.getDisplayName(lang),
+              appL10nFor(lang).profileDisplayName,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 6),
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
-                hintText: ProfileLocalization.getDisplayName(lang),
+                hintText: appL10nFor(lang).profileDisplayName,
                 prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
                 filled: true,
                 fillColor: isDark
@@ -294,7 +293,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               children: [
                 Flexible(
                   child: Text(
-                    ProfileLocalization.getUsername(lang),
+                    appL10nFor(lang).profileUsername,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
@@ -321,7 +320,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               controller: _usernameController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: ProfileLocalization.getUsernameHint(lang),
+                hintText: appL10nFor(lang).profileUsernameHint,
                 prefixIcon: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Center(
@@ -332,7 +331,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                     ),
                   ),
                 ),
-                helperText: ProfileLocalization.getUsernameHelper(lang),
+                helperText: appL10nFor(lang).profileUsernameHelper,
                 helperMaxLines: 2,
                 filled: true,
                 fillColor: isDark
@@ -348,7 +347,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
 
             // Travel Status Field
             Text(
-              ProfileLocalization.getTravelStatus(lang),
+              appL10nFor(lang).profileTravelStatus,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 6),
@@ -398,7 +397,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
             TextField(
               controller: _statusController,
               decoration: InputDecoration(
-                hintText: ProfileLocalization.getTravelStatusHint(lang),
+                hintText: appL10nFor(lang).profileTravelStatusHint,
                 prefixIcon: const Icon(Icons.flight_takeoff_rounded, size: 20),
                 filled: true,
                 fillColor: isDark
@@ -414,7 +413,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
 
             // Home Country Selection
             Text(
-              ProfileLocalization.getHomeCountry(lang),
+              appL10nFor(lang).profileHomeCountry,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 6),
@@ -455,7 +454,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
 
             // Bio Field (About Me - 300 chars limit)
             Text(
-              ProfileLocalization.getBio(lang),
+              appL10nFor(lang).profileBio,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 6),
@@ -464,7 +463,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               maxLines: 4,
               maxLength: 300,
               decoration: InputDecoration(
-                hintText: ProfileLocalization.getBioHint(lang),
+                hintText: appL10nFor(lang).profileBioHint,
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
@@ -483,7 +482,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    ProfileLocalization.getTravelStyles(lang),
+                    appL10nFor(lang).profileTravelStyles,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
@@ -502,7 +501,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              ProfileLocalization.getTravelStylesSubtitle(lang),
+              appL10nFor(lang).profileTravelStylesSubtitle,
               style: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 10),
@@ -571,7 +570,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
                     : Text(
-                        ProfileLocalization.getSave(lang),
+                        appL10nFor(lang).profileSave,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                       ),
               ),

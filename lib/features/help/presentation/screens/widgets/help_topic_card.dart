@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/features/help/data/faq_data.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage horizontal categories bar for filtering FAQ topics
 class HelpTopicSelector extends StatelessWidget {
@@ -33,8 +33,8 @@ class HelpTopicSelector extends StatelessWidget {
           final cat = allItems[index];
           final isSelected = selectedCategory == cat;
           final label = cat == 'all'
-              ? HelpLocalization.getAllTopics(languageCode)
-              : HelpLocalization.getCategoryName(cat, languageCode);
+              ? appL10nFor(languageCode).helpAllTopics
+              : appL10nFor(languageCode).helpCategoryName(cat);
           final icon = cat == 'all'
               ? Icons.grid_view_rounded
               : FaqData.getCategoryIcon(cat);

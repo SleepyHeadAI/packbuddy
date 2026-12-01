@@ -1,4 +1,4 @@
-import 'package:packbuddy/features/budget/domain/country_localization.dart';
+import 'package:packbuddy/features/budget/domain/country_names.dart';
 
 /// Status of a country in the user's travel journey
 enum CountryStatus {
@@ -66,7 +66,7 @@ class TravelCountry {
   }
 
   String getLocalizedName(String languageCode) {
-    final localized = CountryLocalization.getCountryName(code, languageCode);
+    final localized = CountryNames.getCountryName(code, languageCode);
     if (localized != null && localized.isNotEmpty) return localized;
     if (languageCode.startsWith('tr')) return nameTr;
     return nameEn;

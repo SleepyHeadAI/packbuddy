@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/features/profile/presentation/screens/friend_profile_screen.dart';
@@ -16,6 +15,7 @@ import 'package:packbuddy/features/travel_map/data/world_countries_data.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/controllers/travel_map_controller.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -379,10 +379,10 @@ void main() {
   });
 
   group('All 20 Languages Exhaustive Localization & Rendering Tests', () {
-    test('ProfileLocalization getBio and getBioHint return non-empty strings across all 20 languages', () {
+    test('Profile l10n getBio and getBioHint return non-empty strings across all 20 languages', () {
       for (final lang in all20Languages) {
-        final bio = ProfileLocalization.getBio(lang);
-        final hint = ProfileLocalization.getBioHint(lang);
+        final bio = appL10nFor(lang).profileBio;
+        final hint = appL10nFor(lang).profileBioHint;
         expect(bio.isNotEmpty, isTrue, reason: 'getBio failed for $lang');
         expect(hint.isNotEmpty, isTrue, reason: 'getBioHint failed for $lang');
       }

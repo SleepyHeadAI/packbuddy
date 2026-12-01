@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/help/data/faq_data.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
 import 'package:packbuddy/features/help/presentation/screens/help_screen.dart';
 import 'package:packbuddy/features/help/presentation/screens/widgets/faq_expansion_tile.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   group('Help & FAQ Domain & Data Tests', () {
@@ -17,14 +17,14 @@ void main() {
       }
     });
 
-    test('HelpLocalization returns localized questions and answers for multiple languages', () {
+    test('Help l10n returns localized questions and answers for multiple languages', () {
       final sampleIds = ['whatIsPackBuddy', 'offlineOperation', 'vaultPinForgot'];
       final sampleLangs = ['en', 'tr', 'de', 'es', 'fr', 'ja'];
 
       for (final id in sampleIds) {
         for (final lang in sampleLangs) {
-          final q = HelpLocalization.getQuestion(id, lang);
-          final a = HelpLocalization.getAnswer(id, lang);
+          final q = appL10nFor(lang).helpQuestion(id);
+          final a = appL10nFor(lang).helpAnswer(id);
           expect(q.isNotEmpty, isTrue);
           expect(a.isNotEmpty, isTrue);
         }

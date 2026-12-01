@@ -9,7 +9,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -23,7 +23,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -37,7 +37,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -51,63 +51,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "trips",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "updated_at",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "expenses",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "updated_at",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "documents",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "updated_at",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "checklist_items",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -121,21 +65,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "itinerary_items",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "userId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -149,7 +79,7 @@
           "arrayConfig": "CONTAINS"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -163,7 +93,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -177,7 +107,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]
@@ -191,7 +121,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "updated_at",
+          "fieldPath": "server_updated_at",
           "order": "ASCENDING"
         }
       ]

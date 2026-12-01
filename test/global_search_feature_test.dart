@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:packbuddy/features/search/domain/search_localization.dart';
 import 'package:packbuddy/features/search/domain/search_result.dart';
 import 'package:packbuddy/features/search/presentation/controllers/search_controller.dart';
 import 'package:packbuddy/features/search/presentation/screens/global_search_screen.dart';
 import 'package:packbuddy/features/search/presentation/screens/widgets/search_filter_bar.dart';
 import 'package:packbuddy/features/search/presentation/screens/widgets/search_result_tile.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   group('SearchResult Model Tests', () {
@@ -91,7 +91,7 @@ void main() {
     });
   });
 
-  group('SearchLocalization Tests', () {
+  group('Search l10n Tests', () {
     test('Returns non-empty strings across all 20 supported languages', () {
       final langs = [
         'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
@@ -99,18 +99,18 @@ void main() {
       ];
 
       for (final lang in langs) {
-        expect(SearchLocalization.getSearch(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getSearchHint(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getFilterAll(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getFilterTrips(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getFilterPacking(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getFilterDocuments(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getFilterExpenses(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getRecentSearches(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getClear(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getNoResults(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getNoResultsHint(lang).isNotEmpty, isTrue);
-        expect(SearchLocalization.getStartTyping(lang).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchSearch.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchSearchHint.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchFilterAll.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchFilterTrips.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchFilterPacking.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchFilterDocuments.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchFilterExpenses.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchRecentSearches.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchClear.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchNoResults.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchNoResultsHint.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).searchStartTyping.isNotEmpty, isTrue);
       }
     });
   });

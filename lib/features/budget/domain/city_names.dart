@@ -1,5 +1,5 @@
 import 'country.dart';
-import 'country_localization.dart';
+import 'country_names.dart';
 
 /// Represents a globally recognized travel city with full multilingual support.
 class PopularCity {
@@ -21,9 +21,9 @@ class PopularCity {
 
   /// Returns all available translation variants normalized for search matching.
   Set<String> get allSearchTerms {
-    final terms = <String>{CityLocalization.normalizeTerm(id)};
+    final terms = <String>{CityNames.normalizeTerm(id)};
     for (final val in names.values) {
-      final clean = CityLocalization.normalizeTerm(val);
+      final clean = CityNames.normalizeTerm(val);
       if (clean.isNotEmpty) terms.add(clean);
     }
     return terms;
@@ -31,8 +31,8 @@ class PopularCity {
 }
 
 /// Comprehensive Multilingual City Localization & 200+ Global Travel Destinations
-class CityLocalization {
-  CityLocalization._();
+class CityNames {
+  CityNames._();
 
   static const List<PopularCity> popularCities = [
     // ----------------------------------------------------
@@ -1684,7 +1684,7 @@ class CityLocalization {
         final country = Country.fromCode(city.countryCode);
         final locCountry = country != null
             ? country.getLocalizedName(languageCode)
-            : (CountryLocalization.getCountryName(city.countryCode, languageCode) ?? city.countryCode);
+            : (CountryNames.getCountryName(city.countryCode, languageCode) ?? city.countryCode);
         final activeFlag = country?.flag ?? flag;
         return '$activeFlag $locCity, $locCountry'.trim();
       }

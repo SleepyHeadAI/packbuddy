@@ -7,10 +7,9 @@ import 'package:packbuddy/core/utils/date_formatter.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
-import 'package:packbuddy/features/budget/domain/budget_localization.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'currency_picker_sheet.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Available chart views in the Budget Analytics Card
 enum AnalyticsChartType {
@@ -342,7 +341,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
       for (final exp in widget.expenses) {
         final name = exp.effectivePayer.isNotEmpty
             ? exp.effectivePayer
-            : CollaborationLocalization.getCollaborator(lang);
+            : appL10nFor(lang).collabCollaborator;
         final key = name.toLowerCase();
         payerNames.putIfAbsent(key, () => name);
         payerTotals[key] = (payerTotals[key] ?? 0.0) + exp.amountIn(activeCurrency);
@@ -583,7 +582,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                               l10n?.topSpendingCategory(topCategory.key, topCategoryPercentage) ?? 'Top: ${topCategory.key} (%$topCategoryPercentage)',
                             AnalyticsChartType.paymentMethod => '$topPaymentName (%$topPaymentPercentage)',
                             AnalyticsChartType.dailyTrend =>
-                              '${BudgetLocalization.peakSpendDay(lang)}: ${peakDay != null ? AppDateFormatter.formatMMMd(peakDay, locale: lang) : ''}',
+                              '${appL10nFor(lang).budgetPeakSpendDay}: ${peakDay != null ? AppDateFormatter.formatMMMd(peakDay, locale: lang) : ''}',
                             AnalyticsChartType.payer =>
                               topPayer != null ? '${payerNames[topPayer.key]} (%$topPayerPercentage)' : '',
                           },
@@ -716,21 +715,21 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   _buildChartTabItem(
                     type: AnalyticsChartType.category,
                     icon: Icons.pie_chart_outline_rounded,
-                    label: BudgetLocalization.chartTypeCategory(lang),
+                    label: appL10nFor(lang).budgetChartTypeCategory,
                     theme: theme,
                     isDark: isDark,
                   ),
                   _buildChartTabItem(
                     type: AnalyticsChartType.paymentMethod,
                     icon: Icons.payment_rounded,
-                    label: BudgetLocalization.chartTypePayment(lang),
+                    label: appL10nFor(lang).budgetChartTypePayment,
                     theme: theme,
                     isDark: isDark,
                   ),
                   _buildChartTabItem(
                     type: AnalyticsChartType.dailyTrend,
                     icon: Icons.bar_chart_rounded,
-                    label: BudgetLocalization.chartTypeTimeline(lang),
+                    label: appL10nFor(lang).budgetChartTypeTimeline,
                     theme: theme,
                     isDark: isDark,
                   ),
@@ -1256,7 +1255,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   const Icon(Icons.credit_card_rounded, size: 15, color: Color(0xFF0EA5E9)),
                   const SizedBox(width: 6),
                   Text(
-                    '${BudgetLocalization.cashVsCard(lang).split('/').last.trim()}: %$cardPct',
+                    '${appL10nFor(lang).budgetCashVsCard.split('/').last.trim()}: %$cardPct',
                     style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -1268,7 +1267,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   const Icon(Icons.payments_outlined, size: 15, color: AppColors.primaryAmber),
                   const SizedBox(width: 6),
                   Text(
-                    '${BudgetLocalization.cashVsCard(lang).split('/').first.trim()}: %$cashPct',
+                    '${appL10nFor(lang).budgetCashVsCard.split('/').first.trim()}: %$cashPct',
                     style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -1619,7 +1618,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${BudgetLocalization.chartTypeTimeline(lang)} ${BudgetLocalization.timelineDays(lang, sortedDailyEntries.length)}',
+                    '${appL10nFor(lang).budgetChartTypeTimeline} ${appL10nFor(lang).budgetTimelineDays(sortedDailyEntries.length)}',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -1628,7 +1627,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   ),
                   if (peakDay != null)
                     Text(
-                      BudgetLocalization.peakLabel(lang, CurrencyFormatter.format(peakDayAmount, currency: activeCurrency)),
+                      appL10nFor(lang).budgetPeakLabel(CurrencyFormatter.format(peakDayAmount, currency: activeCurrency)),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -1812,7 +1811,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          BudgetLocalization.deepStatsTitle(lang),
+                          appL10nFor(lang).budgetDeepStatsTitle,
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
@@ -1820,8 +1819,8 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         ),
                         Text(
                           _isDeepStatsExpanded
-                              ? BudgetLocalization.deepStatsCollapse(lang)
-                              : BudgetLocalization.deepStatsExplore(lang),
+                              ? appL10nFor(lang).budgetDeepStatsCollapse
+                              : appL10nFor(lang).budgetDeepStatsExplore,
                           style: TextStyle(
                             fontSize: 10.5,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -1851,7 +1850,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         child: _buildMetricTile(
                           icon: Icons.receipt_long_rounded,
                           color: const Color(0xFF0EA5E9),
-                          title: BudgetLocalization.averageTransaction(lang),
+                          title: appL10nFor(lang).budgetAverageTransaction,
                           value: CurrencyFormatter.format(avgTransaction, currency: activeCurrency),
                           subtitle: '${widget.expenses.length} ${l10n?.expenseCount(widget.expenses.length) ?? 'harcama'}',
                           theme: theme,
@@ -1863,7 +1862,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         child: _buildMetricTile(
                           icon: Icons.trending_up_rounded,
                           color: AppColors.errorPastel,
-                          title: BudgetLocalization.highestExpense(lang),
+                          title: appL10nFor(lang).budgetHighestExpense,
                           value: CurrencyFormatter.format(highestExpConverted, currency: activeCurrency),
                           subtitle: highestExp?.title ?? '',
                           theme: theme,
@@ -1879,7 +1878,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         child: _buildMetricTile(
                           icon: Icons.star_rounded,
                           color: AppColors.primaryAmber,
-                          title: BudgetLocalization.peakSpendDay(lang),
+                          title: appL10nFor(lang).budgetPeakSpendDay,
                           value: CurrencyFormatter.format(peakDayAmount, currency: activeCurrency),
                           subtitle: peakDay != null ? AppDateFormatter.formatMMMd(peakDay, locale: lang) : '',
                           theme: theme,
@@ -1891,9 +1890,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         child: _buildMetricTile(
                           icon: Icons.balance_rounded,
                           color: const Color(0xFF10B981),
-                          title: BudgetLocalization.cashVsCard(lang),
-                          value: BudgetLocalization.formatRatioPercent(lang, cardPct, cashPct),
-                          subtitle: BudgetLocalization.cardVsCashSubtitle(lang),
+                          title: appL10nFor(lang).budgetCashVsCard,
+                          value: appL10nFor(lang).budgetFormatRatioPercent(cardPct, cashPct),
+                          subtitle: appL10nFor(lang).budgetCardVsCashSubtitle,
                           theme: theme,
                           isDark: isDark,
                         ),
@@ -1907,10 +1906,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         child: _buildMetricTile(
                           icon: Icons.category_rounded,
                           color: const Color(0xFF8B5CF6),
-                          title: BudgetLocalization.categoryDiversity(lang),
-                          value: BudgetLocalization.formatCategoryCount(lang, categoryDiversityCount),
+                          title: appL10nFor(lang).budgetCategoryDiversity,
+                          value: appL10nFor(lang).budgetFormatCategoryCount(categoryDiversityCount),
                           subtitle: topCategoryName != null && topCategoryName.isNotEmpty
-                              ? BudgetLocalization.formatTopCategory(lang, BudgetAnalyticsCard.getCategoryDisplayName(topCategoryName, l10n))
+                              ? appL10nFor(lang).budgetFormatTopCategory(BudgetAnalyticsCard.getCategoryDisplayName(topCategoryName, l10n))
                               : '',
                           theme: theme,
                           isDark: isDark,
@@ -1924,15 +1923,15 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                               ? AppColors.successPastel
                               : (pacingStatus == 'warning' ? AppColors.warningPastel : AppColors.errorPastel),
                           title: safeDailySpendAmount != null
-                              ? BudgetLocalization.safeDailySpend(lang)
+                              ? appL10nFor(lang).budgetSafeDailySpend
                               : (l10n?.dailyBurnRate ?? 'Daily Spend'),
                           value: CurrencyFormatter.format(
                             safeDailySpendAmount ?? (dailyBurnRate ?? (convertedTotalSpent / tripDays)),
                             currency: activeCurrency,
                           ),
                           subtitle: safeDailySpendAmount != null
-                              ? BudgetLocalization.perRemainingDay(lang)
-                              : BudgetLocalization.dailyAverage(lang),
+                              ? appL10nFor(lang).budgetPerRemainingDay
+                              : appL10nFor(lang).budgetDailyAverage,
                           theme: theme,
                           isDark: isDark,
                         ),
@@ -2059,7 +2058,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        BudgetLocalization.makeTripCurrency(lang, activeCurrency),
+                        appL10nFor(lang).budgetMakeTripCurrency(activeCurrency),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,

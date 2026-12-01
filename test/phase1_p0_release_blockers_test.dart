@@ -22,7 +22,6 @@ import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/share_trip_sheet.dart';
 import 'package:packbuddy/features/profile/domain/buddy_link.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
@@ -37,6 +36,7 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 // ----------------------------------------------------------------------------
 // Fakes
@@ -609,7 +609,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // QR and "copy link" share the same payload.
-      await tester.tap(find.text(FriendLocalization.getCopy('en')));
+      await tester.tap(find.text(appL10nFor('en').friendCopy));
       await tester.pump();
       const url = 'https://packbuddy.sleepyheadai.co/buddy/@deniz_d';
       expect(copied, url);
@@ -710,7 +710,7 @@ void main() {
       expect(friends.searches, ['alice']);
       expect(find.text('@alice'), findsOneWidget);
 
-      await tester.tap(find.text(FriendLocalization.getSendRequest('en')));
+      await tester.tap(find.text(appL10nFor('en').friendSendRequest));
       await tester.pump();
       expect(friends.requests, [_alice.uid]);
       expect(find.byKey(const Key('scan_buddy_qr_tile')), findsOneWidget);

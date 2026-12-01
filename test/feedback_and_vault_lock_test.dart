@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:packbuddy/features/dashboard/presentation/navigation_provider.dart';
 import 'package:packbuddy/features/feedback/data/feedback_service.dart';
-import 'package:packbuddy/features/feedback/domain/feedback_localization.dart';
 import 'package:packbuddy/features/feedback/presentation/screens/admin_feedback_screen.dart';
 import 'package:packbuddy/features/feedback/presentation/widgets/feedback_sheet.dart';
 import 'package:packbuddy/features/settings/presentation/screens/settings_screen.dart';
@@ -15,6 +14,7 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -84,15 +84,15 @@ void main() {
 
     test('All 20 languages provide full localization for feedback', () {
       for (final lang in all20Languages) {
-        expect(FeedbackL10n.getTitle(lang), isNotEmpty);
-        expect(FeedbackL10n.getSubtitle(lang), isNotEmpty);
-        expect(FeedbackL10n.getInputHint(lang), isNotEmpty);
-        expect(FeedbackL10n.getAttachImage(lang), isNotEmpty);
-        expect(FeedbackL10n.getSubmit(lang), isNotEmpty);
-        expect(FeedbackL10n.getSuccess(lang), isNotEmpty);
-        expect(FeedbackL10n.getEmptyError(lang), isNotEmpty);
-        expect(FeedbackL10n.getAdminTitle(lang), isNotEmpty);
-        expect(FeedbackL10n.getAdminNoFeedback(lang), isNotEmpty);
+        expect(appL10nFor(lang).feedbackTitle, isNotEmpty);
+        expect(appL10nFor(lang).feedbackSubtitle, isNotEmpty);
+        expect(appL10nFor(lang).feedbackInputHint, isNotEmpty);
+        expect(appL10nFor(lang).feedbackAttachImage, isNotEmpty);
+        expect(appL10nFor(lang).feedbackSubmit, isNotEmpty);
+        expect(appL10nFor(lang).feedbackSuccess, isNotEmpty);
+        expect(appL10nFor(lang).feedbackEmptyError, isNotEmpty);
+        expect(appL10nFor(lang).feedbackAdminTitle, isNotEmpty);
+        expect(appL10nFor(lang).feedbackAdminNoFeedback, isNotEmpty);
       }
     });
 
@@ -133,10 +133,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text(FeedbackL10n.getTitle('tr')), findsOneWidget);
+      expect(find.text(appL10nFor('tr').feedbackTitle), findsOneWidget);
       expect(find.text('0 / 1000'), findsOneWidget);
-      expect(find.text(FeedbackL10n.getAttachImage('tr')), findsOneWidget);
-      expect(find.text(FeedbackL10n.getSubmit('tr')), findsOneWidget);
+      expect(find.text(appL10nFor('tr').feedbackAttachImage), findsOneWidget);
+      expect(find.text(appL10nFor('tr').feedbackSubmit), findsOneWidget);
 
       // Type some characters
       await tester.enterText(find.byType(TextField), 'Harika bir uygulama!');
@@ -162,7 +162,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byType(AdminFeedbackScreen), findsOneWidget);
-      expect(find.text(FeedbackL10n.getAdminTitle('tr')), findsOneWidget);
+      expect(find.text(appL10nFor('tr').feedbackAdminTitle), findsOneWidget);
     });
   });
 

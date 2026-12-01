@@ -763,6 +763,51 @@ class DatabaseHelper {
     );
   }
 
+  // Sync v2 bases (see SyncMerge): the server JSON of each record as of its last sync, kept in
+  // sync_metadata under `base:<collection>:<id>` so no schema change is needed.
+  static String _basePrefix(String collection) => 'base:$collection:';
+
+  /// All bases of [collection], keyed by record id.
+  Future<Map<String, Map<String, dynamic>>> getSyncBases(String collection) async {
+    final db = await database;
+    final prefix = _basePrefix(collection);
+    final rows = await db.query(
+      AppConstants.tableSyncMetadata,
+      columns: ['key', 'value'],
+      where: 'substr(key, 1, ?) = ?',
+      whereArgs: [prefix.length, prefix],
+    );
+    return {
+      for (final row in rows)
+        (row['key'] as String).substring(prefix.length): jsonDecode(row['value'] as String) as Map<String, dynamic>,
+    };
+  }
+
+  Future<Map<String, dynamic>?> getSyncBase(String collection, String id) async {
+    final db = await database;
+    final rows = await db.query(
+      AppConstants.tableSyncMetadata,
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: ['${_basePrefix(collection)}$id'],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : jsonDecode(rows.first['value'] as String) as Map<String, dynamic>;
+  }
+
+  Future<void> setSyncBase(String collection, String id, Map<String, dynamic> json, {DatabaseExecutor? executor}) async {
+    await (executor ?? await database).insert(
+      AppConstants.tableSyncMetadata,
+      {'key': '${_basePrefix(collection)}$id', 'value': jsonEncode(json), 'last_synced_at': 0},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteSyncBase(String collection, String id, {DatabaseExecutor? executor}) async {
+    await (executor ?? await database)
+        .delete(AppConstants.tableSyncMetadata, where: 'key = ?', whereArgs: ['${_basePrefix(collection)}$id']);
+  }
+
   /// Calculates count of local records that have been modified or created
   /// since the last successful cloud synchronization.
   Future<Map<String, int>> getPendingChangesBreakdown({String? userId}) async {

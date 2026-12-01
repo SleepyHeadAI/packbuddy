@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:packbuddy/core/services/legal_consent_localization.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/l10n/locale_provider.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
@@ -11,6 +10,8 @@ import 'package:packbuddy/features/auth/presentation/screens/legal_consent_scree
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/legal_consent_content.dart';
 
 class FakeUserInfo extends Fake implements UserInfo {
   @override
@@ -58,24 +59,24 @@ void main() {
   });
 
   group('1. Legal Consent Localization (All 20 Languages)', () {
-    const allLanguages = LegalConsentLocalization.supportedLanguages;
+    final allLanguages = [for (final l in AppLocalizations.supportedLocales) l.languageCode];
 
     test('All 20 languages return non-empty strings and full 8 categories and 10 articles', () {
       expect(allLanguages.length, 20);
 
       for (final lang in allLanguages) {
-        final title = LegalConsentLocalization.getTitle(lang);
-        final subtitle = LegalConsentLocalization.getSubtitle(lang);
-        final tabSummary = LegalConsentLocalization.getTabSummary(lang);
-        final tabArticles = LegalConsentLocalization.getTabArticles(lang);
-        final mandatoryTerms = LegalConsentLocalization.getMandatoryTermsCheckbox(lang);
-        final mandatoryData = LegalConsentLocalization.getMandatoryDataConsentCheckbox(lang);
-        final optionalAnalytics = LegalConsentLocalization.getOptionalAnalyticsCheckbox(lang);
-        final acceptBtn = LegalConsentLocalization.getAcceptButton(lang);
-        final declineBtn = LegalConsentLocalization.getDeclineButton(lang);
-        final dialogTitle = LegalConsentLocalization.getDeclineDialogTitle(lang);
-        final dialogContent = LegalConsentLocalization.getDeclineDialogContent(lang);
-        final validationMsg = LegalConsentLocalization.getValidationMustAccept(lang);
+        final title = appL10nFor(lang).legalTitle;
+        final subtitle = appL10nFor(lang).legalSubtitle;
+        final tabSummary = appL10nFor(lang).legalTabSummary;
+        final tabArticles = appL10nFor(lang).legalTabArticles;
+        final mandatoryTerms = appL10nFor(lang).legalMandatoryTermsCheckbox;
+        final mandatoryData = appL10nFor(lang).legalMandatoryDataConsentCheckbox;
+        final optionalAnalytics = appL10nFor(lang).legalOptionalAnalyticsCheckbox;
+        final acceptBtn = appL10nFor(lang).legalAcceptButton;
+        final declineBtn = appL10nFor(lang).legalDeclineButton;
+        final dialogTitle = appL10nFor(lang).legalDeclineDialogTitle;
+        final dialogContent = appL10nFor(lang).legalDeclineDialogContent;
+        final validationMsg = appL10nFor(lang).legalValidationMustAccept;
 
         expect(title.isNotEmpty, isTrue, reason: 'Empty title for $lang');
         expect(subtitle.isNotEmpty, isTrue, reason: 'Empty subtitle for $lang');
@@ -91,7 +92,7 @@ void main() {
         expect(validationMsg.isNotEmpty, isTrue, reason: 'Empty validationMsg for $lang');
 
         // Check 8 Summary Categories
-        final categories = LegalConsentLocalization.getCategories(lang);
+        final categories = LegalConsentContent.categories(appL10nFor(lang));
         expect(categories.length, 8, reason: 'Categories count mismatch for $lang');
         for (final cat in categories) {
           expect(cat.title.isNotEmpty, isTrue);
@@ -100,7 +101,7 @@ void main() {
         }
 
         // Check 10 Legal Articles
-        final articles = LegalConsentLocalization.getArticles(lang);
+        final articles = LegalConsentContent.articles(appL10nFor(lang));
         expect(articles.length, 10, reason: 'Articles count mismatch for $lang');
         for (var i = 0; i < 10; i++) {
           expect(articles[i].number, i + 1);
@@ -192,7 +193,7 @@ void main() {
           expect(find.byType(LegalConsentScreen), findsOneWidget);
 
           // Verify Segmented Tab Switcher
-          final articlesTabFinder = find.text(LegalConsentLocalization.getTabArticles(lang));
+          final articlesTabFinder = find.text(appL10nFor(lang).legalTabArticles);
           expect(articlesTabFinder, findsOneWidget);
 
           // Tap Articles Tab to switch view to 10 articles
@@ -200,16 +201,16 @@ void main() {
           await tester.pumpAndSettle();
 
           // Switch back to Summary Tab
-          final summaryTabFinder = find.text(LegalConsentLocalization.getTabSummary(lang));
+          final summaryTabFinder = find.text(appL10nFor(lang).legalTabSummary);
           expect(summaryTabFinder, findsOneWidget);
           await tester.tap(summaryTabFinder);
           await tester.pumpAndSettle();
 
           // Verify Accept & Decline buttons exist
-          final acceptBtnFinder = find.text(LegalConsentLocalization.getAcceptButton(lang));
+          final acceptBtnFinder = find.text(appL10nFor(lang).legalAcceptButton);
           expect(acceptBtnFinder, findsOneWidget);
 
-          final declineBtnFinder = find.text(LegalConsentLocalization.getDeclineButton(lang));
+          final declineBtnFinder = find.text(appL10nFor(lang).legalDeclineButton);
           expect(declineBtnFinder, findsOneWidget);
 
           // No exception or render overflow
@@ -243,12 +244,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Accept without checking mandatory checkboxes
-      final acceptBtn = find.text(LegalConsentLocalization.getAcceptButton('tr'));
+      final acceptBtn = find.text(appL10nFor('tr').legalAcceptButton);
       await tester.tap(acceptBtn);
       await tester.pumpAndSettle();
 
       // Validation error message should be visible
-      expect(find.text(LegalConsentLocalization.getValidationMustAccept('tr')), findsOneWidget);
+      expect(find.text(appL10nFor('tr').legalValidationMustAccept), findsOneWidget);
 
       // 2 mandatory checkboxes (terms, data processing) + 1 OPTIONAL analytics checkbox (KVKK/GDPR)
       final checkboxes = find.byType(Checkbox);
@@ -260,7 +261,7 @@ void main() {
       await tester.tap(acceptBtn);
       await tester.pumpAndSettle();
       expect(PreferencesService.instance.hasAcceptedLegalConsent(), isFalse);
-      expect(find.text(LegalConsentLocalization.getValidationMustAccept('tr')), findsOneWidget);
+      expect(find.text(appL10nFor('tr').legalValidationMustAccept), findsOneWidget);
 
       // Both mandatory boxes ticked, analytics left unticked -> accepted without analytics
       await tester.tap(checkboxes.at(1));
@@ -303,7 +304,7 @@ void main() {
 
       // Verification text should be found
       expect(find.textContaining('Sözleşme Onaylandı'), findsOneWidget);
-      expect(find.text(LegalConsentLocalization.getCloseButton('tr')), findsOneWidget);
+      expect(find.text(appL10nFor('tr').legalCloseButton), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

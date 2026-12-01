@@ -3,7 +3,6 @@ import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
@@ -13,6 +12,8 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/add_frie
 import 'package:packbuddy/features/profile/presentation/screens/widgets/friend_tile.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/my_buddy_qr_sheet.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Serene Voyage primary Travel Buddies screen with friends list,
 /// pending requests management, and instant handle discovery
@@ -101,7 +102,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             ),
             Flexible(
               child: Text(
-                FriendLocalization.getFriends(lang),
+                appL10nFor(lang).friendFriends,
                 style: theme.appBarTheme.titleTextStyle ??
                     theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 overflow: TextOverflow.ellipsis,
@@ -112,12 +113,12 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_2_rounded),
-            tooltip: FriendLocalization.getMyQrCode(lang),
+            tooltip: appL10nFor(lang).friendMyQrCode,
             onPressed: () => _openQrSheet(effectiveProfile, lang),
           ),
           IconButton(
             icon: const Icon(Icons.person_add_alt_1_rounded),
-            tooltip: FriendLocalization.getAddFriend(lang),
+            tooltip: appL10nFor(lang).friendAddFriend,
             onPressed: () => _openAddSheet(effectiveProfile, lang),
           ),
         ],
@@ -132,7 +133,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 children: [
                   Flexible(
                     child: Text(
-                      FriendLocalization.getFriends(lang),
+                      appL10nFor(lang).friendFriends,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -161,7 +162,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 children: [
                   Flexible(
                     child: Text(
-                      FriendLocalization.getFriendRequests(lang),
+                      appL10nFor(lang).friendFriendRequests,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -237,7 +238,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               ),
               const SizedBox(height: 18),
               Text(
-                FriendLocalization.getNoFriendsTitle(lang),
+                appL10nFor(lang).friendNoFriendsTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   fontSize: 17,
@@ -246,7 +247,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               ),
               const SizedBox(height: 8),
               Text(
-                FriendLocalization.getNoFriendsSubtitle(lang),
+                appL10nFor(lang).friendNoFriendsSubtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -257,7 +258,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 onPressed: () => _openAddSheet(profile, lang),
                 icon: const Icon(Icons.person_add_rounded, size: 18),
                 label: Text(
-                  FriendLocalization.getAddFriend(lang),
+                  appL10nFor(lang).friendAddFriend,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -298,14 +299,14 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(FriendLocalization.getRemoveFriend(lang)),
+        title: Text(appL10nFor(lang).friendRemoveFriend),
         content: Text(
-          FriendLocalization.getRemoveFriendConfirm(lang, friend.displayName),
+          appL10nFor(lang).removeFriendConfirm(friend.displayName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(FriendLocalization.getCancel(lang)),
+            child: Text(appL10nFor(lang).friendCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -313,7 +314,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               Navigator.of(ctx).pop();
               ref.read(friendsControllerProvider.notifier).removeFriend(friend.uid);
             },
-            child: Text(FriendLocalization.getRemoveFriend(lang)),
+            child: Text(appL10nFor(lang).friendRemoveFriend),
           ),
         ],
       ),
@@ -348,7 +349,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               ),
               const SizedBox(height: 16),
               Text(
-                FriendLocalization.getNoRequests(lang),
+                appL10nFor(lang).friendNoRequests,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -370,7 +371,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
-              FriendLocalization.getIncomingRequests(lang),
+              appL10nFor(lang).friendIncomingRequests,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
             ),
           ),
@@ -391,7 +392,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
-              FriendLocalization.getOutgoingRequests(lang),
+              appL10nFor(lang).friendOutgoingRequests,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
             ),
           ),
@@ -461,7 +462,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           if (isIncoming) ...[
             IconButton(
               icon: const Icon(Icons.close_rounded, color: Colors.red, size: 20),
-              tooltip: FriendLocalization.getDecline(lang),
+              tooltip: appL10nFor(lang).friendDecline,
               onPressed: () {
                 ref.read(friendsControllerProvider.notifier).declineOrCancelRequest(req.friendshipId);
               },
@@ -474,7 +475,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
-              child: Text(FriendLocalization.getAccept(lang)),
+              child: Text(appL10nFor(lang).friendAccept),
             ),
           ] else ...[
             OutlinedButton(
@@ -486,7 +487,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               ),
               child: Text(
-                FriendLocalization.getCancelRequest(lang),
+                appL10nFor(lang).friendCancelRequest,
                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ),

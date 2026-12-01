@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:packbuddy/data/local_db/database_helper.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
+import 'package:packbuddy/data/sync_engine/sync_merge.dart';
 import 'package:packbuddy/core/services/biometric_service.dart';
 import 'package:packbuddy/core/services/notification_service.dart';
 import 'package:packbuddy/core/services/travel_reminders.dart';
@@ -122,7 +123,7 @@ class VaultController extends StateNotifier<VaultState> {
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null || uid.isEmpty) return;
       await FirebaseFirestore.instance.collection('documents').doc(doc.id).set(
-        doc.copyWith(userId: uid, clearCloudData: true).toJson(),
+        {...doc.copyWith(userId: uid, clearCloudData: true).toJson(), SyncMerge.serverStamp: FieldValue.serverTimestamp()},
         SetOptions(merge: true),
       );
     } catch (e) {

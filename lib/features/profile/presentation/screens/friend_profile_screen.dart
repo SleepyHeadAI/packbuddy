@@ -7,9 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/share_trip_sheet.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/travel_badge.dart';
 import 'package:packbuddy/features/profile/domain/travel_style.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
@@ -19,6 +17,8 @@ import 'package:packbuddy/features/travel_map/data/world_countries_data.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/controllers/travel_map_controller.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Serene Voyage visitor mode profile screen displaying a friend's travel stats,
 /// active presence status, gamified badges, and mutual travel affinity.
@@ -112,7 +112,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     if (trips.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(FriendLocalization.getNoPlannedTrips(lang)),
+          content: Text(appL10nFor(lang).friendNoPlannedTrips),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -134,7 +134,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                FriendLocalization.getSelectTripToInvite(lang, _summary.displayName),
+                appL10nFor(lang).selectTripToInvite(_summary.displayName),
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
               ),
               const SizedBox(height: 14),
@@ -225,7 +225,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                     const Icon(Icons.person_remove_rounded, color: Colors.red, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      FriendLocalization.getRemoveFriend(lang),
+                      appL10nFor(lang).friendRemoveFriend,
                       style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 13),
                     ),
                   ],
@@ -286,7 +286,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                 onPressed: _showInviteSheet,
                 icon: const Icon(Icons.flight_takeoff_rounded, size: 18),
                 label: Text(
-                  FriendLocalization.getInviteToTrip(lang),
+                  appL10nFor(lang).friendInviteToTrip,
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
                 style: FilledButton.styleFrom(
@@ -364,7 +364,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
             ),
             child: Text(
-              PresenceFormatter.format(_summary.lastActiveAt, lang),
+              appL10nFor(lang).presence(_summary.lastActiveAt),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -470,7 +470,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  FriendLocalization.getTravelAffinity(lang),
+                  appL10nFor(lang).friendTravelAffinity,
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -481,7 +481,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           const SizedBox(height: 12),
           if (count > 0) ...[
             Text(
-              FriendLocalization.getMutualCountries(lang, count),
+              appL10nFor(lang).friendMutualCountries(count),
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF10B981)),
             ),
             const SizedBox(height: 8),
@@ -512,7 +512,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
             ),
           ] else ...[
             Text(
-              FriendLocalization.getNoMutualCountries(lang),
+              appL10nFor(lang).friendNoMutualCountries,
               style: TextStyle(
                 fontSize: 12.5,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -544,7 +544,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                ProfileLocalization.getTravelStats(lang),
+                appL10nFor(lang).profileTravelStats,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
               ),
             ],
@@ -557,7 +557,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   context,
                   icon: Icons.public_rounded,
                   count: '$_totalCountries',
-                  label: ProfileLocalization.getCountriesVisited(lang),
+                  label: appL10nFor(lang).profileCountriesVisited,
                   color: const Color(0xFF10B981),
                 ),
               ),
@@ -567,7 +567,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   context,
                   icon: Icons.flight_rounded,
                   count: '$_totalTrips',
-                  label: ProfileLocalization.getTotalTrips(lang),
+                  label: appL10nFor(lang).profileTotalTrips,
                   color: const Color(0xFF0284C7),
                 ),
               ),
@@ -577,7 +577,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   context,
                   icon: Icons.luggage_rounded,
                   count: '$_totalItems',
-                  label: ProfileLocalization.getPackingItems(lang),
+                  label: appL10nFor(lang).profilePackingItems,
                   color: const Color(0xFFF59E0B),
                 ),
               ),
@@ -648,7 +648,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                ProfileLocalization.getTravelStyles(lang),
+                appL10nFor(lang).profileTravelStyles,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
               ),
             ],
@@ -702,7 +702,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                ProfileLocalization.getBadgesAndAchievements(lang),
+                appL10nFor(lang).profileBadgesAndAchievements,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
               ),
             ],
@@ -760,14 +760,14 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(FriendLocalization.getRemoveFriend(lang)),
+        title: Text(appL10nFor(lang).friendRemoveFriend),
         content: Text(
-          FriendLocalization.getRemoveFriendConfirm(lang, _summary.displayName),
+          appL10nFor(lang).removeFriendConfirm(_summary.displayName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(FriendLocalization.getCancel(lang)),
+            child: Text(appL10nFor(lang).friendCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -776,7 +776,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               ref.read(friendsControllerProvider.notifier).removeFriend(_summary.uid);
               Navigator.of(context).pop();
             },
-            child: Text(FriendLocalization.getRemoveFriend(lang)),
+            child: Text(appL10nFor(lang).friendRemoveFriend),
           ),
         ],
       ),

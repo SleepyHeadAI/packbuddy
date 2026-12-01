@@ -2804,4 +2804,1635 @@ class AppLocalizationsZh extends AppLocalizations {
   String documentValidUntil(String date) {
     return '有效期至 $date';
   }
+
+  @override
+  String get widgetHeaderSubtitle => '活跃行程与世界地图实时统计';
+
+  @override
+  String get widgetAutoModeLabel => '🌟 自动 (智能)';
+
+  @override
+  String get widgetTripModeLabel => '✈️ 进行中行程';
+
+  @override
+  String get widgetWorldMapModeLabel => '🌍 世界地图';
+
+  @override
+  String get widgetCurrencyConverterModeLabel => '💱 汇率换算器';
+
+  @override
+  String get widgetQuickExpenseModeLabel => '💰 快捷记账';
+
+  @override
+  String get widgetCurrencyHeader => 'PackBuddy • 汇率';
+
+  @override
+  String get widgetExpenseHeader => 'PackBuddy • 预算';
+
+  @override
+  String get widgetShowContinentsLabel => '显示大洲统计';
+
+  @override
+  String get widgetShowWishlistLabel => '显示愿望清单国家';
+
+  @override
+  String get widgetShowLiveRateLabel => '显示实时/离线汇率指示器';
+
+  @override
+  String get widgetShowReverseRateLabel => '显示反向转换汇率';
+
+  @override
+  String get widgetShowRemainingBudgetLabel => '显示剩余预算';
+
+  @override
+  String get widgetShowLastExpenseLabel => '显示最后一笔支出详情';
+
+  @override
+  String get widgetWorldHeader => 'PackBuddy • 世界';
+
+  @override
+  String get widgetTripHeader => 'PackBuddy • 行程';
+
+  @override
+  String widgetVisitedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已游历 $count 个国家',
+      zero: '世界地图',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetContinentsSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已探索 $count 个大洲',
+      zero: '在地图上标记国家',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetExplorationRateLabel => '探索率';
+
+  @override
+  String widgetVisitedStatLabel(int count) {
+    return '✈️ $count 已游历';
+  }
+
+  @override
+  String widgetWishlistStatLabel(int count) {
+    return '🌟 $count 愿望单';
+  }
+
+  @override
+  String widgetContinentsStatLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '🌍 $count 大洲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetLegendLived => '居住过';
+
+  @override
+  String get widgetLegendVisited => '已游历';
+
+  @override
+  String get widgetLegendWishlist => '愿望单';
+
+  @override
+  String get widgetDaysSuffix => '天';
+
+  @override
+  String widgetFormatDaysUntil(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '还有 $days 天',
+      zero: '今天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetDefaultDestination => '规划你的下一次旅行';
+
+  @override
+  String get widgetPackingLabel => '行李';
+
+  @override
+  String get widgetSpentLabel => '已支出';
+
+  @override
+  String get widgetBudgetLabel => '预算';
+
+  @override
+  String get widgetCountdownActive => '倒计时进行中';
+
+  @override
+  String get widgetThemeSectionTitle => '小部件主题与配色';
+
+  @override
+  String get widgetDarkThemesCategory => '深色';
+
+  @override
+  String get widgetLightThemesCategory => '浅色';
+
+  @override
+  String widgetThemeName(String themeKey) {
+    String _temp0 = intl.Intl.selectLogic(themeKey, {
+      'cherryBlossom': '春樱盛开',
+      'cyberpunk': '赛博朋克',
+      'emerald': '极光翡翠',
+      'galaxy': '璀璨星系',
+      'goldenHour': '黄金时刻',
+      'light': '纯白极简',
+      'matcha': '静谧抹茶',
+      'minimalLight': '极简北欧',
+      'monochromeDark': '曜石碳黑',
+      'nordicForest': '北欧峡湾',
+      'ocean': '深海大洋',
+      'oceanLight': '地中海晴蓝',
+      'pastelDream': '梦幻粉彩',
+      'sandLight': '撒哈拉暖沙',
+      'sunset': '日落琥珀',
+      'vintageSepia': '复古羊皮纸',
+      'volcano': '熔岩火山',
+      'other': '午夜深蓝',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetSpentBudgetLabel => '已用预算';
+
+  @override
+  String get widgetRemainingBudgetTitle => '剩余预算';
+
+  @override
+  String get widgetLastExpenseLabel => '最新支出';
+
+  @override
+  String get widgetNoExpensesLoggedLabel => '暂无支出记录';
+
+  @override
+  String get widgetAddExpenseActionLabel => '+ 添加支出';
+
+  @override
+  String get widgetQuickLogBadge => '快速记录';
+
+  @override
+  String get widgetQuickConversionsLabel => '快捷换算';
+
+  @override
+  String get widgetLiveRatesLabel => '实时汇率';
+
+  @override
+  String get widgetAutoSyncLabel => '✓ 自动双向同步';
+
+  @override
+  String get widgetOfflineReadyLabel => '支持离线换算';
+
+  @override
+  String get widgetDefaultTripTitle => '罗马之旅';
+
+  @override
+  String get widgetAddAction => '+ 添加';
+
+  @override
+  String get legalTitle => '用户协议与数据许可';
+
+  @override
+  String get legalSubtitle => '关于收集、加密和处理您个人数据的法律说明与明确同意声明。';
+
+  @override
+  String get legalTabSummary => '概览与权限';
+
+  @override
+  String get legalTabArticles => '完整法律条款（共10条）';
+
+  @override
+  String get legalReviewButtonLabel => '查阅协议';
+
+  @override
+  String get legalMandatoryTermsCheckbox => '我已阅读、理解并同意《用户协议》和《隐私政策》。（必选）';
+
+  @override
+  String get legalMandatoryDataConsentCheckbox =>
+      '我明确同意按照上述目的处理和安全存储我的个人行程与保险箱数据。（必选）';
+
+  @override
+  String get legalOptionalAnalyticsCheckbox =>
+      '我允许收集使用统计与崩溃报告（PostHog EU）以改进应用。（可选）';
+
+  @override
+  String get legalMandatoryAnalyticsCheckbox =>
+      '我允许收集使用统计与崩溃报告（PostHog EU）以改进应用。（可选）';
+
+  @override
+  String get legalPrivacyPolicyLink => '隐私政策';
+
+  @override
+  String get legalTermsLink => '使用条款';
+
+  @override
+  String get legalAcceptButton => '同意并继续';
+
+  @override
+  String get legalDeclineButton => '拒绝并退出';
+
+  @override
+  String get legalDeclineDialogTitle => '确定拒绝协议？';
+
+  @override
+  String get legalDeclineDialogContent =>
+      '根据 GDPR 及相关隐私法规，未同意用户协议及数据许可前无法使用 PackBuddy。若拒绝，系统将退出登录。确认退出吗？';
+
+  @override
+  String get legalValidationMustAccept => '请先勾选必选条款以继续使用。';
+
+  @override
+  String legalAcceptedStatus(String version) {
+    return '协议已同意：版本 $version';
+  }
+
+  @override
+  String get legalCloseButton => '关闭';
+
+  @override
+  String get storyWorldTravelerHeader => '环球旅行家';
+
+  @override
+  String get storyMinimalQuote => '\"世界是一本书，不旅行的人只读了其中一页。\"';
+
+  @override
+  String storyShowcaseExploredBadge(int count) {
+    return '已探索 $count 个国家';
+  }
+
+  @override
+  String get storyJourneyLogHeader => '旅行日志';
+
+  @override
+  String get storyExplorationRateHeader => '探索率';
+
+  @override
+  String storyCountriesCountBadge(int count) {
+    return '$count 个国家';
+  }
+
+  @override
+  String storyContinentsCountBadge(int count) {
+    return '$count 个大洲';
+  }
+
+  @override
+  String get storyPostcardHeader => '明信片';
+
+  @override
+  String storyPostcardCaption(int count) {
+    return '🌍 环球旅行纪念 • 已探索 $count 个国家';
+  }
+
+  @override
+  String storyPostcardNote(int visitedCount, int continentsCount) {
+    return '在 $continentsCount 个大洲 $visitedCount 个国家留下的难忘旅行回忆。';
+  }
+
+  @override
+  String get storyInfographicHeader => '信息图表';
+
+  @override
+  String get storyVisaPendingBadge => '★ 签证审核中 ★';
+
+  @override
+  String get storyTargetDestinationsHeader => '目标目的地';
+
+  @override
+  String get storyReadyForTakeoffHint => '准备启航 • 标记你的第一个旅行国家';
+
+  @override
+  String get storyVisaAdmittedStamp => '★ 已获准入境 ★';
+
+  @override
+  String get storyNextRadarHeader => '下一个探索目标';
+
+  @override
+  String get storyHorizonAwaitsHeader => '地平线在召唤';
+
+  @override
+  String get storyExplorerEmptyPrompt => '千里之行始于足下 • 开始探索新的国家吧';
+
+  @override
+  String get storyNewAdventuresPrompt => '新路线，新冒险 • 开始探索';
+
+  @override
+  String storyThemeName(String themeKey) {
+    String _temp0 = intl.Intl.selectLogic(themeKey, {
+      'cherryBlossom': '樱花',
+      'cyberpunk': '赛博',
+      'emerald': '极光',
+      'galaxy': '星系',
+      'goldenHour': '金色时刻',
+      'matcha': '抹茶',
+      'midnight': '午夜',
+      'minimalLight': '北欧',
+      'monochromeDark': '碳黑',
+      'nordicForest': '峡湾',
+      'oceanLight': '地中海',
+      'pastelDream': '梦幻粉彩',
+      'sandLight': '撒哈拉',
+      'sunset': '日落',
+      'vintageSepia': '羊皮纸',
+      'volcano': '火山',
+      'other': 'Custom',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String storyLayoutName(String layout) {
+    String _temp0 = intl.Intl.selectLogic(layout, {
+      'passport': '护照版',
+      'minimal': '极简版',
+      'showcase': '全景橱窗',
+      'journey': '旅程纪实',
+      'polaroid': '拍立得',
+      'infographic': '数据图表',
+      'other': '经典版',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String budgetMakeTripCurrency(String currency) {
+    return '设 $currency 为行程货币';
+  }
+
+  @override
+  String budgetSetAsBaseCurrency(String currency) {
+    return '将 $currency 设为行程的基础货币';
+  }
+
+  @override
+  String budgetTripCurrencyUpdated(String currency) {
+    return '行程货币已成功更新为 $currency';
+  }
+
+  @override
+  String budgetViewingIn(String currency) {
+    return '以 $currency 显示';
+  }
+
+  @override
+  String get budgetChartTypeCategory => '支出类别';
+
+  @override
+  String get budgetChartTypePayment => '支付方式';
+
+  @override
+  String get budgetChartTypeTimeline => '每日趋势';
+
+  @override
+  String get budgetDeepStatsTitle => '深度财务统计与分析';
+
+  @override
+  String get budgetAverageTransaction => '平均每笔';
+
+  @override
+  String get budgetHighestExpense => '最高单笔消费';
+
+  @override
+  String get budgetLowestExpense => '最低单笔消费';
+
+  @override
+  String get budgetPeakSpendDay => '最高开销日';
+
+  @override
+  String get budgetCashVsCard => '现金 / 电子支付';
+
+  @override
+  String get budgetSafeDailySpend => '每日安全可用预算';
+
+  @override
+  String get budgetCategoryDiversity => '支出类别分布';
+
+  @override
+  String budgetTimelineDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count天)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetPeakLabel(String formattedAmount) {
+    return '最高: $formattedAmount';
+  }
+
+  @override
+  String get budgetDeepStatsCollapse => '点击收起';
+
+  @override
+  String get budgetDeepStatsExplore => '探索详细财务分析';
+
+  @override
+  String budgetFormatRatioPercent(int cardPct, int cashPct) {
+    return '$cardPct% / $cashPct%';
+  }
+
+  @override
+  String get budgetCardVsCashSubtitle => '刷卡 / 现金';
+
+  @override
+  String budgetFormatCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个类别',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetFormatTopCategory(String categoryName) {
+    return '最高: $categoryName';
+  }
+
+  @override
+  String get budgetPerRemainingDay => '剩余每日预算';
+
+  @override
+  String get budgetDailyAverage => '日均消费';
+
+  @override
+  String budgetCountriesCovered(int count) {
+    return '涵盖 $count 个国家/地区';
+  }
+
+  @override
+  String budgetAllTripDestinations(int count) {
+    return '所有旅行目的地 ($count)';
+  }
+
+  @override
+  String get collabYou => '您';
+
+  @override
+  String get collabAddedByYou => '由您添加';
+
+  @override
+  String get collabLiveSharedTrip => '实时协作行程';
+
+  @override
+  String get collabCollaborator => '协作者';
+
+  @override
+  String collabCollaboratorsCount(int count) {
+    return '$count 位协作者';
+  }
+
+  @override
+  String get collabOwner => '行程创建者';
+
+  @override
+  String continentContinentName(String continent) {
+    String _temp0 = intl.Intl.selectLogic(continent, {
+      'Europe': '欧洲',
+      'Asia': '亚洲',
+      'Americas': '美洲',
+      'Africa': '非洲',
+      'Oceania': '大洋洲',
+      'Antarctica': '南极洲',
+      'other': '$continent',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get connOfflineBanner => '当前处于离线状态 — 连接网络后将自动同步更改';
+
+  @override
+  String get connSyncingBanner => '正在与云端同步...';
+
+  @override
+  String get connSyncFailedBanner => '同步失败 — 点击重试';
+
+  @override
+  String get connRetry => '重试';
+
+  @override
+  String get connSyncStatusTitle => '同步状态与日志';
+
+  @override
+  String get connSyncStatusSubtitle => '双向差分同步与冲突自动解决记录';
+
+  @override
+  String get connOnlineStatus => '在线 (云端已连接)';
+
+  @override
+  String get connOfflineStatus => '离线 (本地数据库运行)';
+
+  @override
+  String get connLastSync => '上次成功同步时间';
+
+  @override
+  String get connPendingChanges => '待上传至云端的本地更改';
+
+  @override
+  String get connSyncNow => '立即同步';
+
+  @override
+  String get connSyncHistory => '历史同步记录';
+
+  @override
+  String get connNoHistory => '暂无同步历史记录。';
+
+  @override
+  String get connClearHistory => '清除历史';
+
+  @override
+  String connPendingChangesSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条本地更改等待同步',
+      zero: '所有本地更改均已同步至云端',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connTripsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个行程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connItemsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件物品',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connExpensesCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔开销',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connDocumentsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 份文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connSyncStatusTitleForStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'noInternet': '无网络连接',
+      'upToDate': '同步成功',
+      'other': '同步失败',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String connItemsSyncedSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录已同步至云端',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connNeverSynced => '尚未同步';
+
+  @override
+  String get dashTravelerTitle => '旅行者';
+
+  @override
+  String dashSyncStatusBanner(String statusKey) {
+    String _temp0 = intl.Intl.selectLogic(statusKey, {
+      'failed': '同步失败',
+      'noInternet': '离线',
+      'syncing': '同步中...',
+      'upToDate': '已更新',
+      'other': '同步',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dashGoodNight => '晚安，旅行者 🌙';
+
+  @override
+  String dashGreetingUser(String name) {
+    return '你好，$name';
+  }
+
+  @override
+  String get dashCustomizeHome => '自定义主页';
+
+  @override
+  String get dashCustomizeSubtitle => '拖动以调整版块顺序或切换显示';
+
+  @override
+  String get dashResetDefault => '恢复默认';
+
+  @override
+  String get dashWideCard => '宽卡片';
+
+  @override
+  String get dashMiniBox => '微型卡片';
+
+  @override
+  String get dashSectionActiveTrip => '进行中行程';
+
+  @override
+  String get dashSectionLuggageChecklist => '行李与打包清单';
+
+  @override
+  String get dashSectionCurrencyConverter => '实时货币转换器';
+
+  @override
+  String get dashSectionTravelMap => '世界探索地图';
+
+  @override
+  String get dashSectionVault => '文档保险库';
+
+  @override
+  String get dashSectionTripComparison => '行程对比';
+
+  @override
+  String get dashSectionAllTrips => '我的行程与预算';
+
+  @override
+  String get dashOfflineAndEncrypted => '离线加密';
+
+  @override
+  String get dashCountriesVisited => '个已访问国家';
+
+  @override
+  String get dashCompareRoutesAndBudget => '对比路线与预算';
+
+  @override
+  String dashVaultLockedTitle(String time) {
+    return '保险库已锁定 ($time)';
+  }
+
+  @override
+  String get dashVaultLockedDesc =>
+      '错误尝试过多 (5/5)。为了您的安全，保险库已临时锁定10分钟。您可以等待或通过“忘记PIN码”进行重置。';
+
+  @override
+  String get dashVaultLockedSnackbar => '错误尝试过多 (5/5)。保险库已锁定10分钟。';
+
+  @override
+  String dashVaultRemainingAttempts(int remaining, int max) {
+    return '剩余尝试次数：$remaining/$max';
+  }
+
+  @override
+  String dashVaultIncorrectPinBanner(int remaining, int max) {
+    return 'PIN码错误！剩余尝试次数：$remaining/$max';
+  }
+
+  @override
+  String get dashAdminBadge => '管理员';
+
+  @override
+  String dashDiscountBadge(int percent) {
+    return '$percent% 优惠';
+  }
+
+  @override
+  String get dashDealBadge => '特惠';
+
+  @override
+  String get dashNoticeBadge => '公告';
+
+  @override
+  String get dashViewOffer => '查看特惠 →';
+
+  @override
+  String get feedbackTitle => '意见与建议';
+
+  @override
+  String get feedbackSubtitle => '帮助我们改进 PackBuddy。与我们分享您的宝贵想法和建议。';
+
+  @override
+  String get feedbackInputHint => '请在此输入您的建议或使用体验（最多 1000 字）...';
+
+  @override
+  String get feedbackAttachImage => '添加截图/图片（可选）';
+
+  @override
+  String get feedbackSubmit => '提交建议';
+
+  @override
+  String get feedbackSuccess => '您的建议已成功提交，非常感谢您的宝贵反馈！';
+
+  @override
+  String get feedbackEmptyError => '请在提交前输入您的建议内容。';
+
+  @override
+  String get feedbackAdminTitle => '用户反馈与建议';
+
+  @override
+  String get feedbackAdminNoFeedback => '暂无用户提交的建议。';
+
+  @override
+  String get helpTitle => '帮助与常见问题';
+
+  @override
+  String get helpSubtitle => '常见问题解答、指南与技术支持';
+
+  @override
+  String get helpSearchHint => '搜索问题或关键词...';
+
+  @override
+  String get helpAllTopics => '全部';
+
+  @override
+  String helpCategoryName(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'account': '账户与隐私',
+      'budget': '旅行与预算',
+      'checklist': '行李与清单',
+      'general': '常规',
+      'pro': 'PackBuddy Pro',
+      'sync': '云端同步',
+      'vault': '保险箱与安全',
+      'other': '$category',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get helpContactUs => '没有找到您需要的答案？';
+
+  @override
+  String get helpContactUsSubtitle => '我们的技术支持团队随时乐意为您提供解答与协助。';
+
+  @override
+  String get helpSendEmail => '联系客户支持';
+
+  @override
+  String get helpReplayWalkthrough => '重新查看引导流程';
+
+  @override
+  String get helpNoResultsFound => '未找到匹配的问题或指南。';
+
+  @override
+  String helpQuestion(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'accountDeletion': '如何申请注销我的账户并删除所有数据？',
+      'airlineBaggage': '在哪里可以查看各航空公司的行李额度与尺寸限制？',
+      'collaborativeTrips': '多人协同旅行与邀请码是如何运作的？',
+      'currencyConversion': '多币种支出记账与实时换算是如何进行的？',
+      'dataExportPrivacy': '我的个人证件与隐私数据是否安全？',
+      'multiDeviceAccess': '我可以在多台设备上登录并使用同一个账户吗？',
+      'offlineOperation': '应用可以在离线无网络状态下正常使用吗？',
+      'packBuddyProBenefits': 'PackBuddy Pro 会员包含哪些专属高级功能？',
+      'restorePurchases': '如何在更换新设备后恢复已购买的 Pro 会员？',
+      'smartTemplates': '如何使用智能行李打包模板？',
+      'twoWaySync': '双向云端同步何时会自动触发？',
+      'vaultBiometrics': '如何为保险箱启用指纹或面容识别（Face ID）？',
+      'vaultPinForgot': '如果忘记了保险箱 PIN 码该怎么办？',
+      'whatIsPackBuddy': '什么是 PackBuddy？它如何运作？',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String helpAnswer(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'accountDeletion': '前往“设置 > 账户与安全”，滑动至底部选择“注销账户”。您的账户将进入 15 天安全冷静期，期满后所有云端及本地个人数据将被永久彻底清除。',
+      'airlineBaggage': '点击行李页面的“航司行李指南”，即可快速查阅包括土耳其航空、阿联酋航空、瑞安航空、汉莎航空等全球 50 多家主要航空公司的手提随身与托运行李规格限制。',
+      'collaborativeTrips': '打开任意行程详情页，点击“分享”按钮即可生成专属邀请码。当您的旅伴在 PackBuddy 中输入该代码后，双方即可实时协同编辑行李清单和旅行支出。',
+      'currencyConversion': 'PackBuddy 支持全球 50 多种主流货币。记录消费时只需选择消费币种，应用会根据离线缓存的最新汇率，自动将其折算为行程的主基础货币。',
+      'dataExportPrivacy': '您的保险箱证件在本地采用高强度 AES 加密算法，并在 Firebase 云端通过用户隔离规则严格防护。您的个人隐私数据绝不会被出售、共享或用于任何商业广告。',
+      'multiDeviceAccess':
+          '是的！您可以在手机和平板电脑上使用同一个 Google 或邮箱账户登录。您的所有行程、保险箱证件和行李清单将自动保持多端无缝同步。',
+      'offlineOperation': '是的！PackBuddy 采用完全的离线优先架构。所有行程、清单和支出数据均优先保存在本地 SQLite 中。在没有网络时也可以正常使用，重新联网后会自动与云端双向同步。',
+      'packBuddyProBenefits': 'PackBuddy Pro 会员享有：无限制创建旅行行程、大容量云端证件保险箱、多人实时协同旅行、深度财务与支出分析图表，以及全球 50 多家航司行李限额完整数据库。',
+      'restorePurchases': '前往“设置 > PackBuddy Pro”，点击“恢复购买”按钮，即可将您在 Google Play 商店或 Apple App Store 中已购买的有效会员订阅立即同步恢复至当前新设备。',
+      'smartTemplates':
+          '在行李清单页面顶部点击“智能模板”，即可一键导入海滩度假、冬季滑雪、商务出差、户外露营、背包徒步或亲子出行等精选打包方案。',
+      'twoWaySync':
+          '当应用启动、网络恢复连接或新增/修改数据时，系统将自动执行双向增量同步。多台设备上的数据将基于精准时间戳无缝合并，确保数据零丢失。',
+      'vaultBiometrics':
+          '前往“设置 > 安全”或在保险箱设置中开启“生物识别解锁”。启用后，您可以使用面容识别（Face ID）或指纹一键安全打开加密保险箱。',
+      'vaultPinForgot': '在保险箱解锁界面点击“忘记 PIN 码”，系统将向您的注册邮箱发送重置说明。使用 Google 登录的用户也可以通过安全身份验证直接设置新 PIN 码。',
+      'whatIsPackBuddy':
+          'PackBuddy 是一款简约且支持离线的全能旅行助手：包含多币种预算管理、智能行李打包清单、加密证件保险箱以及互动式世界足迹地图。',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get itinItineraryTitle => '每日行程';
+
+  @override
+  String itinDay(int dayNumber) {
+    return '第 $dayNumber 天';
+  }
+
+  @override
+  String get itinAddActivity => '添加活动';
+
+  @override
+  String get itinEditActivity => '编辑活动';
+
+  @override
+  String get itinActivityTitle => '活动标题';
+
+  @override
+  String get itinRequired => '必填';
+
+  @override
+  String get itinTitleRequired => '请输入活动标题';
+
+  @override
+  String get itinTime => '时间';
+
+  @override
+  String get itinStartTime => '开始时间';
+
+  @override
+  String get itinEndTime => '结束 / 返程';
+
+  @override
+  String get itinFlexible => '灵活';
+
+  @override
+  String get itinOptional => '可选';
+
+  @override
+  String get itinCost => '费用';
+
+  @override
+  String get itinDeleteConfirmTitle => '删除活动';
+
+  @override
+  String get itinDeleteConfirmMessage => '您确定要删除此活动吗？';
+
+  @override
+  String get itinCancel => '取消';
+
+  @override
+  String get itinLocation => '地点 / 位置';
+
+  @override
+  String get itinCategory => '分类';
+
+  @override
+  String get itinNotes => '备注与说明';
+
+  @override
+  String get itinSave => '保存';
+
+  @override
+  String get itinDelete => '删除';
+
+  @override
+  String get itinNoActivities => '此日尚无计划活动';
+
+  @override
+  String get itinNoActivitiesHint => '点击下方按钮添加您的第一个行程安排。';
+
+  @override
+  String itinCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'activity': '户外活动与探险',
+      'food': '餐饮美食',
+      'lodging': '住宿酒店',
+      'shopping': '购物消费',
+      'transit': '交通出行',
+      'other': '观光景点',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get itinActivityTitleHint => '例：参观埃菲尔铁塔';
+
+  @override
+  String get itinLocationHint => '地点 / 地址';
+
+  @override
+  String get itinCostHint => '预估金额（例：25）';
+
+  @override
+  String get itinNotesHint => '预订号、备忘提醒...';
+
+  @override
+  String itinCompletedBadge(int completed, int total) {
+    return '$completed / $total 已完成';
+  }
+
+  @override
+  String itinItinerarySubtitle(int count, int completed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已规划 $count 个活动（已完成 $completed 个）',
+      zero: '按天规划每日精彩行程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendFriends => '旅行同伴';
+
+  @override
+  String get friendFriendRequests => '好友请求';
+
+  @override
+  String get friendAddFriend => '添加好友';
+
+  @override
+  String get friendSearchHint => '通过 @用户名 搜索...';
+
+  @override
+  String get friendSendRequest => '发送请求';
+
+  @override
+  String get friendRequestSent => '已发送请求';
+
+  @override
+  String get friendAccept => '接受';
+
+  @override
+  String get friendDecline => '拒绝';
+
+  @override
+  String get friendCancelRequest => '取消请求';
+
+  @override
+  String get friendRemoveFriend => '删除好友';
+
+  @override
+  String get friendNoFriendsTitle => '暂无旅行同伴';
+
+  @override
+  String get friendNoFriendsSubtitle => '通过用户名搜索好友，或分享您的个人二维码。';
+
+  @override
+  String get friendNoRequests => '没有待处理的好友请求';
+
+  @override
+  String get friendIncomingRequests => '收到的请求';
+
+  @override
+  String get friendOutgoingRequests => '已发出的请求';
+
+  @override
+  String get friendMyQrCode => '我的二维码和邀请链接';
+
+  @override
+  String get friendShareInviteLink => '分享邀请链接';
+
+  @override
+  String get friendCopy => '复制';
+
+  @override
+  String get friendShare => '分享';
+
+  @override
+  String get friendCopyLink => '复制链接';
+
+  @override
+  String get friendShareLink => '分享链接';
+
+  @override
+  String get friendCopiedToClipboard => '链接已复制到剪贴板 ✨';
+
+  @override
+  String get friendUserNotFound => '未找到该用户名的旅行者';
+
+  @override
+  String get friendAlreadyFriends => '你们已经是旅行同伴了 ✨';
+
+  @override
+  String get friendCannotAddSelf => '您不能添加自己为好友';
+
+  @override
+  String get friendDashboardBuddiesCardTitle => '旅行同伴';
+
+  @override
+  String friendMutualCountries(int count) {
+    return '共同访问了 $count 个国家 ✨';
+  }
+
+  @override
+  String get friendNoMutualCountries => '目前还没有共同去过的国家。一起开启一段新旅程吧！🗺️';
+
+  @override
+  String get friendInviteToTrip => '邀请加入行程';
+
+  @override
+  String get friendTravelAffinity => '旅行契合度与共同点';
+
+  @override
+  String get friendAddFromFriends => '从好友中添加';
+
+  @override
+  String get friendAssignedTo => '谁来带？';
+
+  @override
+  String get friendUnassigned => '未分配';
+
+  @override
+  String friendInvitedToTrip(String tripTitle) {
+    return '已邀请加入 $tripTitle！✈️';
+  }
+
+  @override
+  String get friendYou => '你';
+
+  @override
+  String get friendBuddy => '好友';
+
+  @override
+  String get friendCancel => '取消';
+
+  @override
+  String get friendNoPlannedTrips => '您还没有计划的行程。请先创建一个行程！✈️';
+
+  @override
+  String friendShareInviteText(String name, String url) {
+    return '在 PackBuddy 上与 $name 成为旅行同伴吧！🧳✈️\n$url';
+  }
+
+  @override
+  String get friendShareInviteSubject => 'PackBuddy 旅行邀请';
+
+  @override
+  String get profileTitle => '个人资料';
+
+  @override
+  String get profileEditProfile => '编辑资料';
+
+  @override
+  String get profileDisplayName => '姓名';
+
+  @override
+  String get profileBio => '个人简介';
+
+  @override
+  String get profileBioHint => '简短介绍一下您自己与旅行梦想...';
+
+  @override
+  String get profileHomeCountry => '居住国家/地区';
+
+  @override
+  String get profileTravelStats => '旅行统计';
+
+  @override
+  String get profileTotalTrips => '旅行次数';
+
+  @override
+  String get profileCountriesVisited => '到访国家/地区';
+
+  @override
+  String get profilePackingItems => '行李物品';
+
+  @override
+  String get profileVaultDocuments => '保险箱文档';
+
+  @override
+  String get profileMemberSince => '注册时间';
+
+  @override
+  String get profileAccountSecurity => '账户信息';
+
+  @override
+  String get profileSave => '保存';
+
+  @override
+  String get profileProfileUpdated => '资料已成功更新 ✨';
+
+  @override
+  String get profileChangePhoto => '更换头像';
+
+  @override
+  String get profileChooseFromGallery => '从相册选择';
+
+  @override
+  String get profileRemovePhoto => '移除头像';
+
+  @override
+  String get profileCuteAnimalAvatars => '萌宠动物头像 (20款)';
+
+  @override
+  String get profileSelectAvatar => '选择头像';
+
+  @override
+  String get profilePhotoUpdated => '头像已更新 ✨';
+
+  @override
+  String get profileAll => '全部';
+
+  @override
+  String get profilePets => '宠物';
+
+  @override
+  String get profileForest => '森林';
+
+  @override
+  String get profileWild => '野生';
+
+  @override
+  String get profileSpecial => '水生与萌趣';
+
+  @override
+  String get profileDefaultTravelerName => 'PackBuddy 旅行者';
+
+  @override
+  String get profileSelectCountry => '选择国家/地区';
+
+  @override
+  String get profileEmailStatus => '邮箱状态';
+
+  @override
+  String get profileVerified => '已验证';
+
+  @override
+  String get profileUnverified => '未验证';
+
+  @override
+  String get profileSignInMethod => '登录方式';
+
+  @override
+  String get profileEmailAndPassword => '邮箱与密码';
+
+  @override
+  String get profilePlannedRoutesSubtitle => '计划行程';
+
+  @override
+  String profileWorldShareSubtitle(String percent) {
+    return '$percent% (全球)';
+  }
+
+  @override
+  String get profileLuggageItemsSubtitle => '行李物品';
+
+  @override
+  String get profileEncryptedDocsSubtitle => '加密文件';
+
+  @override
+  String get profileUsername => '用户名 (Buddy ID)';
+
+  @override
+  String get profileUsernameHint => 'traveler_name (3-20字符)';
+
+  @override
+  String get profileUsernameHelper => '好友可以通过此用户名搜索并添加您';
+
+  @override
+  String get profileUsernameInvalid => '仅限小写字母、数字和下划线 (3-20字符)';
+
+  @override
+  String get profileTravelStatus => '当前旅行状态';
+
+  @override
+  String get profileTravelStatusHint => '例如：正在收拾去罗马的行李 🧳';
+
+  @override
+  String get profileTravelStyles => '我的旅行风格';
+
+  @override
+  String get profileTravelStylesSubtitle => '选择最多3个最能代表您的旅行风格';
+
+  @override
+  String get profileBadgesAndAchievements => '旅行成就与徽章';
+
+  @override
+  String get profileViewAll => '查看全部';
+
+  @override
+  String get profileAllBadges => '所有徽章与成就';
+
+  @override
+  String get profileAllTab => '全部';
+
+  @override
+  String get profileEarnedTab => '已解锁';
+
+  @override
+  String get profileLockedTab => '未解锁';
+
+  @override
+  String get profileTapBadgeHint => '点击徽章查看详情';
+
+  @override
+  String profileBadgesUnlockedSummary(int unlocked, int total) {
+    return '已解锁 $unlocked / $total 个徽章';
+  }
+
+  @override
+  String get profileProgress => '进度';
+
+  @override
+  String get profileRequirement => '获取要求';
+
+  @override
+  String get profileLocked => '未解锁';
+
+  @override
+  String get profileUnlocked => '已解锁 ✨';
+
+  @override
+  String get searchSearch => '搜索';
+
+  @override
+  String get searchSearchHint => '搜索行程、行李清单、证件或支出...';
+
+  @override
+  String get searchFilterAll => '全部';
+
+  @override
+  String get searchFilterTrips => '行程';
+
+  @override
+  String get searchFilterPacking => '行李清单';
+
+  @override
+  String get searchFilterDocuments => '证件文档';
+
+  @override
+  String get searchFilterExpenses => '支出';
+
+  @override
+  String get searchRecentSearches => '最近搜索';
+
+  @override
+  String get searchClear => '清除';
+
+  @override
+  String get searchNoResults => '未找到结果';
+
+  @override
+  String get searchNoResultsHint => '请尝试使用其他关键字或筛选条件。';
+
+  @override
+  String get searchStartTyping => '开始输入以搜索您的所有行程与物品';
+
+  @override
+  String get vaultReloadFromCloud => '从云端重新加载';
+
+  @override
+  String get vaultImageLoadFailed => '无法加载图像';
+
+  @override
+  String get vaultReloadCloud => '从云端加载';
+
+  @override
+  String get widgetDaysUntilPast => '准备就绪';
+
+  @override
+  String get dashGreetingNight => '晚安';
+
+  @override
+  String get dashGreetingMorning => '早上好';
+
+  @override
+  String get dashGreetingAfternoon => '下午好';
+
+  @override
+  String get dashGreetingEvening => '晚上好';
+
+  @override
+  String collabAddedBy(String name) {
+    return '由 $name 添加';
+  }
+
+  @override
+  String friendRemoveFriendConfirm(String name) {
+    return '确定要将 $name 从旅行同伴中移除吗？';
+  }
+
+  @override
+  String get friendRemoveFriendConfirmGeneric => '确定要将 此旅行者 从旅行同伴中移除吗？';
+
+  @override
+  String friendSelectTripToInvite(String name) {
+    return '您想邀请 $name 参加哪个行程？';
+  }
+
+  @override
+  String get friendSelectTripToInviteGeneric => '您想邀请 好友 参加哪个行程？';
+
+  @override
+  String storyAtlasArchiveHeader(String percent) {
+    return '地图集档案 • $percent%';
+  }
+
+  @override
+  String get presenceOffline => '⚪ 离线';
+
+  @override
+  String get presenceActiveNow => '🟢 当前在线';
+
+  @override
+  String presenceMinutesAgo(int minutes) {
+    return '🟡 $minutes分钟前活跃';
+  }
+
+  @override
+  String presenceHoursAgo(int hours) {
+    return '🟡 $hours小时前活跃';
+  }
+
+  @override
+  String get presenceYesterday => '⚪ 昨天活跃';
+
+  @override
+  String presenceDaysAgo(int days) {
+    return '⚪ $days天前活跃';
+  }
+
+  @override
+  String presenceWeeksAgo(int weeks) {
+    return '⚪ $weeks周前活跃';
+  }
+
+  @override
+  String get legalCategory1Title => '1. Account & Identity Data';
+
+  @override
+  String get legalCategory1Subtitle =>
+      'Registration, session, and profile management';
+
+  @override
+  String get legalCategory1Bullet1 =>
+      'Email address, full name / display name, and Firebase UID identifier are collected.';
+
+  @override
+  String get legalCategory1Bullet2 =>
+      'Active session duration, last active time, and account creation date are recorded.';
+
+  @override
+  String get legalCategory1Bullet3 =>
+      'Passwords are cryptographic hashes (scrypt/PBKDF2); nobody, including platform administrators, can view raw passwords.';
+
+  @override
+  String get legalCategory2Title => '2. Travel, Luggage & Packing Data';
+
+  @override
+  String get legalCategory2Subtitle =>
+      'Trip organization and checklist cloud synchronization';
+
+  @override
+  String get legalCategory2Bullet1 =>
+      'Created trips, destinations, departure/return dates, and trip budgets are stored.';
+
+  @override
+  String get legalCategory2Bullet2 =>
+      'Luggage profiles (brand, dimensions, tare weight, airline limits, photos) are synced to cloud.';
+
+  @override
+  String get legalCategory2Bullet3 =>
+      'Packing checklists, items, categories, and custom weights are securely stored in Google Cloud Firestore.';
+
+  @override
+  String get legalCategory2Bullet4 =>
+      'Visited countries and pins on your travel map are saved to your account.';
+
+  @override
+  String get legalCategory3Title => '3. Encrypted Document Vault (AES-256)';
+
+  @override
+  String get legalCategory3Subtitle =>
+      'Passports, boarding passes, and bookings';
+
+  @override
+  String get legalCategory3Bullet1 =>
+      'Passports, flight tickets, hotel reservations, and private photos added to Vault are stored AES-256 (GCM) encrypted on your device and in the cloud backup.';
+
+  @override
+  String get legalCategory3Bullet2 =>
+      'Your encryption key is held in secure escrow so you can recover your documents on a new device. Only you and an authorized PackBuddy administrator (for support and security review, with audit logging) can access your documents.';
+
+  @override
+  String get legalCategory3Bullet3 =>
+      'Vault PIN code is stored solely as a salted cryptographic hash.';
+
+  @override
+  String get legalCategory3Bullet4 =>
+      'Android FLAG_SECURE prevents screenshots and unauthorized third-party spyware recording while Vault is open.';
+
+  @override
+  String get legalCategory4Title => '4. Biometric Authentication Guarantee';
+
+  @override
+  String get legalCategory4Subtitle =>
+      'Fingerprint and Face ID safety guarantee';
+
+  @override
+  String get legalCategory4Bullet1 =>
+      'Biometric data (fingerprints, Face ID) is NEVER transmitted to PackBuddy servers, Firebase, or third parties.';
+
+  @override
+  String get legalCategory4Bullet2 =>
+      'Biometric authentication is executed entirely on your local device hardware chip (Apple Secure Enclave or Android Hardware Keystore).';
+
+  @override
+  String get legalCategory4Bullet3 =>
+      'Our application only receives a boolean pass/fail validation token.';
+
+  @override
+  String get legalCategory5Title => '5. Hardware & Device Permissions';
+
+  @override
+  String get legalCategory5Subtitle =>
+      'Camera, media, notification, and widget permissions';
+
+  @override
+  String get legalCategory5Bullet1 =>
+      'Camera: Used solely for capturing luggage photos or scanning vault documents upon user action. Never runs in background.';
+
+  @override
+  String get legalCategory5Bullet2 =>
+      'Photo Library / Storage: Used solely to select tickets and photos you choose to import.';
+
+  @override
+  String get legalCategory5Bullet3 =>
+      'Notifications: Used for departure alarms, packing reminders, and critical account security alerts via local/FCM channels.';
+
+  @override
+  String get legalCategory5Bullet4 =>
+      'Home Screen Widget: Syncs trip countdowns and exchange rates to lock/home screen widgets via system IPC.';
+
+  @override
+  String get legalCategory6Title => '6. Network Geolocation & Live Currency';
+
+  @override
+  String get legalCategory6Subtitle =>
+      'Coarse IP lookup for automatic travel currencies';
+
+  @override
+  String get legalCategory6Bullet1 =>
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.';
+
+  @override
+  String get legalCategory6Bullet2 =>
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+
+  @override
+  String get legalCategory7Title =>
+      '7. Analytics & Telemetry (PostHog EU Cloud)';
+
+  @override
+  String get legalCategory7Subtitle =>
+      'Strict PII masking and application stability monitoring';
+
+  @override
+  String get legalCategory7Bullet1 =>
+      'PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.';
+
+  @override
+  String get legalCategory7Bullet2 =>
+      'Strict PII Masking: maskAllTexts and maskAllImages flags are active. Private notes, vault documents, and photos are NEVER captured or visible to telemetry.';
+
+  @override
+  String get legalCategory7Bullet3 =>
+      'You may opt out of non-essential analytics at any time via the consent toggles.';
+
+  @override
+  String get legalCategory8Title => '8. User Rights & Data Deletion';
+
+  @override
+  String get legalCategory8Subtitle =>
+      'GDPR Articles 15-22 and KVKK Article 11 compliance';
+
+  @override
+  String get legalCategory8Bullet1 =>
+      'You have the legal right to request access, rectification, and portability of your stored personal data.';
+
+  @override
+  String get legalCategory8Bullet2 =>
+      'You may permanently erase your account, all trips, luggage, and vault documents at any time via the \"Delete Account\" option (Right to be Forgotten).';
+
+  @override
+  String get legalCategory8Bullet3 =>
+      'All communications are secured with TLS 1.3 encryption and Google Cloud enterprise storage.';
+
+  @override
+  String get legalArticle1Title => 'Parties, Scope & Statutory Framework';
+
+  @override
+  String get legalArticle1Content =>
+      'This Master User Agreement and Data Consent Agreement (\"Agreement\") is entered into by and between PackBuddy (\"Application\", \"Platform\", \"Data Controller\") and any individual who downloads, installs, registers with, or accesses the service (\"User\").\n\nThis Agreement is drafted in compliance with the General Data Protection Regulation (GDPR - Regulation EU 2016/679), the Turkish Personal Data Protection Law (KVKK No. 6698), the California Consumer Privacy Act / California Privacy Rights Act (CCPA/CPRA), Apple App Store Review Guideline 5.1 (Data Privacy), and Google Play User Data Policies, governing mutual legal rights and responsibilities.';
+
+  @override
+  String get legalArticle2Title =>
+      'Categories of Personal Data Collected and Processed';
+
+  @override
+  String get legalArticle2Content =>
+      'PackBuddy collects, encrypts, and stores the following categories of data:\n\na) Identity & Authentication Data: Email address, display name, Firebase Authentication UID, avatar URL, registration timestamp, last active timestamp, session duration, and session count.\n\nb) Travel & Itinerary Data: Trip names, destinations, departure/return dates, travel notes, visited countries, and world travel map markings.\n\nc) Luggage & Packing Data: Luggage profiles (brand, dimensions, tare weight, airline allowances, luggage photos), packing checklists, item descriptions, categories, quantities, and custom weights.\n\nd) Budget & Expense Data: Expenses, expenditure categories, currencies, and exchange rates.\n\ne) Sensitive Document Vault: Passport copies, flight tickets, hotel reservations, and private photos. These are stored AES-256 (GCM) encrypted on the device and in the cloud backup; the encryption key is held in escrow for recovery, and only the user and an authorized PackBuddy administrator (for support and security review, with audit logging) can access them.\n\nf) Vault Master PIN: Maintained solely as a salted cryptographic hash; plaintext PIN is never stored.';
+
+  @override
+  String get legalArticle3Title => 'Purposes and Legal Grounds for Processing';
+
+  @override
+  String get legalArticle3Content =>
+      'Data is processed under GDPR Article 6 and applicable privacy laws for the following legitimate purposes:\n\n• User identity verification, authentication, and platform security;\n• Synchronizing itineraries, luggage, and packing checklists across user devices;\n• Computing luggage allowances and overweight warnings;\n• Encrypting and protecting sensitive travel documents locally;\n• Determining applicable local currencies and real-time exchange rates based on network region;\n• Executing our contractual obligations and explicit user consent.';
+
+  @override
+  String get legalArticle4Title =>
+      'Biometric Data Processing & Local Security Guarantee';
+
+  @override
+  String get legalArticle4Content =>
+      'The User may elect to enable Fingerprint (Touch ID) or Facial Recognition (Face ID / Biometric Prompt) to unlock the Document Vault.\n\nSTATUTORY GUARANTEE: Biometric identifiers are NEVER transmitted to, stored on, or processed by PackBuddy servers, Google Firebase, or third parties. Biometric matching is handled exclusively by the local hardware security chip of your device (Apple Secure Enclave or Android Hardware Keystore). PackBuddy receives solely a cryptographic boolean pass/fail status token.';
+
+  @override
+  String get legalArticle5Title => 'Hardware & System Permissions';
+
+  @override
+  String get legalArticle5Content =>
+      'The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.';
+
+  @override
+  String get legalArticle6Title => 'Location, IP Geolocation & Timezone';
+
+  @override
+  String get legalArticle6Content =>
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+
+  @override
+  String get legalArticle7Title =>
+      'Analytics, Telemetry & PostHog (EU Cloud) Safeguards';
+
+  @override
+  String get legalArticle7Content =>
+      'To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.';
+
+  @override
+  String get legalArticle8Title =>
+      'Billing, In-App Purchases & Financial Security';
+
+  @override
+  String get legalArticle8Content =>
+      'PackBuddy Pro subscriptions are processed exclusively through Google Play Billing and Apple App Store in-app purchases.\n\nCredit card numbers, bank account details, and billing information are NEVER collected, stored, or processed by PackBuddy. All financial transactions are managed under PCI-DSS standards by Google LLC and Apple Inc. PackBuddy handles only receipt tokens and entitlement flags.';
+
+  @override
+  String get legalArticle9Title =>
+      'User Rights & Permanent Data Deletion (GDPR & KVKK)';
+
+  @override
+  String get legalArticle9Content =>
+      'Under GDPR Articles 15-22 and KVKK Article 11, users possess the right to:\n\na) Request information and confirmation regarding their processed personal data;\nb) Request data portability and export of checklists and trips;\nc) Rectify incomplete or inaccurate personal data;\nd) Permanently delete their account and all cloud and local records at any time using the \"Delete Account\" feature (Right to be Forgotten).\n\nUpon account deletion, all trips, luggage records, and encrypted vault files are permanently purged from both cloud servers and the local device.';
+
+  @override
+  String get legalArticle10Title =>
+      'Effective Date, Amendments & Legal Contact';
+
+  @override
+  String get legalArticle10Content =>
+      'This Agreement becomes legally binding upon the User checking the mandatory checkboxes and clicking \"Accept & Continue\".\n\nThe timestamp of acceptance, agreement version (v1.0.0), and User UID are securely recorded for compliance auditing. In the event of material revisions, renewed consent will be requested.\n\nFor data privacy inquiries or exercising statutory rights, users may contact the Data Controller via in-app feedback or official support channels.';
+
+  @override
+  String get searchTypeTrip => '行程';
+
+  @override
+  String get searchTypeItem => '物品';
+
+  @override
+  String get searchTypeDoc => '文档';
+
+  @override
+  String get searchTypeExpense => '支出';
 }

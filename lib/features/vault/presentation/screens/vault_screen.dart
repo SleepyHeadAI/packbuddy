@@ -15,7 +15,6 @@ import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
-import 'package:packbuddy/features/dashboard/presentation/dashboard_localization.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
@@ -36,6 +35,7 @@ import 'package:packbuddy/core/services/vault_pin_service.dart';
 import '../../../../core/services/security_service.dart';
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 import 'package:packbuddy/shared/widgets/floating_action_button_location.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Redesigned Document Vault screen with pinned passport hero slot, trip filters, and format-specific windows
 class VaultScreen extends ConsumerStatefulWidget {
@@ -2433,7 +2433,7 @@ class _PrivatePhotosPinSheetState extends ConsumerState<_PrivatePhotosPinSheet> 
               children: [
                 const Icon(Icons.lock_clock_rounded, color: Colors.white, size: 20),
                 const SizedBox(width: 10),
-                Expanded(child: Text(DashboardLocalization.vaultLockedSnackbar(lang))),
+                Expanded(child: Text(appL10nFor(lang).dashVaultLockedSnackbar)),
               ],
             ),
             backgroundColor: AppColors.errorPastel,
@@ -2443,7 +2443,7 @@ class _PrivatePhotosPinSheetState extends ConsumerState<_PrivatePhotosPinSheet> 
           ),
         );
       } else {
-        final errorMsg = DashboardLocalization.vaultIncorrectPinBanner(lang, remaining, 5);
+        final errorMsg = appL10nFor(lang).dashVaultIncorrectPinBanner(remaining, 5);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
@@ -2568,7 +2568,7 @@ class _PrivatePhotosPinSheetState extends ConsumerState<_PrivatePhotosPinSheet> 
                           const Icon(Icons.timer_rounded, color: AppColors.errorPastel, size: 20),
                           const SizedBox(width: 8),
                           Text(
-                            DashboardLocalization.vaultLockedTitle(lang, _formatLockoutTime(_lockoutSeconds)),
+                            appL10nFor(lang).dashVaultLockedTitle(_formatLockoutTime(_lockoutSeconds)),
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               color: AppColors.errorPastel,
@@ -2579,7 +2579,7 @@ class _PrivatePhotosPinSheetState extends ConsumerState<_PrivatePhotosPinSheet> 
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        DashboardLocalization.vaultLockedDesc(lang),
+                        appL10nFor(lang).dashVaultLockedDesc,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -2639,7 +2639,7 @@ class _PrivatePhotosPinSheetState extends ConsumerState<_PrivatePhotosPinSheet> 
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        DashboardLocalization.vaultIncorrectPinBanner(lang, _remainingAttempts, 5),
+                        appL10nFor(lang).dashVaultIncorrectPinBanner(_remainingAttempts, 5),
                         style: const TextStyle(
                           color: AppColors.errorPastel,
                           fontWeight: FontWeight.w700,

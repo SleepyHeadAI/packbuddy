@@ -3296,5 +3296,879 @@
   "documentExpiresIn": "{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}",
   "@documentExpiresIn": {"description": "Vault: badge of a document expiring within 30 days", "placeholders": {"days": {"type": "int"}}},
   "documentValidUntil": "Valid until {date}",
-  "@documentValidUntil": {"description": "Vault: badge of a valid document with its expiry date", "placeholders": {"date": {"type": "String"}}}
+  "@documentValidUntil": {"description": "Vault: badge of a valid document with its expiry date", "placeholders": {"date": {"type": "String"}}},
+  "widgetHeaderSubtitle": "Live stats for active trips & world travel map",
+  "widgetAutoModeLabel": "🌟 Auto (Smart)",
+  "widgetTripModeLabel": "✈️ Active Trip",
+  "widgetWorldMapModeLabel": "🌍 World Map",
+  "widgetCurrencyConverterModeLabel": "💱 Currency Converter",
+  "widgetQuickExpenseModeLabel": "💰 Quick Expense",
+  "widgetCurrencyHeader": "PackBuddy • Rates",
+  "widgetExpenseHeader": "PackBuddy • Budget",
+  "widgetShowContinentsLabel": "Show Continent Stats",
+  "widgetShowWishlistLabel": "Show Wishlist Countries",
+  "widgetShowLiveRateLabel": "Show Live / Offline Indicator",
+  "widgetShowReverseRateLabel": "Show Inverse Conversion Rate",
+  "widgetShowRemainingBudgetLabel": "Show Remaining Budget",
+  "widgetShowLastExpenseLabel": "Show Last Expense Summary",
+  "widgetWorldHeader": "PackBuddy • World",
+  "widgetTripHeader": "PackBuddy • Trip",
+  "widgetVisitedTitle": "{count, plural, =0{World Map} one{{count} Country Visited} other{{count} Countries Visited}}",
+  "@widgetVisitedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetContinentsSubtitle": "{count, plural, =0{Mark countries on map} one{{count} Continent Explored} other{{count} Continents Explored}}",
+  "@widgetContinentsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetExplorationRateLabel": "Exploration Rate",
+  "widgetVisitedStatLabel": "✈️ {count} Visited",
+  "@widgetVisitedStatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetWishlistStatLabel": "🌟 {count} Wishlist",
+  "@widgetWishlistStatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetContinentsStatLabel": "{count, plural, one{🌍 {count} Continent} other{🌍 {count} Continents}}",
+  "@widgetContinentsStatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetLegendLived": "Lived",
+  "widgetLegendVisited": "Visited",
+  "widgetLegendWishlist": "Wishlist",
+  "widgetDaysSuffix": "d",
+  "widgetFormatDaysUntil": "{days, plural, =0{Today} other{{days} days left}}",
+  "@widgetFormatDaysUntil": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetDefaultDestination": "Plan your next trip",
+  "widgetPackingLabel": "Packing",
+  "widgetSpentLabel": "Spent",
+  "widgetBudgetLabel": "Budget",
+  "widgetCountdownActive": "Countdown active",
+  "widgetThemeSectionTitle": "Widget Theme & Colors",
+  "widgetDarkThemesCategory": "Dark",
+  "widgetLightThemesCategory": "Light",
+  "widgetThemeName": "{themeKey, select, cherryBlossom{Sakura} cyberpunk{Cyberpunk} emerald{Aurora} galaxy{Galaxy} goldenHour{Golden Hour} light{Clean Light} matcha{Matcha} minimalLight{Nordic} monochromeDark{Carbon} nordicForest{Fjord} ocean{Deep Ocean} oceanLight{Mediterranean} pastelDream{Pastel Dream} sandLight{Sahara} sunset{Sunset Amber} vintageSepia{Parchment} volcano{Volcano} other{Midnight Navy}}",
+  "@widgetThemeName": {
+    "placeholders": {
+      "themeKey": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetSpentBudgetLabel": "Spent Budget",
+  "widgetRemainingBudgetTitle": "Remaining Budget",
+  "widgetLastExpenseLabel": "Last Expense",
+  "widgetNoExpensesLoggedLabel": "No expenses recorded yet",
+  "widgetAddExpenseActionLabel": "+ Add Expense",
+  "widgetQuickLogBadge": "Quick Log",
+  "widgetQuickConversionsLabel": "Quick Conversions",
+  "widgetLiveRatesLabel": "Live Rates",
+  "widgetAutoSyncLabel": "✓ Auto Bidirectional Sync",
+  "widgetOfflineReadyLabel": "Offline Ready",
+  "widgetDefaultTripTitle": "Rome Trip",
+  "widgetAddAction": "+ Add",
+  "legalTitle": "User Agreement & Privacy Consent",
+  "legalSubtitle": "Legal disclosure and explicit consent regarding the collection, encryption, processing, and protection of your personal data.",
+  "legalTabSummary": "Summary & Permissions",
+  "legalTabArticles": "Full Legal Text (10 Articles)",
+  "legalReviewButtonLabel": "Review Agreement",
+  "legalMandatoryTermsCheckbox": "I have read, understood, and accept the User Agreement and Privacy Policy. (Required)",
+  "legalMandatoryDataConsentCheckbox": "I give explicit consent to the processing and secure storage of my personal, travel, and vault data as detailed above. (Required)",
+  "legalOptionalAnalyticsCheckbox": "I allow the collection of usage statistics and crash reports (PostHog EU) to improve the app. (Optional)",
+  "legalMandatoryAnalyticsCheckbox": "I allow the collection of usage statistics and crash reports (PostHog EU) to improve the app. (Optional)",
+  "legalPrivacyPolicyLink": "Privacy Policy",
+  "legalTermsLink": "Terms of Service",
+  "legalAcceptButton": "Accept & Continue",
+  "legalDeclineButton": "Decline & Exit",
+  "legalDeclineDialogTitle": "Decline Agreement?",
+  "legalDeclineDialogContent": "In accordance with GDPR, KVKK, and privacy regulations, PackBuddy cannot be used without accepting the User Agreement and Data Consent. You will be logged out. Are you sure you want to exit?",
+  "legalValidationMustAccept": "Please check the required checkboxes to continue using the application.",
+  "legalAcceptedStatus": "Agreement Accepted: Version {version}",
+  "@legalAcceptedStatus": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "legalCloseButton": "Close",
+  "storyWorldTravelerHeader": "WORLD TRAVELER",
+  "storyMinimalQuote": "\"The world is a book and those who do not travel read only one page.\"",
+  "storyShowcaseExploredBadge": "{count} COUNTRIES EXPLORED",
+  "@storyShowcaseExploredBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyJourneyLogHeader": "JOURNEY LOG",
+  "storyExplorationRateHeader": "EXPLORATION RATE",
+  "storyCountriesCountBadge": "{count} COUNTRIES",
+  "@storyCountriesCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyContinentsCountBadge": "{count} CONTINENTS",
+  "@storyContinentsCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyPostcardHeader": "POSTCARD",
+  "storyPostcardCaption": "🌍 World Travel Keepsake • {count} Countries Explored",
+  "@storyPostcardCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyPostcardNote": "Unforgettable travel memories across {visitedCount} countries and {continentsCount} continents.",
+  "@storyPostcardNote": {
+    "placeholders": {
+      "visitedCount": {
+        "type": "int"
+      },
+      "continentsCount": {
+        "type": "int"
+      }
+    }
+  },
+  "storyInfographicHeader": "INFOGRAPHIC",
+  "storyVisaPendingBadge": "★ VISA CLEARANCE PENDING ★",
+  "storyTargetDestinationsHeader": "TARGET DESTINATIONS",
+  "storyReadyForTakeoffHint": "Ready for takeoff • Mark your first visited country",
+  "storyVisaAdmittedStamp": "★ ADMITTED ★",
+  "storyNextRadarHeader": "NEXT ON THE RADAR",
+  "storyHorizonAwaitsHeader": "HORIZON AWAITS",
+  "storyExplorerEmptyPrompt": "Every great journey begins with a single step • Start exploring new countries",
+  "storyNewAdventuresPrompt": "New routes, new adventures • Start exploring",
+  "storyThemeName": "{themeKey, select, cherryBlossom{Sakura} cyberpunk{Cyberpunk} emerald{Aurora} galaxy{Galaxy} goldenHour{Golden Hour} matcha{Matcha} midnight{Midnight} minimalLight{Nordic} monochromeDark{Carbon} nordicForest{Fjord} oceanLight{Mediterranean} pastelDream{Pastel Dream} sandLight{Sahara} sunset{Sunset} vintageSepia{Parchment} volcano{Volcano} other{Custom}}",
+  "@storyThemeName": {
+    "placeholders": {
+      "themeKey": {
+        "type": "String"
+      }
+    }
+  },
+  "storyLayoutName": "{layout, select, passport{Passport} minimal{Minimal} showcase{Showcase} journey{Journey} polaroid{Postcard} infographic{Infographic} other{Classic}}",
+  "@storyLayoutName": {
+    "placeholders": {
+      "layout": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetMakeTripCurrency": "Make {currency} Trip Currency",
+  "@budgetMakeTripCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetSetAsBaseCurrency": "Set {currency} as the trip base currency",
+  "@budgetSetAsBaseCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetTripCurrencyUpdated": "Trip currency updated to {currency}",
+  "@budgetTripCurrencyUpdated": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetViewingIn": "Viewing in {currency}",
+  "@budgetViewingIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetChartTypeCategory": "Category",
+  "budgetChartTypePayment": "Payment Method",
+  "budgetChartTypeTimeline": "Daily Trend",
+  "budgetDeepStatsTitle": "Detailed Analytics & Insights",
+  "budgetAverageTransaction": "Avg. Transaction",
+  "budgetHighestExpense": "Highest Expense",
+  "budgetLowestExpense": "Lowest Expense",
+  "budgetPeakSpendDay": "Peak Spend Day",
+  "budgetCashVsCard": "Cash vs. Card",
+  "budgetSafeDailySpend": "Safe Daily Budget",
+  "budgetCategoryDiversity": "Category Diversity",
+  "budgetTimelineDays": "{count, plural, one{({count} day)} other{({count} days)}}",
+  "@budgetTimelineDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetPeakLabel": "Peak: {formattedAmount}",
+  "@budgetPeakLabel": {
+    "placeholders": {
+      "formattedAmount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDeepStatsCollapse": "Tap to collapse",
+  "budgetDeepStatsExplore": "Explore detailed analytics",
+  "budgetFormatRatioPercent": "{cardPct}% / {cashPct}%",
+  "@budgetFormatRatioPercent": {
+    "placeholders": {
+      "cardPct": {
+        "type": "int"
+      },
+      "cashPct": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetCardVsCashSubtitle": "Card / Cash",
+  "budgetFormatCategoryCount": "{count, plural, one{{count} Category} other{{count} Categories}}",
+  "@budgetFormatCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetFormatTopCategory": "Top: {categoryName}",
+  "@budgetFormatTopCategory": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetPerRemainingDay": "Per remaining day",
+  "budgetDailyAverage": "Daily average",
+  "budgetCountriesCovered": "{count} Countries Covered",
+  "@budgetCountriesCovered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetAllTripDestinations": "All Trip Destinations ({count})",
+  "@budgetAllTripDestinations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collabYou": "You",
+  "collabAddedByYou": "Added by you",
+  "collabLiveSharedTrip": "Live Shared Trip",
+  "collabCollaborator": "Collaborator",
+  "collabCollaboratorsCount": "{count} collaborators",
+  "@collabCollaboratorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collabOwner": "Trip Owner",
+  "continentContinentName": "{continent, select, Europe{Europe} Asia{Asia} Americas{Americas} Africa{Africa} Oceania{Oceania} Antarctica{Antarctica} other{{continent}}}",
+  "@continentContinentName": {
+    "placeholders": {
+      "continent": {
+        "type": "String"
+      }
+    }
+  },
+  "connOfflineBanner": "You are offline — Changes will sync when reconnected",
+  "connSyncingBanner": "Syncing with cloud...",
+  "connSyncFailedBanner": "Sync failed — Tap to retry",
+  "connRetry": "Retry",
+  "connSyncStatusTitle": "Sync Status & Log",
+  "connSyncStatusSubtitle": "Two-way delta sync & automatic conflict resolution logs",
+  "connOnlineStatus": "Online (Cloud Connected)",
+  "connOfflineStatus": "Offline (Local Database Active)",
+  "connLastSync": "Last Successful Sync",
+  "connPendingChanges": "Pending Local Changes",
+  "connSyncNow": "Sync Now",
+  "connSyncHistory": "Sync History",
+  "connNoHistory": "No sync events recorded yet.",
+  "connClearHistory": "Clear History",
+  "connPendingChangesSummary": "{count, plural, =0{All local changes are fully synchronized} one{{count} local change waiting to sync} other{{count} local changes waiting to sync}}",
+  "@connPendingChangesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connTripsCountLabel": "{count, plural, one{{count} Trip} other{{count} Trips}}",
+  "@connTripsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connItemsCountLabel": "{count, plural, one{{count} Item} other{{count} Items}}",
+  "@connItemsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connExpensesCountLabel": "{count, plural, one{{count} Expense} other{{count} Expenses}}",
+  "@connExpensesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connDocumentsCountLabel": "{count, plural, one{{count} Document} other{{count} Documents}}",
+  "@connDocumentsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connSyncStatusTitleForStatus": "{status, select, noInternet{No Internet} upToDate{Sync Succeeded} other{Sync Error}}",
+  "@connSyncStatusTitleForStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "connItemsSyncedSuccess": "{count, plural, one{{count} item synchronized with cloud} other{{count} items synchronized with cloud}}",
+  "@connItemsSyncedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connNeverSynced": "Never synced",
+  "dashTravelerTitle": "Traveler",
+  "dashSyncStatusBanner": "{statusKey, select, failed{Sync Failed} noInternet{Offline} syncing{Syncing...} upToDate{Up to date} other{Sync}}",
+  "@dashSyncStatusBanner": {
+    "placeholders": {
+      "statusKey": {
+        "type": "String"
+      }
+    }
+  },
+  "dashGoodNight": "Good night, Traveler 🌙",
+  "dashGreetingUser": "Hello, {name}",
+  "@dashGreetingUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashCustomizeHome": "Customize Home",
+  "dashCustomizeSubtitle": "Drag to reorder sections or toggle visibility",
+  "dashResetDefault": "Reset to Default",
+  "dashWideCard": "Wide Card",
+  "dashMiniBox": "Mini Box",
+  "dashSectionActiveTrip": "Active Trip",
+  "dashSectionLuggageChecklist": "Luggage & Checklist",
+  "dashSectionCurrencyConverter": "Live Currency Converter",
+  "dashSectionTravelMap": "World Travel Map",
+  "dashSectionVault": "Document Vault",
+  "dashSectionTripComparison": "Compare Trips",
+  "dashSectionAllTrips": "My Trips & Budget",
+  "dashOfflineAndEncrypted": "Offline & Encrypted",
+  "dashCountriesVisited": "Countries Visited",
+  "dashCompareRoutesAndBudget": "Compare routes & budgets",
+  "dashVaultLockedTitle": "Vault Locked ({time})",
+  "@dashVaultLockedTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashVaultLockedDesc": "Too many incorrect attempts (5/5). For your security, the vault is temporarily locked for 10 minutes. You can wait or reset it using \"Forgot PIN\".",
+  "dashVaultLockedSnackbar": "Too many incorrect attempts (5/5). Vault is locked for 10 minutes.",
+  "dashVaultRemainingAttempts": "Attempts remaining: {remaining}/{max}",
+  "@dashVaultRemainingAttempts": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "dashVaultIncorrectPinBanner": "Incorrect PIN! Attempts remaining: {remaining}/{max}",
+  "@dashVaultIncorrectPinBanner": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "dashAdminBadge": "Admin",
+  "dashDiscountBadge": "{percent}% OFF",
+  "@dashDiscountBadge": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashDealBadge": "Deal",
+  "dashNoticeBadge": "Notice",
+  "dashViewOffer": "View Offer →",
+  "feedbackTitle": "Feedback & Suggestions",
+  "feedbackSubtitle": "Help us improve PackBuddy. Share your ideas, bug reports, and suggestions.",
+  "feedbackInputHint": "Type your suggestion or feedback here (max 1000 characters)...",
+  "feedbackAttachImage": "Attach Image (Optional)",
+  "feedbackSubmit": "Submit Feedback",
+  "feedbackSuccess": "Your feedback has been submitted successfully. Thank you for your contribution!",
+  "feedbackEmptyError": "Please enter your feedback text before submitting.",
+  "feedbackAdminTitle": "User Suggestions & Feedback",
+  "feedbackAdminNoFeedback": "No user suggestions have been submitted yet.",
+  "helpTitle": "Help & FAQ",
+  "helpSubtitle": "Frequently asked questions, guides and support",
+  "helpSearchHint": "Search question or keyword...",
+  "helpAllTopics": "All",
+  "helpCategoryName": "{category, select, account{Account & Privacy} budget{Trips & Budget} checklist{Packing & Baggage} general{General} pro{PackBuddy Pro} sync{Cloud Sync} vault{Vault & Security} other{{category}}}",
+  "@helpCategoryName": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "helpContactUs": "Still have questions?",
+  "helpContactUsSubtitle": "Our support team is always ready to help you with your journey.",
+  "helpSendEmail": "Contact Support",
+  "helpReplayWalkthrough": "Replay Onboarding Tour",
+  "helpNoResultsFound": "No matching questions or guides found.",
+  "helpQuestion": "{id, select, accountDeletion{How can I request account and data deletion?} airlineBaggage{Where can I find airline baggage allowances and dimensions?} collaborativeTrips{How do shared collaborative trips and invite codes work?} currencyConversion{How does multi-currency expense tracking and conversion work?} dataExportPrivacy{Are my personal documents and data safe and private?} multiDeviceAccess{Can I use the same account across multiple devices?} offlineOperation{Does the app work offline without internet?} packBuddyProBenefits{What features are included in PackBuddy Pro?} restorePurchases{How do I restore my Pro subscription on a new device?} smartTemplates{How do I use smart packing list templates?} twoWaySync{When does two-way cloud sync trigger?} vaultBiometrics{How do I enable biometric lock (Face ID/fingerprint) for the Vault?} vaultPinForgot{What should I do if I forget my Vault PIN?} whatIsPackBuddy{What is PackBuddy and how does it work?} other{{id}}}",
+  "@helpQuestion": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "helpAnswer": "{id, select, accountDeletion{Go to Settings > Security & Account and select \"Delete Account\". Your account is placed in a 15-day safety grace period, after which all personal cloud and local records are permanently wiped.} airlineBaggage{Tap \"Airline Baggage Guide\" in the Checklist tab to browse carry-on, personal item, and checked baggage size/weight regulations for over 50 major international airlines.} collaborativeTrips{Open any trip, tap the \"Share\" action, and generate a unique invite code. When your travel companion enters this code in PackBuddy, both of you can view and collaborate on packing lists and expenses in real time.} currencyConversion{PackBuddy supports over 50 global currencies. When recording an expense, simply pick the transaction currency; the app automatically converts it to your trip's base currency using live exchange rates cached for offline use.} dataExportPrivacy{Your vault documents are encrypted with AES security and isolated per user via strict Firestore database rules. Your private data is never sold or shared with any third party.} multiDeviceAccess{Yes! Sign in with your registered account on your phone and tablet; your trips, safe documents, and baggage items will seamlessly stay synchronized across all your devices.} offlineOperation{Yes! PackBuddy is built with an offline-first architecture. All your trips, checklists, and expenses are saved locally in SQLite first. You can manage your travel without any internet connection. Once you reconnect, changes automatically sync with the cloud.} packBuddyProBenefits{PackBuddy Pro unlocks unlimited trips, high-capacity cloud document storage, collaborative shared lists, advanced budget analytics, and full access to airline baggage specifications.} restorePurchases{Open Settings > PackBuddy Pro and tap \"Restore Purchases\". Your active subscription linked to your Google Play or Apple account will immediately reactivate on your current device.} smartTemplates{In the Checklist tab, tap \"Smart Templates\" to instantly generate tailored packing lists for Summer Beach, Winter Ski, Business Trip, Camping, Backpacking, or Family Travel.} twoWaySync{Sync triggers automatically whenever the app opens, connectivity is restored, or a record is modified. Two-way delta synchronization reconciles local and remote changes based on timestamps without data loss.} vaultBiometrics{Navigate to Settings > Security or inside the Vault settings, and toggle \"Biometric Unlock\". Once enabled, you can seamlessly open your encrypted vault using Face ID, Touch ID, or fingerprint authentication.} vaultPinForgot{On the Vault unlock screen, tap \"Forgot PIN\" to initiate recovery. If you are signed in via Google or verified email, you can securely reset your PIN through identity confirmation.} whatIsPackBuddy{PackBuddy is a minimalist, offline-first travel companion that helps you organize your journeys from start to finish. It combines multi-currency budget tracking, smart luggage checklists, an encrypted document vault, and an interactive world travel map in one place.} other{}}",
+  "@helpAnswer": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "itinItineraryTitle": "Day-by-Day Itinerary",
+  "itinDay": "Day {dayNumber}",
+  "@itinDay": {
+    "placeholders": {
+      "dayNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "itinAddActivity": "Add Activity",
+  "itinEditActivity": "Edit Activity",
+  "itinActivityTitle": "Activity Title",
+  "itinRequired": "Required",
+  "itinTitleRequired": "Please enter an activity title",
+  "itinTime": "Time",
+  "itinStartTime": "Start Time",
+  "itinEndTime": "End / Return",
+  "itinFlexible": "Flexible",
+  "itinOptional": "Optional",
+  "itinCost": "Cost / Budget",
+  "itinDeleteConfirmTitle": "Delete Activity",
+  "itinDeleteConfirmMessage": "Are you sure you want to delete this activity?",
+  "itinCancel": "Cancel",
+  "itinLocation": "Location / Venue",
+  "itinCategory": "Category",
+  "itinNotes": "Notes & Details",
+  "itinSave": "Save",
+  "itinDelete": "Delete",
+  "itinNoActivities": "No activities planned yet for this day",
+  "itinNoActivitiesHint": "Tap the button below to add your first activity.",
+  "itinCategoryLabel": "{category, select, activity{Activity & Adventure} food{Food & Dining} lodging{Lodging & Hotel} shopping{Shopping} transit{Transit & Travel} other{Sightseeing}}",
+  "@itinCategoryLabel": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "itinActivityTitleHint": "e.g. Visit Eiffel Tower",
+  "itinLocationHint": "Venue / Address",
+  "itinCostHint": "Estimated amount (e.g. 25)",
+  "itinNotesHint": "Booking ID, reminder...",
+  "itinCompletedBadge": "{completed} / {total} completed",
+  "@itinCompletedBadge": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "itinItinerarySubtitle": "{count, plural, =0{Plan activities day by day} other{{count} activities planned ({completed} done)}}",
+  "@itinItinerarySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
+    }
+  },
+  "friendFriends": "Travel Buddies",
+  "friendFriendRequests": "Requests",
+  "friendAddFriend": "Add Buddy",
+  "friendSearchHint": "Search by @username...",
+  "friendSendRequest": "Send Request",
+  "friendRequestSent": "Request Sent",
+  "friendAccept": "Accept",
+  "friendDecline": "Decline",
+  "friendCancelRequest": "Cancel Request",
+  "friendRemoveFriend": "Remove Buddy",
+  "friendNoFriendsTitle": "No Travel Buddies Yet",
+  "friendNoFriendsSubtitle": "Search for friends with their @username or share your personal invite QR code.",
+  "friendNoRequests": "No pending friend requests",
+  "friendIncomingRequests": "Incoming Requests",
+  "friendOutgoingRequests": "Outgoing Requests",
+  "friendMyQrCode": "My QR Code & Invite Link",
+  "friendShareInviteLink": "Share Invite Link",
+  "friendCopy": "Copy",
+  "friendShare": "Share",
+  "friendCopyLink": "Copy Link",
+  "friendShareLink": "Share Link",
+  "friendCopiedToClipboard": "Link copied to clipboard ✨",
+  "friendUserNotFound": "No traveler found with that @username",
+  "friendAlreadyFriends": "You are already travel buddies ✨",
+  "friendCannotAddSelf": "You cannot add yourself as a buddy",
+  "friendDashboardBuddiesCardTitle": "Travel Buddies",
+  "friendMutualCountries": "{count} Mutual Countries Visited ✨",
+  "@friendMutualCountries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendNoMutualCountries": "No mutual countries yet. Plan a journey together! 🗺️",
+  "friendInviteToTrip": "Invite to Trip",
+  "friendTravelAffinity": "Travel Affinity & Mutuals",
+  "friendAddFromFriends": "Add from Friends",
+  "friendAssignedTo": "Who brings this?",
+  "friendUnassigned": "Unassigned",
+  "friendInvitedToTrip": "Invited to {tripTitle}! ✈️",
+  "@friendInvitedToTrip": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "friendYou": "You",
+  "friendBuddy": "Buddy",
+  "friendCancel": "Cancel",
+  "friendNoPlannedTrips": "You have no planned trips yet. Create a trip first! ✈️",
+  "friendShareInviteText": "Become travel buddies on PackBuddy with {name}! 🧳✈️\n{url}",
+  "@friendShareInviteText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "friendShareInviteSubject": "PackBuddy Travel Invitation",
+  "profileTitle": "My Profile",
+  "profileEditProfile": "Edit Profile",
+  "profileDisplayName": "Full Name",
+  "profileBio": "Bio",
+  "profileBioHint": "Tell us briefly about yourself and your travel passion...",
+  "profileHomeCountry": "Home Country",
+  "profileTravelStats": "Travel Statistics",
+  "profileTotalTrips": "Trips",
+  "profileCountriesVisited": "Countries Visited",
+  "profilePackingItems": "Packing Items",
+  "profileVaultDocuments": "Vault Documents",
+  "profileMemberSince": "Member Since",
+  "profileAccountSecurity": "Account Information",
+  "profileSave": "Save",
+  "profileProfileUpdated": "Profile updated successfully ✨",
+  "profileChangePhoto": "Change Photo",
+  "profileChooseFromGallery": "Choose from Gallery",
+  "profileRemovePhoto": "Remove Photo",
+  "profileCuteAnimalAvatars": "Cute Animal Avatars (20 Characters)",
+  "profileSelectAvatar": "Choose Profile Photo",
+  "profilePhotoUpdated": "Profile photo updated ✨",
+  "profileAll": "All",
+  "profilePets": "Pets",
+  "profileForest": "Forest",
+  "profileWild": "Wild",
+  "profileSpecial": "Cute & Aquatic",
+  "profileDefaultTravelerName": "PackBuddy Traveler",
+  "profileSelectCountry": "Select country",
+  "profileEmailStatus": "Email Status",
+  "profileVerified": "Verified",
+  "profileUnverified": "Unverified",
+  "profileSignInMethod": "Sign-in Method",
+  "profileEmailAndPassword": "Email & Password",
+  "profilePlannedRoutesSubtitle": "planned routes",
+  "profileWorldShareSubtitle": "{percent}% (world)",
+  "@profileWorldShareSubtitle": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLuggageItemsSubtitle": "luggage items",
+  "profileEncryptedDocsSubtitle": "encrypted files",
+  "profileUsername": "Username (Buddy ID)",
+  "profileUsernameHint": "traveler_name (3-20 characters)",
+  "profileUsernameHelper": "Friends can find and add you with this unique handle",
+  "profileUsernameInvalid": "Only lowercase letters, numbers, and underscore (3-20 chars)",
+  "profileTravelStatus": "Travel Status",
+  "profileTravelStatusHint": "E.g.: Packing for Rome 🧳",
+  "profileTravelStyles": "Travel Style",
+  "profileTravelStylesSubtitle": "Select up to 3 tags that describe your travel style",
+  "profileBadgesAndAchievements": "Travel Badges & Achievements",
+  "profileViewAll": "View All",
+  "profileAllBadges": "All Badges & Achievements",
+  "profileAllTab": "All",
+  "profileEarnedTab": "Unlocked",
+  "profileLockedTab": "Locked",
+  "profileTapBadgeHint": "Tap a badge to view details",
+  "profileBadgesUnlockedSummary": "{unlocked} / {total} Badges Unlocked",
+  "@profileBadgesUnlockedSummary": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileProgress": "Progress",
+  "profileRequirement": "Requirement",
+  "profileLocked": "Locked",
+  "profileUnlocked": "Unlocked ✨",
+  "searchSearch": "Global Search",
+  "searchSearchHint": "Search trips, packing items, documents, expenses...",
+  "searchFilterAll": "All",
+  "searchFilterTrips": "Trips",
+  "searchFilterPacking": "Packing Items",
+  "searchFilterDocuments": "Documents",
+  "searchFilterExpenses": "Expenses",
+  "searchRecentSearches": "Recent Searches",
+  "searchClear": "Clear",
+  "searchNoResults": "No results found",
+  "searchNoResultsHint": "Try a different keyword or filter.",
+  "searchStartTyping": "Start typing to search across all your trips and belongings",
+  "vaultReloadFromCloud": "Reload from Cloud",
+  "vaultImageLoadFailed": "Image could not be loaded",
+  "vaultReloadCloud": "Reload Cloud",
+  "widgetDaysUntilPast": "Ready",
+  "dashGreetingNight": "Good night",
+  "dashGreetingMorning": "Good morning",
+  "dashGreetingAfternoon": "Good afternoon",
+  "dashGreetingEvening": "Good evening",
+  "collabAddedBy": "By {name}",
+  "@collabAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRemoveFriendConfirm": "Remove {name} from your travel buddies?",
+  "@friendRemoveFriendConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRemoveFriendConfirmGeneric": "Remove this traveler from your travel buddies?",
+  "friendSelectTripToInvite": "Which trip would you like to invite {name} to?",
+  "@friendSelectTripToInvite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendSelectTripToInviteGeneric": "Which trip would you like to invite your buddy to?",
+  "storyAtlasArchiveHeader": "ATLAS ARCHIVE • {percent}%",
+  "@storyAtlasArchiveHeader": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "presenceOffline": "⚪ Offline",
+  "presenceActiveNow": "🟢 Active now",
+  "presenceMinutesAgo": "🟡 Active {minutes}m ago",
+  "@presenceMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "presenceHoursAgo": "🟡 Active {hours}h ago",
+  "@presenceHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "presenceYesterday": "⚪ Active yesterday",
+  "presenceDaysAgo": "⚪ Active {days}d ago",
+  "@presenceDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "presenceWeeksAgo": "⚪ Active {weeks}w ago",
+  "@presenceWeeksAgo": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "legalCategory1Title": "1. Account & Identity Data",
+  "legalCategory1Subtitle": "Registration, session, and profile management",
+  "legalCategory1Bullet1": "Email address, full name / display name, and Firebase UID identifier are collected.",
+  "legalCategory1Bullet2": "Active session duration, last active time, and account creation date are recorded.",
+  "legalCategory1Bullet3": "Passwords are cryptographic hashes (scrypt/PBKDF2); nobody, including platform administrators, can view raw passwords.",
+  "legalCategory2Title": "2. Travel, Luggage & Packing Data",
+  "legalCategory2Subtitle": "Trip organization and checklist cloud synchronization",
+  "legalCategory2Bullet1": "Created trips, destinations, departure/return dates, and trip budgets are stored.",
+  "legalCategory2Bullet2": "Luggage profiles (brand, dimensions, tare weight, airline limits, photos) are synced to cloud.",
+  "legalCategory2Bullet3": "Packing checklists, items, categories, and custom weights are securely stored in Google Cloud Firestore.",
+  "legalCategory2Bullet4": "Visited countries and pins on your travel map are saved to your account.",
+  "legalCategory3Title": "3. Encrypted Document Vault (AES-256)",
+  "legalCategory3Subtitle": "Passports, boarding passes, and bookings",
+  "legalCategory3Bullet1": "Passports, flight tickets, hotel reservations, and private photos added to Vault are stored AES-256 (GCM) encrypted on your device and in the cloud backup.",
+  "legalCategory3Bullet2": "Your encryption key is held in secure escrow so you can recover your documents on a new device. Only you and an authorized PackBuddy administrator (for support and security review, with audit logging) can access your documents.",
+  "legalCategory3Bullet3": "Vault PIN code is stored solely as a salted cryptographic hash.",
+  "legalCategory3Bullet4": "Android FLAG_SECURE prevents screenshots and unauthorized third-party spyware recording while Vault is open.",
+  "legalCategory4Title": "4. Biometric Authentication Guarantee",
+  "legalCategory4Subtitle": "Fingerprint and Face ID safety guarantee",
+  "legalCategory4Bullet1": "Biometric data (fingerprints, Face ID) is NEVER transmitted to PackBuddy servers, Firebase, or third parties.",
+  "legalCategory4Bullet2": "Biometric authentication is executed entirely on your local device hardware chip (Apple Secure Enclave or Android Hardware Keystore).",
+  "legalCategory4Bullet3": "Our application only receives a boolean pass/fail validation token.",
+  "legalCategory5Title": "5. Hardware & Device Permissions",
+  "legalCategory5Subtitle": "Camera, media, notification, and widget permissions",
+  "legalCategory5Bullet1": "Camera: Used solely for capturing luggage photos or scanning vault documents upon user action. Never runs in background.",
+  "legalCategory5Bullet2": "Photo Library / Storage: Used solely to select tickets and photos you choose to import.",
+  "legalCategory5Bullet3": "Notifications: Used for departure alarms, packing reminders, and critical account security alerts via local/FCM channels.",
+  "legalCategory5Bullet4": "Home Screen Widget: Syncs trip countdowns and exchange rates to lock/home screen widgets via system IPC.",
+  "legalCategory6Title": "6. Network Geolocation & Live Currency",
+  "legalCategory6Subtitle": "Coarse IP lookup for automatic travel currencies",
+  "legalCategory6Bullet1": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.",
+  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.",
+  "legalCategory7Title": "7. Analytics & Telemetry (PostHog EU Cloud)",
+  "legalCategory7Subtitle": "Strict PII masking and application stability monitoring",
+  "legalCategory7Bullet1": "PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.",
+  "legalCategory7Bullet2": "Strict PII Masking: maskAllTexts and maskAllImages flags are active. Private notes, vault documents, and photos are NEVER captured or visible to telemetry.",
+  "legalCategory7Bullet3": "You may opt out of non-essential analytics at any time via the consent toggles.",
+  "legalCategory8Title": "8. User Rights & Data Deletion",
+  "legalCategory8Subtitle": "GDPR Articles 15-22 and KVKK Article 11 compliance",
+  "legalCategory8Bullet1": "You have the legal right to request access, rectification, and portability of your stored personal data.",
+  "legalCategory8Bullet2": "You may permanently erase your account, all trips, luggage, and vault documents at any time via the \"Delete Account\" option (Right to be Forgotten).",
+  "legalCategory8Bullet3": "All communications are secured with TLS 1.3 encryption and Google Cloud enterprise storage.",
+  "legalArticle1Title": "Parties, Scope & Statutory Framework",
+  "legalArticle1Content": "This Master User Agreement and Data Consent Agreement (\"Agreement\") is entered into by and between PackBuddy (\"Application\", \"Platform\", \"Data Controller\") and any individual who downloads, installs, registers with, or accesses the service (\"User\").\n\nThis Agreement is drafted in compliance with the General Data Protection Regulation (GDPR - Regulation EU 2016/679), the Turkish Personal Data Protection Law (KVKK No. 6698), the California Consumer Privacy Act / California Privacy Rights Act (CCPA/CPRA), Apple App Store Review Guideline 5.1 (Data Privacy), and Google Play User Data Policies, governing mutual legal rights and responsibilities.",
+  "legalArticle2Title": "Categories of Personal Data Collected and Processed",
+  "legalArticle2Content": "PackBuddy collects, encrypts, and stores the following categories of data:\n\na) Identity & Authentication Data: Email address, display name, Firebase Authentication UID, avatar URL, registration timestamp, last active timestamp, session duration, and session count.\n\nb) Travel & Itinerary Data: Trip names, destinations, departure/return dates, travel notes, visited countries, and world travel map markings.\n\nc) Luggage & Packing Data: Luggage profiles (brand, dimensions, tare weight, airline allowances, luggage photos), packing checklists, item descriptions, categories, quantities, and custom weights.\n\nd) Budget & Expense Data: Expenses, expenditure categories, currencies, and exchange rates.\n\ne) Sensitive Document Vault: Passport copies, flight tickets, hotel reservations, and private photos. These are stored AES-256 (GCM) encrypted on the device and in the cloud backup; the encryption key is held in escrow for recovery, and only the user and an authorized PackBuddy administrator (for support and security review, with audit logging) can access them.\n\nf) Vault Master PIN: Maintained solely as a salted cryptographic hash; plaintext PIN is never stored.",
+  "legalArticle3Title": "Purposes and Legal Grounds for Processing",
+  "legalArticle3Content": "Data is processed under GDPR Article 6 and applicable privacy laws for the following legitimate purposes:\n\n• User identity verification, authentication, and platform security;\n• Synchronizing itineraries, luggage, and packing checklists across user devices;\n• Computing luggage allowances and overweight warnings;\n• Encrypting and protecting sensitive travel documents locally;\n• Determining applicable local currencies and real-time exchange rates based on network region;\n• Executing our contractual obligations and explicit user consent.",
+  "legalArticle4Title": "Biometric Data Processing & Local Security Guarantee",
+  "legalArticle4Content": "The User may elect to enable Fingerprint (Touch ID) or Facial Recognition (Face ID / Biometric Prompt) to unlock the Document Vault.\n\nSTATUTORY GUARANTEE: Biometric identifiers are NEVER transmitted to, stored on, or processed by PackBuddy servers, Google Firebase, or third parties. Biometric matching is handled exclusively by the local hardware security chip of your device (Apple Secure Enclave or Android Hardware Keystore). PackBuddy receives solely a cryptographic boolean pass/fail status token.",
+  "legalArticle5Title": "Hardware & System Permissions",
+  "legalArticle5Content": "The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.",
+  "legalArticle6Title": "Location, IP Geolocation & Timezone",
+  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.",
+  "legalArticle7Title": "Analytics, Telemetry & PostHog (EU Cloud) Safeguards",
+  "legalArticle7Content": "To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.",
+  "legalArticle8Title": "Billing, In-App Purchases & Financial Security",
+  "legalArticle8Content": "PackBuddy Pro subscriptions are processed exclusively through Google Play Billing and Apple App Store in-app purchases.\n\nCredit card numbers, bank account details, and billing information are NEVER collected, stored, or processed by PackBuddy. All financial transactions are managed under PCI-DSS standards by Google LLC and Apple Inc. PackBuddy handles only receipt tokens and entitlement flags.",
+  "legalArticle9Title": "User Rights & Permanent Data Deletion (GDPR & KVKK)",
+  "legalArticle9Content": "Under GDPR Articles 15-22 and KVKK Article 11, users possess the right to:\n\na) Request information and confirmation regarding their processed personal data;\nb) Request data portability and export of checklists and trips;\nc) Rectify incomplete or inaccurate personal data;\nd) Permanently delete their account and all cloud and local records at any time using the \"Delete Account\" feature (Right to be Forgotten).\n\nUpon account deletion, all trips, luggage records, and encrypted vault files are permanently purged from both cloud servers and the local device.",
+  "legalArticle10Title": "Effective Date, Amendments & Legal Contact",
+  "legalArticle10Content": "This Agreement becomes legally binding upon the User checking the mandatory checkboxes and clicking \"Accept & Continue\".\n\nThe timestamp of acceptance, agreement version (v1.0.0), and User UID are securely recorded for compliance auditing. In the event of material revisions, renewed consent will be requested.\n\nFor data privacy inquiries or exercising statutory rights, users may contact the Data Controller via in-app feedback or official support channels.",
+  "searchTypeTrip": "Trip",
+  "@searchTypeTrip": {"description": "Global search result badge for a trip"},
+  "searchTypeItem": "Item",
+  "@searchTypeItem": {"description": "Global search result badge for a packing item"},
+  "searchTypeDoc": "Doc",
+  "@searchTypeDoc": {"description": "Global search result badge for a vault document"},
+  "searchTypeExpense": "Expense",
+  "@searchTypeExpense": {"description": "Global search result badge for an expense"}
 }

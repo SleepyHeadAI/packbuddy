@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
 import 'package:packbuddy/features/connectivity/domain/sync_log_entry.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Single log tile representing a historical sync attempt
 class SyncHistoryTile extends StatelessWidget {
@@ -28,18 +28,18 @@ class SyncHistoryTile extends StatelessWidget {
       case 'upToDate':
         statusColor = const Color(0xFF10B981);
         statusIcon = Icons.check_circle_outline_rounded;
-        statusTitle = ConnectivityLocalization.syncStatusTitle(languageCode, 'upToDate');
+        statusTitle = appL10nFor(languageCode).connSyncStatusTitleForStatus('upToDate');
         break;
       case 'noInternet':
         statusColor = const Color(0xFFF59E0B);
         statusIcon = Icons.wifi_off_rounded;
-        statusTitle = ConnectivityLocalization.syncStatusTitle(languageCode, 'noInternet');
+        statusTitle = appL10nFor(languageCode).connSyncStatusTitleForStatus('noInternet');
         break;
       case 'failed':
       default:
         statusColor = const Color(0xFFEF4444);
         statusIcon = Icons.error_outline_rounded;
-        statusTitle = ConnectivityLocalization.syncStatusTitle(languageCode, 'failed');
+        statusTitle = appL10nFor(languageCode).connSyncStatusTitleForStatus('failed');
         break;
     }
 
@@ -102,7 +102,7 @@ class SyncHistoryTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   if (entry.itemsSynced > 0)
                     Text(
-                      ConnectivityLocalization.itemsSyncedSuccess(languageCode, entry.itemsSynced),
+                      appL10nFor(languageCode).connItemsSyncedSuccess(entry.itemsSynced),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: theme.colorScheme.onSurface,

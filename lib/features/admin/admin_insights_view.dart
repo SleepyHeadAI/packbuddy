@@ -751,7 +751,7 @@ class _AdminLegacyInsightsViewState extends ConsumerState<AdminLegacyInsightsVie
     return Column(
       children: continentShares.map((c) {
         final percentStr = (c.percentage * 100).toStringAsFixed(1);
-        final localizedName = ContinentLocalization.getContinentName(c.continentName, langCode);
+        final localizedName = appL10nFor(langCode).continentContinentName(c.continentName);
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Column(
@@ -1294,7 +1294,7 @@ class _AdminLegacyInsightsViewState extends ConsumerState<AdminLegacyInsightsVie
                 final flag = countryCodeToFlagEmoji(item.countryCode);
                 final percentStr = (item.percentage * 100).toStringAsFixed(1);
                 final isTr = l10n.localeName.startsWith('tr');
-                final localizedCountry = CountryLocalization.getCountryName(item.countryCode, l10n.localeName) ?? item.countryName;
+                final localizedCountry = CountryNames.getCountryName(item.countryCode, l10n.localeName) ?? item.countryName;
                 final isExpanded = _expandedCountries.contains(item.countryCode);
 
                 return Padding(

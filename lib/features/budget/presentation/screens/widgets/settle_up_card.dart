@@ -4,7 +4,6 @@ import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/settle_up.dart';
 import 'package:packbuddy/features/budget/domain/settlement.dart';
@@ -16,6 +15,7 @@ import 'package:packbuddy/features/profile/presentation/controllers/profile_cont
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// "Who owes whom" for a shared trip: the fewest transfers that settle every balance, in the
 /// trip currency. A party of a transfer (or the trip owner) marks it paid in one tap, with undo.
@@ -62,8 +62,8 @@ class SettleUpCard extends ConsumerWidget {
       trip: trip,
       expenses: expenses,
       friends: ref.watch(friendsControllerProvider).friends,
-      youLabel: CollaborationLocalization.getYou(lang),
-      memberLabel: CollaborationLocalization.getCollaborator(lang),
+      youLabel: appL10nFor(lang).collabYou,
+      memberLabel: appL10nFor(lang).collabCollaborator,
       myUid: me?.uid,
       myEmail: me?.email,
       myName: ExpenseController.displayNameFor(ref.watch(profileControllerProvider).profile?.displayName, me),

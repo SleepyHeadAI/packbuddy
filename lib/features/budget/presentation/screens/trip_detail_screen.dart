@@ -13,12 +13,11 @@ import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
-import 'package:packbuddy/features/budget/domain/budget_localization.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/currency_picker_sheet.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
-import 'package:packbuddy/features/budget/domain/city_localization.dart';
+import 'package:packbuddy/features/budget/domain/city_names.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/expense_controller.dart';
@@ -34,13 +33,12 @@ import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_memb
 import 'package:packbuddy/features/profile/presentation/screens/widgets/collaborator_avatar_stack.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/emergency_guide_sheet.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/itinerary_screen.dart';
-import 'package:packbuddy/features/itinerary/domain/itinerary_localization.dart';
 import 'package:packbuddy/features/itinerary/presentation/controllers/itinerary_controller.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Modern, intuitive Trip Management Hub & Budget Screen
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -115,7 +113,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  BudgetLocalization.tripCurrencyUpdated(lang, '$code (${CurrencyFormatter.getSymbol(code)})'),
+                  appL10nFor(lang).budgetTripCurrencyUpdated('$code (${CurrencyFormatter.getSymbol(code)})'),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -389,7 +387,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ItineraryLocalization.getItineraryTitle(lang),
+                  appL10nFor(lang).itinItineraryTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 14.5,
@@ -397,7 +395,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  ItineraryLocalization.itinerarySubtitle(lang, count, completed),
+                  appL10nFor(lang).itinItinerarySubtitle(count, completed),
                   style: TextStyle(
                     fontSize: 12,
                     color: theme.colorScheme.onSurfaceVariant,
@@ -1403,10 +1401,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     final payer = expense.effectivePayer;
     if (payer.isEmpty) {
-      return CollaborationLocalization.formatAddedBy(expense.createdByName, isMe: isMe, languageCode: lang);
+      return appL10nFor(lang).attribution(expense.createdByName, isMe: isMe);
     }
     final l10n = AppLocalizations.of(context)!;
-    final you = CollaborationLocalization.getYou(lang);
+    final you = appL10nFor(lang).collabYou;
     final creator = expense.createdByName?.trim() ?? '';
     final payerIsCreator = creator.isEmpty || creator.toLowerCase() == payer.toLowerCase();
     final payerIsMe = payer.toLowerCase() == currentUserName?.trim().toLowerCase() || (isMe && payerIsCreator);
@@ -1594,7 +1592,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           actions: [
             IconButton(
               icon: const Icon(Icons.event_note_rounded),
-              tooltip: ItineraryLocalization.getItineraryTitle(lang),
+              tooltip: appL10nFor(lang).itinItineraryTitle,
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -2057,7 +2055,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     child: Material(
                       type: MaterialType.transparency,
                       child: Text(
-                        CityLocalization.localizeDestination(
+                        CityNames.localizeDestination(
                           currentTrip.destination,
                           Localizations.localeOf(context).languageCode,
                         ),
@@ -2176,7 +2174,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          '${l10n.tripCrew} • ${CollaborationLocalization.getCollaboratorsCount(Localizations.localeOf(context).languageCode, currentTrip.collaborators.length + 1)}',
+                          '${l10n.tripCrew} • ${appL10nFor(Localizations.localeOf(context).languageCode).collabCollaboratorsCount(currentTrip.collaborators.length + 1)}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,

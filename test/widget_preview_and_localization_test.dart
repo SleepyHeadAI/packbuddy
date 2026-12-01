@@ -5,57 +5,58 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packbuddy/core/l10n/l10n.dart';
 import 'package:packbuddy/core/l10n/language_selector_sheet.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
-import 'package:packbuddy/core/services/app_widget_localization.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/home_widget_preview_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 void main() {
-  group('AppWidgetLocalization Tests', () {
+  group('AppWidget l10n Tests', () {
     test('All 20 languages return non-empty headers, subtitles, and labels', () {
-      final languages = AppWidgetLocalization.supportedLanguages;
+      final languages = [for (final l in AppLocalizations.supportedLocales) l.languageCode];
       expect(languages.length, 20);
 
       for (final lang in languages) {
-        expect(AppWidgetLocalization.getHeaderSubtitle(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetHeaderSubtitle.isNotEmpty, isTrue,
             reason: 'Subtitle empty for $lang');
-        expect(AppWidgetLocalization.getAutoModeLabel(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetAutoModeLabel.isNotEmpty, isTrue,
             reason: 'Auto mode label empty for $lang');
-        expect(AppWidgetLocalization.getTripModeLabel(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetTripModeLabel.isNotEmpty, isTrue,
             reason: 'Trip mode label empty for $lang');
-        expect(AppWidgetLocalization.getWorldMapModeLabel(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetWorldMapModeLabel.isNotEmpty, isTrue,
             reason: 'World map mode label empty for $lang');
-        expect(AppWidgetLocalization.getWorldHeader(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetWorldHeader.isNotEmpty, isTrue,
             reason: 'World header empty for $lang');
-        expect(AppWidgetLocalization.getTripHeader(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetTripHeader.isNotEmpty, isTrue,
             reason: 'Trip header empty for $lang');
-        expect(AppWidgetLocalization.getVisitedTitle(lang, 28).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetVisitedTitle(28).isNotEmpty, isTrue,
             reason: 'Visited title empty for $lang');
-        expect(AppWidgetLocalization.getContinentsSubtitle(lang, 2).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetContinentsSubtitle(2).isNotEmpty, isTrue,
             reason: 'Continents subtitle empty for $lang');
-        expect(AppWidgetLocalization.getExplorationRateLabel(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetExplorationRateLabel.isNotEmpty, isTrue,
             reason: 'Exploration rate empty for $lang');
-        expect(AppWidgetLocalization.getVisitedStatLabel(lang, 28).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetVisitedStatLabel(28).isNotEmpty, isTrue,
             reason: 'Visited stat empty for $lang');
-        expect(AppWidgetLocalization.getWishlistStatLabel(lang, 5).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetWishlistStatLabel(5).isNotEmpty, isTrue,
             reason: 'Wishlist stat empty for $lang');
-        expect(AppWidgetLocalization.getContinentsStatLabel(lang, 2).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetContinentsStatLabel(2).isNotEmpty, isTrue,
             reason: 'Continents stat empty for $lang');
-        expect(AppWidgetLocalization.getLegendLived(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetLegendLived.isNotEmpty, isTrue,
             reason: 'Legend lived empty for $lang');
-        expect(AppWidgetLocalization.getLegendVisited(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetLegendVisited.isNotEmpty, isTrue,
             reason: 'Legend visited empty for $lang');
-        expect(AppWidgetLocalization.getLegendWishlist(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetLegendWishlist.isNotEmpty, isTrue,
             reason: 'Legend wishlist empty for $lang');
-        expect(AppWidgetLocalization.formatDaysUntil(lang, 14).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).daysUntil(14).isNotEmpty, isTrue,
             reason: 'Days until empty for $lang');
-        expect(AppWidgetLocalization.getDefaultDestination(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetDefaultDestination.isNotEmpty, isTrue,
             reason: 'Default destination empty for $lang');
-        expect(AppWidgetLocalization.getThemeSectionTitle(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetThemeSectionTitle.isNotEmpty, isTrue,
             reason: 'Theme section title empty for $lang');
-        expect(AppWidgetLocalization.getDarkThemesCategory(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetDarkThemesCategory.isNotEmpty, isTrue,
             reason: 'Dark themes category empty for $lang');
-        expect(AppWidgetLocalization.getLightThemesCategory(lang).isNotEmpty, isTrue,
+        expect(appL10nFor(lang).widgetLightThemesCategory.isNotEmpty, isTrue,
             reason: 'Light themes category empty for $lang');
         for (final themeKey in const [
           'midnight',
@@ -77,82 +78,82 @@ void main() {
           'ocean',
           'light',
         ]) {
-          expect(AppWidgetLocalization.getThemeName(lang, themeKey).isNotEmpty, isTrue,
+          expect(appL10nFor(lang).widgetThemeName(themeKey).isNotEmpty, isTrue,
               reason: 'Theme name empty for $lang, theme $themeKey');
         }
       }
     });
 
     test('English language does not return Turkish strings', () {
-      expect(AppWidgetLocalization.getWorldHeader('en'), 'PackBuddy • World');
-      expect(AppWidgetLocalization.getVisitedTitle('en', 28), '28 Countries Visited');
-      expect(AppWidgetLocalization.getVisitedTitle('en', 1), '1 Country Visited');
-      expect(AppWidgetLocalization.getContinentsSubtitle('en', 2), '2 Continents Explored');
-      expect(AppWidgetLocalization.getContinentsSubtitle('en', 1), '1 Continent Explored');
-      expect(AppWidgetLocalization.getContinentsStatLabel('en', 1), '🌍 1 Continent');
-      expect(AppWidgetLocalization.getExplorationRateLabel('en'), 'Exploration Rate');
-      expect(AppWidgetLocalization.getVisitedStatLabel('en', 28), '✈️ 28 Visited');
-      expect(AppWidgetLocalization.getWishlistStatLabel('en', 0), '🌟 0 Wishlist');
-      expect(AppWidgetLocalization.getLegendVisited('en'), 'Visited');
-      expect(AppWidgetLocalization.getThemeSectionTitle('en'), 'Widget Theme & Colors');
-      expect(AppWidgetLocalization.getDarkThemesCategory('en'), 'Dark');
-      expect(AppWidgetLocalization.getLightThemesCategory('en'), 'Light');
-      expect(AppWidgetLocalization.getThemeName('en', 'midnight'), 'Midnight Navy');
-      expect(AppWidgetLocalization.getThemeName('en', 'sunset'), 'Sunset Amber');
-      expect(AppWidgetLocalization.getThemeName('en', 'emerald'), 'Aurora');
-      expect(AppWidgetLocalization.getThemeName('en', 'cyberpunk'), 'Cyberpunk');
-      expect(AppWidgetLocalization.getThemeName('en', 'minimalLight'), 'Nordic');
-      expect(AppWidgetLocalization.getThemeName('en', 'oceanLight'), 'Mediterranean');
-      expect(AppWidgetLocalization.getThemeName('en', 'ocean'), 'Deep Ocean');
-      expect(AppWidgetLocalization.getThemeName('en', 'light'), 'Clean Light');
+      expect(appL10nFor('en').widgetWorldHeader, 'PackBuddy • World');
+      expect(appL10nFor('en').widgetVisitedTitle(28), '28 Countries Visited');
+      expect(appL10nFor('en').widgetVisitedTitle(1), '1 Country Visited');
+      expect(appL10nFor('en').widgetContinentsSubtitle(2), '2 Continents Explored');
+      expect(appL10nFor('en').widgetContinentsSubtitle(1), '1 Continent Explored');
+      expect(appL10nFor('en').widgetContinentsStatLabel(1), '🌍 1 Continent');
+      expect(appL10nFor('en').widgetExplorationRateLabel, 'Exploration Rate');
+      expect(appL10nFor('en').widgetVisitedStatLabel(28), '✈️ 28 Visited');
+      expect(appL10nFor('en').widgetWishlistStatLabel(0), '🌟 0 Wishlist');
+      expect(appL10nFor('en').widgetLegendVisited, 'Visited');
+      expect(appL10nFor('en').widgetThemeSectionTitle, 'Widget Theme & Colors');
+      expect(appL10nFor('en').widgetDarkThemesCategory, 'Dark');
+      expect(appL10nFor('en').widgetLightThemesCategory, 'Light');
+      expect(appL10nFor('en').widgetThemeName('midnight'), 'Midnight Navy');
+      expect(appL10nFor('en').widgetThemeName('sunset'), 'Sunset Amber');
+      expect(appL10nFor('en').widgetThemeName('emerald'), 'Aurora');
+      expect(appL10nFor('en').widgetThemeName('cyberpunk'), 'Cyberpunk');
+      expect(appL10nFor('en').widgetThemeName('minimalLight'), 'Nordic');
+      expect(appL10nFor('en').widgetThemeName('oceanLight'), 'Mediterranean');
+      expect(appL10nFor('en').widgetThemeName('ocean'), 'Deep Ocean');
+      expect(appL10nFor('en').widgetThemeName('light'), 'Clean Light');
     });
 
     test('Turkish language returns authentic Turkish strings', () {
-      expect(AppWidgetLocalization.getWorldHeader('tr'), 'PackBuddy • Dünya');
-      expect(AppWidgetLocalization.getVisitedTitle('tr', 28), '28 Ülke Gezildi');
-      expect(AppWidgetLocalization.getVisitedTitle('tr', 1), '1 Ülke Gezildi');
-      expect(AppWidgetLocalization.getContinentsSubtitle('tr', 2), '2 Kıta Keşfedildi');
-      expect(AppWidgetLocalization.getContinentsSubtitle('tr', 1), '1 Kıta Keşfedildi');
-      expect(AppWidgetLocalization.getContinentsStatLabel('tr', 1), '🌍 1 Kıta');
-      expect(AppWidgetLocalization.getExplorationRateLabel('tr'), 'Keşif Oranı');
-      expect(AppWidgetLocalization.getVisitedStatLabel('tr', 28), '✈️ 28 Gezildi');
-      expect(AppWidgetLocalization.getWishlistStatLabel('tr', 0), '🌟 0 Hedef');
-      expect(AppWidgetLocalization.getLegendVisited('tr'), 'Gezildi');
-      expect(AppWidgetLocalization.getThemeSectionTitle('tr'), 'Widget Teması & Renkleri');
-      expect(AppWidgetLocalization.getDarkThemesCategory('tr'), 'Karanlık');
-      expect(AppWidgetLocalization.getLightThemesCategory('tr'), 'Aydınlık');
-      expect(AppWidgetLocalization.getThemeName('tr', 'midnight'), 'Gece Mavisi');
-      expect(AppWidgetLocalization.getThemeName('tr', 'sunset'), 'Sıcak Günbatımı');
-      expect(AppWidgetLocalization.getThemeName('tr', 'emerald'), 'Aurora');
-      expect(AppWidgetLocalization.getThemeName('tr', 'cyberpunk'), 'Siber');
-      expect(AppWidgetLocalization.getThemeName('tr', 'minimalLight'), 'İskandinav');
-      expect(AppWidgetLocalization.getThemeName('tr', 'oceanLight'), 'Akdeniz');
-      expect(AppWidgetLocalization.getThemeName('tr', 'ocean'), 'Derin Okyanus');
-      expect(AppWidgetLocalization.getThemeName('tr', 'light'), 'Açık Minimal');
+      expect(appL10nFor('tr').widgetWorldHeader, 'PackBuddy • Dünya');
+      expect(appL10nFor('tr').widgetVisitedTitle(28), '28 Ülke Gezildi');
+      expect(appL10nFor('tr').widgetVisitedTitle(1), '1 Ülke Gezildi');
+      expect(appL10nFor('tr').widgetContinentsSubtitle(2), '2 Kıta Keşfedildi');
+      expect(appL10nFor('tr').widgetContinentsSubtitle(1), '1 Kıta Keşfedildi');
+      expect(appL10nFor('tr').widgetContinentsStatLabel(1), '🌍 1 Kıta');
+      expect(appL10nFor('tr').widgetExplorationRateLabel, 'Keşif Oranı');
+      expect(appL10nFor('tr').widgetVisitedStatLabel(28), '✈️ 28 Gezildi');
+      expect(appL10nFor('tr').widgetWishlistStatLabel(0), '🌟 0 Hedef');
+      expect(appL10nFor('tr').widgetLegendVisited, 'Gezildi');
+      expect(appL10nFor('tr').widgetThemeSectionTitle, 'Widget Teması & Renkleri');
+      expect(appL10nFor('tr').widgetDarkThemesCategory, 'Karanlık');
+      expect(appL10nFor('tr').widgetLightThemesCategory, 'Aydınlık');
+      expect(appL10nFor('tr').widgetThemeName('midnight'), 'Gece Mavisi');
+      expect(appL10nFor('tr').widgetThemeName('sunset'), 'Sıcak Günbatımı');
+      expect(appL10nFor('tr').widgetThemeName('emerald'), 'Aurora');
+      expect(appL10nFor('tr').widgetThemeName('cyberpunk'), 'Siber');
+      expect(appL10nFor('tr').widgetThemeName('minimalLight'), 'İskandinav');
+      expect(appL10nFor('tr').widgetThemeName('oceanLight'), 'Akdeniz');
+      expect(appL10nFor('tr').widgetThemeName('ocean'), 'Derin Okyanus');
+      expect(appL10nFor('tr').widgetThemeName('light'), 'Açık Minimal');
     });
 
     test('All 20 languages singular and plural values are validated', () {
-      for (final lang in AppWidgetLocalization.supportedLanguages) {
+      for (final lang in [for (final l in AppLocalizations.supportedLocales) l.languageCode]) {
         // Singular vs plural check
-        final singleCountry = AppWidgetLocalization.getVisitedTitle(lang, 1);
-        final multiCountries = AppWidgetLocalization.getVisitedTitle(lang, 10);
+        final singleCountry = appL10nFor(lang).widgetVisitedTitle(1);
+        final multiCountries = appL10nFor(lang).widgetVisitedTitle(10);
         expect(singleCountry.isNotEmpty, isTrue);
         expect(multiCountries.isNotEmpty, isTrue);
 
-        final singleCont = AppWidgetLocalization.getContinentsSubtitle(lang, 1);
-        final multiCont = AppWidgetLocalization.getContinentsSubtitle(lang, 3);
+        final singleCont = appL10nFor(lang).widgetContinentsSubtitle(1);
+        final multiCont = appL10nFor(lang).widgetContinentsSubtitle(3);
         expect(singleCont.isNotEmpty, isTrue);
         expect(multiCont.isNotEmpty, isTrue);
 
-        final singleStat = AppWidgetLocalization.getContinentsStatLabel(lang, 1);
-        final multiStat = AppWidgetLocalization.getContinentsStatLabel(lang, 4);
+        final singleStat = appL10nFor(lang).widgetContinentsStatLabel(1);
+        final multiStat = appL10nFor(lang).widgetContinentsStatLabel(4);
         expect(singleStat.isNotEmpty, isTrue);
         expect(multiStat.isNotEmpty, isTrue);
 
         // Days until formatting
-        expect(AppWidgetLocalization.formatDaysUntil(lang, 5).isNotEmpty, isTrue);
-        expect(AppWidgetLocalization.formatDaysUntil(lang, 0).isNotEmpty, isTrue);
-        expect(AppWidgetLocalization.formatDaysUntil(lang, -1).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).daysUntil(5).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).daysUntil(0).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).daysUntil(-1).isNotEmpty, isTrue);
       }
     });
 
@@ -195,8 +196,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 3. Test Dark / Light Categories
-      final darkCategoryText = '🌙 ${AppWidgetLocalization.getDarkThemesCategory('en')} (9)';
-      final lightCategoryText = '☀️ ${AppWidgetLocalization.getLightThemesCategory('en')} (7)';
+      final darkCategoryText = '🌙 ${appL10nFor('en').widgetDarkThemesCategory} (9)';
+      final lightCategoryText = '☀️ ${appL10nFor('en').widgetLightThemesCategory} (7)';
 
       expect(find.text(darkCategoryText), findsOneWidget);
       expect(find.text(lightCategoryText), findsOneWidget);
@@ -239,8 +240,8 @@ void main() {
 
       expect(find.byType(HomeWidgetPreviewCard), findsOneWidget);
 
-      final darkCategoryTr = '🌙 ${AppWidgetLocalization.getDarkThemesCategory('tr')} (9)';
-      final lightCategoryTr = '☀️ ${AppWidgetLocalization.getLightThemesCategory('tr')} (7)';
+      final darkCategoryTr = '🌙 ${appL10nFor('tr').widgetDarkThemesCategory} (9)';
+      final lightCategoryTr = '☀️ ${appL10nFor('tr').widgetLightThemesCategory} (7)';
 
       expect(find.text(darkCategoryTr), findsOneWidget);
       expect(find.text(lightCategoryTr), findsOneWidget);
@@ -267,7 +268,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final testLocales = AppWidgetLocalization.supportedLanguages.map((code) => Locale(code)).toList();
+      final testLocales = [for (final l in AppLocalizations.supportedLocales) l.languageCode].map((code) => Locale(code)).toList();
 
       for (final loc in testLocales) {
         SharedPreferences.setMockInitialValues({});

@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:packbuddy/core/services/share_service.dart';
 import 'package:packbuddy/features/profile/domain/buddy_link.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Interactive modal sheet displaying a traveler's personal QR code and shareable invite link
 class MyBuddyQrSheet extends StatelessWidget {
@@ -47,7 +47,7 @@ class MyBuddyQrSheet extends StatelessWidget {
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(FriendLocalization.getCopiedToClipboard(languageCode)),
+        content: Text(appL10nFor(languageCode).friendCopiedToClipboard),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -56,8 +56,8 @@ class MyBuddyQrSheet extends StatelessWidget {
   void _shareLink(BuildContext context) {
     final name = profile.displayName ?? AppLocalizations.of(context)!.emailDefaultName;
     ShareService.shareText(
-      text: FriendLocalization.getShareInviteText(languageCode, name, _inviteUrl),
-      subject: FriendLocalization.getShareInviteSubject(languageCode),
+      text: appL10nFor(languageCode).friendShareInviteText(name, _inviteUrl),
+      subject: appL10nFor(languageCode).friendShareInviteSubject,
     );
   }
 
@@ -97,7 +97,7 @@ class MyBuddyQrSheet extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.center,
               child: Text(
-                FriendLocalization.getMyQrCode(languageCode),
+                appL10nFor(languageCode).friendMyQrCode,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   fontSize: 17,
@@ -158,7 +158,7 @@ class MyBuddyQrSheet extends StatelessWidget {
                 size: 192,
                 backgroundColor: Colors.white,
                 errorCorrectionLevel: QrErrorCorrectLevel.M,
-                semanticsLabel: FriendLocalization.getMyQrCode(languageCode),
+                semanticsLabel: appL10nFor(languageCode).friendMyQrCode,
                 eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF0F172A)),
                 dataModuleStyle: const QrDataModuleStyle(
                   dataModuleShape: QrDataModuleShape.square,
@@ -179,7 +179,7 @@ class MyBuddyQrSheet extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.center,
                       child: Text(
-                        FriendLocalization.getCopy(languageCode),
+                        appL10nFor(languageCode).friendCopy,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                         textAlign: TextAlign.center,
                       ),
@@ -200,7 +200,7 @@ class MyBuddyQrSheet extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.center,
                       child: Text(
-                        FriendLocalization.getShare(languageCode),
+                        appL10nFor(languageCode).friendShare,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                         textAlign: TextAlign.center,
                       ),

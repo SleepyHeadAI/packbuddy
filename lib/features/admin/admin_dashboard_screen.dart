@@ -22,7 +22,7 @@ import '../budget/domain/trip.dart';
 import '../budget/domain/expense.dart';
 import '../travel_map/domain/travel_country.dart';
 import '../travel_map/data/world_countries_data.dart';
-import '../budget/domain/country_localization.dart';
+import '../budget/domain/country_names.dart';
 import '../feedback/presentation/screens/admin_feedback_screen.dart';
 import '../../shared/widgets/app_logo.dart';
 import 'domain/broadcast_announcement.dart';
@@ -33,8 +33,9 @@ import 'admin_analytics_screen.dart';
 import '../profile/domain/friendship.dart';
 import '../profile/domain/travel_style.dart';
 import '../profile/domain/travel_badge.dart';
-import '../profile/domain/friend_localization.dart';
 import '../profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 part 'admin_insights_view.dart';
 
@@ -5466,7 +5467,7 @@ class _UserModerationBottomSheetState
                                       ],
                                       Text(
                                         friend.lastActiveAt != null
-                                            ? PresenceFormatter.format(friend.lastActiveAt, isTr ? 'tr' : 'en')
+                                            ? appL10nFor(isTr ? 'tr' : 'en').presence(friend.lastActiveAt)
                                             : (isTr ? 'Bilinmiyor' : 'Unknown'),
                                         style: TextStyle(
                                           fontSize: 11,

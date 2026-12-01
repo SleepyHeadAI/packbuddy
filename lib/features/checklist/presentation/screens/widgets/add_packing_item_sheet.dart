@@ -11,8 +11,8 @@ import 'package:packbuddy/features/checklist/domain/packing_item.dart';
 import 'package:packbuddy/features/checklist/domain/packing_tag.dart';
 import 'package:packbuddy/features/checklist/presentation/controllers/checklist_controller.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Fast, snappy modal bottom sheet to add or edit a packing item in the checklist
 class AddPackingItemSheet extends StatefulWidget {
@@ -510,7 +510,7 @@ class _AddPackingItemSheetState extends State<AddPackingItemSheet> {
                       menuMaxHeight: 280,
                       borderRadius: BorderRadius.circular(16),
                       decoration: InputDecoration(
-                        labelText: FriendLocalization.getAssignedTo(langCode),
+                        labelText: appL10nFor(langCode).friendAssignedTo,
                         prefixIcon: Icon(Icons.person_pin_rounded, size: 20, color: theme.colorScheme.primary),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -519,7 +519,7 @@ class _AddPackingItemSheetState extends State<AddPackingItemSheet> {
                         DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
-                            FriendLocalization.getUnassigned(langCode),
+                            appL10nFor(langCode).friendUnassigned,
                             style: TextStyle(
                               fontSize: 12,
                               color: theme.colorScheme.onSurfaceVariant,

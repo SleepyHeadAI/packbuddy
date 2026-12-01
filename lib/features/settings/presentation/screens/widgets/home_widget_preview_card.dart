@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:packbuddy/data/local_db/database_helper.dart';
 import 'package:packbuddy/core/l10n/locale_provider.dart';
-import 'package:packbuddy/core/services/app_widget_localization.dart';
 import 'package:packbuddy/core/services/app_widget_service.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
@@ -21,6 +20,7 @@ import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// In-App Home Screen Widget Preview & Customization Card (Feature F-9)
 /// Provides complete 20-language localization and differentiated Small / Medium / Large widgets,
@@ -393,7 +393,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                       ),
                     ),
                     Text(
-                      AppWidgetLocalization.getHeaderSubtitle(lang),
+                      appL10nFor(lang).widgetHeaderSubtitle,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -413,25 +413,25 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
               children: [
                 _buildModeChoiceChip(
                   key: 'trip',
-                  label: AppWidgetLocalization.getTripModeLabel(lang),
+                  label: appL10nFor(lang).widgetTripModeLabel,
                   theme: theme,
                 ),
                 const SizedBox(width: 8),
                 _buildModeChoiceChip(
                   key: 'world_map',
-                  label: AppWidgetLocalization.getWorldMapModeLabel(lang),
+                  label: appL10nFor(lang).widgetWorldMapModeLabel,
                   theme: theme,
                 ),
                 const SizedBox(width: 8),
                 _buildModeChoiceChip(
                   key: 'currency_converter',
-                  label: AppWidgetLocalization.getCurrencyConverterModeLabel(lang),
+                  label: appL10nFor(lang).widgetCurrencyConverterModeLabel,
                   theme: theme,
                 ),
                 const SizedBox(width: 8),
                 _buildModeChoiceChip(
                   key: 'quick_expense',
-                  label: AppWidgetLocalization.getQuickExpenseModeLabel(lang),
+                  label: appL10nFor(lang).widgetQuickExpenseModeLabel,
                   theme: theme,
                 ),
               ],
@@ -480,7 +480,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppWidgetLocalization.getThemeSectionTitle(lang),
+                appL10nFor(lang).widgetThemeSectionTitle,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -520,7 +520,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '🌙 ${AppWidgetLocalization.getDarkThemesCategory(lang)} (${darkWidgetThemes.length})',
+                          '🌙 ${appL10nFor(lang).widgetDarkThemesCategory} (${darkWidgetThemes.length})',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: _selectedThemeCategory == 0 ? FontWeight.w800 : FontWeight.w600,
@@ -561,7 +561,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '☀️ ${AppWidgetLocalization.getLightThemesCategory(lang)} (${lightWidgetThemes.length})',
+                          '☀️ ${appL10nFor(lang).widgetLightThemesCategory} (${lightWidgetThemes.length})',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: _selectedThemeCategory == 1 ? FontWeight.w800 : FontWeight.w600,
@@ -627,34 +627,34 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
             ),
           ] else if (_widgetMode == 'world_map') ...[
             _buildSwitchRow(
-              title: AppWidgetLocalization.getShowContinentsLabel(lang),
+              title: appL10nFor(lang).widgetShowContinentsLabel,
               value: _showContinents,
               onChanged: _updateContinents,
             ),
             _buildSwitchRow(
-              title: AppWidgetLocalization.getShowWishlistLabel(lang),
+              title: appL10nFor(lang).widgetShowWishlistLabel,
               value: _showWishlist,
               onChanged: _updateWishlist,
             ),
           ] else if (_widgetMode == 'currency_converter') ...[
             _buildSwitchRow(
-              title: AppWidgetLocalization.getShowLiveRateLabel(lang),
+              title: appL10nFor(lang).widgetShowLiveRateLabel,
               value: _showLiveRate,
               onChanged: _updateLiveRate,
             ),
             _buildSwitchRow(
-              title: AppWidgetLocalization.getShowReverseRateLabel(lang),
+              title: appL10nFor(lang).widgetShowReverseRateLabel,
               value: _showReverseRate,
               onChanged: _updateReverseRate,
             ),
           ] else if (_widgetMode == 'quick_expense') ...[
             _buildSwitchRow(
-              title: AppWidgetLocalization.getShowRemainingBudgetLabel(lang),
+              title: appL10nFor(lang).widgetShowRemainingBudgetLabel,
               value: _showRemainingBudget,
               onChanged: _updateRemainingBudget,
             ),
             _buildSwitchRow(
-              title: AppWidgetLocalization.getShowLastExpenseLabel(lang),
+              title: appL10nFor(lang).widgetShowLastExpenseLabel,
               value: _showLastExpense,
               onChanged: _updateLastExpense,
             ),
@@ -712,7 +712,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
     ThemeData theme,
   ) {
     final isSelected = _widgetTheme == key;
-    final label = AppWidgetLocalization.getThemeName(lang, key);
+    final label = appL10nFor(lang).widgetThemeName(key);
     final isPro = ref.watch(proSubscriptionProvider).isPro;
     final isLocked = !ProFeatureGate.canUseWidgetTheme(isPro: isPro, themeKey: key);
     return InkWell(

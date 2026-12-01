@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
-import 'package:packbuddy/core/services/legal_consent_localization.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
@@ -16,6 +15,7 @@ import 'package:packbuddy/features/admin/admin_service.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/services/legal_consent_content.dart';
 
 /// Modal bottom sheet showcasing PackBuddy Pro features and mock subscription plans
 class PaywallSheet extends ConsumerWidget {
@@ -542,7 +542,7 @@ class PaywallSheet extends ConsumerWidget {
                 GestureDetector(
                   key: const Key('paywall_terms_link'),
                   onTap: () async {
-                    final uri = Uri.parse(LegalConsentLocalization.termsOfServiceUrl);
+                    final uri = Uri.parse(LegalConsentContent.termsOfServiceUrl);
                     try {
                       if (await canLaunchUrl(uri)) {
                         await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -550,7 +550,7 @@ class PaywallSheet extends ConsumerWidget {
                     } catch (_) {}
                   },
                   child: Text(
-                    LegalConsentLocalization.getTermsLink(Localizations.localeOf(context).languageCode),
+                    appL10nFor(Localizations.localeOf(context).languageCode).legalTermsLink,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -569,7 +569,7 @@ class PaywallSheet extends ConsumerWidget {
                 GestureDetector(
                   key: const Key('paywall_privacy_link'),
                   onTap: () async {
-                    final uri = Uri.parse(LegalConsentLocalization.privacyPolicyUrl);
+                    final uri = Uri.parse(LegalConsentContent.privacyPolicyUrl);
                     try {
                       if (await canLaunchUrl(uri)) {
                         await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -577,7 +577,7 @@ class PaywallSheet extends ConsumerWidget {
                     } catch (_) {}
                   },
                   child: Text(
-                    LegalConsentLocalization.getPrivacyPolicyLink(Localizations.localeOf(context).languageCode),
+                    appL10nFor(Localizations.localeOf(context).languageCode).legalPrivacyPolicyLink,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

@@ -30,27 +30,25 @@ void main() {
   final db = File('lib/data/local_db/database_helper.dart').readAsStringSync();
 
   group('#1 Firebase billing: delta sync, indexes, heartbeat', () {
-    test('collection reads use updated_at delta after the first full sync', () {
-      expect(sync, contains("base.where('updated_at', isGreaterThan: deltaSince)"));
-      expect(sync, contains('final int deltaSince = lastSyncedAt > 0 ? lastSyncedAt - deltaSafetyMarginMs : 0;'));
+    test('collection reads page on the server stamp after the first full sync (Sync v2)', () {
+      expect(sync, contains('.where(SyncMerge.serverStamp, isGreaterThan: Timestamp.fromMicrosecondsSinceEpoch(since))'));
       // Full read stays for the first sync / missing index
-      expect(sync, contains('if (deltaSince <= 0) return base.get();'));
-      expect('getWithDelta('.allMatches(sync).length, greaterThanOrEqualTo(6));
+      expect(sync, contains('snap = await query.get();'));
+      expect('await pull('.allMatches(sync).length, greaterThanOrEqualTo(6));
     });
 
-    test('composite indexes exist for every delta query (incl. itinerary_items and userId)', () {
+    test('composite indexes exist for every delta query (incl. itinerary_items and settlements)', () {
       final idx = jsonDecode(File('firestore.indexes.json').readAsStringSync()) as Map<String, dynamic>;
       final keys = (idx['indexes'] as List).map((i) {
         final fields = (i['fields'] as List).map((f) => f['fieldPath']).join(',');
         return '${i['collectionGroup']}|$fields';
       }).toSet();
       for (final c in ['trips', 'expenses', 'documents', 'checklist_items', 'itinerary_items']) {
-        expect(keys, contains('$c|user_id,updated_at'));
-        expect(keys, contains('$c|userId,updated_at'));
+        expect(keys, contains('$c|user_id,server_updated_at'));
       }
-      expect(keys, contains('trips|collaborators,updated_at'));
-      expect(keys, contains('expenses|trip_id,updated_at'));
-      expect(keys, contains('itinerary_items|trip_id,updated_at'));
+      expect(keys, contains('trips|collaborators,server_updated_at'));
+      expect(keys, contains('expenses|trip_id,server_updated_at'));
+      expect(keys, contains('itinerary_items|trip_id,server_updated_at'));
     });
 
     test('heartbeat is 30 minutes and foreground-only', () {
@@ -65,8 +63,11 @@ void main() {
   group('#2 #3 #4 shared trips and users/{uid} traffic', () {
     test('shared trip children are fetched with whereIn chunks of 30 (no N+1)', () {
       expect(SyncEngine.whereInChunkSize, 30);
-      // expenses, itinerary items and (Phase 4) settlements
-      expect("where('trip_id', whereIn: chunk)".allMatches(sync).length, 3);
+      // One chunked reader serves expenses, itinerary items and (Phase 4) settlements.
+      expect("where('trip_id', whereIn: chunk)".allMatches(sync).length, 1);
+      for (final c in ['expenses', 'itinerary_items', 'settlements']) {
+        expect(sync, contains("pullShared('$c'"));
+      }
       expect(sync, isNot(contains("where('trip_id', isEqualTo: t.id)")));
     });
 

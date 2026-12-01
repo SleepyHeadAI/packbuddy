@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
-import 'package:packbuddy/features/itinerary/domain/itinerary_localization.dart';
 import 'package:packbuddy/features/itinerary/presentation/controllers/itinerary_controller.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/itinerary_screen.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/widgets/add_activity_sheet.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/widgets/day_timeline_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   group('ItineraryItem Model Tests', () {
@@ -111,7 +111,7 @@ void main() {
     });
   });
 
-  group('ItineraryLocalization Tests', () {
+  group('Itinerary l10n Tests', () {
     test('Returns non-empty strings across all 20 supported languages', () {
       final langs = [
         'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
@@ -119,30 +119,30 @@ void main() {
       ];
 
       for (final lang in langs) {
-        expect(ItineraryLocalization.getItineraryTitle(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getDay(lang, 1).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getAddActivity(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getEditActivity(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getActivityTitle(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getTime(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getStartTime(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getEndTime(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getFlexible(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getOptional(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getCost(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getLocation(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getCategory(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getNotes(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getSave(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getDelete(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getDeleteConfirmTitle(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getDeleteConfirmMessage(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getCancel(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getNoActivities(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getNoActivitiesHint(lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getCategoryLabel('food', lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getCategoryLabel('sightseeing', lang).isNotEmpty, isTrue);
-        expect(ItineraryLocalization.getCategoryLabel('transit', lang).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinItineraryTitle.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinDay(1).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinAddActivity.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinEditActivity.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinActivityTitle.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinTime.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinStartTime.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinEndTime.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinFlexible.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinOptional.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinCost.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinLocation.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinCategory.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinNotes.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinSave.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinDelete.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinDeleteConfirmTitle.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinDeleteConfirmMessage.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinCancel.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinNoActivities.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinNoActivitiesHint.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinCategoryLabel('food').isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinCategoryLabel('sightseeing').isNotEmpty, isTrue);
+        expect(appL10nFor(lang).itinCategoryLabel('transit').isNotEmpty, isTrue);
       }
     });
   });

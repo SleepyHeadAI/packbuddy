@@ -8,13 +8,13 @@ import '../../core/theme/app_radius.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/language_selector_sheet.dart';
 import '../../core/l10n/locale_provider.dart';
-import '../../core/services/legal_consent_localization.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/bouncy_pressable.dart';
 import '../../shared/widgets/app_logo.dart';
 import 'auth_controller.dart';
 import 'legal_consent_provider.dart';
 import 'presentation/screens/legal_consent_screen.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Authentication Screen Mode (Sign In vs Sign Up)
 enum AuthMode {
@@ -1057,7 +1057,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     });
                   },
                   child: Text(
-                    LegalConsentLocalization.getMandatoryTermsCheckbox(lang),
+                    appL10nFor(lang).legalMandatoryTermsCheckbox,
                     textAlign: TextAlign.start,
                     style: TextStyle(
                       fontSize: 12.5,
@@ -1084,7 +1084,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
               icon: const Icon(Icons.menu_book_rounded, size: 14),
               label: Text(
-                LegalConsentLocalization.getReviewButtonLabel(lang),
+                appL10nFor(lang).legalReviewButtonLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -1094,7 +1094,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           if (_showConsentValidationError) ...[
             const SizedBox(height: 6),
             Text(
-              LegalConsentLocalization.getValidationMustAccept(lang),
+              appL10nFor(lang).legalValidationMustAccept,
               textAlign: TextAlign.start,
               style: const TextStyle(
                 fontSize: 11.5,
@@ -1130,7 +1130,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             alignment: AlignmentDirectional.centerStart,
           ),
           child: Text(
-            LegalConsentLocalization.getTitle(lang),
+            appL10nFor(lang).legalTitle,
             textAlign: TextAlign.start,
             style: TextStyle(
               fontSize: 12.5,

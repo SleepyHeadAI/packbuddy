@@ -17,8 +17,6 @@ import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/expense_controller.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/checklist/presentation/controllers/checklist_controller.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/collaborator_avatar_stack.dart';
@@ -311,7 +309,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            FriendLocalization.getAddFromFriends(lang),
+                            appL10nFor(lang).friendAddFromFriends,
                             style: theme.textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -523,9 +521,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                     final label = friend?.username?.isNotEmpty == true
                         ? '@${friend!.username}'
                         : (friend == null && CollaboratorAvatarStack.looksLikeUid(entry))
-                            ? CollaborationLocalization.getCollaborator(
-                                Localizations.localeOf(context).languageCode,
-                              )
+                            ? appL10nFor(Localizations.localeOf(context).languageCode).collabCollaborator
                             : CollaboratorAvatarStack.labelFor(entry, collabFriends);
                     return Chip(
                       avatar: CircleAvatar(

@@ -14,7 +14,7 @@ import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
-import 'package:packbuddy/features/budget/domain/city_localization.dart';
+import 'package:packbuddy/features/budget/domain/city_names.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/expense_controller.dart';
@@ -744,7 +744,7 @@ class _ModernTripCard extends ConsumerWidget {
                     child: Material(
                       type: MaterialType.transparency,
                       child: Text(
-                        CityLocalization.localizeDestination(
+                        CityNames.localizeDestination(
                           trip.destination,
                           Localizations.localeOf(context).languageCode,
                         ),

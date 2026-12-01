@@ -5,9 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/presentation/screens/friends_screen.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/edit_profile_sheet.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/profile_header_card.dart';
@@ -17,6 +15,7 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/world_ma
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/features/travel_map/presentation/controllers/travel_map_controller.dart';
 import 'package:packbuddy/features/travel_map/presentation/screens/travel_map_screen.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage primary Profile screen with editable traveler details,
 /// live travel analytics, and account metadata.
@@ -104,7 +103,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             Flexible(
               child: Text(
-                ProfileLocalization.getTitle(langCode),
+                appL10nFor(langCode).profileTitle,
                 style: theme.appBarTheme.titleTextStyle ??
                     theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 overflow: TextOverflow.ellipsis,
@@ -115,14 +114,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.people_outline_rounded),
-            tooltip: FriendLocalization.getFriends(langCode),
+            tooltip: appL10nFor(langCode).friendFriends,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const FriendsScreen()),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.edit_rounded),
-            tooltip: ProfileLocalization.getEditProfile(langCode),
+            tooltip: appL10nFor(langCode).profileEditProfile,
             onPressed: () => _openEditSheet(effectiveProfile, langCode),
           ),
         ],
@@ -185,7 +184,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
-                ProfileLocalization.getAccountSecurity(langCode),
+                appL10nFor(langCode).profileAccountSecurity,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
               ),
             ),
@@ -197,7 +196,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   _buildAccountRow(
                     icon: Icons.calendar_today_rounded,
-                    label: ProfileLocalization.getMemberSince(langCode),
+                    label: appL10nFor(langCode).profileMemberSince,
                     value: memberSinceStr,
                     theme: theme,
                   ),
@@ -205,20 +204,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _buildAccountRow(
                     icon: isEmailVerified ? Icons.mark_email_read_rounded : Icons.mark_email_unread_rounded,
                     iconColor: isEmailVerified ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
-                    label: ProfileLocalization.getEmailStatus(langCode),
+                    label: appL10nFor(langCode).profileEmailStatus,
                     value: isEmailVerified
-                        ? ProfileLocalization.getVerified(langCode)
-                        : ProfileLocalization.getUnverified(langCode),
+                        ? appL10nFor(langCode).profileVerified
+                        : appL10nFor(langCode).profileUnverified,
                     theme: theme,
                   ),
                   const Divider(height: 20),
                   _buildAccountRow(
                     icon: Icons.lock_outline_rounded,
-                    label: ProfileLocalization.getSignInMethod(langCode),
+                    label: appL10nFor(langCode).profileSignInMethod,
                     value: authUser?.providerData.isNotEmpty == true &&
                             authUser!.providerData.any((p) => p.providerId.contains('google'))
                         ? 'Google'
-                        : ProfileLocalization.getEmailAndPassword(langCode),
+                        : appL10nFor(langCode).profileEmailAndPassword,
                     theme: theme,
                   ),
                 ],

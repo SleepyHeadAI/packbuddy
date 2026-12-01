@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/travel_badge.dart';
 import 'package:packbuddy/features/profile/domain/travel_style.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
@@ -15,6 +13,7 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/collabor
 import 'package:packbuddy/features/profile/presentation/screens/widgets/friend_tile.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/travel_badges_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   const supported20LangCodes = [
@@ -31,30 +30,30 @@ void main() {
   ];
 
   group('Faz 5: 20-Language Exhaustive Localization Tests', () {
-    test('All 20 languages have complete non-empty ProfileLocalization strings', () {
+    test('All 20 languages have complete non-empty Profile l10n strings', () {
       for (final lang in supported20LangCodes) {
-        expect(ProfileLocalization.getTitle(lang).isNotEmpty, isTrue, reason: 'Failed for title in $lang');
-        expect(ProfileLocalization.getEditProfile(lang).isNotEmpty, isTrue, reason: 'Failed for editProfile in $lang');
-        expect(ProfileLocalization.getTravelStyles(lang).isNotEmpty, isTrue, reason: 'Failed for travelStyles in $lang');
-        expect(ProfileLocalization.getBadgesAndAchievements(lang).isNotEmpty, isTrue, reason: 'Failed for badges in $lang');
-        expect(ProfileLocalization.getUsername(lang).isNotEmpty, isTrue, reason: 'Failed for username in $lang');
-        expect(ProfileLocalization.getTravelStatus(lang).isNotEmpty, isTrue, reason: 'Failed for travelStatus in $lang');
+        expect(appL10nFor(lang).profileTitle.isNotEmpty, isTrue, reason: 'Failed for title in $lang');
+        expect(appL10nFor(lang).profileEditProfile.isNotEmpty, isTrue, reason: 'Failed for editProfile in $lang');
+        expect(appL10nFor(lang).profileTravelStyles.isNotEmpty, isTrue, reason: 'Failed for travelStyles in $lang');
+        expect(appL10nFor(lang).profileBadgesAndAchievements.isNotEmpty, isTrue, reason: 'Failed for badges in $lang');
+        expect(appL10nFor(lang).profileUsername.isNotEmpty, isTrue, reason: 'Failed for username in $lang');
+        expect(appL10nFor(lang).profileTravelStatus.isNotEmpty, isTrue, reason: 'Failed for travelStatus in $lang');
       }
     });
 
-    test('All 20 languages have complete non-empty FriendLocalization strings', () {
+    test('All 20 languages have complete non-empty Friend l10n strings', () {
       for (final lang in supported20LangCodes) {
-        expect(FriendLocalization.getFriends(lang).isNotEmpty, isTrue, reason: 'Failed for friends in $lang');
-        expect(FriendLocalization.getFriendRequests(lang).isNotEmpty, isTrue, reason: 'Failed for requests in $lang');
-        expect(FriendLocalization.getAddFriend(lang).isNotEmpty, isTrue, reason: 'Failed for addFriend in $lang');
-        expect(FriendLocalization.getSearchHint(lang).isNotEmpty, isTrue, reason: 'Failed for searchHint in $lang');
-        expect(FriendLocalization.getMyQrCode(lang).isNotEmpty, isTrue, reason: 'Failed for myQrCode in $lang');
-        expect(FriendLocalization.getRemoveFriend(lang).isNotEmpty, isTrue, reason: 'Failed for removeFriend in $lang');
-        expect(FriendLocalization.getInviteToTrip(lang).isNotEmpty, isTrue, reason: 'Failed for inviteToTrip in $lang');
-        expect(FriendLocalization.getAddFromFriends(lang).isNotEmpty, isTrue, reason: 'Failed for addFromFriends in $lang');
-        expect(FriendLocalization.getAssignedTo(lang).isNotEmpty, isTrue, reason: 'Failed for assignedTo in $lang');
-        expect(FriendLocalization.getUnassigned(lang).isNotEmpty, isTrue, reason: 'Failed for unassigned in $lang');
-        expect(FriendLocalization.getInvitedToTrip(lang, 'Tokyo').isNotEmpty, isTrue, reason: 'Failed for invitedToTrip in $lang');
+        expect(appL10nFor(lang).friendFriends.isNotEmpty, isTrue, reason: 'Failed for friends in $lang');
+        expect(appL10nFor(lang).friendFriendRequests.isNotEmpty, isTrue, reason: 'Failed for requests in $lang');
+        expect(appL10nFor(lang).friendAddFriend.isNotEmpty, isTrue, reason: 'Failed for addFriend in $lang');
+        expect(appL10nFor(lang).friendSearchHint.isNotEmpty, isTrue, reason: 'Failed for searchHint in $lang');
+        expect(appL10nFor(lang).friendMyQrCode.isNotEmpty, isTrue, reason: 'Failed for myQrCode in $lang');
+        expect(appL10nFor(lang).friendRemoveFriend.isNotEmpty, isTrue, reason: 'Failed for removeFriend in $lang');
+        expect(appL10nFor(lang).friendInviteToTrip.isNotEmpty, isTrue, reason: 'Failed for inviteToTrip in $lang');
+        expect(appL10nFor(lang).friendAddFromFriends.isNotEmpty, isTrue, reason: 'Failed for addFromFriends in $lang');
+        expect(appL10nFor(lang).friendAssignedTo.isNotEmpty, isTrue, reason: 'Failed for assignedTo in $lang');
+        expect(appL10nFor(lang).friendUnassigned.isNotEmpty, isTrue, reason: 'Failed for unassigned in $lang');
+        expect(appL10nFor(lang).friendInvitedToTrip('Tokyo').isNotEmpty, isTrue, reason: 'Failed for invitedToTrip in $lang');
       }
     });
 

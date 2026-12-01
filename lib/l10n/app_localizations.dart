@@ -5437,6 +5437,2520 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Valid until {date}'**
   String documentValidUntil(String date);
+
+  /// No description provided for @widgetHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live stats for active trips & world travel map'**
+  String get widgetHeaderSubtitle;
+
+  /// No description provided for @widgetAutoModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'🌟 Auto (Smart)'**
+  String get widgetAutoModeLabel;
+
+  /// No description provided for @widgetTripModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'✈️ Active Trip'**
+  String get widgetTripModeLabel;
+
+  /// No description provided for @widgetWorldMapModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'🌍 World Map'**
+  String get widgetWorldMapModeLabel;
+
+  /// No description provided for @widgetCurrencyConverterModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'💱 Currency Converter'**
+  String get widgetCurrencyConverterModeLabel;
+
+  /// No description provided for @widgetQuickExpenseModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'💰 Quick Expense'**
+  String get widgetQuickExpenseModeLabel;
+
+  /// No description provided for @widgetCurrencyHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy • Rates'**
+  String get widgetCurrencyHeader;
+
+  /// No description provided for @widgetExpenseHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy • Budget'**
+  String get widgetExpenseHeader;
+
+  /// No description provided for @widgetShowContinentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Continent Stats'**
+  String get widgetShowContinentsLabel;
+
+  /// No description provided for @widgetShowWishlistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Wishlist Countries'**
+  String get widgetShowWishlistLabel;
+
+  /// No description provided for @widgetShowLiveRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Live / Offline Indicator'**
+  String get widgetShowLiveRateLabel;
+
+  /// No description provided for @widgetShowReverseRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Inverse Conversion Rate'**
+  String get widgetShowReverseRateLabel;
+
+  /// No description provided for @widgetShowRemainingBudgetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Remaining Budget'**
+  String get widgetShowRemainingBudgetLabel;
+
+  /// No description provided for @widgetShowLastExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Last Expense Summary'**
+  String get widgetShowLastExpenseLabel;
+
+  /// No description provided for @widgetWorldHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy • World'**
+  String get widgetWorldHeader;
+
+  /// No description provided for @widgetTripHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy • Trip'**
+  String get widgetTripHeader;
+
+  /// No description provided for @widgetVisitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{World Map} one{{count} Country Visited} other{{count} Countries Visited}}'**
+  String widgetVisitedTitle(int count);
+
+  /// No description provided for @widgetContinentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Mark countries on map} one{{count} Continent Explored} other{{count} Continents Explored}}'**
+  String widgetContinentsSubtitle(int count);
+
+  /// No description provided for @widgetExplorationRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploration Rate'**
+  String get widgetExplorationRateLabel;
+
+  /// No description provided for @widgetVisitedStatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'✈️ {count} Visited'**
+  String widgetVisitedStatLabel(int count);
+
+  /// No description provided for @widgetWishlistStatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'🌟 {count} Wishlist'**
+  String widgetWishlistStatLabel(int count);
+
+  /// No description provided for @widgetContinentsStatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{🌍 {count} Continent} other{🌍 {count} Continents}}'**
+  String widgetContinentsStatLabel(int count);
+
+  /// No description provided for @widgetLegendLived.
+  ///
+  /// In en, this message translates to:
+  /// **'Lived'**
+  String get widgetLegendLived;
+
+  /// No description provided for @widgetLegendVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get widgetLegendVisited;
+
+  /// No description provided for @widgetLegendWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist'**
+  String get widgetLegendWishlist;
+
+  /// No description provided for @widgetDaysSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'d'**
+  String get widgetDaysSuffix;
+
+  /// No description provided for @widgetFormatDaysUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} other{{days} days left}}'**
+  String widgetFormatDaysUntil(int days);
+
+  /// No description provided for @widgetDefaultDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your next trip'**
+  String get widgetDefaultDestination;
+
+  /// No description provided for @widgetPackingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing'**
+  String get widgetPackingLabel;
+
+  /// No description provided for @widgetSpentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get widgetSpentLabel;
+
+  /// No description provided for @widgetBudgetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get widgetBudgetLabel;
+
+  /// No description provided for @widgetCountdownActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown active'**
+  String get widgetCountdownActive;
+
+  /// No description provided for @widgetThemeSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget Theme & Colors'**
+  String get widgetThemeSectionTitle;
+
+  /// No description provided for @widgetDarkThemesCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get widgetDarkThemesCategory;
+
+  /// No description provided for @widgetLightThemesCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get widgetLightThemesCategory;
+
+  /// No description provided for @widgetThemeName.
+  ///
+  /// In en, this message translates to:
+  /// **'{themeKey, select, cherryBlossom{Sakura} cyberpunk{Cyberpunk} emerald{Aurora} galaxy{Galaxy} goldenHour{Golden Hour} light{Clean Light} matcha{Matcha} minimalLight{Nordic} monochromeDark{Carbon} nordicForest{Fjord} ocean{Deep Ocean} oceanLight{Mediterranean} pastelDream{Pastel Dream} sandLight{Sahara} sunset{Sunset Amber} vintageSepia{Parchment} volcano{Volcano} other{Midnight Navy}}'**
+  String widgetThemeName(String themeKey);
+
+  /// No description provided for @widgetSpentBudgetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent Budget'**
+  String get widgetSpentBudgetLabel;
+
+  /// No description provided for @widgetRemainingBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Budget'**
+  String get widgetRemainingBudgetTitle;
+
+  /// No description provided for @widgetLastExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Expense'**
+  String get widgetLastExpenseLabel;
+
+  /// No description provided for @widgetNoExpensesLoggedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses recorded yet'**
+  String get widgetNoExpensesLoggedLabel;
+
+  /// No description provided for @widgetAddExpenseActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add Expense'**
+  String get widgetAddExpenseActionLabel;
+
+  /// No description provided for @widgetQuickLogBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Log'**
+  String get widgetQuickLogBadge;
+
+  /// No description provided for @widgetQuickConversionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Conversions'**
+  String get widgetQuickConversionsLabel;
+
+  /// No description provided for @widgetLiveRatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Rates'**
+  String get widgetLiveRatesLabel;
+
+  /// No description provided for @widgetAutoSyncLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Auto Bidirectional Sync'**
+  String get widgetAutoSyncLabel;
+
+  /// No description provided for @widgetOfflineReadyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Ready'**
+  String get widgetOfflineReadyLabel;
+
+  /// No description provided for @widgetDefaultTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rome Trip'**
+  String get widgetDefaultTripTitle;
+
+  /// No description provided for @widgetAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add'**
+  String get widgetAddAction;
+
+  /// No description provided for @legalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User Agreement & Privacy Consent'**
+  String get legalTitle;
+
+  /// No description provided for @legalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal disclosure and explicit consent regarding the collection, encryption, processing, and protection of your personal data.'**
+  String get legalSubtitle;
+
+  /// No description provided for @legalTabSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary & Permissions'**
+  String get legalTabSummary;
+
+  /// No description provided for @legalTabArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Legal Text (10 Articles)'**
+  String get legalTabArticles;
+
+  /// No description provided for @legalReviewButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Agreement'**
+  String get legalReviewButtonLabel;
+
+  /// No description provided for @legalMandatoryTermsCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read, understood, and accept the User Agreement and Privacy Policy. (Required)'**
+  String get legalMandatoryTermsCheckbox;
+
+  /// No description provided for @legalMandatoryDataConsentCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I give explicit consent to the processing and secure storage of my personal, travel, and vault data as detailed above. (Required)'**
+  String get legalMandatoryDataConsentCheckbox;
+
+  /// No description provided for @legalOptionalAnalyticsCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow the collection of usage statistics and crash reports (PostHog EU) to improve the app. (Optional)'**
+  String get legalOptionalAnalyticsCheckbox;
+
+  /// No description provided for @legalMandatoryAnalyticsCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow the collection of usage statistics and crash reports (PostHog EU) to improve the app. (Optional)'**
+  String get legalMandatoryAnalyticsCheckbox;
+
+  /// No description provided for @legalPrivacyPolicyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacyPolicyLink;
+
+  /// No description provided for @legalTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get legalTermsLink;
+
+  /// No description provided for @legalAcceptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept & Continue'**
+  String get legalAcceptButton;
+
+  /// No description provided for @legalDeclineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline & Exit'**
+  String get legalDeclineButton;
+
+  /// No description provided for @legalDeclineDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline Agreement?'**
+  String get legalDeclineDialogTitle;
+
+  /// No description provided for @legalDeclineDialogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'In accordance with GDPR, KVKK, and privacy regulations, PackBuddy cannot be used without accepting the User Agreement and Data Consent. You will be logged out. Are you sure you want to exit?'**
+  String get legalDeclineDialogContent;
+
+  /// No description provided for @legalValidationMustAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the required checkboxes to continue using the application.'**
+  String get legalValidationMustAccept;
+
+  /// No description provided for @legalAcceptedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement Accepted: Version {version}'**
+  String legalAcceptedStatus(String version);
+
+  /// No description provided for @legalCloseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get legalCloseButton;
+
+  /// No description provided for @storyWorldTravelerHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'WORLD TRAVELER'**
+  String get storyWorldTravelerHeader;
+
+  /// No description provided for @storyMinimalQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'\"The world is a book and those who do not travel read only one page.\"'**
+  String get storyMinimalQuote;
+
+  /// No description provided for @storyShowcaseExploredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} COUNTRIES EXPLORED'**
+  String storyShowcaseExploredBadge(int count);
+
+  /// No description provided for @storyJourneyLogHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'JOURNEY LOG'**
+  String get storyJourneyLogHeader;
+
+  /// No description provided for @storyExplorationRateHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPLORATION RATE'**
+  String get storyExplorationRateHeader;
+
+  /// No description provided for @storyCountriesCountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} COUNTRIES'**
+  String storyCountriesCountBadge(int count);
+
+  /// No description provided for @storyContinentsCountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} CONTINENTS'**
+  String storyContinentsCountBadge(int count);
+
+  /// No description provided for @storyPostcardHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'POSTCARD'**
+  String get storyPostcardHeader;
+
+  /// No description provided for @storyPostcardCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'🌍 World Travel Keepsake • {count} Countries Explored'**
+  String storyPostcardCaption(int count);
+
+  /// No description provided for @storyPostcardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Unforgettable travel memories across {visitedCount} countries and {continentsCount} continents.'**
+  String storyPostcardNote(int visitedCount, int continentsCount);
+
+  /// No description provided for @storyInfographicHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'INFOGRAPHIC'**
+  String get storyInfographicHeader;
+
+  /// No description provided for @storyVisaPendingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'★ VISA CLEARANCE PENDING ★'**
+  String get storyVisaPendingBadge;
+
+  /// No description provided for @storyTargetDestinationsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET DESTINATIONS'**
+  String get storyTargetDestinationsHeader;
+
+  /// No description provided for @storyReadyForTakeoffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for takeoff • Mark your first visited country'**
+  String get storyReadyForTakeoffHint;
+
+  /// No description provided for @storyVisaAdmittedStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'★ ADMITTED ★'**
+  String get storyVisaAdmittedStamp;
+
+  /// No description provided for @storyNextRadarHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT ON THE RADAR'**
+  String get storyNextRadarHeader;
+
+  /// No description provided for @storyHorizonAwaitsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'HORIZON AWAITS'**
+  String get storyHorizonAwaitsHeader;
+
+  /// No description provided for @storyExplorerEmptyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Every great journey begins with a single step • Start exploring new countries'**
+  String get storyExplorerEmptyPrompt;
+
+  /// No description provided for @storyNewAdventuresPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'New routes, new adventures • Start exploring'**
+  String get storyNewAdventuresPrompt;
+
+  /// No description provided for @storyThemeName.
+  ///
+  /// In en, this message translates to:
+  /// **'{themeKey, select, cherryBlossom{Sakura} cyberpunk{Cyberpunk} emerald{Aurora} galaxy{Galaxy} goldenHour{Golden Hour} matcha{Matcha} midnight{Midnight} minimalLight{Nordic} monochromeDark{Carbon} nordicForest{Fjord} oceanLight{Mediterranean} pastelDream{Pastel Dream} sandLight{Sahara} sunset{Sunset} vintageSepia{Parchment} volcano{Volcano} other{Custom}}'**
+  String storyThemeName(String themeKey);
+
+  /// No description provided for @storyLayoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'{layout, select, passport{Passport} minimal{Minimal} showcase{Showcase} journey{Journey} polaroid{Postcard} infographic{Infographic} other{Classic}}'**
+  String storyLayoutName(String layout);
+
+  /// No description provided for @budgetMakeTripCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {currency} Trip Currency'**
+  String budgetMakeTripCurrency(String currency);
+
+  /// No description provided for @budgetSetAsBaseCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {currency} as the trip base currency'**
+  String budgetSetAsBaseCurrency(String currency);
+
+  /// No description provided for @budgetTripCurrencyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip currency updated to {currency}'**
+  String budgetTripCurrencyUpdated(String currency);
+
+  /// No description provided for @budgetViewingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing in {currency}'**
+  String budgetViewingIn(String currency);
+
+  /// No description provided for @budgetChartTypeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get budgetChartTypeCategory;
+
+  /// No description provided for @budgetChartTypePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get budgetChartTypePayment;
+
+  /// No description provided for @budgetChartTypeTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Trend'**
+  String get budgetChartTypeTimeline;
+
+  /// No description provided for @budgetDeepStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed Analytics & Insights'**
+  String get budgetDeepStatsTitle;
+
+  /// No description provided for @budgetAverageTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. Transaction'**
+  String get budgetAverageTransaction;
+
+  /// No description provided for @budgetHighestExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Expense'**
+  String get budgetHighestExpense;
+
+  /// No description provided for @budgetLowestExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest Expense'**
+  String get budgetLowestExpense;
+
+  /// No description provided for @budgetPeakSpendDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak Spend Day'**
+  String get budgetPeakSpendDay;
+
+  /// No description provided for @budgetCashVsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash vs. Card'**
+  String get budgetCashVsCard;
+
+  /// No description provided for @budgetSafeDailySpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Daily Budget'**
+  String get budgetSafeDailySpend;
+
+  /// No description provided for @budgetCategoryDiversity.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Diversity'**
+  String get budgetCategoryDiversity;
+
+  /// No description provided for @budgetTimelineDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{({count} day)} other{({count} days)}}'**
+  String budgetTimelineDays(int count);
+
+  /// No description provided for @budgetPeakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak: {formattedAmount}'**
+  String budgetPeakLabel(String formattedAmount);
+
+  /// No description provided for @budgetDeepStatsCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to collapse'**
+  String get budgetDeepStatsCollapse;
+
+  /// No description provided for @budgetDeepStatsExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore detailed analytics'**
+  String get budgetDeepStatsExplore;
+
+  /// No description provided for @budgetFormatRatioPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{cardPct}% / {cashPct}%'**
+  String budgetFormatRatioPercent(int cardPct, int cashPct);
+
+  /// No description provided for @budgetCardVsCashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card / Cash'**
+  String get budgetCardVsCashSubtitle;
+
+  /// No description provided for @budgetFormatCategoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} Category} other{{count} Categories}}'**
+  String budgetFormatCategoryCount(int count);
+
+  /// No description provided for @budgetFormatTopCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Top: {categoryName}'**
+  String budgetFormatTopCategory(String categoryName);
+
+  /// No description provided for @budgetPerRemainingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per remaining day'**
+  String get budgetPerRemainingDay;
+
+  /// No description provided for @budgetDailyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily average'**
+  String get budgetDailyAverage;
+
+  /// No description provided for @budgetCountriesCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Countries Covered'**
+  String budgetCountriesCovered(int count);
+
+  /// No description provided for @budgetAllTripDestinations.
+  ///
+  /// In en, this message translates to:
+  /// **'All Trip Destinations ({count})'**
+  String budgetAllTripDestinations(int count);
+
+  /// No description provided for @collabYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get collabYou;
+
+  /// No description provided for @collabAddedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get collabAddedByYou;
+
+  /// No description provided for @collabLiveSharedTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Shared Trip'**
+  String get collabLiveSharedTrip;
+
+  /// No description provided for @collabCollaborator.
+  ///
+  /// In en, this message translates to:
+  /// **'Collaborator'**
+  String get collabCollaborator;
+
+  /// No description provided for @collabCollaboratorsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} collaborators'**
+  String collabCollaboratorsCount(int count);
+
+  /// No description provided for @collabOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Owner'**
+  String get collabOwner;
+
+  /// No description provided for @continentContinentName.
+  ///
+  /// In en, this message translates to:
+  /// **'{continent, select, Europe{Europe} Asia{Asia} Americas{Americas} Africa{Africa} Oceania{Oceania} Antarctica{Antarctica} other{{continent}}}'**
+  String continentContinentName(String continent);
+
+  /// No description provided for @connOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline — Changes will sync when reconnected'**
+  String get connOfflineBanner;
+
+  /// No description provided for @connSyncingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing with cloud...'**
+  String get connSyncingBanner;
+
+  /// No description provided for @connSyncFailedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed — Tap to retry'**
+  String get connSyncFailedBanner;
+
+  /// No description provided for @connRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get connRetry;
+
+  /// No description provided for @connSyncStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Status & Log'**
+  String get connSyncStatusTitle;
+
+  /// No description provided for @connSyncStatusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-way delta sync & automatic conflict resolution logs'**
+  String get connSyncStatusSubtitle;
+
+  /// No description provided for @connOnlineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Online (Cloud Connected)'**
+  String get connOnlineStatus;
+
+  /// No description provided for @connOfflineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline (Local Database Active)'**
+  String get connOfflineStatus;
+
+  /// No description provided for @connLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Successful Sync'**
+  String get connLastSync;
+
+  /// No description provided for @connPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Local Changes'**
+  String get connPendingChanges;
+
+  /// No description provided for @connSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Now'**
+  String get connSyncNow;
+
+  /// No description provided for @connSyncHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync History'**
+  String get connSyncHistory;
+
+  /// No description provided for @connNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No sync events recorded yet.'**
+  String get connNoHistory;
+
+  /// No description provided for @connClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear History'**
+  String get connClearHistory;
+
+  /// No description provided for @connPendingChangesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All local changes are fully synchronized} one{{count} local change waiting to sync} other{{count} local changes waiting to sync}}'**
+  String connPendingChangesSummary(int count);
+
+  /// No description provided for @connTripsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} Trip} other{{count} Trips}}'**
+  String connTripsCountLabel(int count);
+
+  /// No description provided for @connItemsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} Item} other{{count} Items}}'**
+  String connItemsCountLabel(int count);
+
+  /// No description provided for @connExpensesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} Expense} other{{count} Expenses}}'**
+  String connExpensesCountLabel(int count);
+
+  /// No description provided for @connDocumentsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} Document} other{{count} Documents}}'**
+  String connDocumentsCountLabel(int count);
+
+  /// No description provided for @connSyncStatusTitleForStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, noInternet{No Internet} upToDate{Sync Succeeded} other{Sync Error}}'**
+  String connSyncStatusTitleForStatus(String status);
+
+  /// No description provided for @connItemsSyncedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} item synchronized with cloud} other{{count} items synchronized with cloud}}'**
+  String connItemsSyncedSuccess(int count);
+
+  /// No description provided for @connNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Never synced'**
+  String get connNeverSynced;
+
+  /// No description provided for @dashTravelerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler'**
+  String get dashTravelerTitle;
+
+  /// No description provided for @dashSyncStatusBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{statusKey, select, failed{Sync Failed} noInternet{Offline} syncing{Syncing...} upToDate{Up to date} other{Sync}}'**
+  String dashSyncStatusBanner(String statusKey);
+
+  /// No description provided for @dashGoodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good night, Traveler 🌙'**
+  String get dashGoodNight;
+
+  /// No description provided for @dashGreetingUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String dashGreetingUser(String name);
+
+  /// No description provided for @dashCustomizeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize Home'**
+  String get dashCustomizeHome;
+
+  /// No description provided for @dashCustomizeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder sections or toggle visibility'**
+  String get dashCustomizeSubtitle;
+
+  /// No description provided for @dashResetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to Default'**
+  String get dashResetDefault;
+
+  /// No description provided for @dashWideCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide Card'**
+  String get dashWideCard;
+
+  /// No description provided for @dashMiniBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini Box'**
+  String get dashMiniBox;
+
+  /// No description provided for @dashSectionActiveTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Trip'**
+  String get dashSectionActiveTrip;
+
+  /// No description provided for @dashSectionLuggageChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Luggage & Checklist'**
+  String get dashSectionLuggageChecklist;
+
+  /// No description provided for @dashSectionCurrencyConverter.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Currency Converter'**
+  String get dashSectionCurrencyConverter;
+
+  /// No description provided for @dashSectionTravelMap.
+  ///
+  /// In en, this message translates to:
+  /// **'World Travel Map'**
+  String get dashSectionTravelMap;
+
+  /// No description provided for @dashSectionVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Vault'**
+  String get dashSectionVault;
+
+  /// No description provided for @dashSectionTripComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare Trips'**
+  String get dashSectionTripComparison;
+
+  /// No description provided for @dashSectionAllTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'My Trips & Budget'**
+  String get dashSectionAllTrips;
+
+  /// No description provided for @dashOfflineAndEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline & Encrypted'**
+  String get dashOfflineAndEncrypted;
+
+  /// No description provided for @dashCountriesVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries Visited'**
+  String get dashCountriesVisited;
+
+  /// No description provided for @dashCompareRoutesAndBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare routes & budgets'**
+  String get dashCompareRoutesAndBudget;
+
+  /// No description provided for @dashVaultLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault Locked ({time})'**
+  String dashVaultLockedTitle(String time);
+
+  /// No description provided for @dashVaultLockedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts (5/5). For your security, the vault is temporarily locked for 10 minutes. You can wait or reset it using \"Forgot PIN\".'**
+  String get dashVaultLockedDesc;
+
+  /// No description provided for @dashVaultLockedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts (5/5). Vault is locked for 10 minutes.'**
+  String get dashVaultLockedSnackbar;
+
+  /// No description provided for @dashVaultRemainingAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts remaining: {remaining}/{max}'**
+  String dashVaultRemainingAttempts(int remaining, int max);
+
+  /// No description provided for @dashVaultIncorrectPinBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN! Attempts remaining: {remaining}/{max}'**
+  String dashVaultIncorrectPinBanner(int remaining, int max);
+
+  /// No description provided for @dashAdminBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get dashAdminBadge;
+
+  /// No description provided for @dashDiscountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% OFF'**
+  String dashDiscountBadge(int percent);
+
+  /// No description provided for @dashDealBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal'**
+  String get dashDealBadge;
+
+  /// No description provided for @dashNoticeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get dashNoticeBadge;
+
+  /// No description provided for @dashViewOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'View Offer →'**
+  String get dashViewOffer;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback & Suggestions'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help us improve PackBuddy. Share your ideas, bug reports, and suggestions.'**
+  String get feedbackSubtitle;
+
+  /// No description provided for @feedbackInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your suggestion or feedback here (max 1000 characters)...'**
+  String get feedbackInputHint;
+
+  /// No description provided for @feedbackAttachImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach Image (Optional)'**
+  String get feedbackAttachImage;
+
+  /// No description provided for @feedbackSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Feedback'**
+  String get feedbackSubmit;
+
+  /// No description provided for @feedbackSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feedback has been submitted successfully. Thank you for your contribution!'**
+  String get feedbackSuccess;
+
+  /// No description provided for @feedbackEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your feedback text before submitting.'**
+  String get feedbackEmptyError;
+
+  /// No description provided for @feedbackAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User Suggestions & Feedback'**
+  String get feedbackAdminTitle;
+
+  /// No description provided for @feedbackAdminNoFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'No user suggestions have been submitted yet.'**
+  String get feedbackAdminNoFeedback;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & FAQ'**
+  String get helpTitle;
+
+  /// No description provided for @helpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions, guides and support'**
+  String get helpSubtitle;
+
+  /// No description provided for @helpSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search question or keyword...'**
+  String get helpSearchHint;
+
+  /// No description provided for @helpAllTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get helpAllTopics;
+
+  /// No description provided for @helpCategoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'{category, select, account{Account & Privacy} budget{Trips & Budget} checklist{Packing & Baggage} general{General} pro{PackBuddy Pro} sync{Cloud Sync} vault{Vault & Security} other{{category}}}'**
+  String helpCategoryName(String category);
+
+  /// No description provided for @helpContactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Still have questions?'**
+  String get helpContactUs;
+
+  /// No description provided for @helpContactUsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our support team is always ready to help you with your journey.'**
+  String get helpContactUsSubtitle;
+
+  /// No description provided for @helpSendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Support'**
+  String get helpSendEmail;
+
+  /// No description provided for @helpReplayWalkthrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Onboarding Tour'**
+  String get helpReplayWalkthrough;
+
+  /// No description provided for @helpNoResultsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching questions or guides found.'**
+  String get helpNoResultsFound;
+
+  /// No description provided for @helpQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, accountDeletion{How can I request account and data deletion?} airlineBaggage{Where can I find airline baggage allowances and dimensions?} collaborativeTrips{How do shared collaborative trips and invite codes work?} currencyConversion{How does multi-currency expense tracking and conversion work?} dataExportPrivacy{Are my personal documents and data safe and private?} multiDeviceAccess{Can I use the same account across multiple devices?} offlineOperation{Does the app work offline without internet?} packBuddyProBenefits{What features are included in PackBuddy Pro?} restorePurchases{How do I restore my Pro subscription on a new device?} smartTemplates{How do I use smart packing list templates?} twoWaySync{When does two-way cloud sync trigger?} vaultBiometrics{How do I enable biometric lock (Face ID/fingerprint) for the Vault?} vaultPinForgot{What should I do if I forget my Vault PIN?} whatIsPackBuddy{What is PackBuddy and how does it work?} other{{id}}}'**
+  String helpQuestion(String id);
+
+  /// No description provided for @helpAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, accountDeletion{Go to Settings > Security & Account and select \"Delete Account\". Your account is placed in a 15-day safety grace period, after which all personal cloud and local records are permanently wiped.} airlineBaggage{Tap \"Airline Baggage Guide\" in the Checklist tab to browse carry-on, personal item, and checked baggage size/weight regulations for over 50 major international airlines.} collaborativeTrips{Open any trip, tap the \"Share\" action, and generate a unique invite code. When your travel companion enters this code in PackBuddy, both of you can view and collaborate on packing lists and expenses in real time.} currencyConversion{PackBuddy supports over 50 global currencies. When recording an expense, simply pick the transaction currency; the app automatically converts it to your trip\'s base currency using live exchange rates cached for offline use.} dataExportPrivacy{Your vault documents are encrypted with AES security and isolated per user via strict Firestore database rules. Your private data is never sold or shared with any third party.} multiDeviceAccess{Yes! Sign in with your registered account on your phone and tablet; your trips, safe documents, and baggage items will seamlessly stay synchronized across all your devices.} offlineOperation{Yes! PackBuddy is built with an offline-first architecture. All your trips, checklists, and expenses are saved locally in SQLite first. You can manage your travel without any internet connection. Once you reconnect, changes automatically sync with the cloud.} packBuddyProBenefits{PackBuddy Pro unlocks unlimited trips, high-capacity cloud document storage, collaborative shared lists, advanced budget analytics, and full access to airline baggage specifications.} restorePurchases{Open Settings > PackBuddy Pro and tap \"Restore Purchases\". Your active subscription linked to your Google Play or Apple account will immediately reactivate on your current device.} smartTemplates{In the Checklist tab, tap \"Smart Templates\" to instantly generate tailored packing lists for Summer Beach, Winter Ski, Business Trip, Camping, Backpacking, or Family Travel.} twoWaySync{Sync triggers automatically whenever the app opens, connectivity is restored, or a record is modified. Two-way delta synchronization reconciles local and remote changes based on timestamps without data loss.} vaultBiometrics{Navigate to Settings > Security or inside the Vault settings, and toggle \"Biometric Unlock\". Once enabled, you can seamlessly open your encrypted vault using Face ID, Touch ID, or fingerprint authentication.} vaultPinForgot{On the Vault unlock screen, tap \"Forgot PIN\" to initiate recovery. If you are signed in via Google or verified email, you can securely reset your PIN through identity confirmation.} whatIsPackBuddy{PackBuddy is a minimalist, offline-first travel companion that helps you organize your journeys from start to finish. It combines multi-currency budget tracking, smart luggage checklists, an encrypted document vault, and an interactive world travel map in one place.} other{}}'**
+  String helpAnswer(String id);
+
+  /// No description provided for @itinItineraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day-by-Day Itinerary'**
+  String get itinItineraryTitle;
+
+  /// No description provided for @itinDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {dayNumber}'**
+  String itinDay(int dayNumber);
+
+  /// No description provided for @itinAddActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Activity'**
+  String get itinAddActivity;
+
+  /// No description provided for @itinEditActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Activity'**
+  String get itinEditActivity;
+
+  /// No description provided for @itinActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Title'**
+  String get itinActivityTitle;
+
+  /// No description provided for @itinRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get itinRequired;
+
+  /// No description provided for @itinTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an activity title'**
+  String get itinTitleRequired;
+
+  /// No description provided for @itinTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get itinTime;
+
+  /// No description provided for @itinStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get itinStartTime;
+
+  /// No description provided for @itinEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End / Return'**
+  String get itinEndTime;
+
+  /// No description provided for @itinFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get itinFlexible;
+
+  /// No description provided for @itinOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get itinOptional;
+
+  /// No description provided for @itinCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost / Budget'**
+  String get itinCost;
+
+  /// No description provided for @itinDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Activity'**
+  String get itinDeleteConfirmTitle;
+
+  /// No description provided for @itinDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this activity?'**
+  String get itinDeleteConfirmMessage;
+
+  /// No description provided for @itinCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get itinCancel;
+
+  /// No description provided for @itinLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location / Venue'**
+  String get itinLocation;
+
+  /// No description provided for @itinCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get itinCategory;
+
+  /// No description provided for @itinNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & Details'**
+  String get itinNotes;
+
+  /// No description provided for @itinSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get itinSave;
+
+  /// No description provided for @itinDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get itinDelete;
+
+  /// No description provided for @itinNoActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities planned yet for this day'**
+  String get itinNoActivities;
+
+  /// No description provided for @itinNoActivitiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below to add your first activity.'**
+  String get itinNoActivitiesHint;
+
+  /// No description provided for @itinCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{category, select, activity{Activity & Adventure} food{Food & Dining} lodging{Lodging & Hotel} shopping{Shopping} transit{Transit & Travel} other{Sightseeing}}'**
+  String itinCategoryLabel(String category);
+
+  /// No description provided for @itinActivityTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Visit Eiffel Tower'**
+  String get itinActivityTitleHint;
+
+  /// No description provided for @itinLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue / Address'**
+  String get itinLocationHint;
+
+  /// No description provided for @itinCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated amount (e.g. 25)'**
+  String get itinCostHint;
+
+  /// No description provided for @itinNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking ID, reminder...'**
+  String get itinNotesHint;
+
+  /// No description provided for @itinCompletedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} / {total} completed'**
+  String itinCompletedBadge(int completed, int total);
+
+  /// No description provided for @itinItinerarySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Plan activities day by day} other{{count} activities planned ({completed} done)}}'**
+  String itinItinerarySubtitle(int count, int completed);
+
+  /// No description provided for @friendFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Buddies'**
+  String get friendFriends;
+
+  /// No description provided for @friendFriendRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get friendFriendRequests;
+
+  /// No description provided for @friendAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Buddy'**
+  String get friendAddFriend;
+
+  /// No description provided for @friendSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by @username...'**
+  String get friendSearchHint;
+
+  /// No description provided for @friendSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Request'**
+  String get friendSendRequest;
+
+  /// No description provided for @friendRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Sent'**
+  String get friendRequestSent;
+
+  /// No description provided for @friendAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get friendAccept;
+
+  /// No description provided for @friendDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get friendDecline;
+
+  /// No description provided for @friendCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Request'**
+  String get friendCancelRequest;
+
+  /// No description provided for @friendRemoveFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Buddy'**
+  String get friendRemoveFriend;
+
+  /// No description provided for @friendNoFriendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Travel Buddies Yet'**
+  String get friendNoFriendsTitle;
+
+  /// No description provided for @friendNoFriendsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for friends with their @username or share your personal invite QR code.'**
+  String get friendNoFriendsSubtitle;
+
+  /// No description provided for @friendNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending friend requests'**
+  String get friendNoRequests;
+
+  /// No description provided for @friendIncomingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming Requests'**
+  String get friendIncomingRequests;
+
+  /// No description provided for @friendOutgoingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing Requests'**
+  String get friendOutgoingRequests;
+
+  /// No description provided for @friendMyQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'My QR Code & Invite Link'**
+  String get friendMyQrCode;
+
+  /// No description provided for @friendShareInviteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Invite Link'**
+  String get friendShareInviteLink;
+
+  /// No description provided for @friendCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get friendCopy;
+
+  /// No description provided for @friendShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get friendShare;
+
+  /// No description provided for @friendCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Link'**
+  String get friendCopyLink;
+
+  /// No description provided for @friendShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Link'**
+  String get friendShareLink;
+
+  /// No description provided for @friendCopiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard ✨'**
+  String get friendCopiedToClipboard;
+
+  /// No description provided for @friendUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No traveler found with that @username'**
+  String get friendUserNotFound;
+
+  /// No description provided for @friendAlreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already travel buddies ✨'**
+  String get friendAlreadyFriends;
+
+  /// No description provided for @friendCannotAddSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot add yourself as a buddy'**
+  String get friendCannotAddSelf;
+
+  /// No description provided for @friendDashboardBuddiesCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Buddies'**
+  String get friendDashboardBuddiesCardTitle;
+
+  /// No description provided for @friendMutualCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Mutual Countries Visited ✨'**
+  String friendMutualCountries(int count);
+
+  /// No description provided for @friendNoMutualCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'No mutual countries yet. Plan a journey together! 🗺️'**
+  String get friendNoMutualCountries;
+
+  /// No description provided for @friendInviteToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to Trip'**
+  String get friendInviteToTrip;
+
+  /// No description provided for @friendTravelAffinity.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Affinity & Mutuals'**
+  String get friendTravelAffinity;
+
+  /// No description provided for @friendAddFromFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from Friends'**
+  String get friendAddFromFriends;
+
+  /// No description provided for @friendAssignedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Who brings this?'**
+  String get friendAssignedTo;
+
+  /// No description provided for @friendUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get friendUnassigned;
+
+  /// No description provided for @friendInvitedToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited to {tripTitle}! ✈️'**
+  String friendInvitedToTrip(String tripTitle);
+
+  /// No description provided for @friendYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get friendYou;
+
+  /// No description provided for @friendBuddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get friendBuddy;
+
+  /// No description provided for @friendCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get friendCancel;
+
+  /// No description provided for @friendNoPlannedTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no planned trips yet. Create a trip first! ✈️'**
+  String get friendNoPlannedTrips;
+
+  /// No description provided for @friendShareInviteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Become travel buddies on PackBuddy with {name}! 🧳✈️\n{url}'**
+  String friendShareInviteText(String name, String url);
+
+  /// No description provided for @friendShareInviteSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy Travel Invitation'**
+  String get friendShareInviteSubject;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get profileEditProfile;
+
+  /// No description provided for @profileDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get profileDisplayName;
+
+  /// No description provided for @profileBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get profileBio;
+
+  /// No description provided for @profileBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us briefly about yourself and your travel passion...'**
+  String get profileBioHint;
+
+  /// No description provided for @profileHomeCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Country'**
+  String get profileHomeCountry;
+
+  /// No description provided for @profileTravelStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Statistics'**
+  String get profileTravelStats;
+
+  /// No description provided for @profileTotalTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get profileTotalTrips;
+
+  /// No description provided for @profileCountriesVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries Visited'**
+  String get profileCountriesVisited;
+
+  /// No description provided for @profilePackingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing Items'**
+  String get profilePackingItems;
+
+  /// No description provided for @profileVaultDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault Documents'**
+  String get profileVaultDocuments;
+
+  /// No description provided for @profileMemberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Member Since'**
+  String get profileMemberSince;
+
+  /// No description provided for @profileAccountSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Information'**
+  String get profileAccountSecurity;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSave;
+
+  /// No description provided for @profileProfileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully ✨'**
+  String get profileProfileUpdated;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Photo'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileChooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get profileChooseFromGallery;
+
+  /// No description provided for @profileRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get profileRemovePhoto;
+
+  /// No description provided for @profileCuteAnimalAvatars.
+  ///
+  /// In en, this message translates to:
+  /// **'Cute Animal Avatars (20 Characters)'**
+  String get profileCuteAnimalAvatars;
+
+  /// No description provided for @profileSelectAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Profile Photo'**
+  String get profileSelectAvatar;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated ✨'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profileAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get profileAll;
+
+  /// No description provided for @profilePets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get profilePets;
+
+  /// No description provided for @profileForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get profileForest;
+
+  /// No description provided for @profileWild.
+  ///
+  /// In en, this message translates to:
+  /// **'Wild'**
+  String get profileWild;
+
+  /// No description provided for @profileSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Cute & Aquatic'**
+  String get profileSpecial;
+
+  /// No description provided for @profileDefaultTravelerName.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy Traveler'**
+  String get profileDefaultTravelerName;
+
+  /// No description provided for @profileSelectCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Select country'**
+  String get profileSelectCountry;
+
+  /// No description provided for @profileEmailStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Status'**
+  String get profileEmailStatus;
+
+  /// No description provided for @profileVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get profileVerified;
+
+  /// No description provided for @profileUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get profileUnverified;
+
+  /// No description provided for @profileSignInMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in Method'**
+  String get profileSignInMethod;
+
+  /// No description provided for @profileEmailAndPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Email & Password'**
+  String get profileEmailAndPassword;
+
+  /// No description provided for @profilePlannedRoutesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'planned routes'**
+  String get profilePlannedRoutesSubtitle;
+
+  /// No description provided for @profileWorldShareSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% (world)'**
+  String profileWorldShareSubtitle(String percent);
+
+  /// No description provided for @profileLuggageItemsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'luggage items'**
+  String get profileLuggageItemsSubtitle;
+
+  /// No description provided for @profileEncryptedDocsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'encrypted files'**
+  String get profileEncryptedDocsSubtitle;
+
+  /// No description provided for @profileUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username (Buddy ID)'**
+  String get profileUsername;
+
+  /// No description provided for @profileUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'traveler_name (3-20 characters)'**
+  String get profileUsernameHint;
+
+  /// No description provided for @profileUsernameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends can find and add you with this unique handle'**
+  String get profileUsernameHelper;
+
+  /// No description provided for @profileUsernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only lowercase letters, numbers, and underscore (3-20 chars)'**
+  String get profileUsernameInvalid;
+
+  /// No description provided for @profileTravelStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Status'**
+  String get profileTravelStatus;
+
+  /// No description provided for @profileTravelStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g.: Packing for Rome 🧳'**
+  String get profileTravelStatusHint;
+
+  /// No description provided for @profileTravelStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Style'**
+  String get profileTravelStyles;
+
+  /// No description provided for @profileTravelStylesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to 3 tags that describe your travel style'**
+  String get profileTravelStylesSubtitle;
+
+  /// No description provided for @profileBadgesAndAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Badges & Achievements'**
+  String get profileBadgesAndAchievements;
+
+  /// No description provided for @profileViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get profileViewAll;
+
+  /// No description provided for @profileAllBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'All Badges & Achievements'**
+  String get profileAllBadges;
+
+  /// No description provided for @profileAllTab.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get profileAllTab;
+
+  /// No description provided for @profileEarnedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get profileEarnedTab;
+
+  /// No description provided for @profileLockedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get profileLockedTab;
+
+  /// No description provided for @profileTapBadgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a badge to view details'**
+  String get profileTapBadgeHint;
+
+  /// No description provided for @profileBadgesUnlockedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{unlocked} / {total} Badges Unlocked'**
+  String profileBadgesUnlockedSummary(int unlocked, int total);
+
+  /// No description provided for @profileProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get profileProgress;
+
+  /// No description provided for @profileRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement'**
+  String get profileRequirement;
+
+  /// No description provided for @profileLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get profileLocked;
+
+  /// No description provided for @profileUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked ✨'**
+  String get profileUnlocked;
+
+  /// No description provided for @searchSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Search'**
+  String get searchSearch;
+
+  /// No description provided for @searchSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trips, packing items, documents, expenses...'**
+  String get searchSearchHint;
+
+  /// No description provided for @searchFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchFilterAll;
+
+  /// No description provided for @searchFilterTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get searchFilterTrips;
+
+  /// No description provided for @searchFilterPacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing Items'**
+  String get searchFilterPacking;
+
+  /// No description provided for @searchFilterDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get searchFilterDocuments;
+
+  /// No description provided for @searchFilterExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get searchFilterExpenses;
+
+  /// No description provided for @searchRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Searches'**
+  String get searchRecentSearches;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get searchNoResults;
+
+  /// No description provided for @searchNoResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different keyword or filter.'**
+  String get searchNoResultsHint;
+
+  /// No description provided for @searchStartTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing to search across all your trips and belongings'**
+  String get searchStartTyping;
+
+  /// No description provided for @vaultReloadFromCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload from Cloud'**
+  String get vaultReloadFromCloud;
+
+  /// No description provided for @vaultImageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image could not be loaded'**
+  String get vaultImageLoadFailed;
+
+  /// No description provided for @vaultReloadCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload Cloud'**
+  String get vaultReloadCloud;
+
+  /// No description provided for @widgetDaysUntilPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get widgetDaysUntilPast;
+
+  /// No description provided for @dashGreetingNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good night'**
+  String get dashGreetingNight;
+
+  /// No description provided for @dashGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get dashGreetingMorning;
+
+  /// No description provided for @dashGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get dashGreetingAfternoon;
+
+  /// No description provided for @dashGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get dashGreetingEvening;
+
+  /// No description provided for @collabAddedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String collabAddedBy(String name);
+
+  /// No description provided for @friendRemoveFriendConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your travel buddies?'**
+  String friendRemoveFriendConfirm(String name);
+
+  /// No description provided for @friendRemoveFriendConfirmGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this traveler from your travel buddies?'**
+  String get friendRemoveFriendConfirmGeneric;
+
+  /// No description provided for @friendSelectTripToInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Which trip would you like to invite {name} to?'**
+  String friendSelectTripToInvite(String name);
+
+  /// No description provided for @friendSelectTripToInviteGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Which trip would you like to invite your buddy to?'**
+  String get friendSelectTripToInviteGeneric;
+
+  /// No description provided for @storyAtlasArchiveHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'ATLAS ARCHIVE • {percent}%'**
+  String storyAtlasArchiveHeader(String percent);
+
+  /// No description provided for @presenceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'⚪ Offline'**
+  String get presenceOffline;
+
+  /// No description provided for @presenceActiveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'🟢 Active now'**
+  String get presenceActiveNow;
+
+  /// No description provided for @presenceMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'🟡 Active {minutes}m ago'**
+  String presenceMinutesAgo(int minutes);
+
+  /// No description provided for @presenceHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'🟡 Active {hours}h ago'**
+  String presenceHoursAgo(int hours);
+
+  /// No description provided for @presenceYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'⚪ Active yesterday'**
+  String get presenceYesterday;
+
+  /// No description provided for @presenceDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'⚪ Active {days}d ago'**
+  String presenceDaysAgo(int days);
+
+  /// No description provided for @presenceWeeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'⚪ Active {weeks}w ago'**
+  String presenceWeeksAgo(int weeks);
+
+  /// No description provided for @legalCategory1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Account & Identity Data'**
+  String get legalCategory1Title;
+
+  /// No description provided for @legalCategory1Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration, session, and profile management'**
+  String get legalCategory1Subtitle;
+
+  /// No description provided for @legalCategory1Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address, full name / display name, and Firebase UID identifier are collected.'**
+  String get legalCategory1Bullet1;
+
+  /// No description provided for @legalCategory1Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Active session duration, last active time, and account creation date are recorded.'**
+  String get legalCategory1Bullet2;
+
+  /// No description provided for @legalCategory1Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords are cryptographic hashes (scrypt/PBKDF2); nobody, including platform administrators, can view raw passwords.'**
+  String get legalCategory1Bullet3;
+
+  /// No description provided for @legalCategory2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Travel, Luggage & Packing Data'**
+  String get legalCategory2Title;
+
+  /// No description provided for @legalCategory2Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip organization and checklist cloud synchronization'**
+  String get legalCategory2Subtitle;
+
+  /// No description provided for @legalCategory2Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Created trips, destinations, departure/return dates, and trip budgets are stored.'**
+  String get legalCategory2Bullet1;
+
+  /// No description provided for @legalCategory2Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Luggage profiles (brand, dimensions, tare weight, airline limits, photos) are synced to cloud.'**
+  String get legalCategory2Bullet2;
+
+  /// No description provided for @legalCategory2Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing checklists, items, categories, and custom weights are securely stored in Google Cloud Firestore.'**
+  String get legalCategory2Bullet3;
+
+  /// No description provided for @legalCategory2Bullet4.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited countries and pins on your travel map are saved to your account.'**
+  String get legalCategory2Bullet4;
+
+  /// No description provided for @legalCategory3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Encrypted Document Vault (AES-256)'**
+  String get legalCategory3Title;
+
+  /// No description provided for @legalCategory3Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passports, boarding passes, and bookings'**
+  String get legalCategory3Subtitle;
+
+  /// No description provided for @legalCategory3Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Passports, flight tickets, hotel reservations, and private photos added to Vault are stored AES-256 (GCM) encrypted on your device and in the cloud backup.'**
+  String get legalCategory3Bullet1;
+
+  /// No description provided for @legalCategory3Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your encryption key is held in secure escrow so you can recover your documents on a new device. Only you and an authorized PackBuddy administrator (for support and security review, with audit logging) can access your documents.'**
+  String get legalCategory3Bullet2;
+
+  /// No description provided for @legalCategory3Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault PIN code is stored solely as a salted cryptographic hash.'**
+  String get legalCategory3Bullet3;
+
+  /// No description provided for @legalCategory3Bullet4.
+  ///
+  /// In en, this message translates to:
+  /// **'Android FLAG_SECURE prevents screenshots and unauthorized third-party spyware recording while Vault is open.'**
+  String get legalCategory3Bullet4;
+
+  /// No description provided for @legalCategory4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Biometric Authentication Guarantee'**
+  String get legalCategory4Title;
+
+  /// No description provided for @legalCategory4Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint and Face ID safety guarantee'**
+  String get legalCategory4Subtitle;
+
+  /// No description provided for @legalCategory4Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric data (fingerprints, Face ID) is NEVER transmitted to PackBuddy servers, Firebase, or third parties.'**
+  String get legalCategory4Bullet1;
+
+  /// No description provided for @legalCategory4Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication is executed entirely on your local device hardware chip (Apple Secure Enclave or Android Hardware Keystore).'**
+  String get legalCategory4Bullet2;
+
+  /// No description provided for @legalCategory4Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Our application only receives a boolean pass/fail validation token.'**
+  String get legalCategory4Bullet3;
+
+  /// No description provided for @legalCategory5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'5. Hardware & Device Permissions'**
+  String get legalCategory5Title;
+
+  /// No description provided for @legalCategory5Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera, media, notification, and widget permissions'**
+  String get legalCategory5Subtitle;
+
+  /// No description provided for @legalCategory5Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: Used solely for capturing luggage photos or scanning vault documents upon user action. Never runs in background.'**
+  String get legalCategory5Bullet1;
+
+  /// No description provided for @legalCategory5Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Library / Storage: Used solely to select tickets and photos you choose to import.'**
+  String get legalCategory5Bullet2;
+
+  /// No description provided for @legalCategory5Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications: Used for departure alarms, packing reminders, and critical account security alerts via local/FCM channels.'**
+  String get legalCategory5Bullet3;
+
+  /// No description provided for @legalCategory5Bullet4.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Screen Widget: Syncs trip countdowns and exchange rates to lock/home screen widgets via system IPC.'**
+  String get legalCategory5Bullet4;
+
+  /// No description provided for @legalCategory6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'6. Network Geolocation & Live Currency'**
+  String get legalCategory6Title;
+
+  /// No description provided for @legalCategory6Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coarse IP lookup for automatic travel currencies'**
+  String get legalCategory6Subtitle;
+
+  /// No description provided for @legalCategory6Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.'**
+  String get legalCategory6Bullet1;
+
+  /// No description provided for @legalCategory6Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.'**
+  String get legalCategory6Bullet2;
+
+  /// No description provided for @legalCategory7Title.
+  ///
+  /// In en, this message translates to:
+  /// **'7. Analytics & Telemetry (PostHog EU Cloud)'**
+  String get legalCategory7Title;
+
+  /// No description provided for @legalCategory7Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict PII masking and application stability monitoring'**
+  String get legalCategory7Subtitle;
+
+  /// No description provided for @legalCategory7Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.'**
+  String get legalCategory7Bullet1;
+
+  /// No description provided for @legalCategory7Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict PII Masking: maskAllTexts and maskAllImages flags are active. Private notes, vault documents, and photos are NEVER captured or visible to telemetry.'**
+  String get legalCategory7Bullet2;
+
+  /// No description provided for @legalCategory7Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'You may opt out of non-essential analytics at any time via the consent toggles.'**
+  String get legalCategory7Bullet3;
+
+  /// No description provided for @legalCategory8Title.
+  ///
+  /// In en, this message translates to:
+  /// **'8. User Rights & Data Deletion'**
+  String get legalCategory8Title;
+
+  /// No description provided for @legalCategory8Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GDPR Articles 15-22 and KVKK Article 11 compliance'**
+  String get legalCategory8Subtitle;
+
+  /// No description provided for @legalCategory8Bullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the legal right to request access, rectification, and portability of your stored personal data.'**
+  String get legalCategory8Bullet1;
+
+  /// No description provided for @legalCategory8Bullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'You may permanently erase your account, all trips, luggage, and vault documents at any time via the \"Delete Account\" option (Right to be Forgotten).'**
+  String get legalCategory8Bullet2;
+
+  /// No description provided for @legalCategory8Bullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'All communications are secured with TLS 1.3 encryption and Google Cloud enterprise storage.'**
+  String get legalCategory8Bullet3;
+
+  /// No description provided for @legalArticle1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties, Scope & Statutory Framework'**
+  String get legalArticle1Title;
+
+  /// No description provided for @legalArticle1Content.
+  ///
+  /// In en, this message translates to:
+  /// **'This Master User Agreement and Data Consent Agreement (\"Agreement\") is entered into by and between PackBuddy (\"Application\", \"Platform\", \"Data Controller\") and any individual who downloads, installs, registers with, or accesses the service (\"User\").\n\nThis Agreement is drafted in compliance with the General Data Protection Regulation (GDPR - Regulation EU 2016/679), the Turkish Personal Data Protection Law (KVKK No. 6698), the California Consumer Privacy Act / California Privacy Rights Act (CCPA/CPRA), Apple App Store Review Guideline 5.1 (Data Privacy), and Google Play User Data Policies, governing mutual legal rights and responsibilities.'**
+  String get legalArticle1Content;
+
+  /// No description provided for @legalArticle2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories of Personal Data Collected and Processed'**
+  String get legalArticle2Title;
+
+  /// No description provided for @legalArticle2Content.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy collects, encrypts, and stores the following categories of data:\n\na) Identity & Authentication Data: Email address, display name, Firebase Authentication UID, avatar URL, registration timestamp, last active timestamp, session duration, and session count.\n\nb) Travel & Itinerary Data: Trip names, destinations, departure/return dates, travel notes, visited countries, and world travel map markings.\n\nc) Luggage & Packing Data: Luggage profiles (brand, dimensions, tare weight, airline allowances, luggage photos), packing checklists, item descriptions, categories, quantities, and custom weights.\n\nd) Budget & Expense Data: Expenses, expenditure categories, currencies, and exchange rates.\n\ne) Sensitive Document Vault: Passport copies, flight tickets, hotel reservations, and private photos. These are stored AES-256 (GCM) encrypted on the device and in the cloud backup; the encryption key is held in escrow for recovery, and only the user and an authorized PackBuddy administrator (for support and security review, with audit logging) can access them.\n\nf) Vault Master PIN: Maintained solely as a salted cryptographic hash; plaintext PIN is never stored.'**
+  String get legalArticle2Content;
+
+  /// No description provided for @legalArticle3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Purposes and Legal Grounds for Processing'**
+  String get legalArticle3Title;
+
+  /// No description provided for @legalArticle3Content.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is processed under GDPR Article 6 and applicable privacy laws for the following legitimate purposes:\n\n• User identity verification, authentication, and platform security;\n• Synchronizing itineraries, luggage, and packing checklists across user devices;\n• Computing luggage allowances and overweight warnings;\n• Encrypting and protecting sensitive travel documents locally;\n• Determining applicable local currencies and real-time exchange rates based on network region;\n• Executing our contractual obligations and explicit user consent.'**
+  String get legalArticle3Content;
+
+  /// No description provided for @legalArticle4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Data Processing & Local Security Guarantee'**
+  String get legalArticle4Title;
+
+  /// No description provided for @legalArticle4Content.
+  ///
+  /// In en, this message translates to:
+  /// **'The User may elect to enable Fingerprint (Touch ID) or Facial Recognition (Face ID / Biometric Prompt) to unlock the Document Vault.\n\nSTATUTORY GUARANTEE: Biometric identifiers are NEVER transmitted to, stored on, or processed by PackBuddy servers, Google Firebase, or third parties. Biometric matching is handled exclusively by the local hardware security chip of your device (Apple Secure Enclave or Android Hardware Keystore). PackBuddy receives solely a cryptographic boolean pass/fail status token.'**
+  String get legalArticle4Content;
+
+  /// No description provided for @legalArticle5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware & System Permissions'**
+  String get legalArticle5Title;
+
+  /// No description provided for @legalArticle5Content.
+  ///
+  /// In en, this message translates to:
+  /// **'The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.'**
+  String get legalArticle5Content;
+
+  /// No description provided for @legalArticle6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Location, IP Geolocation & Timezone'**
+  String get legalArticle6Title;
+
+  /// No description provided for @legalArticle6Content.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.'**
+  String get legalArticle6Content;
+
+  /// No description provided for @legalArticle7Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics, Telemetry & PostHog (EU Cloud) Safeguards'**
+  String get legalArticle7Title;
+
+  /// No description provided for @legalArticle7Content.
+  ///
+  /// In en, this message translates to:
+  /// **'To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.'**
+  String get legalArticle7Content;
+
+  /// No description provided for @legalArticle8Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing, In-App Purchases & Financial Security'**
+  String get legalArticle8Title;
+
+  /// No description provided for @legalArticle8Content.
+  ///
+  /// In en, this message translates to:
+  /// **'PackBuddy Pro subscriptions are processed exclusively through Google Play Billing and Apple App Store in-app purchases.\n\nCredit card numbers, bank account details, and billing information are NEVER collected, stored, or processed by PackBuddy. All financial transactions are managed under PCI-DSS standards by Google LLC and Apple Inc. PackBuddy handles only receipt tokens and entitlement flags.'**
+  String get legalArticle8Content;
+
+  /// No description provided for @legalArticle9Title.
+  ///
+  /// In en, this message translates to:
+  /// **'User Rights & Permanent Data Deletion (GDPR & KVKK)'**
+  String get legalArticle9Title;
+
+  /// No description provided for @legalArticle9Content.
+  ///
+  /// In en, this message translates to:
+  /// **'Under GDPR Articles 15-22 and KVKK Article 11, users possess the right to:\n\na) Request information and confirmation regarding their processed personal data;\nb) Request data portability and export of checklists and trips;\nc) Rectify incomplete or inaccurate personal data;\nd) Permanently delete their account and all cloud and local records at any time using the \"Delete Account\" feature (Right to be Forgotten).\n\nUpon account deletion, all trips, luggage records, and encrypted vault files are permanently purged from both cloud servers and the local device.'**
+  String get legalArticle9Content;
+
+  /// No description provided for @legalArticle10Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective Date, Amendments & Legal Contact'**
+  String get legalArticle10Title;
+
+  /// No description provided for @legalArticle10Content.
+  ///
+  /// In en, this message translates to:
+  /// **'This Agreement becomes legally binding upon the User checking the mandatory checkboxes and clicking \"Accept & Continue\".\n\nThe timestamp of acceptance, agreement version (v1.0.0), and User UID are securely recorded for compliance auditing. In the event of material revisions, renewed consent will be requested.\n\nFor data privacy inquiries or exercising statutory rights, users may contact the Data Controller via in-app feedback or official support channels.'**
+  String get legalArticle10Content;
+
+  /// Global search result badge for a trip
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get searchTypeTrip;
+
+  /// Global search result badge for a packing item
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get searchTypeItem;
+
+  /// Global search result badge for a vault document
+  ///
+  /// In en, this message translates to:
+  /// **'Doc'**
+  String get searchTypeDoc;
+
+  /// Global search result badge for an expense
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get searchTypeExpense;
 }
 
 class _AppLocalizationsDelegate

@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:packbuddy/features/budget/domain/city_localization.dart';
+import 'package:packbuddy/features/budget/domain/city_names.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 
 void main() {
   group('Multilingual City & Global Destinations Engine', () {
     test('Contains over 200 globally recognized travel destinations', () {
-      expect(CityLocalization.popularCities.length, greaterThanOrEqualTo(200));
+      expect(CityNames.popularCities.length, greaterThanOrEqualTo(200));
     });
 
     test('Search for cities works seamlessly across English, Turkish, German, and native forms', () {
@@ -54,27 +54,27 @@ void main() {
       expect(resTr!.cityName, 'Münih');
     });
 
-    test('CityLocalization.localizeStop translates single stop properly', () {
+    test('CityNames.localizeStop translates single stop properly', () {
       const stop = '🇩🇪 Münih, Almanya';
-      final enStop = CityLocalization.localizeStop(stop, 'en');
+      final enStop = CityNames.localizeStop(stop, 'en');
       expect(enStop, '🇩🇪 Munich, Germany');
 
-      final deStop = CityLocalization.localizeStop(stop, 'de');
+      final deStop = CityNames.localizeStop(stop, 'de');
       expect(deStop, '🇩🇪 München, Deutschland');
 
-      final trStop = CityLocalization.localizeStop(enStop, 'tr');
+      final trStop = CityNames.localizeStop(enStop, 'tr');
       expect(trStop, '🇩🇪 Münih, Almanya');
     });
 
-    test('CityLocalization.localizeDestination translates full multi-stop routes and preserves custom pins', () {
+    test('CityNames.localizeDestination translates full multi-stop routes and preserves custom pins', () {
       const route = '🇹🇷 İstanbul, Türkiye ➔ 🇩🇪 Münih, Almanya ➔ 📍 Yayla Evi';
       
-      final enRoute = CityLocalization.localizeDestination(route, 'en');
+      final enRoute = CityNames.localizeDestination(route, 'en');
       expect(enRoute, contains('Istanbul, Turkey'));
       expect(enRoute, contains('Munich, Germany'));
       expect(enRoute, contains('📍 Yayla Evi'));
 
-      final deRoute = CityLocalization.localizeDestination(route, 'de');
+      final deRoute = CityNames.localizeDestination(route, 'de');
       expect(deRoute, contains('Istanbul, Türkei'));
       expect(deRoute, contains('München, Deutschland'));
       expect(deRoute, contains('📍 Yayla Evi'));

@@ -5,9 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/connectivity/presentation/controllers/connectivity_controller.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/widgets/pending_changes_card.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/widgets/sync_history_tile.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Screen presenting comprehensive two-way cloud sync telemetry,
 /// pending local edits breakdown, manual sync trigger, and diagnostic history logs.
@@ -39,7 +39,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
     final isOnline = connState.isOnline;
     final lastSyncTimeStr = connState.lastSyncTime != null
         ? DateFormat('dd.MM.yyyy HH:mm').format(connState.lastSyncTime!)
-        : ConnectivityLocalization.neverSynced(langCode);
+        : appL10nFor(langCode).connNeverSynced;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,7 +66,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
             ),
             Flexible(
               child: Text(
-                ConnectivityLocalization.getSyncStatusTitle(langCode),
+                appL10nFor(langCode).connSyncStatusTitle,
                 style: theme.appBarTheme.titleTextStyle ??
                     theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 overflow: TextOverflow.ellipsis,
@@ -95,7 +95,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         children: [
           Text(
-            ConnectivityLocalization.getSyncStatusSubtitle(langCode),
+            appL10nFor(langCode).connSyncStatusSubtitle,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               fontSize: 13,
@@ -131,13 +131,13 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                         children: [
                           Text(
                             isOnline
-                                ? ConnectivityLocalization.getOnlineStatus(langCode)
-                                : ConnectivityLocalization.getOfflineStatus(langCode),
+                                ? appL10nFor(langCode).connOnlineStatus
+                                : appL10nFor(langCode).connOfflineStatus,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${ConnectivityLocalization.getLastSync(langCode)}: $lastSyncTimeStr',
+                            '${appL10nFor(langCode).connLastSync}: $lastSyncTimeStr',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -169,8 +169,8 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                         : const Icon(Icons.cloud_sync_rounded, size: 18),
                     label: Text(
                       isSyncing
-                          ? ConnectivityLocalization.getSyncingBanner(langCode)
-                          : ConnectivityLocalization.getSyncNow(langCode),
+                          ? appL10nFor(langCode).connSyncingBanner
+                          : appL10nFor(langCode).connSyncNow,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     style: FilledButton.styleFrom(
@@ -198,7 +198,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
             children: [
               Expanded(
                 child: Text(
-                  ConnectivityLocalization.getSyncHistory(langCode),
+                  appL10nFor(langCode).connSyncHistory,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -216,7 +216,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                     ref.read(connectivityControllerProvider.notifier).clearSyncHistory();
                   },
                   child: Text(
-                    ConnectivityLocalization.getClearHistory(langCode),
+                    appL10nFor(langCode).connClearHistory,
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.error,
@@ -242,7 +242,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    ConnectivityLocalization.getNoHistory(langCode),
+                    appL10nFor(langCode).connNoHistory,
                     style: TextStyle(
                       fontSize: 12.5,
                       color: theme.colorScheme.onSurfaceVariant,

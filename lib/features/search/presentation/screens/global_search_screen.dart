@@ -6,7 +6,6 @@ import 'package:packbuddy/features/budget/presentation/controllers/trip_controll
 import 'package:packbuddy/features/budget/presentation/screens/trip_detail_screen.dart';
 import 'package:packbuddy/features/dashboard/presentation/navigation_provider.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/itinerary_screen.dart';
-import 'package:packbuddy/features/search/domain/search_localization.dart';
 import 'package:packbuddy/features/search/domain/search_result.dart';
 import 'package:packbuddy/features/search/presentation/controllers/search_controller.dart';
 import 'package:packbuddy/features/search/presentation/screens/widgets/search_filter_bar.dart';
@@ -15,6 +14,7 @@ import 'package:packbuddy/features/vault/presentation/controllers/vault_controll
 import 'package:packbuddy/features/vault/presentation/screens/document_viewer_screen.dart';
 import 'package:packbuddy/features/vault/presentation/screens/vault_screen.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage Global Search Screen providing instant local SQLite search across
 /// Trips, Luggage Items, Encrypted Documents, and Travel Expenses.
@@ -205,7 +205,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             style: const TextStyle(fontSize: 14.5),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: SearchLocalization.getSearchHint(langCode),
+              hintText: appL10nFor(langCode).searchSearchHint,
               hintStyle: TextStyle(
                 fontSize: 13,
                 color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
@@ -309,7 +309,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                SearchLocalization.getNoResults(langCode),
+                appL10nFor(langCode).searchNoResults,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
@@ -317,7 +317,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                SearchLocalization.getNoResultsHint(langCode),
+                appL10nFor(langCode).searchNoResultsHint,
                 style: TextStyle(
                   fontSize: 13,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -363,7 +363,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  SearchLocalization.getRecentSearches(langCode),
+                  appL10nFor(langCode).searchRecentSearches,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 13.5,
@@ -376,7 +376,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                     foregroundColor: theme.colorScheme.error,
                   ),
                   child: Text(
-                    SearchLocalization.getClear(langCode),
+                    appL10nFor(langCode).searchClear,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -426,7 +426,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    SearchLocalization.getStartTyping(langCode),
+                    appL10nFor(langCode).searchStartTyping,
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,

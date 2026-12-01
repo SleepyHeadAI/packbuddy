@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/travel_badge.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
@@ -10,6 +9,7 @@ import 'package:packbuddy/features/profile/presentation/screens/profile_screen.d
 import 'package:packbuddy/features/profile/presentation/screens/widgets/travel_badges_card.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   const supportedLanguages = [
@@ -263,15 +263,15 @@ void main() {
 
     test('All 20 languages have non-empty strings for all new badge methods and tiers', () {
       for (final lang in supportedLanguages) {
-        expect(ProfileLocalization.getViewAll(lang).isNotEmpty, isTrue, reason: 'getViewAll empty for $lang');
-        expect(ProfileLocalization.getAllBadges(lang).isNotEmpty, isTrue, reason: 'getAllBadges empty for $lang');
-        expect(ProfileLocalization.getAllTab(lang).isNotEmpty, isTrue, reason: 'getAllTab empty for $lang');
-        expect(ProfileLocalization.getEarnedTab(lang).isNotEmpty, isTrue, reason: 'getEarnedTab empty for $lang');
-        expect(ProfileLocalization.getLockedTab(lang).isNotEmpty, isTrue, reason: 'getLockedTab empty for $lang');
-        expect(ProfileLocalization.getTapBadgeHint(lang).isNotEmpty, isTrue, reason: 'getTapBadgeHint empty for $lang');
-        expect(ProfileLocalization.getProgress(lang).isNotEmpty, isTrue, reason: 'getProgress empty for $lang');
-        expect(ProfileLocalization.getRequirement(lang).isNotEmpty, isTrue, reason: 'getRequirement empty for $lang');
-        expect(ProfileLocalization.getBadgesUnlockedSummary(lang, 5, 15).isNotEmpty, isTrue, reason: 'getBadgesUnlockedSummary empty for $lang');
+        expect(appL10nFor(lang).profileViewAll.isNotEmpty, isTrue, reason: 'getViewAll empty for $lang');
+        expect(appL10nFor(lang).profileAllBadges.isNotEmpty, isTrue, reason: 'getAllBadges empty for $lang');
+        expect(appL10nFor(lang).profileAllTab.isNotEmpty, isTrue, reason: 'getAllTab empty for $lang');
+        expect(appL10nFor(lang).profileEarnedTab.isNotEmpty, isTrue, reason: 'getEarnedTab empty for $lang');
+        expect(appL10nFor(lang).profileLockedTab.isNotEmpty, isTrue, reason: 'getLockedTab empty for $lang');
+        expect(appL10nFor(lang).profileTapBadgeHint.isNotEmpty, isTrue, reason: 'getTapBadgeHint empty for $lang');
+        expect(appL10nFor(lang).profileProgress.isNotEmpty, isTrue, reason: 'getProgress empty for $lang');
+        expect(appL10nFor(lang).profileRequirement.isNotEmpty, isTrue, reason: 'getRequirement empty for $lang');
+        expect(appL10nFor(lang).profileBadgesUnlockedSummary(5, 15).isNotEmpty, isTrue, reason: 'getBadgesUnlockedSummary empty for $lang');
 
         // Check tier labels in this language
         for (final tier in BadgeTier.values) {

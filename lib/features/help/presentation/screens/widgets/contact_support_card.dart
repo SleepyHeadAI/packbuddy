@@ -4,7 +4,7 @@ import 'package:packbuddy/core/constants/app_constants.dart';
 import 'package:packbuddy/core/services/email_dispatch_service.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Support and walkthrough action card shown at the bottom of the Help screen
 class ContactSupportCard extends StatelessWidget {
@@ -76,7 +76,7 @@ class ContactSupportCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          HelpLocalization.getContactUs(languageCode),
+                          appL10nFor(languageCode).helpContactUs,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
@@ -84,7 +84,7 @@ class ContactSupportCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          HelpLocalization.getContactUsSubtitle(languageCode),
+                          appL10nFor(languageCode).helpContactUsSubtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontSize: 12,
@@ -102,7 +102,7 @@ class ContactSupportCard extends StatelessWidget {
                   onPressed: () => _contactSupport(context),
                   icon: const Icon(Icons.mail_outline_rounded, size: 18),
                   label: Text(
-                    HelpLocalization.getSendEmail(languageCode),
+                    appL10nFor(languageCode).helpSendEmail,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   style: FilledButton.styleFrom(
@@ -126,7 +126,7 @@ class ContactSupportCard extends StatelessWidget {
                   },
                   icon: const Icon(Icons.restart_alt_rounded, size: 18),
                   label: Text(
-                    HelpLocalization.getReplayWalkthrough(languageCode),
+                    appL10nFor(languageCode).helpReplayWalkthrough,
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                   style: OutlinedButton.styleFrom(

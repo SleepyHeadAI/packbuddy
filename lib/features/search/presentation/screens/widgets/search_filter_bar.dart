@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:packbuddy/features/search/domain/search_localization.dart';
 import 'package:packbuddy/features/search/presentation/controllers/search_controller.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Horizontal filter chips selector with active count indicators
 class SearchFilterBar extends StatelessWidget {
@@ -89,17 +89,17 @@ class SearchFilterBar extends StatelessWidget {
   String _getFilterLabel(BuildContext context, SearchFilter filter, String lang) {
     switch (filter) {
       case SearchFilter.all:
-        return SearchLocalization.getFilterAll(lang);
+        return appL10nFor(lang).searchFilterAll;
       case SearchFilter.trips:
-        return SearchLocalization.getFilterTrips(lang);
+        return appL10nFor(lang).searchFilterTrips;
       case SearchFilter.activities:
         return AppLocalizations.of(context)?.searchFilterActivities ?? 'Activities';
       case SearchFilter.packing:
-        return SearchLocalization.getFilterPacking(lang);
+        return appL10nFor(lang).searchFilterPacking;
       case SearchFilter.documents:
-        return SearchLocalization.getFilterDocuments(lang);
+        return appL10nFor(lang).searchFilterDocuments;
       case SearchFilter.expenses:
-        return SearchLocalization.getFilterExpenses(lang);
+        return appL10nFor(lang).searchFilterExpenses;
     }
   }
 }

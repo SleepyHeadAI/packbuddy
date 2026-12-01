@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/budget/domain/emergency_guide.dart';
-import 'package:packbuddy/features/budget/domain/budget_localization.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/core/widgets/legal_disclaimer_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 class EmergencyGuideSheet extends StatefulWidget {
   final Trip trip;
@@ -135,7 +135,7 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                       ),
                       Text(
                         allGuides.length > 1
-                            ? '${_getCountryFlag(guide)} ${_getCountryDisplayName(guide, context, l10n)} (${guide.countryCode}) · ${BudgetLocalization.countriesCovered(l10n.localeName, allGuides.length)}'
+                            ? '${_getCountryFlag(guide)} ${_getCountryDisplayName(guide, context, l10n)} (${guide.countryCode}) · ${appL10nFor(l10n.localeName).budgetCountriesCovered(allGuides.length)}'
                             : '${_getCountryFlag(guide)} ${_getCountryDisplayName(guide, context, l10n)} (${guide.countryCode})',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -392,7 +392,7 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                       Icon(Icons.public_rounded, size: 18, color: theme.colorScheme.primary),
                       const SizedBox(width: 8),
                       Text(
-                        BudgetLocalization.allTripDestinations(l10n.localeName, allGuides.length),
+                        appL10nFor(l10n.localeName).budgetAllTripDestinations(allGuides.length),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

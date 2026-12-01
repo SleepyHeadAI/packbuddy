@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
 import 'package:packbuddy/core/l10n/locale_provider.dart';
-import 'package:packbuddy/core/services/legal_consent_localization.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/features/admin/admin_service.dart';
@@ -16,6 +15,7 @@ import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 class _LocaleNotifier extends LocaleNotifier {
   _LocaleNotifier(Locale initial) : super() {
@@ -79,10 +79,10 @@ void main() {
       await tester.tap(boxes.at(1));
       await tester.pump();
 
-      await tester.tap(find.text(LegalConsentLocalization.getAcceptButton('tr')));
+      await tester.tap(find.text(appL10nFor('tr').legalAcceptButton));
       await tester.pumpAndSettle();
 
-      expect(find.text(LegalConsentLocalization.getValidationMustAccept('tr')), findsNothing);
+      expect(find.text(appL10nFor('tr').legalValidationMustAccept), findsNothing);
       expect(PreferencesService.instance.hasAcceptedLegalConsent(), isTrue);
       expect(PreferencesService.instance.isAnalyticsConsentGiven(), isFalse);
     });

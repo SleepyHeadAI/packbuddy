@@ -5,12 +5,13 @@ import 'package:countries_world_map/data/maps/world_map.dart';
 import '../../features/travel_map/domain/travel_country.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/currency_formatter.dart';
-import 'app_widget_localization.dart';
 import 'app_widget_service.dart';
 import 'currency_service.dart';
 import 'preferences_service.dart';
 import 'widget_map_renderer.dart';
 import '../theme/app_theme.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Single-Source-Of-Truth 1:1 Rendering Engine for PackBuddy Home Screen Widgets
 /// Eliminates any visual discrepancy between the in-app preview and Android/iOS home screen widgets.
@@ -253,8 +254,8 @@ class WidgetCardRenderer {
     required bool showContinents,
     required bool showWishlist,
   }) {
-    final visitedTitle = AppWidgetLocalization.getVisitedTitle(lang, visitedCount);
-    final continentsSub = AppWidgetLocalization.getContinentsSubtitle(lang, continentsCount);
+    final visitedTitle = appL10nFor(lang).widgetVisitedTitle(visitedCount);
+    final continentsSub = appL10nFor(lang).widgetContinentsSubtitle(continentsCount);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,12 +380,12 @@ class WidgetCardRenderer {
     required bool showContinents,
     required bool showWishlist,
   }) {
-    final worldHeader = AppWidgetLocalization.getWorldHeader(lang);
-    final visitedTitle = AppWidgetLocalization.getVisitedTitle(lang, visitedCount);
-    final explorationRateLabel = AppWidgetLocalization.getExplorationRateLabel(lang);
-    final visitedStatLabel = AppWidgetLocalization.getVisitedStatLabel(lang, visitedCount);
-    final wishlistStatLabel = AppWidgetLocalization.getWishlistStatLabel(lang, wishlistCount);
-    final continentsStatLabel = AppWidgetLocalization.getContinentsStatLabel(lang, continentsCount);
+    final worldHeader = appL10nFor(lang).widgetWorldHeader;
+    final visitedTitle = appL10nFor(lang).widgetVisitedTitle(visitedCount);
+    final explorationRateLabel = appL10nFor(lang).widgetExplorationRateLabel;
+    final visitedStatLabel = appL10nFor(lang).widgetVisitedStatLabel(visitedCount);
+    final wishlistStatLabel = appL10nFor(lang).widgetWishlistStatLabel(wishlistCount);
+    final continentsStatLabel = appL10nFor(lang).widgetContinentsStatLabel(continentsCount);
 
     final unvisitedLandColor = themeConfig.unvisitedLandColor;
     final countryBorderColor = themeConfig.countryBorderColor;
@@ -582,12 +583,12 @@ class WidgetCardRenderer {
     required bool showContinents,
     required bool showWishlist,
   }) {
-    final worldHeader = AppWidgetLocalization.getWorldHeader(lang);
-    final continentsStatLabel = AppWidgetLocalization.getContinentsStatLabel(lang, continentsCount);
+    final worldHeader = appL10nFor(lang).widgetWorldHeader;
+    final continentsStatLabel = appL10nFor(lang).widgetContinentsStatLabel(continentsCount);
 
-    final legendLived = AppWidgetLocalization.getLegendLived(lang);
-    final legendVisited = AppWidgetLocalization.getLegendVisited(lang);
-    final legendWishlist = AppWidgetLocalization.getLegendWishlist(lang);
+    final legendLived = appL10nFor(lang).widgetLegendLived;
+    final legendVisited = appL10nFor(lang).widgetLegendVisited;
+    final legendWishlist = appL10nFor(lang).widgetLegendWishlist;
 
     final unvisitedLandColor = themeConfig.unvisitedLandColor;
     final countryBorderColor = themeConfig.countryBorderColor;
@@ -816,13 +817,13 @@ class WidgetCardRenderer {
     required bool showBudget,
   }) {
     final hasTrip = widgetData?.hasUpcomingTrip ?? false;
-    final defaultDestination = AppWidgetLocalization.getDefaultDestination(lang);
-    final tripTitle = widgetData?.tripTitle ?? AppWidgetLocalization.getDefaultTripTitle(lang);
+    final defaultDestination = appL10nFor(lang).widgetDefaultDestination;
+    final tripTitle = widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
     final destination = (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
         ? widgetData.destination!
         : defaultDestination;
     final int days = hasTrip ? (widgetData?.daysUntil ?? 0) : 14;
-    final String daysText = AppWidgetLocalization.formatDaysUntil(lang, days);
+    final String daysText = appL10nFor(lang).daysUntil(days);
     final int totalItems = hasTrip ? (widgetData?.totalItems ?? 0) : 24;
     final int packedItems = hasTrip ? (widgetData?.packedItems ?? 0) : 18;
     final double packingProgress = totalItems > 0 ? (packedItems / totalItems).clamp(0.0, 1.0) : 0.75;
@@ -921,7 +922,7 @@ class WidgetCardRenderer {
                     children: [
                       Expanded(
                         child: Text(
-                          '${AppWidgetLocalization.getPackingLabel(lang)}: $packedItems/$totalItems',
+                          '${appL10nFor(lang).widgetPackingLabel}: $packedItems/$totalItems',
                           style: TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
@@ -955,7 +956,7 @@ class WidgetCardRenderer {
                 ],
                 if (showBudget && !showPacking)
                   Text(
-                    '${AppWidgetLocalization.getSpentLabel(lang)}: $budgetSpent',
+                    '${appL10nFor(lang).widgetSpentLabel}: $budgetSpent',
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
@@ -980,13 +981,13 @@ class WidgetCardRenderer {
     required bool showBudget,
   }) {
     final hasTrip = widgetData?.hasUpcomingTrip ?? false;
-    final tripTitle = widgetData?.tripTitle ?? AppWidgetLocalization.getDefaultTripTitle(lang);
-    final defaultDestination = AppWidgetLocalization.getDefaultDestination(lang);
+    final tripTitle = widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
+    final defaultDestination = appL10nFor(lang).widgetDefaultDestination;
     final destination = (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
         ? widgetData.destination!
         : defaultDestination;
     final int days = hasTrip ? (widgetData?.daysUntil ?? 0) : 14;
-    final String daysText = AppWidgetLocalization.formatDaysUntil(lang, days);
+    final String daysText = appL10nFor(lang).daysUntil(days);
     final int totalItems = hasTrip ? (widgetData?.totalItems ?? 0) : 24;
     final int packedItems = hasTrip ? (widgetData?.packedItems ?? 0) : 18;
     final double packingProgress = totalItems > 0 ? (packedItems / totalItems).clamp(0.0, 1.0) : 0.75;
@@ -1012,7 +1013,7 @@ class WidgetCardRenderer {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      AppWidgetLocalization.getTripHeader(lang),
+                      appL10nFor(lang).widgetTripHeader,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
@@ -1095,7 +1096,7 @@ class WidgetCardRenderer {
                         children: [
                           Expanded(
                             child: Text(
-                              AppWidgetLocalization.getPackingLabel(lang),
+                              appL10nFor(lang).widgetPackingLabel,
                               style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
@@ -1151,7 +1152,7 @@ class WidgetCardRenderer {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppWidgetLocalization.getSpentLabel(lang),
+                        appL10nFor(lang).widgetSpentLabel,
                         style: TextStyle(
                           fontSize: 8.5,
                           color: themeConfig.subtitleTextColor,
@@ -1189,13 +1190,13 @@ class WidgetCardRenderer {
     required bool showBudget,
   }) {
     final hasTrip = widgetData?.hasUpcomingTrip ?? false;
-    final tripTitle = widgetData?.tripTitle ?? AppWidgetLocalization.getDefaultTripTitle(lang);
-    final defaultDestination = AppWidgetLocalization.getDefaultDestination(lang);
+    final tripTitle = widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
+    final defaultDestination = appL10nFor(lang).widgetDefaultDestination;
     final destination = (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
         ? widgetData.destination!
         : defaultDestination;
     final int days = hasTrip ? (widgetData?.daysUntil ?? 0) : 14;
-    final String daysText = AppWidgetLocalization.formatDaysUntil(lang, days);
+    final String daysText = appL10nFor(lang).daysUntil(days);
     final int totalItems = hasTrip ? (widgetData?.totalItems ?? 0) : 24;
     final int packedItems = hasTrip ? (widgetData?.packedItems ?? 0) : 18;
     final double packingProgress = totalItems > 0 ? (packedItems / totalItems).clamp(0.0, 1.0) : 0.75;
@@ -1214,7 +1215,7 @@ class WidgetCardRenderer {
             const SizedBox(width: 5),
             Expanded(
               child: Text(
-                AppWidgetLocalization.getTripHeader(lang),
+                appL10nFor(lang).widgetTripHeader,
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
@@ -1303,7 +1304,7 @@ class WidgetCardRenderer {
                   children: [
                     Expanded(
                       child: Text(
-                        '${AppWidgetLocalization.getPackingLabel(lang)}: $packedItems/$totalItems',
+                        '${appL10nFor(lang).widgetPackingLabel}: $packedItems/$totalItems',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -1348,7 +1349,7 @@ class WidgetCardRenderer {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
-              '${AppWidgetLocalization.getSpentLabel(lang)}: $budgetSpent',
+              '${appL10nFor(lang).widgetSpentLabel}: $budgetSpent',
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w800,
@@ -1363,7 +1364,7 @@ class WidgetCardRenderer {
         // Footer: Status
         Center(
           child: Text(
-            AppWidgetLocalization.getCountdownActive(lang),
+            appL10nFor(lang).widgetCountdownActive,
             style: TextStyle(
               fontSize: 9.5,
               fontWeight: FontWeight.w700,
@@ -1426,7 +1427,7 @@ class WidgetCardRenderer {
     required AppWidgetData? widgetData,
     required bool showLiveRate,
   }) {
-    final currencyHeader = AppWidgetLocalization.getCurrencyHeader(lang);
+    final currencyHeader = appL10nFor(lang).widgetCurrencyHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
     final fromCurr = widgetData?.converterFromCurrency ?? 'USD';
     final toCurr = widgetData?.converterToCurrency ?? userCurrency;
@@ -1564,7 +1565,7 @@ class WidgetCardRenderer {
     required bool showLiveRate,
     required bool showReverseRate,
   }) {
-    final currencyHeader = AppWidgetLocalization.getCurrencyHeader(lang);
+    final currencyHeader = appL10nFor(lang).widgetCurrencyHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
     final fromCurr = widgetData?.converterFromCurrency ?? 'USD';
     final toCurr = widgetData?.converterToCurrency ?? userCurrency;
@@ -1641,7 +1642,7 @@ class WidgetCardRenderer {
                     ),
                   ),
                   Text(
-                    AppWidgetLocalization.getLiveRatesLabel(lang),
+                    appL10nFor(lang).widgetLiveRatesLabel,
                     style: const TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
@@ -1828,7 +1829,7 @@ class WidgetCardRenderer {
     required bool showLiveRate,
     required bool showReverseRate,
   }) {
-    final currencyHeader = AppWidgetLocalization.getCurrencyHeader(lang);
+    final currencyHeader = appL10nFor(lang).widgetCurrencyHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
     final fromCurr = widgetData?.converterFromCurrency ?? 'USD';
     final toCurr = widgetData?.converterToCurrency ?? userCurrency;
@@ -1897,7 +1898,7 @@ class WidgetCardRenderer {
                     ),
                     Flexible(
                       child: Text(
-                        AppWidgetLocalization.getLiveRatesLabel(lang),
+                        appL10nFor(lang).widgetLiveRatesLabel,
                         style: const TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
@@ -2096,7 +2097,7 @@ class WidgetCardRenderer {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${AppWidgetLocalization.getQuickConversionsLabel(lang)} ($fromCurr)',
+                '${appL10nFor(lang).widgetQuickConversionsLabel} ($fromCurr)',
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
@@ -2147,7 +2148,7 @@ class WidgetCardRenderer {
           children: [
             Flexible(
               child: Text(
-                AppWidgetLocalization.getAutoSyncLabel(lang),
+                appL10nFor(lang).widgetAutoSyncLabel,
                 style: TextStyle(fontSize: 9, color: themeConfig.subtitleTextColor),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -2156,7 +2157,7 @@ class WidgetCardRenderer {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                AppWidgetLocalization.getOfflineReadyLabel(lang),
+                appL10nFor(lang).widgetOfflineReadyLabel,
                 style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Color(0xFF10B981)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -2218,7 +2219,7 @@ class WidgetCardRenderer {
     required WidgetThemeConfig themeConfig,
     required AppWidgetData? widgetData,
   }) {
-    final expenseHeader = AppWidgetLocalization.getExpenseHeader(lang);
+    final expenseHeader = appL10nFor(lang).widgetExpenseHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
     final spentStr = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
@@ -2268,7 +2269,7 @@ class WidgetCardRenderer {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppWidgetLocalization.getSpentLabel(lang),
+              appL10nFor(lang).widgetSpentLabel,
               style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
             ),
             const SizedBox(height: 1),
@@ -2298,7 +2299,7 @@ class WidgetCardRenderer {
             children: [
               Expanded(
                 child: Text(
-                  AppWidgetLocalization.getAddExpenseActionLabel(lang),
+                  appL10nFor(lang).widgetAddExpenseActionLabel,
                   style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: themeConfig.accentColor),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -2321,7 +2322,7 @@ class WidgetCardRenderer {
     required bool showRemainingBudget,
     required bool showLastExpense,
   }) {
-    final expenseHeader = AppWidgetLocalization.getExpenseHeader(lang);
+    final expenseHeader = appL10nFor(lang).widgetExpenseHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
     final spentStr = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
@@ -2361,7 +2362,7 @@ class WidgetCardRenderer {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      AppWidgetLocalization.getQuickLogBadge(lang),
+                      appL10nFor(lang).widgetQuickLogBadge,
                       style: const TextStyle(
                         fontSize: 8.5,
                         fontWeight: FontWeight.w800,
@@ -2384,7 +2385,7 @@ class WidgetCardRenderer {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppWidgetLocalization.getSpentBudgetLabel(lang),
+                      appL10nFor(lang).widgetSpentBudgetLabel,
                       style: TextStyle(fontSize: 9, color: themeConfig.subtitleTextColor),
                     ),
                     const SizedBox(height: 1),
@@ -2404,7 +2405,7 @@ class WidgetCardRenderer {
 
               if (showRemainingBudget && widgetData?.remainingBudget != null)
                 Text(
-                  '${AppWidgetLocalization.getRemainingBudgetTitle(lang)}: ${widgetData!.remainingBudget}',
+                  '${appL10nFor(lang).widgetRemainingBudgetTitle}: ${widgetData!.remainingBudget}',
                   style: TextStyle(fontSize: 9.5, color: themeConfig.subtitleTextColor),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -2412,7 +2413,7 @@ class WidgetCardRenderer {
 
               if (showLastExpense && widgetData?.lastExpenseText != null)
                 Text(
-                  '${AppWidgetLocalization.getLastExpenseLabel(lang)}: ${widgetData!.lastExpenseText}',
+                  '${appL10nFor(lang).widgetLastExpenseLabel}: ${widgetData!.lastExpenseText}',
                   style: TextStyle(fontSize: 9, color: themeConfig.subtitleTextColor),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -2448,7 +2449,7 @@ class WidgetCardRenderer {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  AppWidgetLocalization.getAddExpenseActionLabel(lang),
+                  appL10nFor(lang).widgetAddExpenseActionLabel,
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -2472,13 +2473,13 @@ class WidgetCardRenderer {
     required bool showRemainingBudget,
     required bool showLastExpense,
   }) {
-    final expenseHeader = AppWidgetLocalization.getExpenseHeader(lang);
+    final expenseHeader = appL10nFor(lang).widgetExpenseHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
     final spentStr = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺0.00' : '\$0.00');
     final remainingStr = widgetData?.remainingBudget ?? (userCurrency == 'TRY' ? '₺12,500.00' : '\$1,500.00');
-    final lastExpenseStr = widgetData?.lastExpenseText ?? AppWidgetLocalization.getNoExpensesLoggedLabel(lang);
+    final lastExpenseStr = widgetData?.lastExpenseText ?? appL10nFor(lang).widgetNoExpensesLoggedLabel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2507,7 +2508,7 @@ class WidgetCardRenderer {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                AppWidgetLocalization.getQuickLogBadge(lang),
+                appL10nFor(lang).widgetQuickLogBadge,
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
@@ -2534,7 +2535,7 @@ class WidgetCardRenderer {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppWidgetLocalization.getSpentBudgetLabel(lang),
+                      appL10nFor(lang).widgetSpentBudgetLabel,
                       style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
                     ),
                     const SizedBox(height: 3),
@@ -2565,7 +2566,7 @@ class WidgetCardRenderer {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppWidgetLocalization.getRemainingBudgetTitle(lang),
+                        appL10nFor(lang).widgetRemainingBudgetTitle,
                         style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
                       ),
                       const SizedBox(height: 3),
@@ -2602,7 +2603,7 @@ class WidgetCardRenderer {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppWidgetLocalization.getLastExpenseLabel(lang),
+                  appL10nFor(lang).widgetLastExpenseLabel,
                   style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
                 ),
                 const SizedBox(height: 2),
@@ -2637,7 +2638,7 @@ class WidgetCardRenderer {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  AppWidgetLocalization.getAddExpenseActionLabel(lang),
+                  appL10nFor(lang).widgetAddExpenseActionLabel,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,

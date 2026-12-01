@@ -512,7 +512,7 @@ void main() {
       final rules = File('firestore.rules').readAsStringSync();
       expect(rules, contains('function isSelfLeave()'));
       // v17: the caller's own memberRoles entries may go in the same write
-      expect(rules, contains("affectedKeys().hasOnly(['collaborators', 'memberRoles', 'updated_at', 'updatedAt'])"));
+      expect(rules, contains("affectedKeys().hasOnly(['collaborators', 'memberRoles', 'updated_at', 'updatedAt', 'server_updated_at'])"));
       expect(rules, contains('[request.auth.uid, request.auth.token.email, request.auth.token.email.lower()]'));
       expect(rules, contains('removed.hasOnly(selfIds())'));
       expect(rules, contains('roles.removedKeys().hasOnly(selfIds())'));
@@ -552,7 +552,7 @@ void main() {
         expect(ok, isTrue);
         final update = firestore.tripDoc('shared').lastUpdate!;
         // v17: the caller's own memberRoles entries are removed in the same write.
-        expect(update.keys.whereType<String>().toSet(), {'collaborators', 'updated_at', 'updatedAt'});
+        expect(update.keys.whereType<String>().toSet(), {'collaborators', 'updated_at', 'updatedAt', 'server_updated_at'});
         expect(update.keys.whereType<FieldPath>(), isNotEmpty);
         expect(update['collaborators'], isA<FieldValue>());
         expect(await _rowCounts(db, 'shared'), _noRows);

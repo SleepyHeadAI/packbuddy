@@ -11,9 +11,9 @@ import 'package:packbuddy/features/dashboard/presentation/navigation_provider.da
 import 'package:packbuddy/l10n/app_localizations.dart';
 import '../../controllers/vault_controller.dart';
 import 'vault_pin_recovery_sheet.dart';
-import 'package:packbuddy/features/dashboard/presentation/dashboard_localization.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Secure PIN and Biometric authentication gate for Document Vault
 class VaultLockView extends ConsumerStatefulWidget {
@@ -203,7 +203,7 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    DashboardLocalization.vaultLockedSnackbar(lang),
+                    appL10nFor(lang).dashVaultLockedSnackbar,
                   ),
                 ),
               ],
@@ -215,7 +215,7 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
           ),
         );
       } else {
-        final errorMsg = DashboardLocalization.vaultIncorrectPinBanner(lang, remaining, 5);
+        final errorMsg = appL10nFor(lang).dashVaultIncorrectPinBanner(remaining, 5);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
@@ -400,10 +400,7 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                         const Icon(Icons.timer_rounded, color: AppColors.errorPastel, size: 20),
                         const SizedBox(width: 8),
                         Text(
-                          DashboardLocalization.vaultLockedTitle(
-                            Localizations.localeOf(context).languageCode,
-                            _formatLockoutTime(_lockoutRemainingSeconds),
-                          ),
+                          appL10nFor(Localizations.localeOf(context).languageCode).dashVaultLockedTitle(_formatLockoutTime(_lockoutRemainingSeconds)),
                           style: AppTypography.mono(
                             fontWeight: FontWeight.w800,
                             color: AppColors.errorPastel,
@@ -415,9 +412,7 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      DashboardLocalization.vaultLockedDesc(
-                        Localizations.localeOf(context).languageCode,
-                      ),
+                      appL10nFor(Localizations.localeOf(context).languageCode).dashVaultLockedDesc,
                       textAlign: TextAlign.center,
                       style: AppTypography.caption.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -483,11 +478,7 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        DashboardLocalization.vaultIncorrectPinBanner(
-                          Localizations.localeOf(context).languageCode,
-                          _remainingAttempts,
-                          5,
-                        ),
+                        appL10nFor(Localizations.localeOf(context).languageCode).dashVaultIncorrectPinBanner(_remainingAttempts, 5),
                         style: const TextStyle(
                           color: AppColors.errorPastel,
                           fontWeight: FontWeight.w700,

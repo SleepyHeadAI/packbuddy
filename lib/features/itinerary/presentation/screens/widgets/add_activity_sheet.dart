@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
-import 'package:packbuddy/features/itinerary/domain/itinerary_localization.dart';
 import 'package:packbuddy/features/itinerary/presentation/controllers/itinerary_controller.dart';
 import 'package:packbuddy/core/services/pro_entitlement_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
@@ -213,11 +212,11 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       setState(() {
-        _titleError = ItineraryLocalization.getTitleRequired(widget.languageCode);
+        _titleError = appL10nFor(widget.languageCode).itinTitleRequired;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(ItineraryLocalization.getTitleRequired(widget.languageCode)),
+          content: Text(appL10nFor(widget.languageCode).itinTitleRequired),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           duration: const Duration(seconds: 2),
@@ -360,8 +359,8 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                 children: [
                   Text(
                     isEditing
-                        ? ItineraryLocalization.getEditActivity(lang)
-                        : ItineraryLocalization.getAddActivity(lang),
+                        ? appL10nFor(lang).itinEditActivity
+                        : appL10nFor(lang).itinAddActivity,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       fontSize: 17,
@@ -385,7 +384,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                     children: [
                       // Day Selector Chips
                       Text(
-                        ItineraryLocalization.getDay(lang, _selectedDay),
+                        appL10nFor(lang).itinDay(_selectedDay),
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                       ),
                       const SizedBox(height: 6),
@@ -399,7 +398,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                             final dayNum = index + 1;
                             final isSelected = dayNum == _selectedDay;
                             return ChoiceChip(
-                              label: Text(ItineraryLocalization.getDay(lang, dayNum)),
+                              label: Text(appL10nFor(lang).itinDay(dayNum)),
                               selected: isSelected,
                               onSelected: (_) {
                                 setState(() {
@@ -423,7 +422,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       Row(
                         children: [
                           Text(
-                            ItineraryLocalization.getActivityTitle(lang),
+                            appL10nFor(lang).itinActivityTitle,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(width: 4),
@@ -437,7 +436,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '(${ItineraryLocalization.getRequired(lang)})',
+                            '(${appL10nFor(lang).itinRequired})',
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFFE53935),
@@ -456,7 +455,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                           }
                         },
                         decoration: InputDecoration(
-                          hintText: ItineraryLocalization.getActivityTitleHint(lang),
+                          hintText: appL10nFor(lang).itinActivityTitleHint,
                           prefixIcon: const Icon(Icons.event_note_rounded, size: 20),
                           errorText: _titleError,
                           filled: true,
@@ -475,7 +474,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       Row(
                         children: [
                           Text(
-                            ItineraryLocalization.getCategory(lang),
+                            appL10nFor(lang).itinCategory,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(width: 4),
@@ -489,7 +488,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '(${ItineraryLocalization.getRequired(lang)})',
+                            '(${appL10nFor(lang).itinRequired})',
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFFE53935),
@@ -505,7 +504,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: categories.map((cat) {
                           final isSelected = cat == _selectedCategory;
                           return ChoiceChip(
-                            label: Text(ItineraryLocalization.getCategoryLabel(cat, lang)),
+                            label: Text(appL10nFor(lang).itinCategoryLabel(cat)),
                             selected: isSelected,
                             onSelected: (_) {
                               setState(() {
@@ -526,12 +525,12 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       Row(
                         children: [
                           Text(
-                            ItineraryLocalization.getTime(lang),
+                            appL10nFor(lang).itinTime,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '(${ItineraryLocalization.getOptional(lang)})',
+                            '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
                               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -578,7 +577,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            ItineraryLocalization.getStartTime(lang),
+                                            appL10nFor(lang).itinStartTime,
                                             style: TextStyle(
                                               fontSize: 10,
                                               color: theme.colorScheme.onSurfaceVariant,
@@ -663,7 +662,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            ItineraryLocalization.getEndTime(lang),
+                                            appL10nFor(lang).itinEndTime,
                                             style: TextStyle(
                                               fontSize: 10,
                                               color: theme.colorScheme.onSurfaceVariant,
@@ -676,7 +675,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                           Text(
                                             _selectedEndTime != null
                                                 ? _formatTimeOfDay(_selectedEndTime!)
-                                                : ItineraryLocalization.getFlexible(lang),
+                                                : appL10nFor(lang).itinFlexible,
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: _selectedEndTime != null
@@ -753,12 +752,12 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       Row(
                         children: [
                           Text(
-                            ItineraryLocalization.getLocation(lang),
+                            appL10nFor(lang).itinLocation,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '(${ItineraryLocalization.getOptional(lang)})',
+                            '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
                               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -771,7 +770,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       TextField(
                         controller: _locationController,
                         decoration: InputDecoration(
-                          hintText: ItineraryLocalization.getLocationHint(lang),
+                          hintText: appL10nFor(lang).itinLocationHint,
                           prefixIcon: const Icon(Icons.location_on_outlined, size: 20),
                           filled: true,
                           fillColor: isDark
@@ -789,12 +788,12 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       Row(
                         children: [
                           Text(
-                            ItineraryLocalization.getCost(lang),
+                            appL10nFor(lang).itinCost,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '(${ItineraryLocalization.getOptional(lang)})',
+                            '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
                               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -808,7 +807,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         controller: _costController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         decoration: InputDecoration(
-                          hintText: ItineraryLocalization.getCostHint(lang),
+                          hintText: appL10nFor(lang).itinCostHint,
                           prefixIcon: const Icon(Icons.attach_money_rounded, size: 20),
                           filled: true,
                           fillColor: isDark
@@ -826,12 +825,12 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       Row(
                         children: [
                           Text(
-                            ItineraryLocalization.getNotes(lang),
+                            appL10nFor(lang).itinNotes,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '(${ItineraryLocalization.getOptional(lang)})',
+                            '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
                               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -845,7 +844,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         controller: _notesController,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          hintText: ItineraryLocalization.getNotesHint(lang),
+                          hintText: appL10nFor(lang).itinNotesHint,
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
@@ -880,7 +879,7 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : Text(
-                          ItineraryLocalization.getSave(lang),
+                          appL10nFor(lang).itinSave,
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                         ),
                 ),

@@ -2941,4 +2941,1670 @@ class AppLocalizationsTr extends AppLocalizations {
   String documentValidUntil(String date) {
     return 'Geçerlilik: $date';
   }
+
+  @override
+  String get widgetHeaderSubtitle =>
+      'Aktif seyahat ve dünya haritası anlık istatistikleri';
+
+  @override
+  String get widgetAutoModeLabel => '🌟 Otomatik (Akıllı)';
+
+  @override
+  String get widgetTripModeLabel => '✈️ Aktif Seyahat';
+
+  @override
+  String get widgetWorldMapModeLabel => '🌍 Dünya Haritası';
+
+  @override
+  String get widgetCurrencyConverterModeLabel => '💱 Döviz Çevirici';
+
+  @override
+  String get widgetQuickExpenseModeLabel => '💰 Hızlı Harcama';
+
+  @override
+  String get widgetCurrencyHeader => 'PackBuddy • Kur';
+
+  @override
+  String get widgetExpenseHeader => 'PackBuddy • Bütçe';
+
+  @override
+  String get widgetShowContinentsLabel => 'Kıta İstatistiklerini Göster';
+
+  @override
+  String get widgetShowWishlistLabel => 'Hedef Ülkeleri Göster';
+
+  @override
+  String get widgetShowLiveRateLabel => 'Canlı / Çevrimdışı Kur Göstergesi';
+
+  @override
+  String get widgetShowReverseRateLabel => 'Ters Çevrim Kurunu Göster';
+
+  @override
+  String get widgetShowRemainingBudgetLabel => 'Kalan Bütçeyi Göster';
+
+  @override
+  String get widgetShowLastExpenseLabel => 'Son Harcama Detayını Göster';
+
+  @override
+  String get widgetWorldHeader => 'PackBuddy • Dünya';
+
+  @override
+  String get widgetTripHeader => 'PackBuddy • Seyahat';
+
+  @override
+  String widgetVisitedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ülke Gezildi',
+      zero: 'Dünya Haritası',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetContinentsSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kıta Keşfedildi',
+      zero: 'Ülkeleri haritadan işaretle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetExplorationRateLabel => 'Keşif Oranı';
+
+  @override
+  String widgetVisitedStatLabel(int count) {
+    return '✈️ $count Gezildi';
+  }
+
+  @override
+  String widgetWishlistStatLabel(int count) {
+    return '🌟 $count Hedef';
+  }
+
+  @override
+  String widgetContinentsStatLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '🌍 $count Kıta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetLegendLived => 'Yaşandı';
+
+  @override
+  String get widgetLegendVisited => 'Gezildi';
+
+  @override
+  String get widgetLegendWishlist => 'Hedef';
+
+  @override
+  String get widgetDaysSuffix => 'g';
+
+  @override
+  String widgetFormatDaysUntil(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün kaldı',
+      zero: 'Bugün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetDefaultDestination => 'Bir sonraki seyahatini planla';
+
+  @override
+  String get widgetPackingLabel => 'Bavul';
+
+  @override
+  String get widgetSpentLabel => 'Harcanan';
+
+  @override
+  String get widgetBudgetLabel => 'Bütçe';
+
+  @override
+  String get widgetCountdownActive => 'Geri sayım başladı';
+
+  @override
+  String get widgetThemeSectionTitle => 'Widget Teması & Renkleri';
+
+  @override
+  String get widgetDarkThemesCategory => 'Karanlık';
+
+  @override
+  String get widgetLightThemesCategory => 'Aydınlık';
+
+  @override
+  String widgetThemeName(String themeKey) {
+    String _temp0 = intl.Intl.selectLogic(themeKey, {
+      'cherryBlossom': 'Sakura',
+      'cyberpunk': 'Siber',
+      'emerald': 'Aurora',
+      'galaxy': 'Galaksi',
+      'goldenHour': 'Altın Çağ',
+      'light': 'Açık Minimal',
+      'matcha': 'Matcha',
+      'minimalLight': 'İskandinav',
+      'monochromeDark': 'Karbon',
+      'nordicForest': 'Fiyort',
+      'ocean': 'Derin Okyanus',
+      'oceanLight': 'Akdeniz',
+      'pastelDream': 'Pastel Rüya',
+      'sandLight': 'Sahra',
+      'sunset': 'Sıcak Günbatımı',
+      'vintageSepia': 'Parşömen',
+      'volcano': 'Lav',
+      'other': 'Gece Mavisi',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetSpentBudgetLabel => 'Harcanan Bütçe';
+
+  @override
+  String get widgetRemainingBudgetTitle => 'Kalan Bütçe';
+
+  @override
+  String get widgetLastExpenseLabel => 'Son Harcama';
+
+  @override
+  String get widgetNoExpensesLoggedLabel => 'Henüz harcama kaydedilmedi';
+
+  @override
+  String get widgetAddExpenseActionLabel => '+ Harcama Ekle';
+
+  @override
+  String get widgetQuickLogBadge => 'Hızlı Kayıt';
+
+  @override
+  String get widgetQuickConversionsLabel => 'Hızlı Çevrimler';
+
+  @override
+  String get widgetLiveRatesLabel => 'Canlı Kurlar';
+
+  @override
+  String get widgetAutoSyncLabel => '✓ Otomatik Çift Yönlü Senkron';
+
+  @override
+  String get widgetOfflineReadyLabel => 'Çevrimdışı Hazır';
+
+  @override
+  String get widgetDefaultTripTitle => 'Roma Tatili';
+
+  @override
+  String get widgetAddAction => '+ Ekle';
+
+  @override
+  String get legalTitle => 'Kullanıcı ve İzin Sözleşmesi';
+
+  @override
+  String get legalSubtitle =>
+      'Kişisel verilerinizin toplanması, şifrelenmesi, işlenmesi ve haklarınız hakkında yasal aydınlatma ve açık rıza beyanı.';
+
+  @override
+  String get legalTabSummary => 'Özet & İzinler';
+
+  @override
+  String get legalTabArticles => 'Tam Hukuki Metin (10 Madde)';
+
+  @override
+  String get legalReviewButtonLabel => 'Sözleşmeyi İncele';
+
+  @override
+  String get legalMandatoryTermsCheckbox =>
+      'Kullanıcı Sözleşmesi ve Gizlilik Politikasını okudum, anladım ve kabul ediyorum. (Zorunlu)';
+
+  @override
+  String get legalMandatoryDataConsentCheckbox =>
+      'Kişisel, seyahat, bagaj ve kasa verilerimin yukarıda açıklanan amaçlarla işlenmesine ve saklanmasına açık rıza veriyorum. (Zorunlu)';
+
+  @override
+  String get legalOptionalAnalyticsCheckbox =>
+      'Uygulamayı geliştirmek için kullanım istatistiklerinin ve hata raporlarının (PostHog EU) toplanmasına izin veriyorum. (İsteğe bağlı)';
+
+  @override
+  String get legalMandatoryAnalyticsCheckbox =>
+      'Uygulamayı geliştirmek için kullanım istatistiklerinin ve hata raporlarının (PostHog EU) toplanmasına izin veriyorum. (İsteğe bağlı)';
+
+  @override
+  String get legalPrivacyPolicyLink =>
+      'Aydınlatma Metni ve Gizlilik Politikası';
+
+  @override
+  String get legalTermsLink => 'Kullanım Koşulları';
+
+  @override
+  String get legalAcceptButton => 'Onayla ve Devam Et';
+
+  @override
+  String get legalDeclineButton => 'Reddet ve Çıkış Yap';
+
+  @override
+  String get legalDeclineDialogTitle => 'Sözleşmeyi Reddetmek Üzeresiniz';
+
+  @override
+  String get legalDeclineDialogContent =>
+      'KVKK ve GDPR mevzuatları uyarınca, veri işleme ve kullanıcı sözleşmesi onaylanmadan PackBuddy uygulaması kullanılamaz. Onay vermediğiniz takdirde oturumunuz kapatılacaktır. Çıkmak istediğinize emin misiniz?';
+
+  @override
+  String get legalValidationMustAccept =>
+      'Uygulamayı kullanabilmek için lütfen zorunlu onay kutularını işaretleyiniz.';
+
+  @override
+  String legalAcceptedStatus(String version) {
+    return 'Sözleşme Onaylandı: Sürüm $version';
+  }
+
+  @override
+  String get legalCloseButton => 'Kapat';
+
+  @override
+  String get storyWorldTravelerHeader => 'DÜNYA KAŞİFİ';
+
+  @override
+  String get storyMinimalQuote =>
+      '\"Dünya bir kitaptır ve seyahat etmeyenler sadece tek bir sayfasını okur.\"';
+
+  @override
+  String storyShowcaseExploredBadge(int count) {
+    return '$count KEŞFEDİLEN ÜLKE';
+  }
+
+  @override
+  String get storyJourneyLogHeader => 'YOLCULUK GÜNLÜĞÜ';
+
+  @override
+  String get storyExplorationRateHeader => 'KEŞİF ORANI';
+
+  @override
+  String storyCountriesCountBadge(int count) {
+    return '$count ÜLKE';
+  }
+
+  @override
+  String storyContinentsCountBadge(int count) {
+    return '$count KITA';
+  }
+
+  @override
+  String get storyPostcardHeader => 'KARTPOSTAL';
+
+  @override
+  String storyPostcardCaption(int count) {
+    return '🌍 Dünya Seyahat Hatırası • $count Ülke Keşfedildi';
+  }
+
+  @override
+  String storyPostcardNote(int visitedCount, int continentsCount) {
+    return '$visitedCount ülke ve $continentsCount kıtada unutulmaz seyahat anıları.';
+  }
+
+  @override
+  String get storyInfographicHeader => 'İNFOGRAFİK';
+
+  @override
+  String get storyVisaPendingBadge => '★ VİZE ONAYI BEKLENİYOR ★';
+
+  @override
+  String get storyTargetDestinationsHeader => 'HEDEF ROTALAR';
+
+  @override
+  String get storyReadyForTakeoffHint =>
+      'Kalkışa hazır • İlk ziyaret ettiğin ülkeyi işaretle';
+
+  @override
+  String get storyVisaAdmittedStamp => '★ ONAYLANDI ★';
+
+  @override
+  String get storyNextRadarHeader => 'RADARDAKİ YENİ ROTALAR';
+
+  @override
+  String get storyHorizonAwaitsHeader => 'UFUK SENİ BEKLİYOR';
+
+  @override
+  String get storyExplorerEmptyPrompt =>
+      'Her büyük seyahat tek bir adımla başlar • Yeni ülkeler keşfetmeye başla';
+
+  @override
+  String get storyNewAdventuresPrompt =>
+      'Yeni rotalar, yeni maceralar • Keşfetmeye başla';
+
+  @override
+  String storyThemeName(String themeKey) {
+    String _temp0 = intl.Intl.selectLogic(themeKey, {
+      'cherryBlossom': 'Sakura',
+      'cyberpunk': 'Siber',
+      'emerald': 'Aurora',
+      'galaxy': 'Galaksi',
+      'goldenHour': 'Altın Çağ',
+      'matcha': 'Matcha',
+      'midnight': 'Gece',
+      'minimalLight': 'İskandinav',
+      'monochromeDark': 'Karbon',
+      'nordicForest': 'Fiyort',
+      'oceanLight': 'Akdeniz',
+      'pastelDream': 'Pastel Rüya',
+      'sandLight': 'Sahra',
+      'sunset': 'Gün Batımı',
+      'vintageSepia': 'Parşömen',
+      'volcano': 'Lav',
+      'other': 'Custom',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String storyLayoutName(String layout) {
+    String _temp0 = intl.Intl.selectLogic(layout, {
+      'passport': 'Pasaport',
+      'minimal': 'Minimal',
+      'showcase': 'Vitrin',
+      'journey': 'Yolculuk',
+      'polaroid': 'Kartpostal',
+      'infographic': 'İnfografik',
+      'other': 'Klasik',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String budgetMakeTripCurrency(String currency) {
+    return '$currency Gezi Para Birimi Yap';
+  }
+
+  @override
+  String budgetSetAsBaseCurrency(String currency) {
+    return '$currency para birimini gezinin ana para birimi olarak ayarla';
+  }
+
+  @override
+  String budgetTripCurrencyUpdated(String currency) {
+    return 'Gezi para birimi $currency olarak güncellendi';
+  }
+
+  @override
+  String budgetViewingIn(String currency) {
+    return '$currency ile görüntüleniyor';
+  }
+
+  @override
+  String get budgetChartTypeCategory => 'Harcama Türü';
+
+  @override
+  String get budgetChartTypePayment => 'Ödeme Yöntemi';
+
+  @override
+  String get budgetChartTypeTimeline => 'Günlük Dağılım';
+
+  @override
+  String get budgetDeepStatsTitle => 'Detaylı İstatistikler & Analiz';
+
+  @override
+  String get budgetAverageTransaction => 'Ortalama İşlem';
+
+  @override
+  String get budgetHighestExpense => 'En Yüksek Harcama';
+
+  @override
+  String get budgetLowestExpense => 'En Düşük Harcama';
+
+  @override
+  String get budgetPeakSpendDay => 'En Yoğun Harcama Günü';
+
+  @override
+  String get budgetCashVsCard => 'Nakit / Kart Dengesi';
+
+  @override
+  String get budgetSafeDailySpend => 'Kalan Günlük Güvenli Bütçe';
+
+  @override
+  String get budgetCategoryDiversity => 'Kategori Çeşitliliği';
+
+  @override
+  String budgetTimelineDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count gün)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetPeakLabel(String formattedAmount) {
+    return 'Zirve: $formattedAmount';
+  }
+
+  @override
+  String get budgetDeepStatsCollapse => 'Daraltmak için dokunun';
+
+  @override
+  String get budgetDeepStatsExplore => 'Detaylı analizleri keşfedin';
+
+  @override
+  String budgetFormatRatioPercent(int cardPct, int cashPct) {
+    return '%$cardPct / %$cashPct';
+  }
+
+  @override
+  String get budgetCardVsCashSubtitle => 'Kart / Nakit';
+
+  @override
+  String budgetFormatCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kategori',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetFormatTopCategory(String categoryName) {
+    return 'Zirve: $categoryName';
+  }
+
+  @override
+  String get budgetPerRemainingDay => 'Kalan gün başına';
+
+  @override
+  String get budgetDailyAverage => 'Günlük ortalama';
+
+  @override
+  String budgetCountriesCovered(int count) {
+    return '$count Ülke Kapsanıyor';
+  }
+
+  @override
+  String budgetAllTripDestinations(int count) {
+    return 'Tüm Seyahat Ülkeleri ($count)';
+  }
+
+  @override
+  String get collabYou => 'Siz';
+
+  @override
+  String get collabAddedByYou => 'Siz eklediniz';
+
+  @override
+  String get collabLiveSharedTrip => 'Çevrimiçi Paylaşılan Seyahat';
+
+  @override
+  String get collabCollaborator => 'Katılımcı';
+
+  @override
+  String collabCollaboratorsCount(int count) {
+    return '$count Katılımcı';
+  }
+
+  @override
+  String get collabOwner => 'Seyahat Sahibi';
+
+  @override
+  String continentContinentName(String continent) {
+    String _temp0 = intl.Intl.selectLogic(continent, {
+      'Europe': 'Avrupa',
+      'Asia': 'Asya',
+      'Americas': 'Amerika',
+      'Africa': 'Afrika',
+      'Oceania': 'Okyanusya',
+      'Antarctica': 'Antarktika',
+      'other': '$continent',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get connOfflineBanner =>
+      'Çevrimdışısınız — Değişiklikler bağlandığınızda buluta eşitlenecek';
+
+  @override
+  String get connSyncingBanner => 'Bulutla eşitleniyor...';
+
+  @override
+  String get connSyncFailedBanner => 'Eşleme başarısız oldu — Tekrar deneyin';
+
+  @override
+  String get connRetry => 'Tekrar Dene';
+
+  @override
+  String get connSyncStatusTitle => 'Eşleme Durumu & Günlük';
+
+  @override
+  String get connSyncStatusSubtitle =>
+      'Çift yönlü diferansiyel eşleme ve çakışma çözüm geçmişi';
+
+  @override
+  String get connOnlineStatus => 'Çevrimiçi (Bulut Bağlantısı Aktif)';
+
+  @override
+  String get connOfflineStatus => 'Çevrimdışı (Yerel Veritabanı Aktif)';
+
+  @override
+  String get connLastSync => 'Son Başarılı Eşleme';
+
+  @override
+  String get connPendingChanges => 'Buluta Aktarılmayı Bekleyenler';
+
+  @override
+  String get connSyncNow => 'Şimdi Eşle';
+
+  @override
+  String get connSyncHistory => 'Eşleme Geçmişi';
+
+  @override
+  String get connNoHistory => 'Henüz kayıtlı bir eşleme olayı bulunmuyor.';
+
+  @override
+  String get connClearHistory => 'Geçmişi Temizle';
+
+  @override
+  String connPendingChangesSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yerel kayıt eşitlenmeyi bekliyor',
+      zero: 'Tüm yerel verileriniz bulut ile güncel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connTripsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seyahat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connItemsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Eşya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connExpensesCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Harcama',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connDocumentsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Belge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connSyncStatusTitleForStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'noInternet': 'İnternet Yok',
+      'upToDate': 'Eşleme Başarılı',
+      'other': 'Eşleme Hatası',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String connItemsSyncedSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt bulutla eşitlendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connNeverSynced => 'Henüz yapılmadı';
+
+  @override
+  String get dashTravelerTitle => 'Gezgin';
+
+  @override
+  String dashSyncStatusBanner(String statusKey) {
+    String _temp0 = intl.Intl.selectLogic(statusKey, {
+      'failed': 'Eşitleme Hatası',
+      'noInternet': 'Çevrimdışı',
+      'syncing': 'Eşitleniyor...',
+      'upToDate': 'Güncel',
+      'other': 'Eşitle',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dashGoodNight => 'İyi Geceler, Gezgin 🌙';
+
+  @override
+  String dashGreetingUser(String name) {
+    return 'Merhaba, $name';
+  }
+
+  @override
+  String get dashCustomizeHome => 'Ana Sayfayı Özelleştir';
+
+  @override
+  String get dashCustomizeSubtitle =>
+      'Bölümleri sürükleyerek sıralayın veya gizleyin';
+
+  @override
+  String get dashResetDefault => 'Varsayılana Sıfırla';
+
+  @override
+  String get dashWideCard => 'Geniş Kart';
+
+  @override
+  String get dashMiniBox => 'Mini Kutu';
+
+  @override
+  String get dashSectionActiveTrip => 'Aktif Seyahat';
+
+  @override
+  String get dashSectionLuggageChecklist => 'Bavul & Kontrol Listesi';
+
+  @override
+  String get dashSectionCurrencyConverter => 'Canlı Döviz Çevirici';
+
+  @override
+  String get dashSectionTravelMap => 'Dünya Keşif Haritası';
+
+  @override
+  String get dashSectionVault => 'Güvenli Kasa';
+
+  @override
+  String get dashSectionTripComparison => 'Seyahat Kıyaslama';
+
+  @override
+  String get dashSectionAllTrips => 'Seyahatlerim & Bütçe';
+
+  @override
+  String get dashOfflineAndEncrypted => 'Çevrimdışı & Şifreli';
+
+  @override
+  String get dashCountriesVisited => 'Ülke Ziyaret Edildi';
+
+  @override
+  String get dashCompareRoutesAndBudget => 'Rotaları ve bütçeleri kıyasla';
+
+  @override
+  String dashVaultLockedTitle(String time) {
+    return 'Kasa Kilitlendi ($time)';
+  }
+
+  @override
+  String get dashVaultLockedDesc =>
+      'Son 10 dakikada 5 kez hatalı PIN girildi. Güvenliğiniz için kasa geçici olarak kilitlendi. Bekleyebilir veya \'PIN\'imi Unuttum\' seçeneğiyle sıfırlayabilirsiniz.';
+
+  @override
+  String get dashVaultLockedSnackbar =>
+      'Çok fazla hatalı deneme (5/5). Kasa 10 dakika süreyle kilitlendi.';
+
+  @override
+  String dashVaultRemainingAttempts(int remaining, int max) {
+    return 'Kalan deneme hakkı: $remaining/$max';
+  }
+
+  @override
+  String dashVaultIncorrectPinBanner(int remaining, int max) {
+    return 'Hatalı PIN kodu! Kalan deneme hakkı: $remaining/$max';
+  }
+
+  @override
+  String get dashAdminBadge => 'Yönetici';
+
+  @override
+  String dashDiscountBadge(int percent) {
+    return '%$percent İNDİRİM';
+  }
+
+  @override
+  String get dashDealBadge => 'Fırsat';
+
+  @override
+  String get dashNoticeBadge => 'Duyuru';
+
+  @override
+  String get dashViewOffer => 'Fırsatı İncele →';
+
+  @override
+  String get feedbackTitle => 'Öneri & Geri Bildirim';
+
+  @override
+  String get feedbackSubtitle =>
+      'PackBuddy\'yi geliştirmemize yardımcı olun. Fikir ve geri bildirimlerinizi bizimle paylaşın.';
+
+  @override
+  String get feedbackInputHint =>
+      'Önerinizi veya yaşadığınız deneyimi buraya yazın (en fazla 1000 karakter)...';
+
+  @override
+  String get feedbackAttachImage => 'Görsel Ekle (Opsiyonel)';
+
+  @override
+  String get feedbackSubmit => 'Öneriyi Gönder';
+
+  @override
+  String get feedbackSuccess =>
+      'Öneriniz başarıyla iletildi. Katkınız için çok teşekkür ederiz!';
+
+  @override
+  String get feedbackEmptyError =>
+      'Lütfen göndermeden önce bir öneri metni yazın.';
+
+  @override
+  String get feedbackAdminTitle => 'Kullanıcı Önerileri';
+
+  @override
+  String get feedbackAdminNoFeedback =>
+      'Henüz hiç kullanıcı önerisi bulunmuyor.';
+
+  @override
+  String get helpTitle => 'Yardım & SSS';
+
+  @override
+  String get helpSubtitle => 'Sıkça sorulan sorular, rehberler ve destek';
+
+  @override
+  String get helpSearchHint => 'Soru veya anahtar kelime ara...';
+
+  @override
+  String get helpAllTopics => 'Tümü';
+
+  @override
+  String helpCategoryName(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'account': 'Hesap & Gizlilik',
+      'budget': 'Seyahat & Bütçe',
+      'checklist': 'Bavul & Liste',
+      'general': 'Genel',
+      'pro': 'PackBuddy Pro',
+      'sync': 'Bulut Eşleme',
+      'vault': 'Kasa & Güvenlik',
+      'other': '$category',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get helpContactUs => 'Sorunuza yanıt bulamadınız mı?';
+
+  @override
+  String get helpContactUsSubtitle =>
+      'Destek ekibimiz seyahatinizi kolaylaştırmak için her zaman yanınızda.';
+
+  @override
+  String get helpSendEmail => 'Destek Ekibine Yazın';
+
+  @override
+  String get helpReplayWalkthrough => 'Tanıtım Turunu Yeniden Başlat';
+
+  @override
+  String get helpNoResultsFound =>
+      'Aramanıza uygun soru veya rehber bulunamadı.';
+
+  @override
+  String helpQuestion(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'accountDeletion': 'Hesabımı ve verilerimi nasıl silebilirim?',
+      'airlineBaggage': 'Havayolu bagaj kuralları ve boyut sınırları nerede?',
+      'collaborativeTrips':
+          'Ortak seyahat ve arkadaş davet etme nasıl çalışır?',
+      'currencyConversion':
+          'Farklı para birimleriyle harcama nasıl takip edilir?',
+      'dataExportPrivacy': 'Kişisel verilerim ve belgelerim güvende mi?',
+      'multiDeviceAccess':
+          'Aynı hesabı birden fazla cihazda kullanabilir miyim?',
+      'offlineOperation': 'Uygulama internetsiz (çevrimdışı) çalışır mı?',
+      'packBuddyProBenefits': 'PackBuddy Pro aboneliği neleri kapsar?',
+      'restorePurchases':
+          'Satın aldığım Pro aboneliği yeni cihaza nasıl aktarırım?',
+      'smartTemplates': 'Akıllı bavul hazırlık şablonlarını nasıl kullanırım?',
+      'twoWaySync':
+          'Çift yönlü bulut eşleme (Two-Way Sync) ne zaman devreye girer?',
+      'vaultBiometrics':
+          'Kasa kilidinde parmak izi veya Face ID nasıl kullanılır?',
+      'vaultPinForgot': 'Kasa (Vault) PIN kodumu unutursam ne yapmalıyım?',
+      'whatIsPackBuddy': 'PackBuddy nedir ve nasıl çalışır?',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String helpAnswer(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'accountDeletion': 'Ayarlar > Güvenlik & Hesap bölümünün en altında yer alan \"Hesabımı Sil\" seçeneğini kullanabilirsiniz. Hesabınız 15 günlük yasal cayma süresiyle güvenli bir şekilde silinmek üzere planlanır ve tüm bulut verileriniz temizlenir.',
+      'airlineBaggage': 'Bavul sekmesindeki \"Havayolu Rehberi\" butonuna tıklayarak Türk Hava Yolları, Pegasus, Emirates, Ryanair, Lufthansa gibi 50\'den fazla havayolunun kabin içi, kişisel eşya ve kayıtlı bagaj boyut/ağırlık sınırlarını inceleyebilirsiniz.',
+      'collaborativeTrips': 'Bir seyahatin detay sayfasına gidip \"Paylaş\" butonuna dokunarak benzersiz bir davet kodu (Invite Code) oluşturabilirsiniz. Arkadaşınız bu kodu girdiğinde, seyahat listesini ve harcamaları ortaklaşa canlı olarak düzenleyebilirsiniz.',
+      'currencyConversion': 'PackBuddy 50\'den fazla dünya para birimini destekler. Her harcama eklediğinizde yerel para birimini seçebilirsiniz; uygulama harcamanızı otomatik olarak seyahatinizin ana para birimine dönüştürür. Döviz kurları internete her bağlandığınızda arka planda güncellenir ve internetsiz ortamda son alınan kurlarla çalışır.',
+      'dataExportPrivacy': 'Kişisel kasa belgeleriniz yerel ortamda AES şifrelemesiyle ve Firebase üzerinde kullanıcı bazlı katı güvenlik kurallarıyla korunmaktadır. Verileriniz asla üçüncü taraflarla paylaşılmaz veya reklam amaçlı kullanılmaz.',
+      'multiDeviceAccess': 'Evet! Aynı Google veya e-posta hesabınızla hem telefonunuzda hem de tabletinizde giriş yapabilirsiniz. Tüm seyahatleriniz, belgeleriniz ve bavul listeleriniz otomatik olarak senkronize kalır.',
+      'offlineOperation': 'Evet! PackBuddy tamamen \"Offline-First\" (çevrimdışı öncelikli) mimariye sahiptir. Tüm verileriniz yerel SQLite veri tabanında saklanır. İnternetiniz olmadığında da seyahatlerinizi görüntüleyebilir, yeni harcamalar veya bavul maddeleri ekleyebilirsiniz. İnternete bağlandığınızda değişiklikleriniz otomatik olarak bulutla eşitlenir.',
+      'packBuddyProBenefits': 'PackBuddy Pro; sınırsız seyahat oluşturma, bulut belge kasasında yüksek depolama alanı, ortak seyahat işbirliği, gelişmiş bütçe grafikleri ve havaalanı bagaj hakları rehberinin tamamına sınırsız erişim sağlar.',
+      'restorePurchases': 'Ayarlar > PackBuddy Pro bölümünde yer alan \"Satın Alımları Geri Yükle\" seçeneğine tıklayarak mevcut Google Play Store veya Apple App Store aboneliğinizi yeni cihazınıza anında aktarabilirsiniz.',
+      'smartTemplates': 'Bavul sekmesinde üst kısımdaki \"Şablonlar\" butonuna tıklayarak Yaz Tatili, Kış Tatili, İş Gezisi, Kamp, Doğa Yürüyüşü veya Bebekli Seyahat gibi hazır paketleri tek dokunuşla seyahatinize ekleyebilirsiniz.',
+      'twoWaySync': 'Uygulama açıldığında, internet bağlantısı geri geldiğinde veya bir veri eklediğinizde sistem otomatik olarak çift yönlü diferansiyel eşleme gerçekleştirir. Birden fazla cihazdaki değişiklikler zaman damgasına göre (Last-Write-Wins) çakışmasız olarak birleştirilir.',
+      'vaultBiometrics': 'Ayarlar > Güvenlik bölümünden veya Kasa içerisindeki güvenlik butonundan \"Biyometrik Kilit\" anahtarını açabilirsiniz. Cihazınızın desteklediği Touch ID, Face ID veya parmak izi okuyucusuyla kasayı tek dokunuşla güvenle açabilirsiniz.',
+      'vaultPinForgot': 'Kasa ekranında \"PIN\'imi Unuttum\" seçeneğine tıklayarak kayıtlı e-posta adresinize sıfırlama talimatı gönderebilirsiniz. Ayrıca Google ile giriş yapan kullanıcılar güvenlik doğrulamasıyla yeni bir PIN belirleyebilir.',
+      'whatIsPackBuddy': 'PackBuddy, seyahatlerinizi baştan sona planlamanıza yardımcı olan minimalist ve çevrimdışı öncelikli bir seyahat asistanıdır. Seyahat bütçesi yönetimi, bavul hazırlık listesi, şifreli belge kasası ve ziyaret edilen ülkeler haritasını tek bir çatı altında sunar.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get itinItineraryTitle => 'Gün Gün Plan';
+
+  @override
+  String itinDay(int dayNumber) {
+    return '$dayNumber. Gün';
+  }
+
+  @override
+  String get itinAddActivity => 'Aktivite Ekle';
+
+  @override
+  String get itinEditActivity => 'Aktiviteyi Düzenle';
+
+  @override
+  String get itinActivityTitle => 'Aktivite Başlığı';
+
+  @override
+  String get itinRequired => 'Zorunlu';
+
+  @override
+  String get itinTitleRequired => 'Lütfen aktivite başlığı giriniz';
+
+  @override
+  String get itinTime => 'Saat';
+
+  @override
+  String get itinStartTime => 'Başlangıç / Gidiş';
+
+  @override
+  String get itinEndTime => 'Bitiş / Dönüş';
+
+  @override
+  String get itinFlexible => 'Esnek';
+
+  @override
+  String get itinOptional => 'Opsiyonel';
+
+  @override
+  String get itinCost => 'Masraf / Bütçe';
+
+  @override
+  String get itinDeleteConfirmTitle => 'Aktiviteyi Sil';
+
+  @override
+  String get itinDeleteConfirmMessage =>
+      'Bu aktiviteyi silmek istediğinize emin misiniz?';
+
+  @override
+  String get itinCancel => 'İptal';
+
+  @override
+  String get itinLocation => 'Konum / Mekan';
+
+  @override
+  String get itinCategory => 'Kategori';
+
+  @override
+  String get itinNotes => 'Notlar & Açıklama';
+
+  @override
+  String get itinSave => 'Kaydet';
+
+  @override
+  String get itinDelete => 'Sil';
+
+  @override
+  String get itinNoActivities => 'Bu gün için henüz bir plan eklenmedi';
+
+  @override
+  String get itinNoActivitiesHint =>
+      'Aşağıdaki butona dokunarak ilk planınızı oluşturun.';
+
+  @override
+  String itinCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'activity': 'Aktivite & Doğa',
+      'food': 'Yeme & İçme',
+      'lodging': 'Konaklama',
+      'shopping': 'Alışveriş',
+      'transit': 'Ulaşım',
+      'other': 'Gezilecek Yer',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get itinActivityTitleHint => 'örn. Eyfel Kulesi Ziyareti';
+
+  @override
+  String get itinLocationHint => 'Mekan / Adres';
+
+  @override
+  String get itinCostHint => 'Tahmini Tutar (örn. 25)';
+
+  @override
+  String get itinNotesHint => 'Rezervasyon no, hatırlatma...';
+
+  @override
+  String itinCompletedBadge(int completed, int total) {
+    return '$completed / $total tamamlandı';
+  }
+
+  @override
+  String itinItinerarySubtitle(int count, int completed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktivite planlandı ($completed tamamlandı)',
+      zero: 'Gün gün aktiviteleri planlayın',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendFriends => 'Seyahat Arkadaşları';
+
+  @override
+  String get friendFriendRequests => 'İstekler';
+
+  @override
+  String get friendAddFriend => 'Arkadaş Ekle';
+
+  @override
+  String get friendSearchHint => '@kullaniciadi ile ara...';
+
+  @override
+  String get friendSendRequest => 'İstek Gönder';
+
+  @override
+  String get friendRequestSent => 'İstek Gönderildi';
+
+  @override
+  String get friendAccept => 'Kabul Et';
+
+  @override
+  String get friendDecline => 'Reddet';
+
+  @override
+  String get friendCancelRequest => 'İsteği İptal Et';
+
+  @override
+  String get friendRemoveFriend => 'Arkadaşlıktan Çıkar';
+
+  @override
+  String get friendNoFriendsTitle => 'Henüz Seyahat Arkadaşınız Yok';
+
+  @override
+  String get friendNoFriendsSubtitle =>
+      'Arkadaşlarınızı kullanıcı adıyla arayabilir veya kişisel QR kodunuzu paylaşabilirsiniz.';
+
+  @override
+  String get friendNoRequests => 'Bekleyen arkadaşlık isteği yok';
+
+  @override
+  String get friendIncomingRequests => 'Gelen İstekler';
+
+  @override
+  String get friendOutgoingRequests => 'Gönderilen İstekler';
+
+  @override
+  String get friendMyQrCode => 'QR Kodum & Davet Linki';
+
+  @override
+  String get friendShareInviteLink => 'Davet Bağlantısını Paylaş';
+
+  @override
+  String get friendCopy => 'Kopyala';
+
+  @override
+  String get friendShare => 'Paylaş';
+
+  @override
+  String get friendCopyLink => 'Linki Kopyala';
+
+  @override
+  String get friendShareLink => 'Linki Paylaş';
+
+  @override
+  String get friendCopiedToClipboard => 'Bağlantı panoya kopyalandı ✨';
+
+  @override
+  String get friendUserNotFound =>
+      'Bu kullanıcı adına sahip seyahat sever bulunamadı';
+
+  @override
+  String get friendAlreadyFriends => 'Zaten seyahat arkadaşısınız ✨';
+
+  @override
+  String get friendCannotAddSelf => 'Kendinizi arkadaş olarak ekleyemezsiniz';
+
+  @override
+  String get friendDashboardBuddiesCardTitle => 'Seyahat Arkadaşları';
+
+  @override
+  String friendMutualCountries(int count) {
+    return '$count Ortak Ülke Gezdiniz ✨';
+  }
+
+  @override
+  String get friendNoMutualCountries =>
+      'Henüz ortak bir ülkeye gitmediniz. Birlikte bir rota keşfedin! 🗺️';
+
+  @override
+  String get friendInviteToTrip => 'Seyahate Davet Et';
+
+  @override
+  String get friendTravelAffinity => 'Seyahat Uyumu & Ortak Noktalar';
+
+  @override
+  String get friendAddFromFriends => 'Arkadaşlarımdan Ekle';
+
+  @override
+  String get friendAssignedTo => 'Kim Getirecek?';
+
+  @override
+  String get friendUnassigned => 'Atanmamış';
+
+  @override
+  String friendInvitedToTrip(String tripTitle) {
+    return '$tripTitle seyahatine davet edildi! ✈️';
+  }
+
+  @override
+  String get friendYou => 'Siz';
+
+  @override
+  String get friendBuddy => 'Arkadaş';
+
+  @override
+  String get friendCancel => 'Vazgeç';
+
+  @override
+  String get friendNoPlannedTrips =>
+      'Henüz planlanmış bir seyahatiniz yok. Önce bir seyahat oluşturun! ✈️';
+
+  @override
+  String friendShareInviteText(String name, String url) {
+    return '$name ile PackBuddy\'de seyahat arkadaşı ol! 🧳✈️\n$url';
+  }
+
+  @override
+  String get friendShareInviteSubject => 'PackBuddy Seyahat Daveti';
+
+  @override
+  String get profileTitle => 'Profilim';
+
+  @override
+  String get profileEditProfile => 'Profili Düzenle';
+
+  @override
+  String get profileDisplayName => 'Ad Soyad';
+
+  @override
+  String get profileBio => 'Hakkımda / Biyografi';
+
+  @override
+  String get profileBioHint =>
+      'Kendinizden ve seyahat tutkunuzdan bahsedin (en fazla 300 karakter)...';
+
+  @override
+  String get profileHomeCountry => 'Yaşadığınız Ülke';
+
+  @override
+  String get profileTravelStats => 'Seyahat İstatistikleri';
+
+  @override
+  String get profileTotalTrips => 'Seyahat';
+
+  @override
+  String get profileCountriesVisited => 'Gezilen Ülke';
+
+  @override
+  String get profilePackingItems => 'Bavul Eşyası';
+
+  @override
+  String get profileVaultDocuments => 'Kasa Belgesi';
+
+  @override
+  String get profileMemberSince => 'Üyelik Tarihi';
+
+  @override
+  String get profileAccountSecurity => 'Hesap Bilgileri';
+
+  @override
+  String get profileSave => 'Kaydet';
+
+  @override
+  String get profileProfileUpdated => 'Profiliniz başarıyla güncellendi ✨';
+
+  @override
+  String get profileChangePhoto => 'Fotoğrafı Değiştir';
+
+  @override
+  String get profileChooseFromGallery => 'Galeriden Fotoğraf Seç';
+
+  @override
+  String get profileRemovePhoto => 'Fotoğrafı Kaldır';
+
+  @override
+  String get profileCuteAnimalAvatars =>
+      'Tatlı Hayvan Avatarları (20 Karakter)';
+
+  @override
+  String get profileSelectAvatar => 'Profil Fotoğrafı Seç';
+
+  @override
+  String get profilePhotoUpdated => 'Profil fotoğrafı güncellendi ✨';
+
+  @override
+  String get profileAll => 'Tümü';
+
+  @override
+  String get profilePets => 'Evcil';
+
+  @override
+  String get profileForest => 'Orman';
+
+  @override
+  String get profileWild => 'Vahşi';
+
+  @override
+  String get profileSpecial => 'Sevimli & Su';
+
+  @override
+  String get profileDefaultTravelerName => 'PackBuddy Gezgini';
+
+  @override
+  String get profileSelectCountry => 'Ülke seçin';
+
+  @override
+  String get profileEmailStatus => 'E-posta Durumu';
+
+  @override
+  String get profileVerified => 'Doğrulandı';
+
+  @override
+  String get profileUnverified => 'Doğrulanmadı';
+
+  @override
+  String get profileSignInMethod => 'Giriş Yöntemi';
+
+  @override
+  String get profileEmailAndPassword => 'E-posta ve Şifre';
+
+  @override
+  String get profilePlannedRoutesSubtitle => 'planlanan rota';
+
+  @override
+  String profileWorldShareSubtitle(String percent) {
+    return '%$percent (dünya)';
+  }
+
+  @override
+  String get profileLuggageItemsSubtitle => 'bavul eşyası';
+
+  @override
+  String get profileEncryptedDocsSubtitle => 'şifreli belge';
+
+  @override
+  String get profileUsername => 'Kullanıcı Adı (Buddy ID)';
+
+  @override
+  String get profileUsernameHint => 'ornek_gezgin (3-20 karakter)';
+
+  @override
+  String get profileUsernameHelper =>
+      'Arkadaşlarınız sizi bu isimle arayıp ekleyebilir';
+
+  @override
+  String get profileUsernameInvalid =>
+      'Yalnızca küçük harf, rakam ve alt çizgi (3-20 karakter)';
+
+  @override
+  String get profileTravelStatus => 'Anlık Seyahat Durumu';
+
+  @override
+  String get profileTravelStatusHint => 'Örn: Roma için bavul topluyor 🧳';
+
+  @override
+  String get profileTravelStyles => 'Seyahat Tarzım';
+
+  @override
+  String get profileTravelStylesSubtitle =>
+      'Sizi en iyi tanımlayan en fazla 3 tarz seçin';
+
+  @override
+  String get profileBadgesAndAchievements => 'Seyahat Başarıları & Rozetler';
+
+  @override
+  String get profileViewAll => 'Tümünü Göster';
+
+  @override
+  String get profileAllBadges => 'Tüm Rozetler & Başarılar';
+
+  @override
+  String get profileAllTab => 'Tümü';
+
+  @override
+  String get profileEarnedTab => 'Kazanılanlar';
+
+  @override
+  String get profileLockedTab => 'Kilitli';
+
+  @override
+  String get profileTapBadgeHint => 'Detayları görmek için rozete dokunun';
+
+  @override
+  String profileBadgesUnlockedSummary(int unlocked, int total) {
+    return '$unlocked / $total Rozet Açıldı';
+  }
+
+  @override
+  String get profileProgress => 'İlerleme';
+
+  @override
+  String get profileRequirement => 'Gereksinim';
+
+  @override
+  String get profileLocked => 'Kilitli';
+
+  @override
+  String get profileUnlocked => 'Kazanıldı ✨';
+
+  @override
+  String get searchSearch => 'Global Arama';
+
+  @override
+  String get searchSearchHint =>
+      'Seyahat, bavul eşyası, belge veya harcama ara...';
+
+  @override
+  String get searchFilterAll => 'Tümü';
+
+  @override
+  String get searchFilterTrips => 'Seyahatler';
+
+  @override
+  String get searchFilterPacking => 'Bavul Eşyaları';
+
+  @override
+  String get searchFilterDocuments => 'Belgeler';
+
+  @override
+  String get searchFilterExpenses => 'Harcamalar';
+
+  @override
+  String get searchRecentSearches => 'Son Aramalar';
+
+  @override
+  String get searchClear => 'Temizle';
+
+  @override
+  String get searchNoResults => 'Sonuç bulunamadı';
+
+  @override
+  String get searchNoResultsHint =>
+      'Farklı bir anahtar kelime veya filtre seçeneği deneyin.';
+
+  @override
+  String get searchStartTyping =>
+      'Tüm seyahat ve eşyalarınızda aramak için yazmaya başlayın';
+
+  @override
+  String get vaultReloadFromCloud => 'Buluttan Tekrar İndir';
+
+  @override
+  String get vaultImageLoadFailed => 'Görsel yüklenemedi';
+
+  @override
+  String get vaultReloadCloud => 'Buluttan İndir';
+
+  @override
+  String get widgetDaysUntilPast => 'Hazır';
+
+  @override
+  String get dashGreetingNight => 'İyi Geceler';
+
+  @override
+  String get dashGreetingMorning => 'Günaydın';
+
+  @override
+  String get dashGreetingAfternoon => 'İyi Günler';
+
+  @override
+  String get dashGreetingEvening => 'İyi Akşamlar';
+
+  @override
+  String collabAddedBy(String name) {
+    return 'Ekleyen: $name';
+  }
+
+  @override
+  String friendRemoveFriendConfirm(String name) {
+    return '$name seyahat arkadaşlarınızdan çıkarılsın mı?';
+  }
+
+  @override
+  String get friendRemoveFriendConfirmGeneric =>
+      'Bu gezgin seyahat arkadaşlarınızdan çıkarılsın mı?';
+
+  @override
+  String friendSelectTripToInvite(String name) {
+    return '$name Hangi Seyahate Davet Etmek İstersiniz?';
+  }
+
+  @override
+  String get friendSelectTripToInviteGeneric =>
+      'Arkadaşınızı Hangi Seyahate Davet Etmek İstersiniz?';
+
+  @override
+  String storyAtlasArchiveHeader(String percent) {
+    return 'ATLAS ARŞİVİ • %$percent';
+  }
+
+  @override
+  String get presenceOffline => '⚪ Çevrimdışı';
+
+  @override
+  String get presenceActiveNow => '🟢 Şu an aktif';
+
+  @override
+  String presenceMinutesAgo(int minutes) {
+    return '🟡 $minutes dk önce aktifti';
+  }
+
+  @override
+  String presenceHoursAgo(int hours) {
+    return '🟡 $hours saat önce aktifti';
+  }
+
+  @override
+  String get presenceYesterday => '⚪ Dün aktifti';
+
+  @override
+  String presenceDaysAgo(int days) {
+    return '⚪ $days gün önce aktifti';
+  }
+
+  @override
+  String presenceWeeksAgo(int weeks) {
+    return '⚪ $weeks hafta önce aktifti';
+  }
+
+  @override
+  String get legalCategory1Title => '1. Hesap ve Kimlik Verileri';
+
+  @override
+  String get legalCategory1Subtitle => 'Kayıt, oturum ve profil yönetimi';
+
+  @override
+  String get legalCategory1Bullet1 =>
+      'E-posta adresi, ad/soyad, kullanıcı takma adı ve Firebase UID kimliği toplanır.';
+
+  @override
+  String get legalCategory1Bullet2 =>
+      'Oturum süresi, son aktif zamanı ve hesap oluşturma tarihi saklanır.';
+
+  @override
+  String get legalCategory1Bullet3 =>
+      'Parolanız Google Firebase scrypt/PBKDF2 ile kriptografik olarak hashlenir; sistem yöneticileri dahil kimse düz metin parolanızı göremez.';
+
+  @override
+  String get legalCategory2Title => '2. Seyahat, Bagaj ve Paketleme Verileri';
+
+  @override
+  String get legalCategory2Subtitle =>
+      'Kişisel gezi yönetimi ve liste senkronizasyonu';
+
+  @override
+  String get legalCategory2Bullet1 =>
+      'Oluşturulan geziler, destinasyonlar, gidiş/dönüş tarihleri ve gezi bütçeleri kaydedilir.';
+
+  @override
+  String get legalCategory2Bullet2 =>
+      'Bagaj profilleri (marka, ebat, dara ağırlığı, havayolu limitleri ve bagaj fotoğrafları) saklanır.';
+
+  @override
+  String get legalCategory2Bullet3 =>
+      'Paketleme listeleri, eşya isimleri, miktarları, kategorileri ve özel ağırlıkları Firestore bulutunda yedeklenir.';
+
+  @override
+  String get legalCategory2Bullet4 =>
+      'Ziyaret edilen ülkeler ve seyahat haritanızdaki işaretlemeler profilinize kaydedilir.';
+
+  @override
+  String get legalCategory3Title => '3. Şifreli Belge Kasası (AES-256)';
+
+  @override
+  String get legalCategory3Subtitle =>
+      'Pasaport, bilet ve rezervasyon belgeleri';
+
+  @override
+  String get legalCategory3Bullet1 =>
+      'Kasaya eklenen pasaport, biniş kartı, otel rezervasyonu ve sigorta belgeleri AES-256 (GCM) ile şifrelenmiş olarak cihazda ve bulut yedeğinde saklanır.';
+
+  @override
+  String get legalCategory3Bullet2 =>
+      'Şifreleme anahtarınız, cihaz değişikliğinde belgelerinizi kurtarabilmeniz için güvenli şekilde emanet (escrow) olarak saklanır. Belgelerinize yalnızca siz ve yetkili PackBuddy yöneticisi (destek ve güvenlik incelemesi amacıyla, kayıt altına alınarak) erişebilir.';
+
+  @override
+  String get legalCategory3Bullet3 =>
+      'Kasa PIN kodu yalnızca tuzlanmış kriptografik hash formatında cihaz belleğinde tutulur.';
+
+  @override
+  String get legalCategory3Bullet4 =>
+      'Android FLAG_SECURE özelliği ile Kasa açıkken ekran görüntüsü alınması ve üçüncü parti casus kayıtlar tamamen engellenir.';
+
+  @override
+  String get legalCategory4Title => '4. Biyometrik Kimlik Güvencesi';
+
+  @override
+  String get legalCategory4Subtitle => 'Parmak izi ve Face ID verisi güvencesi';
+
+  @override
+  String get legalCategory4Bullet1 =>
+      'Parmak izi veya yüz tanıma verileriniz ASLA sunucularımıza, Firebase\'e veya üçüncü taraflara iletilmez.';
+
+  @override
+  String get legalCategory4Bullet2 =>
+      'Tüm biyometrik doğrulamalar doğrudan cihazınızın donanımsal güvenlik çipinde (Apple Secure Enclave veya Android Hardware Keystore) yerel olarak yürütülür.';
+
+  @override
+  String get legalCategory4Bullet3 =>
+      'Uygulamamıza yalnızca \"doğrulama başarılı\" ya da \"başarısız\" bayrağı döner.';
+
+  @override
+  String get legalCategory5Title => '5. Cihaz Donanım ve Sistem İzinleri';
+
+  @override
+  String get legalCategory5Subtitle =>
+      'Kamera, medya, bildirim ve widget yetkileri';
+
+  @override
+  String get legalCategory5Bullet1 =>
+      'Kamera: Yalnızca bagaj fotoğrafı ekleme ve kasa belgelerini tarama anında kullanıcının açık onayıyla kullanılır. Arka planda asla çalışmaz.';
+
+  @override
+  String get legalCategory5Bullet2 =>
+      'Medya/Depolama: Cihazınızdan yalnızca seçtiğiniz seyahat belgesi veya fotoğrafların aktarılması için kullanılır.';
+
+  @override
+  String get legalCategory5Bullet3 =>
+      'Bildirimler: Uçuş alarmları, paketleme hatırlatıcıları ve hesap güvenlik uyarıları göndermek için yerel ve FCM bildirimleri kullanılır.';
+
+  @override
+  String get legalCategory5Bullet4 =>
+      'Ana Ekran Widget\'ı: Aktif gezi geri sayımı ve canlı kurların kilit ekranında gösterilmesi için sistem widget veri aktarımı kullanılır.';
+
+  @override
+  String get legalCategory6Title => '6. Ağ Lokasyonu ve Canlı Para Birimi';
+
+  @override
+  String get legalCategory6Subtitle => 'IP lokasyonu ile otomatik seyahat kuru';
+
+  @override
+  String get legalCategory6Bullet1 =>
+      'PackBuddy arka planda sürekli GPS konum takibi YAPMAZ.';
+
+  @override
+  String get legalCategory6Bullet2 =>
+      'Yalnızca seyahat ettiğiniz ülkeye uygun otomatik para birimi ve yerel tavsiyeleri sunmak amacıyla IP adresi üzerinden kaba (şehir/ülke düzeyinde) HTTPS araması yapılır.';
+
+  @override
+  String get legalCategory7Title =>
+      '7. Analitik, Telemetri ve PostHog (EU Cloud)';
+
+  @override
+  String get legalCategory7Subtitle =>
+      'Sıkı PII sansürleme ile performans takibi';
+
+  @override
+  String get legalCategory7Bullet1 =>
+      'Uygulama kararlılığını artırmak ve çökmeleri gidermek için PostHog AB sunucuları (Frankfurt, Almanya) kullanılır.';
+
+  @override
+  String get legalCategory7Bullet2 =>
+      'Sıkı PII Sansürü: maskAllTexts ve maskAllImages bayrakları aktiftir. Özel gezi notlarınız, kasa belgeleriniz veya fotoğraflarınız analitiğe ASLA dahil edilmez.';
+
+  @override
+  String get legalCategory7Bullet3 =>
+      'İsteğe bağlı analitik veri paylaşımını onay ekranından dilediğiniz an kapatabilirsiniz.';
+
+  @override
+  String get legalCategory8Title => '8. Veri Haklarınız ve Kalıcı Silme';
+
+  @override
+  String get legalCategory8Subtitle =>
+      'KVKK Madde 11 ve GDPR Madde 15-22 uyumluluğu';
+
+  @override
+  String get legalCategory8Bullet1 =>
+      'İstediğiniz zaman verilerinizin dökümünü alma ve taşınabilirlik talep etme hakkına sahipsiniz.';
+
+  @override
+  String get legalCategory8Bullet2 =>
+      'Ayarlar menüsünden \"Hesabı ve Verileri Sil\" seçeneğini kullanarak buluttaki ve cihazdaki tüm seyahat, bagaj ve kasa verilerinizi anında ve kalıcı olarak sildirebilirsiniz (Unutulma Hakkı).';
+
+  @override
+  String get legalCategory8Bullet3 =>
+      'Tüm veritabanı iletişimi TLS 1.3 şifreleme ve Google Cloud Firestore veri merkezi koruması altındadır.';
+
+  @override
+  String get legalArticle1Title => 'Taraflar, Amaç ve Hukuki Kapsam';
+
+  @override
+  String get legalArticle1Content =>
+      'Bu Kullanıcı ve İzin Sözleşmesi (\"Sözleşme\"), PackBuddy uygulaması (\"Uygulama\", \"Platform\", \"Veri Sorumlusu\") ile bu uygulamayı mobil veya web cihazına indiren, kuran, hesap oluşturan veya herhangi bir biçimde kullanan gerçek kişi (\"Kullanıcı\") arasında akdedilmiştir.\n\nİşbu sözleşme; 6698 Sayılı Kişisel Verilerin Korunması Kanunu (KVKK), Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR - Regulation EU 2016/679), Kaliforniya Tüketici Gizliliği Yasası (CCPA/CPRA), Apple App Store İnceleme Yönergeleri Madde 5.1 (Veri Gizliliği) ve Google Play Geliştirici Programı Politikaları uyarınca hazırlanmış olup, tarafların yasal hak ve sorumluluklarını bağlayıcı biçimde düzenler.';
+
+  @override
+  String get legalArticle2Title =>
+      'Toplanan, İşlenen ve Saklanan Veri Kategorileri';
+
+  @override
+  String get legalArticle2Content =>
+      'PackBuddy aşağıdaki veri kategorilerini toplamakta, şifrelemekte ve saklamaktadır:\n\na) Hesap ve Kimlik Bilgileri: E-posta adresi, ad-soyad, kullanıcı takma adı, Firebase Authentication benzersiz kullanıcı kimliği (UID), profil avatar bağlantısı, kayıt tarihi, son oturum açma zamanı, aktif oturum süresi ve oturum geçmişi.\n\nb) Seyahat ve Organizasyon Bilgileri: Gezi adları, hedef ülkeler ve şehirler, kalkış/varış tarihleri, gezi notları, ziyaret edilen ülkeler harita kayıtları.\n\nc) Bagaj ve Eşya Listeleri: Bagaj modelleri, fiziksel ebatlar, dara (boş) ağırlıkları, havayolu limitleri, bagaj fotoğrafları, paketleme kontrol listeleri, eşya isimleri, miktarları, kategorileri ve özel ağırlıkları.\n\nd) Harcama ve Bütçe Bilgileri: Seyahat harcamaları, harcama kalemleri, para birimleri, fiş/fatura kur kayıtları.\n\ne) Gizli Belge Kasası Verileri: Pasaport kopyaları, biniş kartları, bilet PDF\'leri, otel rezervasyon belgeleri ve özel fotoğraflar. Bu veriler AES-256 (GCM) ile şifrelenmiş olarak cihazda ve bulut yedeğinde saklanır; şifreleme anahtarı kurtarma amacıyla emanet olarak tutulur ve belgelere yalnızca kullanıcı ile yetkili PackBuddy yöneticisi (destek ve güvenlik incelemesi amacıyla, kayıt altına alınarak) erişebilir.\n\nf) Kasa PIN Kodu: Kullanıcı tarafından belirlenen şifre, tuzlanmış kriptografik hash olarak tutulur; düz metin olarak asla kaydedilmez.';
+
+  @override
+  String get legalArticle3Title =>
+      'Verilerin İşlenme Amaçları ve Hukuki Dayanakları';
+
+  @override
+  String get legalArticle3Content =>
+      'Toplanan veriler aşağıdaki meşru amaçlarla işlenir (GDPR Md. 6, KVKK Md. 5):\n\n• Kullanıcı hesabının oluşturulması, kimlik doğrulaması ve güvenliğinin sağlanması,\n• Seyahat, bagaj ve paketleme listelerinin cihazlar arasında senkronize edilmesi,\n• Havayolu ağırlık limitlerine göre fazla bagaj uyarılarının hesaplanması,\n• Gizli belgelerin cihazda yüksek güvenlikli şifrelenerek saklanması,\n• Kullanıcının bulunduğu coğrafi bölgeye göre otomatik canlı döviz kurlarının sunulması,\n• Kullanıcının açık rızası ve sözleşmenin ifası hukuki sebeplerine dayalı olarak.';
+
+  @override
+  String get legalArticle4Title =>
+      'Biyometrik Verilerin Yerel İşlenmesi ve Yasal Güvence';
+
+  @override
+  String get legalArticle4Content =>
+      'Kullanıcı, Gizli Kasa kilidini açmak için Parmak İzi (Touch ID / Fingerprint) veya Yüz Tanıma (Face ID / Biometric Prompt) özelliklerini etkinleştirebilir.\n\nÖNEMLİ YASAL TAAHHÜT: Biyometrik veriler hiçbir koşulda PackBuddy sunucularına, Firebase\'e veya herhangi bir üçüncü tarafa iletilmez, kopyalanmaz veya saklanmaz. Biyometrik eşleştirme işlemi tamamen kullanıcının kendi cihazının donanımsal güvenlik çipinde (Apple Secure Enclave veya Android Hardware Keystore) yerel olarak yürütülür. PackBuddy işletim sisteminden yalnızca doğrulamanın başarılı veya başarısız olduğuna dair kriptografik bir bayrak alır.';
+
+  @override
+  String get legalArticle5Title => 'Cihaz Donanımı ve Sistem İzinleri';
+
+  @override
+  String get legalArticle5Content =>
+      'Uygulama aşağıdaki sistem izinlerini yalnızca belirtilen meşru ihtiyaçlar için talep eder:\n\n• Kamera İzni (android.permission.CAMERA): Yalnızca bagaj fotoğrafı ekleme ve Kasa için seyahat belgelerini fotoğraflama anında kullanıcının açık eylemiyle kullanılır. Arka planda gizli çekim yapılmaz.\n\n• Fotoğraf ve Depolama İzni (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Kullanıcının seçtiği bilet PDF\'lerini veya seyahat fotoğraflarını yüklemek için kullanılır. Cihazdaki diğer kişisel dosyalara erişilmez.\n\n• Bildirim İzni (POST_NOTIFICATIONS): Kalkış geri sayımları, paketleme alarmları ve kritik hesap bildirimlerinin iletilmesi için yerel ve FCM bildirimleri kullanılır.\n\n• Ağ Durumu ve İnternet (INTERNET, ACCESS_NETWORK_STATE): Firestore bulut yedekleme, döviz kurları sorgulama ve çoklu cihaz senkronizasyonu için zorunludur.\n\n• Ana Ekran Widget Hizmeti (home_widget): Aktif gezi gün sayacı ve döviz kurlarının sistem widget\'larında gösterilmesi için yerel işletim sistemi IPC kanalı kullanılır.';
+
+  @override
+  String get legalArticle6Title =>
+      'Konum Verileri, IP Geolocation ve Saat Dilimi';
+
+  @override
+  String get legalArticle6Content =>
+      'PackBuddy, kullanıcının kesin GPS konumunu arka planda sürekli olarak İZLEMEZ veya hareket geçmişi kaydetmez.\n\nYalnızca seyahat anında otomatik yerel para birimi tespiti ve ilgili hava durumu/şehir önerileri sunmak amacıyla, kullanıcının internet bağlantı IP adresi üzerinden kaba (şehir/ülke düzeyinde) konum çözümlemesi (HTTPS IP sorgusu ve sistem saat dilimi) yapılır.';
+
+  @override
+  String get legalArticle7Title =>
+      'Analitik, Telemetri ve PostHog (EU Cloud) Güvencesi';
+
+  @override
+  String get legalArticle7Content =>
+      'Uygulama performansını ölçmek, çökme (crash) ve hataları gidermek amacıyla PostHog analiz platformu (sunucuları Almanya/Frankfurt, Avrupa Birliği sınırları içerisindedir) kullanılır.\n\nSIKI PII (Kişisel Tanımlanabilir Bilgi) MASKELEME GÜVENCESİ:\nPackBuddy PostHog SDK yapılandırmasında maskAllTexts = true ve maskAllImages = true bayrakları varsayılan olarak aktiftir. Bu sayede kullanıcının yazdığı hiçbir özel not, eşya ismi, seyahat planı veya kasa fotoğrafı ekran kayıtlarına veya analitik kayıtlarına yansımaz; tüm metinler ve görseller istemci tarafında sansürlenir.\n\nKullanıcı, dilediği zaman ayarlar veya onay ekranından isteğe bağlı analitik veri paylaşımını kapatma hakkına sahiptir.';
+
+  @override
+  String get legalArticle8Title =>
+      'Satın Alma, Abonelik ve Finansal Bilgilerin Güvenliği';
+
+  @override
+  String get legalArticle8Content =>
+      'PackBuddy Pro abonelikleri ve lisansları resmi Google Play Store ve Apple App Store mağaza altyapıları üzerinden satın alınır.\n\nKredi kartı numarası, son kullanma tarihi, CVC kodu, banka hesap bilgileri veya fatura ödeme detayları PackBuddy tarafından ASLA talep edilmez, görüntülenemez, sunucularımızda saklanamaz. Tüm finansal işlemler doğrudan Google LLC veya Apple Inc. PCI-DSS uyumlu ödeme ağ geçitleri tarafından korunur. PackBuddy yalnızca satın alma işleminin doğrulanma makbuzunu (purchase token) ve yetkilendirme durumunu işler.';
+
+  @override
+  String get legalArticle9Title =>
+      'Kullanıcının Yasal Hakları ve Veri Silme Güvencesi (GDPR & KVKK)';
+
+  @override
+  String get legalArticle9Content =>
+      'Kullanıcı, GDPR Md. 15-22 ve KVKK Md. 11 uyarınca;\n\na) Kişisel verilerinin işlenip işlenmediğini öğrenme ve bilgi talep etme,\nb) İşlenen verilerini kopyalama ve dışa aktarma (Veri Taşınabilirliği),\nc) Eksik veya yanlış işlenen verilerin düzeltilmesini isteme,\nd) Ayarlar menüsü altındaki \"Hesabı ve Tüm Verileri Kalıcı Olarak Sil\" seçeneğini kullanarak hesabını, seyahatlerini, kasadaki şifreli belgelerini ve tüm bulut verilerini derhal ve kalıcı olarak sildirme (\"Unutulma Hakkı\") hakkına sahiptir.\n\nHesap silme işlemi onaylandığında hem Google Cloud Firestore üzerindeki veriler hem de yerel cihazdaki veritabanı kayıtları geri döndürülemez biçimde yok edilir.';
+
+  @override
+  String get legalArticle10Title => 'Yürürlük, Değişiklikler ve Yasal İletişim';
+
+  @override
+  String get legalArticle10Content =>
+      'İşbu sözleşme, Kullanıcı tarafından dijital onay kutuları işaretlenerek \"Onayla ve Devam Et\" butonuna basıldığı anda yürürlüğe girer.\n\nSözleşmenin onaylandığı tarih ve saat, sözleşme sürümü (v1.0.0) ve kullanıcı ID\'si yasal uyumluluk ve delil güvenliği amacıyla kayıt altına alınır. Sözleşme şartlarında esaslı bir değişiklik yapılması halinde, kullanıcılardan güncel sürüm için yeniden onay talep edilecektir.\n\nHer türlü yasal bildirim ve veri koruma talepleriniz için uygulama içi geri bildirim veya resmi destek kanalları üzerinden veri sorumlusuna başvurabilirsiniz.';
+
+  @override
+  String get searchTypeTrip => 'Seyahat';
+
+  @override
+  String get searchTypeItem => 'Eşya';
+
+  @override
+  String get searchTypeDoc => 'Belge';
+
+  @override
+  String get searchTypeExpense => 'Harcama';
 }

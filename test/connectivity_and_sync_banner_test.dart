@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
 import 'package:packbuddy/features/connectivity/domain/sync_log_entry.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/sync_status_screen.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/widgets/pending_changes_card.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/widgets/sync_history_tile.dart';
 import 'package:packbuddy/features/connectivity/presentation/widgets/connectivity_banner.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   group('Connectivity & Sync Log Domain Tests', () {
@@ -31,13 +31,13 @@ void main() {
       expect(decoded.conflictsResolved, equals(1));
     });
 
-    test('ConnectivityLocalization returns strings for all tested languages', () {
+    test('Connectivity l10n returns strings for all tested languages', () {
       final sampleLangs = ['en', 'tr', 'de', 'es', 'fr', 'ja', 'ru'];
       for (final lang in sampleLangs) {
-        expect(ConnectivityLocalization.getOfflineBanner(lang).isNotEmpty, isTrue);
-        expect(ConnectivityLocalization.getSyncingBanner(lang).isNotEmpty, isTrue);
-        expect(ConnectivityLocalization.getSyncFailedBanner(lang).isNotEmpty, isTrue);
-        expect(ConnectivityLocalization.getSyncStatusTitle(lang).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).connOfflineBanner.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).connSyncingBanner.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).connSyncFailedBanner.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).connSyncStatusTitle.isNotEmpty, isTrue);
       }
     });
   });

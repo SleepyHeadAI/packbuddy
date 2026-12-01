@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/features/help/data/faq_data.dart';
 import 'package:packbuddy/features/help/domain/faq_item.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
 import 'package:packbuddy/features/help/presentation/screens/widgets/contact_support_card.dart';
 import 'package:packbuddy/features/help/presentation/screens/widgets/faq_expansion_tile.dart';
 import 'package:packbuddy/features/help/presentation/screens/widgets/help_topic_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage Help & FAQ screen providing instant answers,
 /// topic-based categorization, interactive keyword search, and direct support dispatch.
@@ -35,9 +35,9 @@ class _HelpScreenState extends State<HelpScreen> {
     final q = _searchQuery.trim().toLowerCase();
     if (q.isNotEmpty) {
       items = items.where((item) {
-        final question = HelpLocalization.getQuestion(item.id, languageCode).toLowerCase();
-        final answer = HelpLocalization.getAnswer(item.id, languageCode).toLowerCase();
-        final cat = HelpLocalization.getCategoryName(item.category, languageCode).toLowerCase();
+        final question = appL10nFor(languageCode).helpQuestion(item.id).toLowerCase();
+        final answer = appL10nFor(languageCode).helpAnswer(item.id).toLowerCase();
+        final cat = appL10nFor(languageCode).helpCategoryName(item.category).toLowerCase();
         return question.contains(q) || answer.contains(q) || cat.contains(q);
       }).toList();
     }
@@ -49,8 +49,8 @@ class _HelpScreenState extends State<HelpScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final langCode = Localizations.localeOf(context).languageCode;
-    final title = HelpLocalization.getTitle(langCode);
-    final subtitle = HelpLocalization.getSubtitle(langCode);
+    final title = appL10nFor(langCode).helpTitle;
+    final subtitle = appL10nFor(langCode).helpSubtitle;
     final filteredItems = _getFilteredItems(langCode);
 
     return Scaffold(
@@ -123,7 +123,7 @@ class _HelpScreenState extends State<HelpScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: HelpLocalization.getSearchHint(langCode),
+                  hintText: appL10nFor(langCode).helpSearchHint,
                   hintStyle: TextStyle(
                     color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                     fontSize: 13.5,
@@ -180,7 +180,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          HelpLocalization.getNoResultsFound(langCode),
+                          appL10nFor(langCode).helpNoResultsFound,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,

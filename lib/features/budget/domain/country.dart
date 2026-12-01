@@ -1,5 +1,5 @@
-import 'country_localization.dart';
-import 'city_localization.dart';
+import 'country_names.dart';
+import 'city_names.dart';
 
 /// Domain entity representing a Country for travel destination routes
 class Country {
@@ -24,7 +24,7 @@ class Country {
     final lang = languageCode.toLowerCase().split('_').first.split('-').first;
     if (lang == 'tr') return localName;
     if (lang == 'en') return name;
-    final translated = CountryLocalization.getCountryName(code, lang);
+    final translated = CountryNames.getCountryName(code, lang);
     if (translated != null && translated.isNotEmpty) return translated;
     return name;
   }
@@ -43,7 +43,7 @@ class Country {
       'id', 'ja', 'ko', 'nl', 'pl', 'pt', 'sv', 'th', 'vi', 'zh',
     ];
     for (final lang in supportedLanguages) {
-      if (CountryLocalization.getCountryName(code, lang)?.toLowerCase() == q) {
+      if (CountryNames.getCountryName(code, lang)?.toLowerCase() == q) {
         return true;
       }
     }
@@ -1714,7 +1714,7 @@ class Country {
       }
 
       // Check city part
-      final cityObj = CityLocalization.findCityExact(cityPart);
+      final cityObj = CityNames.findCityExact(cityPart);
       if (cityObj != null) {
         final c = findByCode(cityObj.countryCode);
         if (c != null) return c;
@@ -1727,7 +1727,7 @@ class Country {
     }
 
     // 6. Check city search
-    final cityObj = CityLocalization.findCityExact(textOnly);
+    final cityObj = CityNames.findCityExact(textOnly);
     if (cityObj != null) {
       return findByCode(cityObj.countryCode);
     }
@@ -1759,12 +1759,12 @@ class Country {
     final seenCityKeys = <String>{};
 
     // 1. Search in the 220+ multilingual global cities first
-    final cityMatches = CityLocalization.searchCities(q, limit: limit * 2);
+    final cityMatches = CityNames.searchCities(q, limit: limit * 2);
     for (final city in cityMatches) {
       final c = Country.findByCode(city.countryCode);
       final locCity = city.getLocalizedName(languageCode);
       final locCountry = c?.getLocalizedName(languageCode) ??
-          CountryLocalization.getCountryName(city.countryCode, languageCode) ??
+          CountryNames.getCountryName(city.countryCode, languageCode) ??
           city.countryCode;
       final flag = c?.flag ?? '✈️';
       final cityKey = '${city.countryCode}_${locCity.toLowerCase()}';
@@ -1831,9 +1831,9 @@ class Country {
         ));
       }
 
-      // Check legacy popular destinations if not already found in CityLocalization
+      // Check legacy popular destinations if not already found in CityNames
       for (final rawCity in c.popularDestinations) {
-        final resolvedCity = CityLocalization.findCityExact(rawCity);
+        final resolvedCity = CityNames.findCityExact(rawCity);
         final city = resolvedCity != null
             ? resolvedCity.getLocalizedName(languageCode)
             : rawCity;
@@ -1901,12 +1901,12 @@ class Country {
     }
 
     // 2. Exact match on 220+ multilingual cities
-    final resolvedCity = CityLocalization.findCityExact(q);
+    final resolvedCity = CityNames.findCityExact(q);
     if (resolvedCity != null) {
       final c = Country.findByCode(resolvedCity.countryCode);
       final locCity = resolvedCity.getLocalizedName(languageCode);
       final locCountry = c?.getLocalizedName(languageCode) ??
-          CountryLocalization.getCountryName(resolvedCity.countryCode, languageCode) ??
+          CountryNames.getCountryName(resolvedCity.countryCode, languageCode) ??
           resolvedCity.countryCode;
       final flag = c?.flag ?? '✈️';
       return LocationSearchResult(
@@ -1931,7 +1931,7 @@ class Country {
       final locName = c.getLocalizedName(languageCode);
       for (final city in c.popularDestinations) {
         if (city.toLowerCase() == q) {
-          final resolved = CityLocalization.findCityExact(city);
+          final resolved = CityNames.findCityExact(city);
           final locCity = resolved != null
               ? resolved.getLocalizedName(languageCode)
               : city;

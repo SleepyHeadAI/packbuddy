@@ -10,10 +10,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:packbuddy/features/profile/domain/animal_avatar.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/animal_avatar_widget.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Serene Voyage Modal Bottom Sheet allowing users to:
 /// 1) Pick custom photo from phone gallery
@@ -111,7 +111,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(ProfileLocalization.getPhotoUpdated(widget.languageCode)),
+              content: Text(appL10nFor(widget.languageCode).profilePhotoUpdated),
               duration: const Duration(seconds: 3),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -152,7 +152,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${animal.getName(widget.languageCode)} - ${ProfileLocalization.getPhotoUpdated(widget.languageCode)}',
+                    '${animal.getName(widget.languageCode)} - ${appL10nFor(widget.languageCode).profilePhotoUpdated}',
                   ),
                 ),
               ],
@@ -179,7 +179,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(ProfileLocalization.getPhotoUpdated(widget.languageCode)),
+            content: Text(appL10nFor(widget.languageCode).profilePhotoUpdated),
             duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -250,7 +250,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        ProfileLocalization.getSelectAvatar(lang),
+                        appL10nFor(lang).profileSelectAvatar,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           fontSize: 16.5,
@@ -310,7 +310,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            ProfileLocalization.getChooseFromGallery(lang),
+                            appL10nFor(lang).profileChooseFromGallery,
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
@@ -341,7 +341,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Tooltip(
-                      message: ProfileLocalization.getRemovePhoto(lang),
+                      message: appL10nFor(lang).profileRemovePhoto,
                       child: Icon(
                         Icons.delete_outline_rounded,
                         size: 20,
@@ -361,7 +361,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
             children: [
               Expanded(
                 child: Text(
-                  ProfileLocalization.getCuteAnimalAvatars(lang),
+                  appL10nFor(lang).profileCuteAnimalAvatars,
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -393,31 +393,31 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
             child: Row(
               children: [
                 _buildCategoryChip(
-                  label: '${ProfileLocalization.getAll(lang)} (${AnimalAvatar.all.length})',
+                  label: '${appL10nFor(lang).profileAll} (${AnimalAvatar.all.length})',
                   category: AnimalCategory.all,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${ProfileLocalization.getPets(lang)} (${AnimalAvatar.getByCategory(AnimalCategory.pets).length})',
+                  label: '${appL10nFor(lang).profilePets} (${AnimalAvatar.getByCategory(AnimalCategory.pets).length})',
                   category: AnimalCategory.pets,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${ProfileLocalization.getForest(lang)} (${AnimalAvatar.getByCategory(AnimalCategory.forest).length})',
+                  label: '${appL10nFor(lang).profileForest} (${AnimalAvatar.getByCategory(AnimalCategory.forest).length})',
                   category: AnimalCategory.forest,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${ProfileLocalization.getWild(lang)} (${AnimalAvatar.getByCategory(AnimalCategory.wild).length})',
+                  label: '${appL10nFor(lang).profileWild} (${AnimalAvatar.getByCategory(AnimalCategory.wild).length})',
                   category: AnimalCategory.wild,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${ProfileLocalization.getSpecial(lang)} (${AnimalAvatar.getByCategory(AnimalCategory.special).length})',
+                  label: '${appL10nFor(lang).profileSpecial} (${AnimalAvatar.getByCategory(AnimalCategory.special).length})',
                   category: AnimalCategory.special,
                   theme: theme,
                 ),

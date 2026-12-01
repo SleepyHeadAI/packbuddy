@@ -5,29 +5,25 @@ import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
-import 'package:packbuddy/features/connectivity/domain/connectivity_localization.dart';
 import 'package:packbuddy/features/connectivity/domain/sync_log_entry.dart';
 import 'package:packbuddy/features/connectivity/presentation/controllers/connectivity_controller.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/sync_status_screen.dart';
-import 'package:packbuddy/features/help/domain/help_localization.dart';
 import 'package:packbuddy/features/help/presentation/screens/help_screen.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
-import 'package:packbuddy/features/itinerary/domain/itinerary_localization.dart';
 import 'package:packbuddy/features/itinerary/presentation/controllers/itinerary_controller.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/itinerary_screen.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/widgets/day_timeline_card.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/features/profile/presentation/screens/profile_screen.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/profile_header_card.dart';
 import 'package:packbuddy/features/profile/presentation/screens/widgets/travel_stats_card.dart';
-import 'package:packbuddy/features/search/domain/search_localization.dart';
 import 'package:packbuddy/features/search/domain/search_result.dart';
 import 'package:packbuddy/features/search/presentation/controllers/search_controller.dart';
 import 'package:packbuddy/features/search/presentation/screens/global_search_screen.dart';
 import 'package:packbuddy/features/search/presentation/screens/widgets/search_result_tile.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -290,71 +286,71 @@ void main() {
 
       for (final l in allLocales) {
         // Feature 1: Help & FAQ
-        expect(HelpLocalization.getTitle(l), isNotEmpty);
-        expect(HelpLocalization.getSubtitle(l), isNotEmpty);
-        expect(HelpLocalization.getSearchHint(l), isNotEmpty);
-        expect(HelpLocalization.getContactUs(l), isNotEmpty);
-        expect(HelpLocalization.getContactUsSubtitle(l), isNotEmpty);
-        expect(HelpLocalization.getReplayWalkthrough(l), isNotEmpty);
-        expect(HelpLocalization.getNoResultsFound(l), isNotEmpty);
-        expect(HelpLocalization.getCategoryName('packing', l), isNotEmpty);
+        expect(appL10nFor(l).helpTitle, isNotEmpty);
+        expect(appL10nFor(l).helpSubtitle, isNotEmpty);
+        expect(appL10nFor(l).helpSearchHint, isNotEmpty);
+        expect(appL10nFor(l).helpContactUs, isNotEmpty);
+        expect(appL10nFor(l).helpContactUsSubtitle, isNotEmpty);
+        expect(appL10nFor(l).helpReplayWalkthrough, isNotEmpty);
+        expect(appL10nFor(l).helpNoResultsFound, isNotEmpty);
+        expect(appL10nFor(l).helpCategoryName('packing'), isNotEmpty);
 
         // Feature 2: Connectivity & Sync Status
-        expect(ConnectivityLocalization.getOfflineBanner(l), isNotEmpty);
-        expect(ConnectivityLocalization.getSyncingBanner(l), isNotEmpty);
-        expect(ConnectivityLocalization.getSyncFailedBanner(l), isNotEmpty);
-        expect(ConnectivityLocalization.getSyncStatusTitle(l), isNotEmpty);
-        expect(ConnectivityLocalization.getSyncNow(l), isNotEmpty);
-        expect(ConnectivityLocalization.getRetry(l), isNotEmpty);
-        expect(ConnectivityLocalization.getPendingChanges(l), isNotEmpty);
-        expect(ConnectivityLocalization.getSyncHistory(l), isNotEmpty);
+        expect(appL10nFor(l).connOfflineBanner, isNotEmpty);
+        expect(appL10nFor(l).connSyncingBanner, isNotEmpty);
+        expect(appL10nFor(l).connSyncFailedBanner, isNotEmpty);
+        expect(appL10nFor(l).connSyncStatusTitle, isNotEmpty);
+        expect(appL10nFor(l).connSyncNow, isNotEmpty);
+        expect(appL10nFor(l).connRetry, isNotEmpty);
+        expect(appL10nFor(l).connPendingChanges, isNotEmpty);
+        expect(appL10nFor(l).connSyncHistory, isNotEmpty);
 
         // Feature 3: Profile
-        expect(ProfileLocalization.getTitle(l), isNotEmpty);
-        expect(ProfileLocalization.getEditProfile(l), isNotEmpty);
-        expect(ProfileLocalization.getDisplayName(l), isNotEmpty);
-        expect(ProfileLocalization.getHomeCountry(l), isNotEmpty);
-        expect(ProfileLocalization.getBio(l), isNotEmpty);
-        expect(ProfileLocalization.getTravelStats(l), isNotEmpty);
-        expect(ProfileLocalization.getTotalTrips(l), isNotEmpty);
-        expect(ProfileLocalization.getCountriesVisited(l), isNotEmpty);
-        expect(ProfileLocalization.getPackingItems(l), isNotEmpty);
-        expect(ProfileLocalization.getVaultDocuments(l), isNotEmpty);
-        expect(ProfileLocalization.getMemberSince(l), isNotEmpty);
-        expect(ProfileLocalization.getAccountSecurity(l), isNotEmpty);
-        expect(ProfileLocalization.getSave(l), isNotEmpty);
-        expect(ProfileLocalization.getProfileUpdated(l), isNotEmpty);
+        expect(appL10nFor(l).profileTitle, isNotEmpty);
+        expect(appL10nFor(l).profileEditProfile, isNotEmpty);
+        expect(appL10nFor(l).profileDisplayName, isNotEmpty);
+        expect(appL10nFor(l).profileHomeCountry, isNotEmpty);
+        expect(appL10nFor(l).profileBio, isNotEmpty);
+        expect(appL10nFor(l).profileTravelStats, isNotEmpty);
+        expect(appL10nFor(l).profileTotalTrips, isNotEmpty);
+        expect(appL10nFor(l).profileCountriesVisited, isNotEmpty);
+        expect(appL10nFor(l).profilePackingItems, isNotEmpty);
+        expect(appL10nFor(l).profileVaultDocuments, isNotEmpty);
+        expect(appL10nFor(l).profileMemberSince, isNotEmpty);
+        expect(appL10nFor(l).profileAccountSecurity, isNotEmpty);
+        expect(appL10nFor(l).profileSave, isNotEmpty);
+        expect(appL10nFor(l).profileProfileUpdated, isNotEmpty);
 
         // Feature 4: Global Search
-        expect(SearchLocalization.getSearch(l), isNotEmpty);
-        expect(SearchLocalization.getSearchHint(l), isNotEmpty);
-        expect(SearchLocalization.getFilterAll(l), isNotEmpty);
-        expect(SearchLocalization.getFilterTrips(l), isNotEmpty);
-        expect(SearchLocalization.getFilterPacking(l), isNotEmpty);
-        expect(SearchLocalization.getFilterDocuments(l), isNotEmpty);
-        expect(SearchLocalization.getFilterExpenses(l), isNotEmpty);
-        expect(SearchLocalization.getRecentSearches(l), isNotEmpty);
-        expect(SearchLocalization.getClear(l), isNotEmpty);
-        expect(SearchLocalization.getNoResults(l), isNotEmpty);
-        expect(SearchLocalization.getNoResultsHint(l), isNotEmpty);
-        expect(SearchLocalization.getStartTyping(l), isNotEmpty);
+        expect(appL10nFor(l).searchSearch, isNotEmpty);
+        expect(appL10nFor(l).searchSearchHint, isNotEmpty);
+        expect(appL10nFor(l).searchFilterAll, isNotEmpty);
+        expect(appL10nFor(l).searchFilterTrips, isNotEmpty);
+        expect(appL10nFor(l).searchFilterPacking, isNotEmpty);
+        expect(appL10nFor(l).searchFilterDocuments, isNotEmpty);
+        expect(appL10nFor(l).searchFilterExpenses, isNotEmpty);
+        expect(appL10nFor(l).searchRecentSearches, isNotEmpty);
+        expect(appL10nFor(l).searchClear, isNotEmpty);
+        expect(appL10nFor(l).searchNoResults, isNotEmpty);
+        expect(appL10nFor(l).searchNoResultsHint, isNotEmpty);
+        expect(appL10nFor(l).searchStartTyping, isNotEmpty);
 
         // Feature 5: Itinerary
-        expect(ItineraryLocalization.getItineraryTitle(l), isNotEmpty);
-        expect(ItineraryLocalization.getDay(l, 1), isNotEmpty);
-        expect(ItineraryLocalization.getAddActivity(l), isNotEmpty);
-        expect(ItineraryLocalization.getEditActivity(l), isNotEmpty);
-        expect(ItineraryLocalization.getActivityTitle(l), isNotEmpty);
-        expect(ItineraryLocalization.getTime(l), isNotEmpty);
-        expect(ItineraryLocalization.getLocation(l), isNotEmpty);
-        expect(ItineraryLocalization.getCategory(l), isNotEmpty);
-        expect(ItineraryLocalization.getNotes(l), isNotEmpty);
-        expect(ItineraryLocalization.getSave(l), isNotEmpty);
-        expect(ItineraryLocalization.getDelete(l), isNotEmpty);
-        expect(ItineraryLocalization.getNoActivities(l), isNotEmpty);
-        expect(ItineraryLocalization.getNoActivitiesHint(l), isNotEmpty);
-        expect(ItineraryLocalization.getCategoryLabel('food', l), isNotEmpty);
-        expect(ItineraryLocalization.getCategoryLabel('sightseeing', l), isNotEmpty);
+        expect(appL10nFor(l).itinItineraryTitle, isNotEmpty);
+        expect(appL10nFor(l).itinDay(1), isNotEmpty);
+        expect(appL10nFor(l).itinAddActivity, isNotEmpty);
+        expect(appL10nFor(l).itinEditActivity, isNotEmpty);
+        expect(appL10nFor(l).itinActivityTitle, isNotEmpty);
+        expect(appL10nFor(l).itinTime, isNotEmpty);
+        expect(appL10nFor(l).itinLocation, isNotEmpty);
+        expect(appL10nFor(l).itinCategory, isNotEmpty);
+        expect(appL10nFor(l).itinNotes, isNotEmpty);
+        expect(appL10nFor(l).itinSave, isNotEmpty);
+        expect(appL10nFor(l).itinDelete, isNotEmpty);
+        expect(appL10nFor(l).itinNoActivities, isNotEmpty);
+        expect(appL10nFor(l).itinNoActivitiesHint, isNotEmpty);
+        expect(appL10nFor(l).itinCategoryLabel('food'), isNotEmpty);
+        expect(appL10nFor(l).itinCategoryLabel('sightseeing'), isNotEmpty);
       }
     });
 

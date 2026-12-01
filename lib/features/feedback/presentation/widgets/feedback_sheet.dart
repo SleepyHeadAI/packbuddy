@@ -6,7 +6,7 @@ import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import '../../data/feedback_service.dart';
-import '../../domain/feedback_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Modal bottom sheet for submitting user suggestions and feedback (max 1000 chars, optional image)
 class FeedbackSheet extends StatefulWidget {
@@ -67,7 +67,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(FeedbackL10n.getEmptyError(langCode)),
+          content: Text(appL10nFor(langCode).feedbackEmptyError),
           backgroundColor: AppColors.errorPastel,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -97,7 +97,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  FeedbackL10n.getSuccess(langCode),
+                  appL10nFor(langCode).feedbackSuccess,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -179,7 +179,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          FeedbackL10n.getTitle(langCode),
+                          appL10nFor(langCode).feedbackTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
@@ -187,7 +187,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          FeedbackL10n.getSubtitle(langCode),
+                          appL10nFor(langCode).feedbackSubtitle,
                           style: TextStyle(
                             fontSize: 11.5,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -227,7 +227,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                       minLines: 3,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: FeedbackL10n.getInputHint(langCode),
+                        hintText: appL10nFor(langCode).feedbackInputHint,
                         hintStyle: TextStyle(
                           fontSize: 12.5,
                           color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
@@ -316,7 +316,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                   onPressed: _pickImage,
                   icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
                   label: Text(
-                    FeedbackL10n.getAttachImage(langCode),
+                    appL10nFor(langCode).feedbackAttachImage,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
@@ -342,7 +342,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                         )
                       : const Icon(Icons.send_rounded, size: 18),
                   label: Text(
-                    FeedbackL10n.getSubmit(langCode),
+                    appL10nFor(langCode).feedbackSubmit,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                   ),
                   style: FilledButton.styleFrom(

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
 import 'package:packbuddy/features/itinerary/presentation/screens/widgets/day_timeline_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 void main() {
   final now = DateTime(2026, 6, 1, 12, 0);
@@ -140,13 +141,13 @@ void main() {
 
     test('All 20 languages return non-empty strings for all labels', () {
       for (final lang in supportedLanguages) {
-        final you = CollaborationLocalization.getYou(lang);
-        final addedBy = CollaborationLocalization.getAddedBy(lang, 'Alex');
-        final addedByYou = CollaborationLocalization.getAddedByYou(lang);
-        final liveTrip = CollaborationLocalization.getLiveSharedTrip(lang);
-        final collaborator = CollaborationLocalization.getCollaborator(lang);
-        final collaboratorsCount = CollaborationLocalization.getCollaboratorsCount(lang, 4);
-        final owner = CollaborationLocalization.getOwner(lang);
+        final you = appL10nFor(lang).collabYou;
+        final addedBy = appL10nFor(lang).addedBy('Alex');
+        final addedByYou = appL10nFor(lang).collabAddedByYou;
+        final liveTrip = appL10nFor(lang).collabLiveSharedTrip;
+        final collaborator = appL10nFor(lang).collabCollaborator;
+        final collaboratorsCount = appL10nFor(lang).collabCollaboratorsCount(4);
+        final owner = appL10nFor(lang).collabOwner;
 
         expect(you.isNotEmpty, isTrue, reason: 'Failed for getYou in $lang');
         expect(addedBy.contains('Alex'), isTrue, reason: 'Failed for getAddedBy in $lang');
@@ -159,25 +160,25 @@ void main() {
     });
 
     test('formatAddedBy returns "Siz" / "You" when isMe is true', () {
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: true, languageCode: 'tr'), equals('Siz'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: true, languageCode: 'en'), equals('You'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: true, languageCode: 'de'), equals('Du'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: true, languageCode: 'es'), equals('Tú'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: true, languageCode: 'fr'), equals('Vous'));
+      expect(appL10nFor('tr').attribution('Alex', isMe: true), equals('Siz'));
+      expect(appL10nFor('en').attribution('Alex', isMe: true), equals('You'));
+      expect(appL10nFor('de').attribution('Alex', isMe: true), equals('Du'));
+      expect(appL10nFor('es').attribution('Alex', isMe: true), equals('Tú'));
+      expect(appL10nFor('fr').attribution('Alex', isMe: true), equals('Vous'));
     });
 
     test('formatAddedBy returns "Ekleyen: Name" / "By Name" when isMe is false with name', () {
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: false, languageCode: 'tr'), equals('Ekleyen: Alex'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: false, languageCode: 'en'), equals('By Alex'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: false, languageCode: 'de'), equals('Von Alex'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: false, languageCode: 'es'), equals('Por Alex'));
-      expect(CollaborationLocalization.formatAddedBy('Alex', isMe: false, languageCode: 'fr'), equals('Par Alex'));
+      expect(appL10nFor('tr').attribution('Alex', isMe: false), equals('Ekleyen: Alex'));
+      expect(appL10nFor('en').attribution('Alex', isMe: false), equals('By Alex'));
+      expect(appL10nFor('de').attribution('Alex', isMe: false), equals('Von Alex'));
+      expect(appL10nFor('es').attribution('Alex', isMe: false), equals('Por Alex'));
+      expect(appL10nFor('fr').attribution('Alex', isMe: false), equals('Par Alex'));
     });
 
     test('formatAddedBy falls back to Collaborator term when name is null or empty', () {
-      expect(CollaborationLocalization.formatAddedBy(null, isMe: false, languageCode: 'tr'), equals('Katılımcı'));
-      expect(CollaborationLocalization.formatAddedBy('', isMe: false, languageCode: 'tr'), equals('Katılımcı'));
-      expect(CollaborationLocalization.formatAddedBy(null, isMe: false, languageCode: 'en'), equals('Collaborator'));
+      expect(appL10nFor('tr').attribution(null, isMe: false), equals('Katılımcı'));
+      expect(appL10nFor('tr').attribution('', isMe: false), equals('Katılımcı'));
+      expect(appL10nFor('en').attribution(null, isMe: false), equals('Collaborator'));
     });
   });
 
@@ -396,11 +397,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        final expectedAttribution = CollaborationLocalization.formatAddedBy(
-          'Elena',
-          isMe: false,
-          languageCode: lang,
-        );
+        final expectedAttribution = appL10nFor(lang).attribution('Elena', isMe: false);
         expect(find.text(expectedAttribution), findsOneWidget);
       });
     }

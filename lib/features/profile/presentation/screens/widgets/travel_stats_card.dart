@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
-import 'package:packbuddy/features/profile/domain/profile_localization.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Bento-grid presentation of aggregated travel metrics
 class TravelStatsCard extends StatelessWidget {
@@ -33,7 +33,7 @@ class TravelStatsCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: Text(
-            ProfileLocalization.getTravelStats(languageCode),
+            appL10nFor(languageCode).profileTravelStats,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
           ),
         ),
@@ -46,8 +46,8 @@ class TravelStatsCard extends StatelessWidget {
                 icon: Icons.flight_takeoff_rounded,
                 iconColor: const Color(0xFF0284C7),
                 value: '$totalTrips',
-                label: ProfileLocalization.getTotalTrips(languageCode),
-                subtitle: ProfileLocalization.getPlannedRoutesSubtitle(languageCode),
+                label: appL10nFor(languageCode).profileTotalTrips,
+                subtitle: appL10nFor(languageCode).profilePlannedRoutesSubtitle,
                 theme: theme,
                 isDark: isDark,
               ),
@@ -59,8 +59,8 @@ class TravelStatsCard extends StatelessWidget {
                 icon: Icons.public_rounded,
                 iconColor: const Color(0xFF10B981),
                 value: '$totalCountries',
-                label: ProfileLocalization.getCountriesVisited(languageCode),
-                subtitle: ProfileLocalization.getWorldShareSubtitle(languageCode, worldPercent),
+                label: appL10nFor(languageCode).profileCountriesVisited,
+                subtitle: appL10nFor(languageCode).profileWorldShareSubtitle(worldPercent),
                 theme: theme,
                 isDark: isDark,
               ),
@@ -76,8 +76,8 @@ class TravelStatsCard extends StatelessWidget {
                 icon: Icons.checklist_rtl_rounded,
                 iconColor: const Color(0xFF8B5CF6),
                 value: '$totalItems',
-                label: ProfileLocalization.getPackingItems(languageCode),
-                subtitle: ProfileLocalization.getLuggageItemsSubtitle(languageCode),
+                label: appL10nFor(languageCode).profilePackingItems,
+                subtitle: appL10nFor(languageCode).profileLuggageItemsSubtitle,
                 theme: theme,
                 isDark: isDark,
               ),
@@ -89,8 +89,8 @@ class TravelStatsCard extends StatelessWidget {
                 icon: Icons.folder_shared_rounded,
                 iconColor: const Color(0xFFF59E0B),
                 value: '$totalDocuments',
-                label: ProfileLocalization.getVaultDocuments(languageCode),
-                subtitle: ProfileLocalization.getEncryptedDocsSubtitle(languageCode),
+                label: appL10nFor(languageCode).profileVaultDocuments,
+                subtitle: appL10nFor(languageCode).profileEncryptedDocsSubtitle,
                 theme: theme,
                 isDark: isDark,
               ),

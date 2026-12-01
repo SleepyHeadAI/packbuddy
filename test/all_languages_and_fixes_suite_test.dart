@@ -25,8 +25,9 @@ import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/auth/auth_screen.dart';
 import 'package:packbuddy/features/auth/presentation/screens/banned_screen.dart';
 import 'package:packbuddy/features/admin/user_moderation_provider.dart';
-import 'package:packbuddy/core/services/story_card_localization.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/travel_map_story_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 // Test Fakes
 class FakeUser extends Fake implements User {
@@ -445,7 +446,7 @@ void main() {
       }
     });
 
-    testWidgets('StoryCardLocalization & TravelMapStoryCard 20-Language Complete Verification', (tester) async {
+    testWidgets('StoryCard l10n & TravelMapStoryCard 20-Language Complete Verification', (tester) async {
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -457,33 +458,33 @@ void main() {
 
       for (final lang in languages) {
         // 1. Verify all localization methods return non-empty strings
-        expect(StoryCardLocalization.getWorldTravelerHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getAtlasArchiveHeader(lang, 12.3).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getMinimalQuote(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getShowcaseExploredBadge(lang, 28).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getJourneyLogHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getExplorationRateHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getCountriesCountBadge(lang, 28).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getContinentsCountBadge(lang, 2).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getPostcardHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getPostcardCaption(lang, 28).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getPostcardNote(lang, 28, 2).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getInfographicHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getVisaPendingBadge(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getTargetDestinationsHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getReadyForTakeoffHint(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getVisaAdmittedStamp(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getNextRadarHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getHorizonAwaitsHeader(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getExplorerEmptyPrompt(lang).isNotEmpty, isTrue);
-        expect(StoryCardLocalization.getNewAdventuresPrompt(lang).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyWorldTravelerHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).atlasArchiveHeader(12.3).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyMinimalQuote.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyShowcaseExploredBadge(28).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyJourneyLogHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyExplorationRateHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyCountriesCountBadge(28).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyContinentsCountBadge(2).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyPostcardHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyPostcardCaption(28).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyPostcardNote(28, 2).isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyInfographicHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyVisaPendingBadge.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyTargetDestinationsHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyReadyForTakeoffHint.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyVisaAdmittedStamp.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyNextRadarHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyHorizonAwaitsHeader.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyExplorerEmptyPrompt.isNotEmpty, isTrue);
+        expect(appL10nFor(lang).storyNewAdventuresPrompt.isNotEmpty, isTrue);
 
         for (final theme in StoryCardTheme.values) {
-          expect(StoryCardLocalization.getThemeName(theme.name, lang).isNotEmpty, isTrue);
+          expect(appL10nFor(lang).storyThemeName(theme.name).isNotEmpty, isTrue);
         }
 
         for (final layout in StoryCardLayout.values) {
-          expect(StoryCardLocalization.getLayoutName(layout, lang).isNotEmpty, isTrue);
+          expect(appL10nFor(lang).storyLayoutName((layout).name).isNotEmpty, isTrue);
         }
       }
     });

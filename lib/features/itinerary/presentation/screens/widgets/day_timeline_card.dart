@@ -3,11 +3,10 @@ import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/services/map_launcher.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
-import 'package:packbuddy/features/budget/domain/collaboration_localization.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
-import 'package:packbuddy/features/itinerary/domain/itinerary_localization.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Serene Voyage vertical timeline card for an itinerary activity
 class DayTimelineCard extends StatelessWidget {
@@ -166,7 +165,7 @@ class DayTimelineCard extends StatelessWidget {
                                   child: ConstrainedBox(
                                     constraints: BoxConstraints(maxWidth: maxTextWidth),
                                     child: Text(
-                                      ItineraryLocalization.getCategoryLabel(item.category, languageCode),
+                                      appL10nFor(languageCode).itinCategoryLabel(item.category),
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
@@ -184,11 +183,7 @@ class DayTimelineCard extends StatelessWidget {
                                     builder: (context) {
                                       final isMe = (currentUserId != null && item.userId.isNotEmpty && item.userId == currentUserId) ||
                                           (currentUserName != null && item.createdByName != null && item.createdByName!.trim().toLowerCase() == currentUserName!.trim().toLowerCase());
-                                      final label = CollaborationLocalization.formatAddedBy(
-                                        item.createdByName,
-                                        isMe: isMe,
-                                        languageCode: languageCode,
-                                      );
+                                      final label = appL10nFor(languageCode).attribution(item.createdByName, isMe: isMe);
                                       return Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                                         decoration: BoxDecoration(

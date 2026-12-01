@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
-import '../../../../core/services/legal_consent_localization.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -13,6 +12,8 @@ import '../../../../shared/widgets/app_logo.dart';
 import '../../../../shared/widgets/bouncy_pressable.dart';
 import '../../auth_controller.dart';
 import '../../legal_consent_provider.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/legal_consent_content.dart';
 
 /// Comprehensive, legally binding User Agreement, Privacy Policy, and Data Processing Consent Screen.
 ///
@@ -120,7 +121,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  LegalConsentLocalization.getDeclineDialogTitle(lang),
+                  appL10nFor(lang).legalDeclineDialogTitle,
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -133,7 +134,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
             ],
           ),
           content: Text(
-            LegalConsentLocalization.getDeclineDialogContent(lang),
+            appL10nFor(lang).legalDeclineDialogContent,
             style: TextStyle(
               fontSize: 13.5,
               height: 1.45,
@@ -170,7 +171,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                 ),
               ),
               child: Text(
-                LegalConsentLocalization.getDeclineButton(lang),
+                appL10nFor(lang).legalDeclineButton,
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
@@ -324,7 +325,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              LegalConsentLocalization.getTitle(lang),
+              appL10nFor(lang).legalTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -411,7 +412,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      LegalConsentLocalization.getTitle(lang),
+                      appL10nFor(lang).legalTitle,
                       style: AppTheme.headlineFont(
                         fontSize: isSmallScreen ? 18 : 20,
                         fontWeight: FontWeight.w800,
@@ -428,7 +429,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            LegalConsentLocalization.getSubtitle(lang),
+            appL10nFor(lang).legalSubtitle,
             style: TextStyle(
               fontSize: 12.5,
               height: 1.45,
@@ -470,11 +471,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  LegalConsentLocalization.getAcceptedStatus(
-                    lang,
-                    version,
-                    date,
-                  ),
+                  appL10nFor(lang).legalAcceptedStatus(version),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -609,7 +606,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                       : null,
                 ),
                 child: Text(
-                  LegalConsentLocalization.getTabSummary(lang),
+                  appL10nFor(lang).legalTabSummary,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -658,7 +655,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                       : null,
                 ),
                 child: Text(
-                  LegalConsentLocalization.getTabArticles(lang),
+                  appL10nFor(lang).legalTabArticles,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -685,7 +682,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
 
   /// Tab 0: 8 Data & Permission Summary Cards
   Widget _buildSummaryView(bool isDark, String lang) {
-    final categories = LegalConsentLocalization.getCategories(lang);
+    final categories = LegalConsentContent.categories(appL10nFor(lang));
 
     return Column(
       children: categories.map((cat) {
@@ -789,7 +786,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
 
   /// Tab 1: 10 Full Legal Articles
   Widget _buildArticlesView(bool isDark, String lang) {
-    final articles = LegalConsentLocalization.getArticles(lang);
+    final articles = LegalConsentContent.articles(appL10nFor(lang));
 
     return Column(
       children: articles.map((article) {
@@ -917,9 +914,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                         }
                       });
                     },
-                    label: LegalConsentLocalization.getMandatoryTermsCheckbox(
-                      lang,
-                    ),
+                    label: appL10nFor(lang).legalMandatoryTermsCheckbox,
                     isMandatory: true,
                   ),
                   SizedBox(height: isSmallScreen ? 5 : 8),
@@ -938,9 +933,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                       });
                     },
                     label:
-                        LegalConsentLocalization.getMandatoryDataConsentCheckbox(
-                          lang,
-                        ),
+                        appL10nFor(lang).legalMandatoryDataConsentCheckbox,
                     isMandatory: true,
                   ),
                   SizedBox(height: isSmallScreen ? 5 : 8),
@@ -957,9 +950,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                       });
                     },
                     label:
-                        LegalConsentLocalization.getOptionalAnalyticsCheckbox(
-                          lang,
-                        ),
+                        appL10nFor(lang).legalOptionalAnalyticsCheckbox,
                     isMandatory: false,
                   ),
                   SizedBox(height: isSmallScreen ? 4 : 6),
@@ -971,7 +962,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                   if (_showValidationError) ...[
                     const SizedBox(height: 6),
                     Text(
-                      LegalConsentLocalization.getValidationMustAccept(lang),
+                      appL10nFor(lang).legalValidationMustAccept,
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -1003,7 +994,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              LegalConsentLocalization.getDeclineButton(lang),
+                              appL10nFor(lang).legalDeclineButton,
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: isSmallScreen ? 12 : 12.5,
@@ -1079,9 +1070,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            LegalConsentLocalization.getAcceptButton(
-                                              lang,
-                                            ),
+                                            appL10nFor(lang).legalAcceptButton,
                                             maxLines: 1,
                                             style: TextStyle(
                                               fontSize: isSmallScreen
@@ -1127,7 +1116,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                       ),
                     ),
                     child: Text(
-                      LegalConsentLocalization.getCloseButton(lang),
+                      appL10nFor(lang).legalCloseButton,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -1176,13 +1165,13 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
       children: [
         link(
           const Key('legal_privacy_policy_link'),
-          LegalConsentLocalization.getPrivacyPolicyLink(lang),
-          LegalConsentLocalization.privacyPolicyUrl,
+          appL10nFor(lang).legalPrivacyPolicyLink,
+          LegalConsentContent.privacyPolicyUrl,
         ),
         link(
           const Key('legal_terms_link'),
-          LegalConsentLocalization.getTermsLink(lang),
-          LegalConsentLocalization.termsOfServiceUrl,
+          appL10nFor(lang).legalTermsLink,
+          LegalConsentContent.termsOfServiceUrl,
         ),
       ],
     );

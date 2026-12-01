@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
-import 'package:packbuddy/features/budget/domain/country_localization.dart';
+import 'package:packbuddy/features/budget/domain/country_names.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/travel_map/data/travel_map_service.dart';
 import 'package:packbuddy/features/travel_map/data/world_countries_data.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/controllers/travel_map_controller.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -153,105 +154,105 @@ void main() {
   });
 
   group('Problem 3: Comprehensive 20-Language Localization Resolution', () {
-    test('CountryLocalization covers all countries across multiple non-Latin alphabets', () {
+    test('CountryNames covers all countries across multiple non-Latin alphabets', () {
       // 1. Turkish (TR)
-      expect(CountryLocalization.getCountryName('TR', 'tr'), 'Türkiye');
-      expect(CountryLocalization.getCountryName('TR', 'en'), 'Turkey');
-      expect(CountryLocalization.getCountryName('TR', 'ja'), 'トルコ'); // Katakana
-      expect(CountryLocalization.getCountryName('TR', 'zh'), '土耳其'); // Simplified Chinese
-      expect(CountryLocalization.getCountryName('TR', 'ko'), '튀르키예'); // Hangul
-      expect(CountryLocalization.getCountryName('TR', 'ru'), 'Турция'); // Cyrillic
-      expect(CountryLocalization.getCountryName('TR', 'ar'), 'تركيا'); // Arabic
-      expect(CountryLocalization.getCountryName('TR', 'hi'), 'तुर्की'); // Devanagari
-      expect(CountryLocalization.getCountryName('TR', 'el'), 'Τουρκία'); // Greek
-      expect(CountryLocalization.getCountryName('TR', 'th'), 'ตุรกี'); // Thai
+      expect(CountryNames.getCountryName('TR', 'tr'), 'Türkiye');
+      expect(CountryNames.getCountryName('TR', 'en'), 'Turkey');
+      expect(CountryNames.getCountryName('TR', 'ja'), 'トルコ'); // Katakana
+      expect(CountryNames.getCountryName('TR', 'zh'), '土耳其'); // Simplified Chinese
+      expect(CountryNames.getCountryName('TR', 'ko'), '튀르키예'); // Hangul
+      expect(CountryNames.getCountryName('TR', 'ru'), 'Турция'); // Cyrillic
+      expect(CountryNames.getCountryName('TR', 'ar'), 'تركيا'); // Arabic
+      expect(CountryNames.getCountryName('TR', 'hi'), 'तुर्की'); // Devanagari
+      expect(CountryNames.getCountryName('TR', 'el'), 'Τουρκία'); // Greek
+      expect(CountryNames.getCountryName('TR', 'th'), 'ตุรกี'); // Thai
 
       // 2. Japan (JP)
-      expect(CountryLocalization.getCountryName('JP', 'ja'), '日本');
-      expect(CountryLocalization.getCountryName('JP', 'zh'), '日本');
-      expect(CountryLocalization.getCountryName('JP', 'ko'), '일본');
-      expect(CountryLocalization.getCountryName('JP', 'ru'), 'Япония');
-      expect(CountryLocalization.getCountryName('JP', 'ar'), 'اليابان');
-      expect(CountryLocalization.getCountryName('JP', 'hi'), 'जापान');
-      expect(CountryLocalization.getCountryName('JP', 'th'), 'ญี่ปุ่น');
-      expect(CountryLocalization.getCountryName('JP', 'el'), 'Ιαπωνία');
-      expect(CountryLocalization.getCountryName('JP', 'fr'), 'Japon');
-      expect(CountryLocalization.getCountryName('JP', 'de'), 'Japan');
+      expect(CountryNames.getCountryName('JP', 'ja'), '日本');
+      expect(CountryNames.getCountryName('JP', 'zh'), '日本');
+      expect(CountryNames.getCountryName('JP', 'ko'), '일본');
+      expect(CountryNames.getCountryName('JP', 'ru'), 'Япония');
+      expect(CountryNames.getCountryName('JP', 'ar'), 'اليابان');
+      expect(CountryNames.getCountryName('JP', 'hi'), 'जापान');
+      expect(CountryNames.getCountryName('JP', 'th'), 'ญี่ปุ่น');
+      expect(CountryNames.getCountryName('JP', 'el'), 'Ιαπωνία');
+      expect(CountryNames.getCountryName('JP', 'fr'), 'Japon');
+      expect(CountryNames.getCountryName('JP', 'de'), 'Japan');
 
       // 3. United States (US)
-      expect(CountryLocalization.getCountryName('US', 'zh'), '美国');
-      expect(CountryLocalization.getCountryName('US', 'ru'), 'Соединенные Штаты');
-      expect(CountryLocalization.getCountryName('US', 'ar'), 'الولايات المتحدة');
-      expect(CountryLocalization.getCountryName('US', 'ja'), 'アメリカ合衆国');
-      expect(CountryLocalization.getCountryName('US', 'ko'), '미국');
+      expect(CountryNames.getCountryName('US', 'zh'), '美国');
+      expect(CountryNames.getCountryName('US', 'ru'), 'Соединенные Штаты');
+      expect(CountryNames.getCountryName('US', 'ar'), 'الولايات المتحدة');
+      expect(CountryNames.getCountryName('US', 'ja'), 'アメリカ合衆国');
+      expect(CountryNames.getCountryName('US', 'ko'), '미국');
 
       // 4. Germany (DE)
-      expect(CountryLocalization.getCountryName('DE', 'de'), 'Deutschland');
-      expect(CountryLocalization.getCountryName('DE', 'fr'), 'Allemagne');
-      expect(CountryLocalization.getCountryName('DE', 'ru'), 'Германия');
-      expect(CountryLocalization.getCountryName('DE', 'zh'), '德国');
-      expect(CountryLocalization.getCountryName('DE', 'ar'), 'ألمانيا');
+      expect(CountryNames.getCountryName('DE', 'de'), 'Deutschland');
+      expect(CountryNames.getCountryName('DE', 'fr'), 'Allemagne');
+      expect(CountryNames.getCountryName('DE', 'ru'), 'Германия');
+      expect(CountryNames.getCountryName('DE', 'zh'), '德国');
+      expect(CountryNames.getCountryName('DE', 'ar'), 'ألمانيا');
     });
 
-    test('CountryLocalization normalizes regional language codes seamlessly', () {
+    test('CountryNames normalizes regional language codes seamlessly', () {
       // zh-CN, zh-Hans, zh_TW should all resolve to Chinese
-      expect(CountryLocalization.getCountryName('CN', 'zh-CN'), '中国');
-      expect(CountryLocalization.getCountryName('CN', 'zh_CN'), '中国');
-      expect(CountryLocalization.getCountryName('CN', 'zh-Hans'), '中国');
+      expect(CountryNames.getCountryName('CN', 'zh-CN'), '中国');
+      expect(CountryNames.getCountryName('CN', 'zh_CN'), '中国');
+      expect(CountryNames.getCountryName('CN', 'zh-Hans'), '中国');
 
       // pt-BR, pt_PT should resolve to Portuguese
-      expect(CountryLocalization.getCountryName('BR', 'pt-BR'), 'Brasil');
-      expect(CountryLocalization.getCountryName('BR', 'pt_BR'), 'Brasil');
+      expect(CountryNames.getCountryName('BR', 'pt-BR'), 'Brasil');
+      expect(CountryNames.getCountryName('BR', 'pt_BR'), 'Brasil');
 
       // ja-JP, ja_JP should resolve to Japanese
-      expect(CountryLocalization.getCountryName('JP', 'ja-JP'), '日本');
-      expect(CountryLocalization.getCountryName('JP', 'ja_JP'), '日本');
+      expect(CountryNames.getCountryName('JP', 'ja-JP'), '日本');
+      expect(CountryNames.getCountryName('JP', 'ja_JP'), '日本');
 
       // en-US, en_GB should resolve to English
-      expect(CountryLocalization.getCountryName('GB', 'en-US'), 'United Kingdom');
-      expect(CountryLocalization.getCountryName('GB', 'en_GB'), 'United Kingdom');
+      expect(CountryNames.getCountryName('GB', 'en-US'), 'United Kingdom');
+      expect(CountryNames.getCountryName('GB', 'en_GB'), 'United Kingdom');
     });
 
-    test('ContinentLocalization accurately translates all continents across all languages', () {
+    test('Continent l10n accurately translates all continents across all languages', () {
       const continents = ['Europe', 'Asia', 'Americas', 'Africa', 'Oceania'];
 
       for (final cont in continents) {
         // Turkish
-        expect(ContinentLocalization.getContinentName(cont, 'tr'), isNotEmpty);
+        expect(appL10nFor('tr').continentContinentName(cont), isNotEmpty);
         // English
-        expect(ContinentLocalization.getContinentName(cont, 'en'), isNotEmpty);
+        expect(appL10nFor('en').continentContinentName(cont), isNotEmpty);
         // Chinese
-        expect(ContinentLocalization.getContinentName(cont, 'zh'), isNotEmpty);
+        expect(appL10nFor('zh').continentContinentName(cont), isNotEmpty);
         // Japanese
-        expect(ContinentLocalization.getContinentName(cont, 'ja'), isNotEmpty);
+        expect(appL10nFor('ja').continentContinentName(cont), isNotEmpty);
         // Russian
-        expect(ContinentLocalization.getContinentName(cont, 'ru'), isNotEmpty);
+        expect(appL10nFor('ru').continentContinentName(cont), isNotEmpty);
         // Arabic
-        expect(ContinentLocalization.getContinentName(cont, 'ar'), isNotEmpty);
+        expect(appL10nFor('ar').continentContinentName(cont), isNotEmpty);
         // Hindi
-        expect(ContinentLocalization.getContinentName(cont, 'hi'), isNotEmpty);
+        expect(appL10nFor('hi').continentContinentName(cont), isNotEmpty);
         // Greek
-        expect(ContinentLocalization.getContinentName(cont, 'el'), isNotEmpty);
+        expect(appL10nFor('el').continentContinentName(cont), isNotEmpty);
       }
 
-      expect(ContinentLocalization.getContinentName('Europe', 'tr'), 'Avrupa');
-      expect(ContinentLocalization.getContinentName('Europe', 'zh'), '欧洲');
-      expect(ContinentLocalization.getContinentName('Europe', 'ja'), 'ヨーロッパ');
-      expect(ContinentLocalization.getContinentName('Europe', 'ru'), 'Европа');
-      expect(ContinentLocalization.getContinentName('Europe', 'ar'), 'أوروبا');
+      expect(appL10nFor('tr').continentContinentName('Europe'), 'Avrupa');
+      expect(appL10nFor('zh').continentContinentName('Europe'), '欧洲');
+      expect(appL10nFor('ja').continentContinentName('Europe'), 'ヨーロッパ');
+      expect(appL10nFor('ru').continentContinentName('Europe'), 'Европа');
+      expect(appL10nFor('ar').continentContinentName('Europe'), 'أوروبا');
 
-      expect(ContinentLocalization.getContinentName('Asia', 'tr'), 'Asya');
-      expect(ContinentLocalization.getContinentName('Asia', 'zh'), '亚洲');
-      expect(ContinentLocalization.getContinentName('Asia', 'ja'), 'アジア');
+      expect(appL10nFor('tr').continentContinentName('Asia'), 'Asya');
+      expect(appL10nFor('zh').continentContinentName('Asia'), '亚洲');
+      expect(appL10nFor('ja').continentContinentName('Asia'), 'アジア');
 
-      expect(ContinentLocalization.getContinentName('Americas', 'tr'), 'Amerika');
-      expect(ContinentLocalization.getContinentName('Americas', 'zh'), '美洲');
+      expect(appL10nFor('tr').continentContinentName('Americas'), 'Amerika');
+      expect(appL10nFor('zh').continentContinentName('Americas'), '美洲');
 
-      expect(ContinentLocalization.getContinentName('Africa', 'tr'), 'Afrika');
-      expect(ContinentLocalization.getContinentName('Africa', 'zh'), '非洲');
+      expect(appL10nFor('tr').continentContinentName('Africa'), 'Afrika');
+      expect(appL10nFor('zh').continentContinentName('Africa'), '非洲');
 
-      expect(ContinentLocalization.getContinentName('Oceania', 'tr'), 'Okyanusya');
-      expect(ContinentLocalization.getContinentName('Oceania', 'zh'), '大洋洲');
+      expect(appL10nFor('tr').continentContinentName('Oceania'), 'Okyanusya');
+      expect(appL10nFor('zh').continentContinentName('Oceania'), '大洋洲');
     });
 
     test('Every country in WorldCountriesData has valid translations', () {
@@ -259,11 +260,11 @@ void main() {
       expect(all.length, greaterThanOrEqualTo(220));
 
       for (final c in all) {
-        final trName = CountryLocalization.getCountryName(c.code, 'tr');
-        final enName = CountryLocalization.getCountryName(c.code, 'en');
-        final zhName = CountryLocalization.getCountryName(c.code, 'zh');
-        final jaName = CountryLocalization.getCountryName(c.code, 'ja');
-        final ruName = CountryLocalization.getCountryName(c.code, 'ru');
+        final trName = CountryNames.getCountryName(c.code, 'tr');
+        final enName = CountryNames.getCountryName(c.code, 'en');
+        final zhName = CountryNames.getCountryName(c.code, 'zh');
+        final jaName = CountryNames.getCountryName(c.code, 'ja');
+        final ruName = CountryNames.getCountryName(c.code, 'ru');
 
         expect(trName, isNotNull, reason: 'Missing TR translation for ${c.code}');
         expect(enName, isNotNull, reason: 'Missing EN translation for ${c.code}');

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Serene Voyage friend list tile displaying user info, status chip, and management actions
 class FriendTile extends StatelessWidget {
@@ -88,7 +89,7 @@ class FriendTile extends StatelessWidget {
                         ),
                       const SizedBox(width: 6),
                       Text(
-                        PresenceFormatter.format(friend.lastActiveAt, languageCode),
+                        appL10nFor(languageCode).presence(friend.lastActiveAt),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
@@ -139,7 +140,7 @@ class FriendTile extends StatelessWidget {
                         const Icon(Icons.person_remove_rounded, size: 18, color: Colors.red),
                         const SizedBox(width: 10),
                         Text(
-                          FriendLocalization.getRemoveFriend(languageCode),
+                          appL10nFor(languageCode).friendRemoveFriend,
                           style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ],

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
-import 'package:packbuddy/features/profile/domain/friend_localization.dart';
 import 'package:packbuddy/features/profile/domain/friendship.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
@@ -10,6 +9,7 @@ import 'package:packbuddy/features/profile/presentation/screens/buddy_qr_scanner
 import 'package:packbuddy/features/profile/presentation/screens/widgets/my_buddy_qr_sheet.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Interactive modal sheet allowing users to search by @username and dispatch friend requests
 class AddFriendSheet extends ConsumerStatefulWidget {
@@ -92,7 +92,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(FriendLocalization.getRequestSent(widget.languageCode)),
+            content: Text(appL10nFor(widget.languageCode).friendRequestSent),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -132,7 +132,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  FriendLocalization.getAddFriend(lang),
+                  appL10nFor(lang).friendAddFriend,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
@@ -151,7 +151,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               controller: _searchController,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: FriendLocalization.getSearchHint(lang),
+                hintText: appL10nFor(lang).friendSearchHint,
                 prefixIcon: const Icon(Icons.search_rounded, size: 22),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -195,7 +195,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                       Icon(Icons.person_search_rounded, size: 40, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
                       const SizedBox(height: 10),
                       Text(
-                        FriendLocalization.getUserNotFound(lang),
+                        appL10nFor(lang).friendUserNotFound,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -227,8 +227,8 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             _buildShortcutTile(
               theme: theme,
               icon: Icons.qr_code_2_rounded,
-              title: FriendLocalization.getMyQrCode(lang),
-              subtitle: FriendLocalization.getShareInviteLink(lang),
+              title: appL10nFor(lang).friendMyQrCode,
+              subtitle: appL10nFor(lang).friendShareInviteLink,
               onTap: () {
                 Navigator.of(context).pop();
                 MyBuddyQrSheet.show(
@@ -379,7 +379,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.center,
                 child: Text(
-                  FriendLocalization.getYou(lang),
+                  appL10nFor(lang).friendYou,
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -401,7 +401,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.center,
                       child: Text(
-                        FriendLocalization.getBuddy(lang),
+                        appL10nFor(lang).friendBuddy,
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF10B981)),
                       ),
                     ),
@@ -420,7 +420,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.center,
                 child: Text(
-                  '${FriendLocalization.getRequestSent(lang)} ⏳',
+                  '${appL10nFor(lang).friendRequestSent} ⏳',
                   style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFF59E0B)),
                 ),
               ),
@@ -438,7 +438,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.center,
-                child: Text(FriendLocalization.getAccept(lang)),
+                child: Text(appL10nFor(lang).friendAccept),
               ),
             )
           else
@@ -451,7 +451,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.center,
                 child: Text(
-                  FriendLocalization.getSendRequest(lang),
+                  appL10nFor(lang).friendSendRequest,
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                 ),
               ),

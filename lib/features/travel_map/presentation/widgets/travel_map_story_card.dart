@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:countries_world_map/countries_world_map.dart';
-import 'package:packbuddy/core/services/story_card_localization.dart';
 import 'package:packbuddy/features/travel_map/data/world_map_instructions.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/country_flag.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_logo.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Available story layout templates
 enum StoryCardLayout {
@@ -21,7 +22,7 @@ enum StoryCardLayout {
 extension StoryCardLayoutX on StoryCardLayout {
   String getLocalizedName(AppLocalizations? l10n, {String? locale}) {
     if (locale != null && locale.isNotEmpty) {
-      return StoryCardLocalization.getLayoutName(this, locale);
+      return appL10nFor(locale).storyLayoutName((this).name);
     }
     switch (this) {
       case StoryCardLayout.classic:
@@ -156,7 +157,7 @@ class StoryCardPalette {
 
   static StoryCardPalette forTheme(StoryCardTheme theme, {String? locale, AppLocalizations? l10n}) {
     final lang = locale ?? 'en';
-    final label = StoryCardLocalization.getThemeName(theme.name, lang);
+    final label = appL10nFor(lang).storyThemeName(theme.name);
     switch (theme) {
       case StoryCardTheme.midnight:
         return StoryCardPalette(
@@ -984,7 +985,7 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: StoryCardLocalization.getWorldTravelerHeader(currentLocale),
+                title: appL10nFor(currentLocale).storyWorldTravelerHeader,
                 fallbackIcon: Icons.public_rounded,
               ),
             ),
@@ -1157,7 +1158,7 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: StoryCardLocalization.getAtlasArchiveHeader(currentLocale, worldPercentage),
+                title: appL10nFor(currentLocale).atlasArchiveHeader(worldPercentage),
                 fallbackIcon: Icons.explore_rounded,
               ),
             ),
@@ -1282,7 +1283,7 @@ class TravelMapStoryCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        StoryCardLocalization.getShowcaseExploredBadge(currentLocale, totalVisited),
+                        appL10nFor(currentLocale).storyShowcaseExploredBadge(totalVisited),
                         style: TextStyle(
                           color: palette.textColor,
                           fontSize: 8.5,
@@ -1353,7 +1354,7 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: StoryCardLocalization.getJourneyLogHeader(currentLocale),
+                title: appL10nFor(currentLocale).storyJourneyLogHeader,
                 fallbackIcon: Icons.route_rounded,
               ),
             ),
@@ -1381,7 +1382,7 @@ class TravelMapStoryCard extends StatelessWidget {
                     style: TextStyle(color: palette.textColor, fontSize: 13.5, fontWeight: FontWeight.w900),
                   ),
                   Text(
-                    StoryCardLocalization.getExplorationRateHeader(currentLocale),
+                    appL10nFor(currentLocale).storyExplorationRateHeader,
                     style: TextStyle(color: palette.subtextColor, fontSize: 7, fontWeight: FontWeight.w700, letterSpacing: 0.8),
                   ),
                 ],
@@ -1406,11 +1407,11 @@ class TravelMapStoryCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    StoryCardLocalization.getCountriesCountBadge(currentLocale, totalVisited),
+                    appL10nFor(currentLocale).storyCountriesCountBadge(totalVisited),
                     style: TextStyle(color: palette.textColor, fontSize: 13.5, fontWeight: FontWeight.w900),
                   ),
                   Text(
-                    StoryCardLocalization.getContinentsCountBadge(currentLocale, continentsCount),
+                    appL10nFor(currentLocale).storyContinentsCountBadge(continentsCount),
                     style: TextStyle(color: palette.accentColor, fontSize: 7, fontWeight: FontWeight.w700, letterSpacing: 0.8),
                   ),
                 ],
@@ -1493,7 +1494,7 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: StoryCardLocalization.getPostcardHeader(currentLocale),
+                title: appL10nFor(currentLocale).storyPostcardHeader,
                 fallbackIcon: Icons.photo_filter_rounded,
               ),
             ),
@@ -1548,7 +1549,7 @@ class TravelMapStoryCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        StoryCardLocalization.getPostcardCaption(currentLocale, totalVisited),
+                        appL10nFor(currentLocale).storyPostcardCaption(totalVisited),
                         style: TextStyle(
                           color: palette.isLight ? const Color(0xFF1E293B) : Colors.white,
                           fontSize: 10.5,
@@ -1597,7 +1598,7 @@ class TravelMapStoryCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  StoryCardLocalization.getPostcardNote(currentLocale, totalVisited, continentsCount),
+                  appL10nFor(currentLocale).storyPostcardNote(totalVisited, continentsCount),
                   style: TextStyle(
                     color: palette.textColor,
                     fontSize: 9.5,
@@ -1644,7 +1645,7 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: StoryCardLocalization.getInfographicHeader(currentLocale),
+                title: appL10nFor(currentLocale).storyInfographicHeader,
                 fallbackIcon: Icons.analytics_rounded,
               ),
             ),
@@ -1814,7 +1815,7 @@ class TravelMapStoryCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
-            StoryCardLocalization.getMinimalQuote(currentLocale),
+            appL10nFor(currentLocale).storyMinimalQuote,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: palette.subtextColor,
@@ -1955,7 +1956,7 @@ class TravelMapStoryCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    StoryCardLocalization.getVisaPendingBadge(currentLocale),
+                    appL10nFor(currentLocale).storyVisaPendingBadge,
                     style: TextStyle(
                       color: palette.accentColor,
                       fontSize: 10,
@@ -1971,7 +1972,7 @@ class TravelMapStoryCard extends StatelessWidget {
             const SizedBox(height: 6),
             if (wishlistCountries.isNotEmpty) ...[
               Text(
-                StoryCardLocalization.getTargetDestinationsHeader(currentLocale),
+                appL10nFor(currentLocale).storyTargetDestinationsHeader,
                 style: TextStyle(
                   color: palette.subtextColor,
                   fontSize: 8.5,
@@ -2009,7 +2010,7 @@ class TravelMapStoryCard extends StatelessWidget {
               ),
             ] else
               Text(
-                StoryCardLocalization.getReadyForTakeoffHint(currentLocale),
+                appL10nFor(currentLocale).storyReadyForTakeoffHint,
                 style: TextStyle(
                   color: palette.subtextColor,
                   fontSize: 11,
@@ -2084,8 +2085,8 @@ class TravelMapStoryCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     wishlistCountries.isNotEmpty
-                        ? StoryCardLocalization.getNextRadarHeader(currentLocale)
-                        : StoryCardLocalization.getHorizonAwaitsHeader(currentLocale),
+                        ? appL10nFor(currentLocale).storyNextRadarHeader
+                        : appL10nFor(currentLocale).storyHorizonAwaitsHeader,
                     style: TextStyle(
                       color: palette.accentColor,
                       fontSize: 9.5,
@@ -2132,7 +2133,7 @@ class TravelMapStoryCard extends StatelessWidget {
               )
             else
               Text(
-                StoryCardLocalization.getExplorerEmptyPrompt(currentLocale),
+                appL10nFor(currentLocale).storyExplorerEmptyPrompt,
                 style: TextStyle(
                   color: palette.subtextColor,
                   fontSize: 10.5,
@@ -2639,7 +2640,7 @@ class TravelMapStoryCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    StoryCardLocalization.getVisaAdmittedStamp(currentLocale),
+                    appL10nFor(currentLocale).storyVisaAdmittedStamp,
                     style: TextStyle(
                       color: stampColor.withValues(alpha: 0.8),
                       fontWeight: FontWeight.w800,
@@ -2692,7 +2693,7 @@ class TravelMapStoryCard extends StatelessWidget {
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
-                  StoryCardLocalization.getNewAdventuresPrompt(currentLocale),
+                  appL10nFor(currentLocale).storyNewAdventuresPrompt,
                   style: TextStyle(
                     color: palette.subtextColor,
                     fontSize: 11.5,

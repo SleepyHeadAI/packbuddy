@@ -14,13 +14,12 @@ import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/features/budget/presentation/screens/trips_screen.dart';
-import 'package:packbuddy/features/travel_map/data/capital_localization.dart';
+import 'package:packbuddy/features/travel_map/data/capital_names.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/controllers/travel_map_controller.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/interactive_world_map.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/travel_map_story_card.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/country_flag.dart';
-import 'package:packbuddy/core/services/app_widget_localization.dart';
 import 'package:packbuddy/core/services/pro_entitlement_service.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
@@ -29,6 +28,7 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Full-screen interactive world travel map and country tracker
 class TravelMapScreen extends ConsumerStatefulWidget {
@@ -361,7 +361,7 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          '${AppWidgetLocalization.getDarkThemesCategory(lang)} (9)',
+                                          '${appL10nFor(lang).widgetDarkThemesCategory} (9)',
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontSize: 11.5,
@@ -422,7 +422,7 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          '${AppWidgetLocalization.getLightThemesCategory(lang)} (7)',
+                                          '${appL10nFor(lang).widgetLightThemesCategory} (7)',
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontSize: 11.5,
@@ -723,7 +723,7 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   latestCountry.capital.isNotEmpty
-                                      ? '${_getLocalizedContinentName(latestCountry.continent, l10n)} • ${l10n.mapLegendCapital}: ${CapitalLocalization.getCapitalName(latestCountry.code, currentLang, fallback: latestCountry.capital)}'
+                                      ? '${_getLocalizedContinentName(latestCountry.continent, l10n)} • ${l10n.mapLegendCapital}: ${CapitalNames.getCapitalName(latestCountry.code, currentLang, fallback: latestCountry.capital)}'
                                       : _getLocalizedContinentName(latestCountry.continent, l10n),
                                   style: AppTypography.caption.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,

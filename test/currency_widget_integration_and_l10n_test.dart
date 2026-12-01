@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:packbuddy/core/services/app_widget_localization.dart';
 import 'package:packbuddy/core/services/app_widget_service.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
@@ -13,6 +12,7 @@ import 'package:packbuddy/features/budget/presentation/screens/widgets/budget_an
 import 'package:packbuddy/features/dashboard/presentation/widgets/horizontal_currency_converter_card.dart';
 import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -120,18 +120,18 @@ void main() {
 
   group('User Request 2: Exactly One Green Dot in Live Rates Status', () {
     test('getLiveRatesLabel across all 20 languages does not contain leading bullet characters', () {
-      final languages = AppWidgetLocalization.supportedLanguages;
+      final languages = [for (final l in AppLocalizations.supportedLocales) l.languageCode];
       expect(languages.length, 20);
 
       for (final lang in languages) {
-        final label = AppWidgetLocalization.getLiveRatesLabel(lang);
+        final label = appL10nFor(lang).widgetLiveRatesLabel;
         expect(label.contains('●'), isFalse, reason: '$lang label contains duplicate bullet: $label');
         expect(label.isNotEmpty, isTrue);
       }
 
-      expect(AppWidgetLocalization.getLiveRatesLabel('en'), 'Live Rates');
-      expect(AppWidgetLocalization.getLiveRatesLabel('tr'), 'Canlı Kurlar');
-      expect(AppWidgetLocalization.getLiveRatesLabel('es'), 'Tasas en vivo');
+      expect(appL10nFor('en').widgetLiveRatesLabel, 'Live Rates');
+      expect(appL10nFor('tr').widgetLiveRatesLabel, 'Canlı Kurlar');
+      expect(appL10nFor('es').widgetLiveRatesLabel, 'Tasas en vivo');
     });
 
     testWidgets('WidgetCardRenderer Medium Currency renders clean single green dot', (tester) async {
@@ -302,7 +302,7 @@ void main() {
 
       for (final themeKey in allThemes) {
         final themeConfig = WidgetThemeConfig.fromKey(themeKey);
-        for (final lang in AppWidgetLocalization.supportedLanguages) {
+        for (final lang in [for (final l in AppLocalizations.supportedLocales) l.languageCode]) {
           for (int size = 0; size < 3; size++) {
             await tester.pumpWidget(
               MaterialApp(
