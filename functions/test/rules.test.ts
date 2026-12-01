@@ -9,7 +9,7 @@ import {
   RulesTestContext,
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteField, doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { deleteField, doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const ROOT = resolve(__dirname, '..', '..', '..');
@@ -52,9 +52,31 @@ describe('firestore.rules: admin via custom claim', () => {
     const admin = env.authenticatedContext('boss', ADMIN_TOKEN).firestore();
     await assertSucceeds(getDoc(doc(admin, 'vault_keys/u1')));
     await assertFails(setDoc(doc(admin, 'vault_keys/u1'), { key: 'other' }));
-    await assertSucceeds(setDoc(doc(admin, 'admin_audit_logs/l1'), { action: 'vault_view' }));
+    const entry = { action: 'vault_view', adminEmail: ADMIN_TOKEN.email, createdAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(admin, 'admin_audit_logs/l1'), entry));
     await assertFails(updateDoc(doc(admin, 'admin_audit_logs/l1'), { action: 'edited' }));
     await assertSucceeds(setDoc(doc(admin, 'users/u1'), { isPremium: true }, { merge: true }));
+  });
+
+  it('audit entries need the server time and the own e-mail of the admin (no backdating or spoofing)', async () => {
+    const admin = env.authenticatedContext('boss', ADMIN_TOKEN).firestore();
+    await assertFails(setDoc(doc(admin, 'admin_audit_logs/a'), { action: 'x', adminEmail: ADMIN_TOKEN.email }));
+    await assertFails(setDoc(doc(admin, 'admin_audit_logs/b'),
+      { action: 'x', adminEmail: ADMIN_TOKEN.email, createdAt: Timestamp.fromMillis(Date.now() - 86_400_000) }));
+    await assertFails(setDoc(doc(admin, 'admin_audit_logs/c'), { action: 'x', adminEmail: 'other@example.com', createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(env.authenticatedContext('u1').firestore(), 'admin_audit_logs/d'),
+      { action: 'x', adminEmail: 'u1@example.com', createdAt: serverTimestamp() }));
+  });
+
+  it('admin summaries are readable by admins and written only by Cloud Functions', async () => {
+    await seed('admin_stats/latest', { totals: { users: 1 } });
+    await seed('admin_jobs/inactivity_scan', { scanned: 0 });
+    const admin = env.authenticatedContext('boss', ADMIN_TOKEN).firestore();
+    await assertSucceeds(getDoc(doc(admin, 'admin_stats/latest')));
+    await assertSucceeds(getDoc(doc(admin, 'admin_jobs/inactivity_scan')));
+    await assertFails(setDoc(doc(admin, 'admin_stats/latest'), { totals: {} }));
+    await assertFails(setDoc(doc(admin, 'admin_jobs/new'), { x: 1 }));
+    await assertFails(getDoc(doc(env.authenticatedContext('u1').firestore(), 'admin_stats/latest')));
   });
 
   it('server-only collections are closed to users and admins', async () => {

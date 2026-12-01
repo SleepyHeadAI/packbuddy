@@ -26,6 +26,9 @@ export interface PlayEntitlement {
   productId: string;
   state: string;
   autoRenewing: boolean;
+  /** Current period is a free-trial phase (admin panel trial / conversion metrics). */
+  inTrial: boolean;
+  basePlanId: string;
 }
 
 export function entitlementFrom(sub: PlaySubscriptionPurchase, now = Date.now()): PlayEntitlement {
@@ -38,6 +41,8 @@ export function entitlementFrom(sub: PlaySubscriptionPurchase, now = Date.now())
     productId: line?.productId ?? '',
     state,
     autoRenewing: line?.autoRenewingPlan?.autoRenewEnabled === true,
+    inTrial: Boolean(line?.offerPhase?.freeTrial),
+    basePlanId: line?.offerDetails?.basePlanId ?? '',
   };
 }
 
@@ -59,6 +64,8 @@ export async function writeEntitlement(uid: string, tokenHash: string, ent: Play
         productId: ent.productId,
         state: ent.state,
         autoRenewing: ent.autoRenewing,
+        inTrial: ent.inTrial,
+        basePlanId: ent.basePlanId,
         tokenHash,
         verifiedAt: FieldValue.serverTimestamp(),
       },
@@ -172,6 +179,8 @@ export const playRtdn = onMessagePublished({ topic: RTDN_TOPIC, retry: true }, a
         productId: mapping.get('productId') ?? '',
         state: 'VOIDED',
         autoRenewing: false,
+        inTrial: false,
+        basePlanId: '',
       });
     }
     logger.info('RTDN: purchase voided', { tokenHash, linked: Boolean(uid) });

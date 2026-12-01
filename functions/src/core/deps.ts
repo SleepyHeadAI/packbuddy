@@ -1,6 +1,7 @@
 import { androidpublisher, auth } from '@googleapis/androidpublisher';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getMessaging, MulticastMessage, BatchResponse } from 'firebase-admin/messaging';
+import { getRemoteConfig, RemoteConfigTemplate } from 'firebase-admin/remote-config';
 import { db } from './app';
 
 /** Subset of Play Developer API `SubscriptionPurchaseV2` this backend reads. */
@@ -13,6 +14,8 @@ export interface PlaySubscriptionPurchase {
     productId?: string | null;
     expiryTime?: string | null;
     autoRenewingPlan?: { autoRenewEnabled?: boolean | null } | null;
+    offerDetails?: { basePlanId?: string | null } | null;
+    offerPhase?: { freeTrial?: object | null } | null;
   }> | null;
 }
 
@@ -73,6 +76,13 @@ export const mailCollectionSender: EmailSender = {
   },
 };
 
+/** Remote Config template access (admin panel editor + stats rollup's update thresholds). */
+export interface RemoteConfigApi {
+  getTemplate(): Promise<RemoteConfigTemplate>;
+  /** Rejects when `template.etag` is stale (someone published in between). */
+  publishTemplate(template: RemoteConfigTemplate): Promise<RemoteConfigTemplate>;
+}
+
 let playApi: PlayApi | undefined;
 
 /** Injection points; tests replace them, production uses the real services. */
@@ -80,4 +90,5 @@ export const deps = {
   play: (): PlayApi => (playApi ??= createPlayApi()),
   push: (): PushSender => getMessaging(),
   email: (): EmailSender => mailCollectionSender,
+  remoteConfig: (): RemoteConfigApi => getRemoteConfig(),
 };

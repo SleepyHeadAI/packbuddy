@@ -78,17 +78,8 @@ export async function purgeUserData(uid: string, email?: string): Promise<string
   return failures;
 }
 
-/**
- * Callable: atomic-from-the-user's-view account deletion. The Firebase Auth user is deleted only
- * after every data step succeeded; otherwise `internal/purge_incomplete` and the user can retry.
- */
-export const deleteAccount = onCall(async (req) => {
-  const { uid, email, authTime } = requireAuth(req);
-  const data = requireObject(req.data);
-  if (Date.now() / 1000 - authTime > RECENT_LOGIN_SECONDS) fail('failed-precondition', 'requires_recent_login');
-  await enforceRateLimit(uid, 'delete_account', 5, 3600);
-
-  // Anonymous metrics only (same shape the deleted_accounts_archive rules allow).
+/** Anonymous metrics for `deleted_accounts_archive` (same shape its rules allow); read before the purge. */
+export async function deletionArchive(uid: string, platform: string): Promise<Record<string, unknown>> {
   const profile = (await db().collection('users').doc(uid).get()).data();
   const [trips, items, expenses] = await Promise.all([
     db().collection('trips').where('user_id', '==', uid).select('countryCode', 'country_code').get(),
@@ -103,8 +94,7 @@ export const deleteAccount = onCall(async (req) => {
   } catch {
     // Auth record already gone on a retry; the archive keeps 0.
   }
-  const platform = typeof data.platform === 'string' ? data.platform.slice(0, 32) : 'unknown';
-  const archive = {
+  return {
     tripCount: trips.size,
     countryCount: countries.size,
     itemCount: items.data().count,
@@ -115,6 +105,20 @@ export const deleteAccount = onCall(async (req) => {
     deletedAt: FieldValue.serverTimestamp(),
     platform,
   };
+}
+
+/**
+ * Callable: atomic-from-the-user's-view account deletion. The Firebase Auth user is deleted only
+ * after every data step succeeded; otherwise `internal/purge_incomplete` and the user can retry.
+ */
+export const deleteAccount = onCall(async (req) => {
+  const { uid, email, authTime } = requireAuth(req);
+  const data = requireObject(req.data);
+  if (Date.now() / 1000 - authTime > RECENT_LOGIN_SECONDS) fail('failed-precondition', 'requires_recent_login');
+  await enforceRateLimit(uid, 'delete_account', 5, 3600);
+
+  const platform = typeof data.platform === 'string' ? data.platform.slice(0, 32) : 'unknown';
+  const archive = await deletionArchive(uid, platform);
 
   const failures = await purgeUserData(uid, email);
   if (failures.length) fail('internal', 'purge_incomplete', `purge incomplete: ${failures.join(', ')}`);

@@ -29,6 +29,13 @@ export function requireAuth(req: CallableRequest<unknown>): AuthContext {
   };
 }
 
+/** Same test as `isAdmin()` in firestore.rules: `admin: true` custom claim on a verified e-mail. */
+export function requireAdmin(req: CallableRequest<unknown>): AuthContext {
+  const ctx = requireAuth(req);
+  if (req.auth?.token.admin !== true || !ctx.emailVerified) fail('permission-denied', 'admin_required');
+  return ctx;
+}
+
 /** Callable payloads must be plain objects; anything else is rejected before it is read. */
 export function requireObject(data: unknown): Record<string, unknown> {
   if (data === undefined || data === null) return {};

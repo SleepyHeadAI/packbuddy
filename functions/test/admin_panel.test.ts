@@ -1,0 +1,246 @@
+import { call, rejectsWith, resetEmulators, TestAuth } from './helpers';
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import { getAuth } from 'firebase-admin/auth';
+import { Timestamp } from 'firebase-admin/firestore';
+import type { RemoteConfigTemplate } from 'firebase-admin/remote-config';
+import { entitlementFrom } from '../src/billing/purchases';
+import { db } from '../src/core/app';
+import { deps, EmailMessage } from '../src/core/deps';
+import { adminNoticeEmail, ADMIN_EMAIL_LANGUAGES, inactivityWarningEmail } from '../src/admin/emails';
+import { adminPaywallFunnel, funnelDeps, funnelQuery, parseFunnel } from '../src/admin/funnel';
+import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
+import { computeAdminStats, runStatsRollup } from '../src/admin/stats';
+import { adminPurgeUser, adminSendUserNotice, runInactivityScan } from '../src/admin/users';
+
+const DAY = 86_400_000;
+const ADMIN: TestAuth = { uid: 'boss', email: 'boss@example.com', email_verified: true };
+const adminCall = (fn: Parameters<typeof call>[0], data: unknown) =>
+  call(fn, data, { ...ADMIN, admin: true } as TestAuth);
+const iso = (msAgo: number) => new Date(Date.now() - msAgo).toISOString();
+
+const mails: EmailMessage[] = [];
+let template: RemoteConfigTemplate;
+let published: RemoteConfigTemplate[];
+
+function rcTemplate(): RemoteConfigTemplate {
+  return {
+    etag: 'etag-1',
+    conditions: [],
+    parameterGroups: {},
+    version: { versionNumber: '7' },
+    parameters: {
+      update_min_build: { defaultValue: { value: '20' }, valueType: 'NUMBER' },
+      update_recommended_build: { defaultValue: { value: '30' }, valueType: 'NUMBER' },
+      free_max_trips: { defaultValue: { value: '2' }, valueType: 'NUMBER', description: 'Free trips' },
+      new_paywall_enabled: { defaultValue: { value: 'false' }, valueType: 'BOOLEAN' },
+    },
+  } as unknown as RemoteConfigTemplate;
+}
+
+beforeEach(async () => {
+  await resetEmulators();
+  mails.length = 0;
+  published = [];
+  template = rcTemplate();
+  deps.email = () => ({ async send(m) { mails.push(m); } });
+  deps.remoteConfig = () => ({
+    async getTemplate() { return structuredClone(template); },
+    async publishTemplate(t) {
+      if (t.etag !== template.etag) throw new Error('etag mismatch');
+      template = { ...structuredClone(t), etag: `etag-${published.length + 2}`, version: { versionNumber: '8' } } as RemoteConfigTemplate;
+      published.push(t);
+      return template;
+    },
+  });
+});
+
+const auditLogs = async () => (await db().collection('admin_audit_logs').get()).docs.map((d) => d.data());
+
+describe('admin callables require the admin claim on a verified e-mail', () => {
+  it('rejects anonymous, plain users and unverified admins', async () => {
+    await rejectsWith(call(adminGetRemoteConfig, {}), 'unauthenticated');
+    await rejectsWith(call(adminGetRemoteConfig, {}, { uid: 'u1', email_verified: true }), 'permission-denied', 'admin_required');
+    await rejectsWith(call(adminGetRemoteConfig, {}, { ...ADMIN, email_verified: false, admin: true } as TestAuth),
+      'permission-denied', 'admin_required');
+  });
+});
+
+describe('adminSendUserNotice', () => {
+  it('writes the in-app notice, queues a localized e-mail and an audit entry', async () => {
+    await db().collection('users').doc('u1').set({ email: 'u1@example.com', displayName: 'Ayşe', appLanguage: 'tr' });
+    const res = await adminCall(adminSendUserNotice, { uid: 'u1', title: 'Uyarı', message: 'Kural <b>ihlali</b>', warningType: 'policy', email: true });
+    assert.deepEqual(res, { inApp: true, emailQueued: true });
+
+    const notifs = await db().collection('users/u1/notifications').get();
+    assert.equal(notifs.size, 1);
+    assert.equal(notifs.docs[0].get('type'), 'policy');
+    const user = (await db().collection('users').doc('u1').get()).data()!;
+    assert.equal(user.latestAdminWarning.id, notifs.docs[0].id);
+    assert.equal(mails.length, 1);
+    assert.equal(mails[0].subject, '⚠️ PackBuddy Bildirimi: Uyarı');
+    assert.match(mails[0].html, /Kural &lt;b&gt;ihlali&lt;\/b&gt;/);
+    const [log] = await auditLogs();
+    assert.equal(log.action, 'send_warning');
+    assert.equal(log.adminEmail, ADMIN.email);
+    assert.ok(log.createdAt instanceof Timestamp);
+  });
+
+  it('needs a channel and an existing user', async () => {
+    await rejectsWith(adminCall(adminSendUserNotice, { uid: 'u1', title: 't', message: 'm', warningType: 'x', inApp: false }),
+      'invalid-argument', 'no_channel');
+    await rejectsWith(adminCall(adminSendUserNotice, { uid: 'ghost', title: 't', message: 'm', warningType: 'x' }),
+      'not-found', 'user_not_found');
+  });
+});
+
+describe('adminPurgeUser', () => {
+  it('purges data, storage, the Auth user, archives anonymously and audits', async () => {
+    await getAuth().createUser({ uid: 'victim', email: 'v@example.com' });
+    await db().collection('users').doc('victim').set({ email: 'v@example.com', appLanguage: 'de', appPlatform: 'android' });
+    await db().collection('trips').doc('t1').set({ user_id: 'victim', countryCode: 'FR' });
+    await rejectsWith(adminCall(adminPurgeUser, { uid: 'victim', confirm: 'nope', reason: 'r' }), 'invalid-argument', 'confirmation_mismatch');
+
+    await adminCall(adminPurgeUser, { uid: 'victim', confirm: 'victim', reason: 'support ticket #12' });
+    assert.equal((await db().collection('users').doc('victim').get()).exists, false);
+    assert.equal((await db().collection('trips').doc('t1').get()).exists, false);
+    await assert.rejects(getAuth().getUser('victim'));
+    const archive = (await db().collection('deleted_accounts_archive').get()).docs[0].data();
+    assert.equal(archive.tripCount, 1);
+    assert.equal(archive.platform, 'android');
+    assert.equal((await auditLogs())[0].action, 'purge_user');
+  });
+
+  it('never purges another admin or the caller', async () => {
+    await getAuth().createUser({ uid: 'other-admin', email: 'oa@example.com' });
+    await getAuth().setCustomUserClaims('other-admin', { admin: true });
+    await rejectsWith(adminCall(adminPurgeUser, { uid: 'other-admin', confirm: 'other-admin', reason: 'r' }),
+      'failed-precondition', 'target_is_admin');
+    await rejectsWith(adminCall(adminPurgeUser, { uid: 'boss', confirm: 'boss', reason: 'r' }), 'failed-precondition', 'cannot_purge_self');
+  });
+});
+
+describe('inactivity scan', () => {
+  it('warns at 150+ days weekly, purges at 180+ days, leaves active users alone', async () => {
+    const users = db().collection('users');
+    await users.doc('active').set({ email: 'a@example.com', lastActiveAt: iso(10 * DAY) });
+    await users.doc('warn').set({ email: 'w@example.com', appLanguage: 'tr', lastActiveAt: iso(160 * DAY) });
+    await users.doc('warned').set({ email: 'x@example.com', lastActiveAt: iso(165 * DAY), lastInactivityWarningAt: iso(2 * DAY) });
+    await users.doc('gone').set({ email: 'g@example.com', lastActiveAt: iso(200 * DAY) });
+
+    const result = await runInactivityScan('system');
+    assert.deepEqual(result, { scanned: 3, warningsSent: 1, purged: 1, failures: 0 });
+    assert.equal((await users.doc('warn').get()).get('inactivityWarningCount'), 1);
+    assert.equal((await users.doc('gone').get()).exists, false);
+    assert.deepEqual(mails.map((m) => m.type).sort(), ['inactivity_purged_6_months', 'inactivity_warning_5th_month']);
+    assert.match(mails.find((m) => m.uid === 'warn')!.subject, /20 Gün İçinde Silinecek \(Uyarı #1\)/);
+    assert.equal((await db().collection('admin_jobs').doc('inactivity_scan').get()).get('purged'), 1);
+  });
+});
+
+describe('stats rollup', () => {
+  it('summarizes users, trips and expenses; location data only with analytics consent', async () => {
+    const users = db().collection('users');
+    await users.doc('c').set({
+      createdAt: iso(2 * DAY), lastActiveAt: iso(1000), appPlatform: 'android', appVersion: '1.4.0', appBuild: 15,
+      legalAnalyticsConsent: true, liveCity: 'Izmir', liveCountryCode: 'tr', appLanguage: 'tr',
+      playSubscription: { active: true, expiresAt: Timestamp.fromMillis(Date.now() + DAY), productId: 'packbuddy_pro_annual', state: 'SUBSCRIPTION_STATE_ACTIVE', autoRenewing: true, inTrial: true },
+    });
+    await users.doc('n').set({ createdAt: iso(40 * DAY), lastActiveAt: iso(20 * DAY), appPlatform: 'ios', appBuild: 25, legalAnalyticsConsent: false, liveCity: 'Hidden' });
+    await db().collection('trips').doc('t1').set({ user_id: 'c', countryCode: 'jp', destination: 'Tokyo, Japan', isShared: true });
+    await db().collection('trips').doc('t2').set({ user_id: 'n', countryCode: 'it', destination: 'Rome' });
+    await db().collection('trips').doc('t3').set({ user_id: 'c', is_deleted: 1 });
+    await db().collection('expenses').doc('e1').set({ currency: 'eur' });
+
+    const prevDay = new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10);
+    const stats = await computeAdminStats(Date.now(), { [prevDay]: { dau: 9 } });
+    assert.deepEqual(stats.totals, { users: 2, trips: 2, sharedTrips: 1, expenses: 1 });
+    assert.equal(stats.rates.dau, 1);
+    assert.equal(stats.rates.mau, 2);
+    assert.equal(stats.rates.belowMinBuild, 1); // build 15 < update_min_build 20
+    assert.equal(stats.rates.belowRecommendedBuild, 2);
+    assert.equal(stats.rates.inTrial, 1);
+    assert.deepEqual(stats.dist.platform, { android: 1, ios: 1 });
+    assert.deepEqual(stats.dist.liveCity, { Izmir: 1 });
+    assert.deepEqual(stats.dist.destinationCountry, { JP: 1 });
+    assert.deepEqual(stats.dist.destinationCity, { Tokyo: 1 });
+    assert.deepEqual(stats.dist.plan, { annual: 1, free: 1 });
+    assert.equal(stats.daily[prevDay].dau, 9);
+    const today = new Date().toISOString().slice(0, 10);
+    assert.equal(stats.daily[today].dau, 1);
+
+    await runStatsRollup('system');
+    const latest = (await db().collection('admin_stats').doc('latest').get()).data()!;
+    assert.equal(latest.trigger, 'schedule');
+    assert.ok(latest.generatedAt instanceof Timestamp);
+  });
+});
+
+describe('Remote Config editor', () => {
+  it('validates known bounds and value types', () => {
+    assert.equal(rcValueError('free_max_vault_docs', 'NUMBER', '5'), null);
+    assert.equal(rcValueError('free_max_vault_docs', 'NUMBER', '6'), 'out_of_bounds'); // server cap
+    assert.equal(rcValueError('update_min_build', 'NUMBER', '1.5'), 'out_of_bounds');
+    assert.equal(rcValueError('flag', 'BOOLEAN', 'yes'), 'not_boolean');
+    assert.equal(rcValueError('cfg', 'JSON', '{"a":1}'), null);
+    assert.equal(rcValueError('cfg', 'JSON', '{'), 'not_json');
+  });
+
+  it('lists parameters and publishes a reviewed diff with an audit entry', async () => {
+    const got = await adminCall(adminGetRemoteConfig, {}) as { etag: string; parameters: Array<{ key: string; bounds: unknown }> };
+    assert.equal(got.etag, 'etag-1');
+    assert.deepEqual(got.parameters.find((p) => p.key === 'free_max_trips')?.bounds, { min: 1, max: 50 });
+
+    await rejectsWith(adminCall(adminPublishRemoteConfig, { etag: 'old', changes: [{ key: 'free_max_trips', value: '3' }] }),
+      'aborted', 'stale_template');
+    await rejectsWith(adminCall(adminPublishRemoteConfig, { etag: 'etag-1', changes: [{ key: 'free_max_trips', value: '99' }] }),
+      'invalid-argument', 'free_max_trips:out_of_bounds');
+    await rejectsWith(adminCall(adminPublishRemoteConfig, { etag: 'etag-1', changes: [{ key: 'brand_new', value: 'x' }] }),
+      'invalid-argument', 'value_type_required');
+
+    const res = await adminCall(adminPublishRemoteConfig, {
+      etag: 'etag-1',
+      changes: [{ key: 'free_max_trips', value: '3' }, { key: 'feature_x_enabled', value: 'true', valueType: 'BOOLEAN' }],
+    });
+    assert.deepEqual(res, { etag: 'etag-2', versionNumber: '8' });
+    assert.deepEqual(template.parameters.free_max_trips.defaultValue, { value: '3' });
+    assert.equal(template.parameters.feature_x_enabled.valueType, 'BOOLEAN');
+    const [log] = await auditLogs();
+    assert.deepEqual(log.details.changes, [
+      { key: 'free_max_trips', before: '2', after: '3' },
+      { key: 'feature_x_enabled', before: null, after: 'true' },
+    ]);
+  });
+});
+
+describe('paywall funnel (PostHog)', () => {
+  it('builds a whitelisted HogQL query and orders the steps', async () => {
+    assert.match(funnelQuery(30), /INTERVAL 30 DAY/);
+    assert.deepEqual(parseFunnel([['purchase_completed', 2, 2], ['paywall_viewed', 50, 40]]).map((s) => s.total), [50, 0, 2]);
+
+    funnelDeps.configured = () => true;
+    funnelDeps.hogql = async () => [['paywall_viewed', 10, 8], ['purchase_started', 4, 4], ['purchase_completed', 1, 1]];
+    const res = await adminCall(adminPaywallFunnel, { days: 7 }) as { steps: Array<{ persons: number }> };
+    assert.deepEqual(res.steps.map((s) => s.persons), [8, 4, 1]);
+    await rejectsWith(adminCall(adminPaywallFunnel, { days: 3 }), 'invalid-argument', 'invalid_days');
+  });
+});
+
+describe('admin e-mails and billing extras', () => {
+  it('has the same 20 languages as the app and escapes admin text', () => {
+    assert.equal(ADMIN_EMAIL_LANGUAGES.length, 20);
+    assert.match(adminNoticeEmail('xx', { name: '', title: '<x>', message: 'm' }).html, /&lt;x&gt;/);
+    assert.equal(inactivityWarningEmail('en', { name: 'A', days: 5, count: 2 }).subject,
+      '⚠️ Your PackBuddy account will be deleted in 5 days (Notice #2)');
+    assert.match(adminNoticeEmail('ar', { name: 'A', title: 't', message: 'm' }).html, /dir="rtl"/);
+  });
+
+  it('stores the free-trial phase and base plan of a Play subscription', () => {
+    const ent = entitlementFrom({
+      subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+      lineItems: [{ productId: 'packbuddy_pro_monthly', expiryTime: new Date(Date.now() + DAY).toISOString(), offerPhase: { freeTrial: {} }, offerDetails: { basePlanId: 'monthly' } }],
+    });
+    assert.equal(ent.inTrial, true);
+    assert.equal(ent.basePlanId, 'monthly');
+  });
+});

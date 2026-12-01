@@ -1,0 +1,254 @@
+import { DocumentData, FieldPath, FieldValue, QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import * as logger from 'firebase-functions/logger';
+import { onCall } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { db } from '../core/app';
+import { deps } from '../core/deps';
+import { isProUser, LIMITS, toMillis } from '../core/entitlement';
+import { AuthContext, enforceRateLimit, requireAdmin } from '../core/guard';
+
+/**
+ * Nightly summary for the web admin panel: one document (`admin_stats/latest`) holds every
+ * high-cardinality distribution and the daily series, so the panel pays ~1 read for all charts.
+ * Exact headline numbers stay live count() aggregations in the panel.
+ *
+ * shortcut: full daily scan with select() (≈1 read per users/trips/expenses/itinerary/documents
+ * doc per day); switch to `server_updated_at` deltas when those collections pass ~1M documents.
+ *
+ * To chart a new field: add a `count(...)` line below and an entry in the panel's
+ * `src/config/featureRegistry.ts` pointing at `dist.<key>`.
+ */
+const DAY = 86_400_000;
+const PAGE = 1000;
+const SERIES_DAYS = 400;
+const TOP = 30;
+
+type Counter = Record<string, number>;
+export interface DailyPoint { signups?: number; trips?: number; dau?: number; wau?: number; mau?: number; pro?: number }
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const isDeleted = (d: DocumentData) => d.is_deleted === 1 || d.is_deleted === true || d.isDeleted === true;
+/** Map keys are stored literally by set(); keep them short and non-empty. */
+const key = (raw: string) => raw.replace(/^_+|_+$/g, '').slice(0, 60) || 'unknown';
+
+function count(c: Counter, raw: string): void {
+  const k = key(raw);
+  c[k] = (c[k] ?? 0) + 1;
+}
+
+export function topN(c: Counter, n = TOP): Counter {
+  const sorted = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  const out = Object.fromEntries(sorted.slice(0, n));
+  const rest = sorted.slice(n).reduce((s, [, v]) => s + v, 0);
+  if (rest) out.other = (out.other ?? 0) + rest;
+  return out;
+}
+
+async function scan(collection: string, fields: string[], each: (d: DocumentData, id: string) => void): Promise<number> {
+  let reads = 0;
+  let last: QueryDocumentSnapshot | undefined;
+  const base = db().collection(collection).select(...fields).orderBy(FieldPath.documentId()).limit(PAGE);
+  for (;;) {
+    const page = await (last ? base.startAfter(last) : base).get();
+    reads += Math.max(1, page.size);
+    page.docs.forEach((d) => each(d.data(), d.id));
+    if (page.size < PAGE) return reads;
+    last = page.docs[page.docs.length - 1];
+  }
+}
+
+async function remoteBuilds(): Promise<{ updateMinBuild: number; updateRecommendedBuild: number }> {
+  const read = (params: Record<string, { defaultValue?: unknown }>, name: string) => {
+    const v = params[name]?.defaultValue as { value?: string } | undefined;
+    return Number(v?.value ?? 0) || 0;
+  };
+  try {
+    const t = await deps.remoteConfig().getTemplate();
+    return { updateMinBuild: read(t.parameters, 'update_min_build'), updateRecommendedBuild: read(t.parameters, 'update_recommended_build') };
+  } catch (err) {
+    logger.warn('stats: Remote Config unavailable', err);
+    return { updateMinBuild: 0, updateRecommendedBuild: 0 };
+  }
+}
+
+function vaultBucket(u: DocumentData, pro: boolean): string {
+  const bytes = Number(u.vaultUsage?.bytes ?? u.totalVaultStorageBytes ?? 0);
+  if (!bytes) return '';
+  const pct = (bytes / (pro ? LIMITS.proMaxBytes : LIMITS.freeMaxBytes)) * 100;
+  return pct >= 90 ? '90+' : pct >= 75 ? '75-90' : pct >= 50 ? '50-75' : pct >= 25 ? '25-50' : '0-25';
+}
+
+export async function computeAdminStats(now = Date.now(), previousDaily: Record<string, DailyPoint> = {}): Promise<DocumentData> {
+  const started = Date.now();
+  const rc = await remoteBuilds();
+  const dist: Record<string, Counter> = {};
+  const c = (name: string) => (dist[name] ??= {});
+  const totals: Counter = {};
+  const rates: Counter = {};
+  const add = (bucket: Counter, name: string, n = 1) => { bucket[name] = (bucket[name] ?? 0) + n; };
+  const daily: Record<string, DailyPoint> = {};
+  const firstDay = dayKey(now - (SERIES_DAYS - 1) * DAY);
+  const point = (ms: number) => {
+    const k = dayKey(ms);
+    return k >= firstDay && ms <= now ? (daily[k] ??= {}) : undefined;
+  };
+  const consented = new Set<string>();
+  let reads = 0;
+
+  // ---- users -------------------------------------------------------------------------------
+  reads += await scan('users', [
+    'createdAt', 'lastActiveAt', 'appPlatform', 'appVersion', 'appBuild', 'appLanguage', 'appThemeMode',
+    'countryCode', 'liveCountryCode', 'liveCity', 'legalAnalyticsConsent', 'marketingNotificationsOptIn',
+    'isPremium', 'is_premium', 'isPro', 'pro', 'adminGrantedPro', 'proExpiresAt', 'playSubscription',
+    'vaultUsage', 'totalVaultStorageBytes', 'deletionStatus', 'banStatus', 'restrictedFeatures',
+  ], (u, uid) => {
+    add(totals, 'users');
+    const created = toMillis(u.createdAt);
+    const p = created ? point(created) : undefined;
+    if (p) p.signups = (p.signups ?? 0) + 1;
+    const active = toMillis(u.lastActiveAt);
+    if (active >= now - DAY) add(rates, 'dau');
+    if (active >= now - 7 * DAY) add(rates, 'wau');
+    if (active >= now - 30 * DAY) add(rates, 'mau');
+
+    count(c('platform'), str(u.appPlatform).toLowerCase() || 'unknown');
+    const build = Number(u.appBuild);
+    if (Number.isFinite(build) && build > 0) {
+      count(c('appVersion'), `${str(u.appVersion) || '?'} (${build})`);
+      add(rates, 'knownBuild');
+      if (rc.updateMinBuild && build < rc.updateMinBuild) add(rates, 'belowMinBuild');
+      if (rc.updateRecommendedBuild && build < rc.updateRecommendedBuild) add(rates, 'belowRecommendedBuild');
+    } else {
+      count(c('appVersion'), 'unknown');
+    }
+    count(c('language'), str(u.appLanguage).toLowerCase() || 'unknown');
+    count(c('theme'), str(u.appThemeMode).toLowerCase() || 'unknown');
+    count(c('homeCountry'), str(u.countryCode).toUpperCase() || 'unknown');
+
+    // KVKK/GDPR: location-derived data only from users with analytics consent.
+    const consent = u.legalAnalyticsConsent;
+    count(c('analyticsConsent'), consent === true ? 'granted' : consent === false ? 'denied' : 'unset');
+    if (consent === true) {
+      consented.add(uid);
+      if (str(u.liveCountryCode)) count(c('liveCountry'), str(u.liveCountryCode).toUpperCase());
+      if (str(u.liveCity)) count(c('liveCity'), str(u.liveCity));
+    }
+    count(c('marketingOptIn'), u.marketingNotificationsOptIn === true ? 'opted_in' : 'not_opted_in');
+
+    const pro = isProUser(u, now);
+    if (pro) add(rates, 'pro');
+    const play = u.playSubscription;
+    const playActive = play?.active === true && toMillis(play.expiresAt) > now;
+    if (play) count(c('subscriptionState'), str(play.state).replace('SUBSCRIPTION_STATE_', '') || 'UNKNOWN');
+    if (playActive) {
+      count(c('plan'), str(play.productId).includes('annual') ? 'annual' : 'monthly');
+      if (play.autoRenewing === true) add(rates, 'autoRenewing');
+      if (play.inTrial === true) add(rates, 'inTrial');
+      add(rates, 'playActive');
+    } else {
+      count(c('plan'), pro ? 'admin_granted' : 'free');
+    }
+
+    const bucket = vaultBucket(u, pro);
+    if (bucket) count(c('vaultFill'), bucket);
+    if (str(u.deletionStatus) === 'pending_deletion') add(rates, 'pendingDeletion');
+    const ban = str(u.banStatus);
+    if (ban === 'temporary' || ban === 'permanent') count(c('moderation'), `ban_${ban}`);
+    if (Array.isArray(u.restrictedFeatures)) u.restrictedFeatures.forEach((f: unknown) => count(c('moderation'), `restrict_${str(f)}`));
+  });
+
+  // ---- trips -------------------------------------------------------------------------------
+  reads += await scan('trips', [
+    'user_id', 'userId', 'countryCode', 'country_code', 'destination', 'isShared', 'is_shared', 'collaborators',
+    'transportMode', 'transport_mode', 'defaultCurrency', 'default_currency', 'is_deleted', 'isDeleted', 'createdAt', 'created_at',
+  ], (t) => {
+    if (isDeleted(t)) return;
+    add(totals, 'trips');
+    const created = toMillis(t.createdAt ?? t.created_at);
+    const p = created ? point(created) : undefined;
+    if (p) p.trips = (p.trips ?? 0) + 1;
+    if (t.isShared === true || t.is_shared === 1 || (Array.isArray(t.collaborators) && t.collaborators.length > 0)) add(totals, 'sharedTrips');
+    count(c('transportMode'), str(t.transportMode ?? t.transport_mode).toLowerCase() || 'unknown');
+    count(c('tripCurrency'), str(t.defaultCurrency ?? t.default_currency).toUpperCase() || 'unknown');
+    if (consented.has(str(t.user_id ?? t.userId))) {
+      const code = str(t.countryCode ?? t.country_code).toUpperCase();
+      if (code) count(c('destinationCountry'), code);
+      const city = str(t.destination).split(',')[0].trim();
+      if (city) count(c('destinationCity'), city);
+    }
+  });
+
+  // ---- expenses / itinerary / vault documents ------------------------------------------------
+  reads += await scan('expenses', ['currency', 'is_deleted', 'isDeleted'], (e) => {
+    if (isDeleted(e)) return;
+    add(totals, 'expenses');
+    count(c('expenseCurrency'), str(e.currency).toUpperCase() || 'unknown');
+  });
+  reads += await scan('itinerary_items', ['category', 'is_deleted', 'isDeleted'], (i) => {
+    if (isDeleted(i)) return;
+    add(totals, 'itineraryItems');
+    count(c('itineraryCategory'), str(i.category).toLowerCase() || 'unknown');
+  });
+  reads += await scan('documents', ['category', 'fileType', 'is_deleted', 'isDeleted'], (d) => {
+    if (isDeleted(d)) return;
+    add(totals, 'documents');
+    count(c('vaultCategory'), str(d.category).toLowerCase() || 'unknown');
+    count(c('vaultFileType'), str(d.fileType).toLowerCase() || 'unknown');
+  });
+
+  reads += await scan('deleted_accounts_archive', ['locale', 'platform'], (a) => {
+    add(totals, 'deletedAccounts');
+    count(c('deletedLocale'), str(a.locale).toLowerCase() || 'unknown');
+    count(c('deletedPlatform'), str(a.platform).toLowerCase() || 'unknown');
+  });
+
+  // ---- daily series: signups/trips recomputed, activity snapshots kept from earlier runs --------
+  const merged: Record<string, DailyPoint> = {};
+  for (const [k, v] of Object.entries(previousDaily)) {
+    if (k >= firstDay) merged[k] = { dau: v.dau, wau: v.wau, mau: v.mau, pro: v.pro };
+  }
+  for (const [k, v] of Object.entries(daily)) merged[k] = { ...merged[k], ...v };
+  merged[dayKey(now)] = { ...merged[dayKey(now)], dau: rates.dau ?? 0, wau: rates.wau ?? 0, mau: rates.mau ?? 0, pro: rates.pro ?? 0 };
+  for (const p of Object.values(merged)) {
+    for (const k of Object.keys(p) as (keyof DailyPoint)[]) if (p[k] === undefined) delete p[k];
+  }
+
+  return {
+    version: 1,
+    rc,
+    totals,
+    rates,
+    dist: Object.fromEntries(Object.entries(dist).map(([k, v]) => [k, topN(v)])),
+    daily: merged,
+    reads,
+    durationMs: Date.now() - started,
+  };
+}
+
+/** Recomputes and stores `admin_stats/latest`. */
+export async function runStatsRollup(trigger: AuthContext | 'system', now = Date.now()): Promise<{ reads: number; durationMs: number }> {
+  const ref = db().collection('admin_stats').doc('latest');
+  const previous = (await ref.get()).get('daily') as Record<string, DailyPoint> | undefined;
+  const stats = await computeAdminStats(now, previous ?? {});
+  await ref.set({
+    ...stats,
+    trigger: trigger === 'system' ? 'schedule' : trigger.email ?? trigger.uid,
+    generatedAt: FieldValue.serverTimestamp(),
+  });
+  logger.info('Admin stats rollup', { reads: stats.reads, durationMs: stats.durationMs });
+  return { reads: stats.reads as number, durationMs: stats.durationMs as number };
+}
+
+export const adminRunStatsRollup = onCall({ timeoutSeconds: 540, memory: '1GiB' }, async (req) => {
+  const admin = requireAdmin(req);
+  await enforceRateLimit(admin.uid, 'admin_stats_rollup', 6, 3600);
+  return runStatsRollup(admin);
+});
+
+export const adminStatsNightly = onSchedule(
+  { schedule: 'every day 03:30', timeZone: 'Europe/Istanbul', timeoutSeconds: 540, memory: '1GiB' },
+  async () => {
+    await runStatsRollup('system');
+  },
+);
