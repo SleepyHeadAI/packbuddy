@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { featureRegistry, registryParams } from '../config/featureRegistry';
+import { isResidue } from './consent';
+import { toCsv } from './export';
+import { rcDiff, rcValueError, RcParam } from './rc';
+import { aggregationReads, cached, invalidate, queryReads } from './reads';
+import { seriesRows } from './series';
+import { base64ToBytes, decryptVault, legacySeedStrings, sniffMime, vaultFormat } from './vaultCrypto';
+
+const enc = new TextEncoder();
+const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37]);
+const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
+const concat = (...parts: Uint8Array[]) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+};
+
+describe('vault decryption (same envelope as the app SecurityService)', () => {
+  it('opens PBENC2 (AES-256-GCM) with the escrow key and rejects a wrong key', async () => {
+    const raw = crypto.getRandomValues(new Uint8Array(32));
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, PDF));
+    const file = concat(enc.encode('PBENC2'), nonce, sealed);
+    expect(vaultFormat(file)).toBe('gcm');
+    const plain = await decryptVault(file, b64(raw), []);
+    expect(sniffMime(plain)).toBe('application/pdf');
+    await expect(decryptVault(file, b64(crypto.getRandomValues(new Uint8Array(32))), [])).rejects.toThrow('wrong_key_or_tampered');
+    await expect(decryptVault(file, null, [])).rejects.toThrow('no_escrow_key');
+  });
+
+  it('opens legacy PBENC1 (AES-CBC) with a historical uid-derived key', async () => {
+    const seedKey = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('pb_vault_user-1')));
+    const iv = crypto.getRandomValues(new Uint8Array(16));
+    const key = await crypto.subtle.importKey('raw', seedKey, 'AES-CBC', false, ['encrypt']);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    const file = concat(enc.encode('PBENC1'), iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, key, jpeg)));
+    expect(sniffMime(await decryptVault(file, null, ['user-1']))).toBe('image/jpeg');
+    expect(legacySeedStrings(['a@b.c'])).toContain('pb_vault_a');
+  });
+
+  it('passes unencrypted legacy files through and decodes data-URL base64', async () => {
+    expect(await decryptVault(PDF, null, [])).toBe(PDF);
+    expect(base64ToBytes(`data:application/pdf;base64,${b64(PDF)}`)).toEqual(PDF);
+  });
+});
+
+describe('Blaze guard', () => {
+  it('estimates billed reads like Firestore (aggregation: 1 per 1000, min 1)', () => {
+    expect(aggregationReads(0)).toBe(1);
+    expect(aggregationReads(1000)).toBe(1);
+    expect(aggregationReads(1001)).toBe(2);
+    expect(queryReads(0)).toBe(1);
+    expect(queryReads(25)).toBe(25);
+  });
+
+  it('serves cached values within the TTL and reloads after it or after invalidate()', async () => {
+    let calls = 0;
+    const load = async () => ++calls;
+    expect(await cached('k', load, 1000, 0)).toBe(1);
+    expect(await cached('k', load, 1000, 500)).toBe(1);
+    expect(await cached('k', load, 1000, 1500)).toBe(2);
+    invalidate('k');
+    expect(await cached('k', load, 1000, 1600)).toBe(3);
+  });
+});
+
+describe('CSV export', () => {
+  it('quotes separators and neutralizes spreadsheet formulas', () => {
+    const csv = toCsv([{ a: 'x,y', b: '=HYPERLINK("evil")' }, { a: 1, c: { n: 1 } }]);
+    expect(csv.split('\r\n')[0]).toBe('a,b,c');
+    expect(csv).toContain('"x,y"');
+    expect(csv).toContain(`"'=HYPERLINK(""evil"")"`);
+    expect(csv).toContain('"{""n"":1}"');
+  });
+});
+
+describe('Remote Config diff', () => {
+  const params: RcParam[] = [
+    { key: 'free_max_trips', group: null, value: '2', valueType: 'NUMBER', description: '', conditions: [], bounds: { min: 1, max: 50 } },
+    { key: 'flag', group: null, value: 'false', valueType: 'BOOLEAN', description: '', conditions: [], bounds: null },
+  ];
+  it('lists only real changes and validates them', () => {
+    const changes = rcDiff(params, { free_max_trips: '2', flag: 'yes', brand_new: 'x' });
+    expect(changes.map((c) => c.key)).toEqual(['flag', 'brand_new']);
+    expect(changes[0].error).toBeTruthy();
+    expect(changes[1].isNew).toBe(true);
+    expect(rcValueError('NUMBER', '51', { min: 1, max: 50 })).toBeTruthy();
+    expect(rcValueError('JSON', '{"a":1}', null)).toBeNull();
+  });
+});
+
+describe('daily series', () => {
+  it('sums flows and averages stocks per bucket', () => {
+    const now = Date.parse('2026-12-01T12:00:00Z');
+    const daily = { '2026-11-30': { signups: 2, dau: 10 }, '2026-12-01': { signups: 3, dau: 20 } };
+    const days = seriesRows(daily, ['signups', 'dau'], 2, 'day', now);
+    expect(days).toEqual([{ label: '11-30', signups: 2, dau: 10 }, { label: '12-01', signups: 3, dau: 20 }]);
+    const month = seriesRows(daily, ['signups', 'dau'], 2, 'month', now);
+    expect(month).toEqual([{ label: '2026-11', signups: 2, dau: 10 }, { label: '2026-12', signups: 3, dau: 20 }]);
+  });
+});
+
+describe('maintenance: consent residue', () => {
+  it('flags consent-gated fields only for users without analytics consent', () => {
+    expect(isResidue({ liveCity: 'Izmir' })).toBe(true);
+    expect(isResidue({ legalAnalyticsConsent: false, sessionCount: 3 })).toBe(true);
+    expect(isResidue({ legalAnalyticsConsent: true, liveCity: 'Izmir' })).toBe(false);
+    expect(isResidue({ legalAnalyticsConsent: false, sessionCount: 0 })).toBe(false);
+  });
+});
+
+describe('feature registry', () => {
+  it('has unique ids and valid Remote Config keys', () => {
+    const ids = featureRegistry.flatMap((f) => [f.id, ...(f.kpis ?? []).map((k) => `kpi:${k.id}`), ...(f.charts ?? []).map((c) => `chart:${c.id}`)]);
+    expect(new Set(ids).size).toBe(ids.length);
+    const keys = registryParams().map((p) => p.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const k of keys) expect(k).toMatch(/^[a-z][a-z0-9_]{0,99}$/);
+  });
+
+  it('only counts real collections (no typo can trigger a scan elsewhere)', () => {
+    const allowed = new Set(['users', 'trips', 'expenses', 'checklist_items', 'itinerary_items', 'documents', 'settlements', 'friendships',
+      'usernames', 'user_feedback', 'admin_audit_logs', 'deleted_accounts_archive', 'broadcast_announcements', 'mail']);
+    const specs = featureRegistry.flatMap((f) => [
+      ...(f.kpis ?? []).flatMap((k) => [k.value, ...(k.of ? [k.of] : [])]),
+      ...(f.charts ?? []).flatMap((c) => ('buckets' in c.source ? c.source.buckets.map((b) => b.value) : [])),
+    ]);
+    for (const s of specs) if ('live' in s) expect(allowed).toContain(s.live);
+  });
+});

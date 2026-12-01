@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "packbuddy-1"
+  },
+  "targets": {
+    "packbuddy-1": {
+      "hosting": {
+        "packbuddy-admin": [
+          "packbuddy-admin"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+import {
+  collection, deleteDoc, doc, DocumentData, orderBy, query, Query, serverTimestamp, Timestamp, where, writeBatch,
+} from 'firebase/firestore';
+import { callAdmin, db } from '../firebase';
+import { toMillis } from '../lib/format';
+import { getOne, pageOf } from '../lib/reads';
+import { auditInBatch, writeAudit } from './audit';
+
+export type UserRow = DocumentData & { id: string };
+
+export const USER_FILTERS = {
+  all: 'Tümü',
+  play: 'Play abonesi',
+  adminPro: 'Yönetici Pro',
+  banned: 'Banlı',
+  restricted: 'Kısıtlı',
+  deletion: 'Silme bekleyen',
+} as const;
+export type UserFilter = keyof typeof USER_FILTERS;
+
+/** Feature keys the app checks (UserModerationState.isFeatureRestricted). */
+export const RESTRICTABLE: Record<string, string> = {
+  trip_create: 'Seyahat oluşturma', trip_share: 'Seyahat paylaşma', expense_add: 'Harcama ekleme', checklist_manage: 'Bavul listesi',
+  vault_upload: 'Kasa yükleme', cloud_sync: 'Bulut senkron', travel_map_edit: 'Seyahat haritası', export_data: 'Dışa aktarma', ai_features: 'AI özellikleri',
+};
+
+const users = () => collection(db, 'users');
+
+export function usersQuery(filter: UserFilter): Query {
+  switch (filter) {
+    case 'play': return query(users(), where('playSubscription.active', '==', true));
+    case 'adminPro': return query(users(), where('adminGrantedPro', '==', true));
+    case 'banned': return query(users(), where('banStatus', 'in', ['temporary', 'permanent']));
+    case 'restricted': return query(users(), where('restrictedFeatures', '!=', []));
+    case 'deletion': return query(users(), where('deletionStatus', '==', 'pending_deletion'));
+    default: return query(users(), orderBy('lastLoginAt', 'desc'));
+  }
+}
+
+const row = (s: { id: string; data(): DocumentData | undefined }): UserRow => ({ id: s.id, ...s.data() });
+
+/** Search by e-mail, `@username` (usernames/{handle}.uid) or uid. */
+export async function searchUsers(term: string): Promise<UserRow[]> {
+  const t = term.trim();
+  if (!t) return [];
+  if (t.startsWith('@')) {
+    const handle = (await getOne(doc(db, 'usernames', t.slice(1).toLowerCase()))).data();
+    if (typeof handle?.uid !== 'string') return [];
+    const snap = await getOne(doc(db, 'users', handle.uid));
+    return snap.exists() ? [row(snap)] : [];
+  }
+  if (t.includes('@')) {
+    const page = await pageOf(query(users(), where('email', 'in', [...new Set([t, t.toLowerCase()])])));
+    return page.docs.map(row);
+  }
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(t)) return [];
+  const snap = await getOne(doc(db, 'users', t));
+  return snap.exists() ? [row(snap)] : [];
+}
+
+/** Client mirror of functions `isProUser`: admin flags (respecting proExpiresAt) or an unexpired Play subscription. */
+export function proStatus(u: DocumentData, now = Date.now()): { pro: boolean; source: string; expiresAt: number } {
+  const legacy = ['adminGrantedPro', 'isPremium', 'is_premium', 'isPro', 'pro'].some((k) => u[k] === true);
+  const adminExpires = toMillis(u.proExpiresAt);
+  if (legacy && (!adminExpires || adminExpires > now)) return { pro: true, source: 'Yönetici / eski bayrak', expiresAt: adminExpires };
+  const play = u.playSubscription;
+  const playExpires = toMillis(play?.expiresAt);
+  if (play?.active === true && playExpires > now) return { pro: true, source: `Google Play (${play.productId ?? ''})`, expiresAt: playExpires };
+  return { pro: false, source: legacy ? 'Yönetici tanımı süresi doldu' : '—', expiresAt: 0 };
+}
+
+const who = (u: UserRow) => ({ targetUid: u.id, targetUserEmail: u.email || undefined, targetUserName: u.displayName || undefined });
+
+export async function grantPro(u: UserRow, days: number | null): Promise<void> {
+  const b = writeBatch(db);
+  const expires = days ? Timestamp.fromMillis(Date.now() + days * 86_400_000) : null;
+  b.set(doc(db, 'users', u.id), {
+    adminGrantedPro: true, isPremium: true, is_premium: true, isPro: true, pro: true, proExpiresAt: expires,
+    updatedAt: new Date().toISOString(),
+  }, { merge: true });
+  auditInBatch(b, { action: 'pro_grant', actionTitle: 'Destek amaçlı Pro tanımlandı', ...who(u), details: { days: days ?? 'unlimited' } });
+  await b.commit();
+}
+
+export async function revokePro(u: UserRow): Promise<void> {
+  const b = writeBatch(db);
+  b.set(doc(db, 'users', u.id), {
+    adminGrantedPro: false, isPremium: false, is_premium: false, isPro: false, pro: false, proExpiresAt: null,
+    updatedAt: new Date().toISOString(),
+  }, { merge: true });
+  auditInBatch(b, { action: 'pro_revoke', actionTitle: 'Yönetici Pro tanımı kaldırıldı', ...who(u) });
+  await b.commit();
+}
+
+export interface Moderation { banStatus: 'none' | 'temporary' | 'permanent'; banExpiresAt: string | null; banReason: string | null; restrictedFeatures: string[] }
+
+export async function moderate(u: UserRow, m: Moderation): Promise<void> {
+  const b = writeBatch(db);
+  b.set(doc(db, 'users', u.id), { ...m, updatedAt: new Date().toISOString() }, { merge: true });
+  const action = m.banStatus !== 'none' ? 'ban_user' : m.restrictedFeatures.length ? 'restrict_feature' : 'unban_user';
+  const title = { ban_user: m.banStatus === 'permanent' ? 'Kullanıcı kalıcı olarak engellendi' : 'Kullanıcı geçici olarak engellendi', restrict_feature: 'Özellik kısıtlamaları güncellendi', unban_user: 'Engel / kısıtlar kaldırıldı' }[action];
+  auditInBatch(b, { action, actionTitle: title, ...who(u), details: { ...m } });
+  await b.commit();
+}
+
+export async function cancelDeletion(u: UserRow): Promise<void> {
+  const b = writeBatch(db);
+  b.set(doc(db, 'users', u.id), { deletionStatus: 'none', deletionRequestedAt: null, scheduledPermanentDeletionAt: null, updatedAt: new Date().toISOString() }, { merge: true });
+  auditInBatch(b, { action: 'cancel_deletion', actionTitle: 'Hesap silme talebi iptal edildi', ...who(u) });
+  await b.commit();
+}
+
+/** Soft delete with the sync v2 server stamp, so the owner's devices pick it up. */
+export async function deleteVaultDocument(u: UserRow, docId: string, title: string): Promise<void> {
+  const b = writeBatch(db);
+  b.set(doc(db, 'documents', docId), {
+    is_deleted: true, isDeleted: true, updated_at: Date.now(), updatedAt: new Date().toISOString(), server_updated_at: serverTimestamp(),
+  }, { merge: true });
+  auditInBatch(b, { action: 'delete_document', actionTitle: 'Kullanıcı kasa belgesi silindi', ...who(u), details: { documentId: docId, title } });
+  await b.commit();
+}
+
+export async function removeFriendship(u: UserRow, friendshipId: string, otherUid: string): Promise<void> {
+  await deleteDoc(doc(db, 'friendships', friendshipId));
+  await writeAudit({ action: 'remove_friendship', actionTitle: 'Arkadaşlık kaldırıldı', ...who(u), details: { friendshipId, otherUid } });
+}
+
+export const sendNotice = (data: { uid: string; title: string; message: string; warningType: string; inApp: boolean; email: boolean }) =>
+  callAdmin<{ inApp: boolean; emailQueued: boolean }>('adminSendUserNotice', data);
+
+export const purgeUser = (uid: string, reason: string) => callAdmin<{ purged: boolean }>('adminPurgeUser', { uid, confirm: uid, reason });

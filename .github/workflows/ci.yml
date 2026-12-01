@@ -1,5 +1,6 @@
 # PackBuddy CI: runs on every push to main and every pull request, needs no secrets.
-# Two parallel jobs on Linux: the Flutter app and the Cloud Functions + security rules.
+# Three parallel jobs on Linux: the Flutter app, the Cloud Functions + security rules, and the
+# web admin panel.
 name: CI
 
 on:
@@ -97,6 +98,34 @@ jobs:
       # firestore.rules + storage.rules + Functions code against the Auth / Firestore / Storage
       # emulators (demo project: no credentials needed).
       - run: npm test
+
+      - name: Working tree is still clean
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
+  admin-panel:
+    name: Admin panel (typecheck, lint, test, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: admin-panel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin-panel/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # No Firebase config is needed to build; the app shows a message if .env was missing.
+      - run: npm run build
 
       - name: Working tree is still clean
         run: |

@@ -1,0 +1,319 @@
+import { collection, doc, DocumentData, orderBy, query, where } from 'firebase/firestore';
+import { FormEvent, ReactNode, useState } from 'react';
+import { Empty, ErrorNotice, Modal, Pager } from '../components/ui';
+import { VaultViewer } from '../components/VaultViewer';
+import { evalLive } from '../data/metrics';
+import {
+  cancelDeletion, deleteVaultDocument, grantPro, moderate, Moderation, proStatus, purgeUser, removeFriendship, RESTRICTABLE,
+  revokePro, sendNotice, UserRow,
+} from '../data/users';
+import { db, reasonOf } from '../firebase';
+import { fmtBytes, fmtDate, fmtNumber, str } from '../lib/format';
+import { getOne, invalidate, useAsync } from '../lib/reads';
+import { navigate } from '../lib/route';
+import { usePager } from '../lib/usePager';
+import { UserBadges } from './Users';
+
+const yes = (v: unknown) => (v === true ? 'Evet' : v === false ? 'Hayır' : 'Yanıt yok');
+
+function Kv({ items }: { items: Array<[string, ReactNode]> }) {
+  return <dl className="kv">{items.map(([k, v]) => <FragmentRow key={k} k={k} v={v} />)}</dl>;
+}
+const FragmentRow = ({ k, v }: { k: string; v: ReactNode }) => <><dt>{k}</dt><dd>{v === '' || v === undefined || v === null ? '—' : v}</dd></>;
+
+const OWNED = [['trips', 'Seyahat'], ['documents', 'Kasa belgesi'], ['expenses', 'Harcama'], ['checklist_items', 'Bavul öğesi'], ['itinerary_items', 'Aktivite']] as const;
+
+function useAction(onDone: () => void) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [ok, setOk] = useState('');
+  const run = async (label: string, fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    setOk('');
+    try {
+      await fn();
+      setOk(label);
+      onDone();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, ok, run };
+}
+
+function ProCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) {
+  const [days, setDays] = useState('30');
+  const pro = proStatus(u);
+  return (
+    <div className="card stack">
+      <h3>Pro yetkisi (destek)</h3>
+      <p className="small muted">Durum: <b>{pro.pro ? 'Pro' : 'Ücretsiz'}</b> · kaynak: {pro.source}{pro.expiresAt ? ` · bitiş ${fmtDate(pro.expiresAt)}` : ''}</p>
+      <div className="row">
+        <select value={days} onChange={(e) => setDays(e.target.value)} style={{ width: 150 }} aria-label="Süre">
+          <option value="30">30 gün</option><option value="90">90 gün</option><option value="365">1 yıl</option><option value="0">Süresiz</option>
+        </select>
+        <button className="btn primary" disabled={act.busy} onClick={() => act.run('Pro tanımlandı', () => grantPro(u, Number(days) || null))}>Pro tanımla</button>
+        <button className="btn" disabled={act.busy || u.adminGrantedPro !== true && !['isPremium', 'is_premium', 'isPro', 'pro'].some((k) => u[k] === true)}
+          onClick={() => act.run('Pro kaldırıldı', () => revokePro(u))}>Kaldır</button>
+      </div>
+      <p className="small muted">Google Play aboneliği buradan değiştirilemez; yalnızca yönetici tanımı (adminGrantedPro + proExpiresAt).</p>
+    </div>
+  );
+}
+
+function ModerationCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) {
+  const [m, setM] = useState<Moderation>({
+    banStatus: u.banStatus === 'temporary' || u.banStatus === 'permanent' ? u.banStatus : 'none',
+    banExpiresAt: u.banExpiresAt ?? null,
+    banReason: u.banReason ?? null,
+    restrictedFeatures: Array.isArray(u.restrictedFeatures) ? u.restrictedFeatures : [],
+  });
+  const preset = (days: number) => setM({ ...m, banExpiresAt: new Date(Date.now() + days * 86_400_000).toISOString() });
+  const toggle = (k: string) => setM({ ...m, restrictedFeatures: m.restrictedFeatures.includes(k) ? m.restrictedFeatures.filter((x) => x !== k) : [...m.restrictedFeatures, k] });
+  const invalid = m.banStatus === 'temporary' && !m.banExpiresAt;
+  return (
+    <div className="card stack">
+      <h3>Moderasyon</h3>
+      <div className="row">
+        {(['none', 'temporary', 'permanent'] as const).map((s) => (
+          <label key={s} className="check"><input type="radio" name="ban" checked={m.banStatus === s} onChange={() => setM({ ...m, banStatus: s, banExpiresAt: s === 'temporary' ? m.banExpiresAt : null })} />
+            {{ none: 'Engel yok', temporary: 'Geçici ban', permanent: 'Kalıcı ban' }[s]}</label>
+        ))}
+      </div>
+      {m.banStatus === 'temporary' && (
+        <div className="row">
+          <button className="btn sm" onClick={() => preset(1)}>24 saat</button>
+          <button className="btn sm" onClick={() => preset(7)}>7 gün</button>
+          <button className="btn sm" onClick={() => preset(30)}>30 gün</button>
+          <span className="small muted">Bitiş: {fmtDate(m.banExpiresAt)}</span>
+        </div>
+      )}
+      {m.banStatus !== 'none' && (
+        <label className="field">Gerekçe (kullanıcıya gösterilir)
+          <input value={m.banReason ?? ''} maxLength={300} onChange={(e) => setM({ ...m, banReason: e.target.value || null })} />
+        </label>
+      )}
+      <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="small muted" style={{ marginBottom: 6 }}>Özellik kısıtları</legend>
+        <div className="row">{Object.entries(RESTRICTABLE).map(([k, label]) => (
+          <label key={k} className="check" style={{ minWidth: 170 }}><input type="checkbox" checked={m.restrictedFeatures.includes(k)} onChange={() => toggle(k)} />{label}</label>
+        ))}</div>
+      </fieldset>
+      <div><button className="btn primary" disabled={act.busy || invalid} onClick={() => act.run('Moderasyon kaydedildi', () => moderate(u, m))}>Kaydet</button></div>
+    </div>
+  );
+}
+
+const PRESETS: Record<string, [string, string]> = {
+  general: ['PackBuddy hesabınız hakkında', ''],
+  policy: ['Kullanım koşulları uyarısı', 'Hesabınızda kullanım koşullarımıza aykırı bir etkinlik tespit edildi. Lütfen koşullarımızı gözden geçirin.'],
+  security: ['Hesap güvenliği bildirimi', 'Hesabınızda olağandışı bir etkinlik fark ettik. Lütfen şifrenizi değiştirin ve cihazlarınızı kontrol edin.'],
+  inactivity: ['Hesap inaktiflik hatırlatması', 'Hesabınızı korumak için lütfen PackBuddy uygulamasına giriş yapın.'],
+  billing: ['Abonelik bildirimi', ''],
+};
+
+function NoticeCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) {
+  const [type, setType] = useState('general');
+  const [title, setTitle] = useState(PRESETS.general[0]);
+  const [message, setMessage] = useState('');
+  const [inApp, setInApp] = useState(true);
+  const [email, setEmail] = useState(false);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    act.run('Bildirim gönderildi', () => sendNotice({ uid: u.id, title, message, warningType: type, inApp, email }));
+  };
+  return (
+    <form className="card stack" onSubmit={submit}>
+      <h3>Kullanıcıya bildirim / uyarı</h3>
+      <p className="small muted">Hesap/hizmet bildirimi: pazarlama izni gerekmez. Uygulama içi + push ve/veya kullanıcının dilinde e-posta.</p>
+      <div className="row">
+        <select value={type} style={{ width: 200 }} aria-label="Tür" onChange={(e) => { setType(e.target.value); setTitle(PRESETS[e.target.value][0]); setMessage(PRESETS[e.target.value][1]); }}>
+          <option value="general">Genel</option><option value="policy">Kural ihlali</option><option value="security">Güvenlik</option>
+          <option value="inactivity">İnaktiflik</option><option value="billing">Abonelik</option>
+        </select>
+        <label className="check"><input type="checkbox" checked={inApp} onChange={(e) => setInApp(e.target.checked)} />Uygulama içi + push</label>
+        <label className="check"><input type="checkbox" checked={email} disabled={!u.email} onChange={(e) => setEmail(e.target.checked)} />E-posta</label>
+      </div>
+      <label className="field">Başlık<input value={title} maxLength={120} required onChange={(e) => setTitle(e.target.value)} /></label>
+      <label className="field">Mesaj<textarea value={message} maxLength={2000} required onChange={(e) => setMessage(e.target.value)} /></label>
+      <div><button className="btn primary" type="submit" disabled={act.busy || (!inApp && !email)}>Gönder</button></div>
+    </form>
+  );
+}
+
+function DangerCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState('');
+  const [reason, setReason] = useState('');
+  return (
+    <div className="card stack" style={{ borderColor: 'var(--danger)' }}>
+      <h3>Hesap işlemleri</h3>
+      {u.deletionStatus === 'pending_deletion' && (
+        <div className="row"><span className="small">Silme talebi: {fmtDate(u.scheduledPermanentDeletionAt)}</span>
+          <button className="btn" disabled={act.busy} onClick={() => act.run('Silme talebi iptal edildi', () => cancelDeletion(u))}>Silme talebini iptal et</button></div>
+      )}
+      <div><button className="btn danger" onClick={() => setOpen(true)}>Kalıcı olarak sil…</button></div>
+      <p className="small muted">Sunucuda tüm Firestore verileri, kasa dosyaları ve Auth hesabı silinir; anonim arşiv kaydı ve denetim kaydı yazılır. Geri alınamaz.</p>
+      <Modal open={open} title="Hesabı kalıcı olarak sil" onClose={() => setOpen(false)} footer={
+        <>
+          <button className="btn" onClick={() => setOpen(false)}>Vazgeç</button>
+          <button className="btn danger" disabled={confirm !== u.id || reason.trim().length < 5 || act.busy}
+            onClick={() => act.run('Hesap silindi', async () => { await purgeUser(u.id, reason.trim()); setOpen(false); navigate('/users'); })}>Kalıcı olarak sil</button>
+        </>
+      }>
+        <div className="notice danger">Bu işlem geri alınamaz: {u.email || u.id}</div>
+        <label className="field">Onay için kullanıcının UID değerini yazın<input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={u.id} /></label>
+        <label className="field">Gerekçe / destek no<input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></label>
+        <ErrorNotice error={act.error} />
+      </Modal>
+    </div>
+  );
+}
+
+type Tab = 'trips' | 'vault' | 'expenses' | 'sessions' | 'friends' | 'notifications';
+const TABS: Record<Tab, string> = { trips: 'Seyahatler', vault: 'Kasa', expenses: 'Harcamalar', sessions: 'Oturumlar', friends: 'Arkadaşlar', notifications: 'Bildirimler' };
+
+function tabQuery(tab: Tab, uid: string) {
+  switch (tab) {
+    case 'trips': return query(collection(db, 'trips'), where('user_id', '==', uid));
+    case 'vault': return query(collection(db, 'documents'), where('user_id', '==', uid));
+    case 'expenses': return query(collection(db, 'expenses'), where('user_id', '==', uid));
+    case 'sessions': return query(collection(db, 'users', uid, 'sessions'), orderBy('timestamp', 'desc'));
+    case 'friends': return query(collection(db, 'friendships'), where('users', 'array-contains', uid));
+    case 'notifications': return query(collection(db, 'users', uid, 'notifications'), orderBy('timestamp', 'desc'));
+  }
+}
+
+function TabList({ u, act, onView }: { u: UserRow; act: ReturnType<typeof useAction>; onView: (d: DocumentData & { id: string }) => void }) {
+  const [tab, setTab] = useState<Tab>('trips');
+  const pager = usePager(tabQuery(tab, u.id), `${u.id}:${tab}`);
+  const rows = pager.docs.map((d) => ({ id: d.id, ...d.data() } as DocumentData & { id: string }));
+  const visible = tab === 'vault' || tab === 'trips' || tab === 'expenses' ? rows.filter((r) => r.is_deleted !== 1 && r.is_deleted !== true && r.isDeleted !== true) : rows;
+  const cols: Record<Tab, Array<[string, (r: DocumentData) => ReactNode]>> = {
+    trips: [['Başlık', (r) => str(r.title)], ['Destinasyon', (r) => `${str(r.destination)} ${str(r.countryCode)}`], ['Tarih', (r) => `${fmtDate(r.startDate)} → ${fmtDate(r.endDate)}`], ['Ortak', (r) => (r.isShared ? 'Evet' : '')]],
+    vault: [['Başlık', (r) => str(r.title)], ['Kategori', (r) => str(r.category)], ['Tür', (r) => str(r.fileType ?? r.file_type)], ['Boyut', (r) => fmtBytes(Number(r.fileSize ?? r.file_size ?? 0))]],
+    expenses: [['Başlık', (r) => str(r.title)], ['Tutar', (r) => `${fmtNumber(Number(r.amount))} ${str(r.currency)}`], ['Kategori', (r) => str(r.category)], ['Tarih', (r) => fmtDate(r.date)]],
+    sessions: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Süre (sn)', (r) => fmtNumber(Number(r.durationSeconds))]],
+    friends: [['Kullanıcı', (r) => (r.users as string[] ?? []).find((x) => x !== u.id) ?? ''], ['Durum', (r) => str(r.status)]],
+    notifications: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Başlık', (r) => str(r.title)], ['Tür', (r) => str(r.type)], ['Okundu', (r) => (r.read ? 'Evet' : '')]],
+  };
+  return (
+    <div className="card stack">
+      <div className="tabs" role="tablist">
+        {(Object.keys(TABS) as Tab[]).map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{TABS[t]}</button>)}
+      </div>
+      <ErrorNotice error={pager.error} />
+      {pager.loading && !rows.length ? <span className="skeleton" style={{ width: '100%', height: 80 }} /> : !visible.length ? <Empty>Kayıt yok.</Empty> : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr>{cols[tab].map(([h]) => <th key={h}>{h}</th>)}{(tab === 'vault' || tab === 'friends') && <th />}</tr></thead>
+            <tbody>
+              {visible.map((r) => (
+                <tr key={r.id}>
+                  {cols[tab].map(([h, f]) => <td key={h}>{f(r)}</td>)}
+                  {tab === 'vault' && (
+                    <td className="row" style={{ justifyContent: 'flex-end' }}>
+                      <button className="btn sm" onClick={() => onView(r)}>Görüntüle</button>
+                      <button className="btn sm" disabled={act.busy} onClick={() => confirm('Belge silinsin mi? (kullanıcının cihazlarından da kalkar)') && act.run('Belge silindi', () => deleteVaultDocument(u, r.id, str(r.title)))}>Sil</button>
+                    </td>
+                  )}
+                  {tab === 'friends' && (
+                    <td><button className="btn sm" disabled={act.busy} onClick={() => confirm('Arkadaşlık kaldırılsın mı?') && act.run('Arkadaşlık kaldırıldı', () => removeFriendship(u, r.id, (r.users as string[]).find((x) => x !== u.id) ?? ''))}>Kaldır</button></td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Pager page={pager.page} hasMore={pager.hasMore} onPrev={pager.prev} onNext={pager.next} loading={pager.loading} />
+    </div>
+  );
+}
+
+export function UserDetailPage({ uid }: { uid: string }) {
+  const { data: u, error, loading, reload } = useAsync(async () => {
+    const snap = await getOne(doc(db, 'users', uid));
+    return snap.exists() ? ({ id: snap.id, ...snap.data() } as UserRow) : null;
+  }, [uid]);
+  const counts = useAsync(() => Promise.all(OWNED.map(([c]) => evalLive({ live: c, where: [['user_id', '==', uid]] }))), [uid]);
+  const act = useAction(() => {
+    invalidate(`live:`);
+    reload();
+  });
+  const [viewing, setViewing] = useState<(DocumentData & { id: string }) | null>(null);
+
+  if (loading && !u) return <span className="skeleton" style={{ width: '100%', height: 200 }} />;
+  if (error) return <ErrorNotice error={error} />;
+  if (!u) return <div className="card stack"><h2>Kullanıcı bulunamadı</h2><p className="muted">{uid}</p><a href="#/users">← Kullanıcılar</a></div>;
+  const pro = proStatus(u);
+  const play = u.playSubscription;
+
+  return (
+    <>
+      <div className="section-head">
+        <div>
+          <a href="#/users" className="small">← Kullanıcılar</a>
+          <h1>{u.displayName || u.email || u.id}</h1>
+          <p className="muted">{u.email} {u.username && `· @${u.username}`} · <code>{u.id}</code></p>
+        </div>
+        <UserBadges u={u} />
+      </div>
+      {act.ok && <div className="notice success" role="status">{act.ok}</div>}
+      <ErrorNotice error={act.error && reasonOf(act.error) ? act.error : null} />
+
+      <div className="kpis">
+        {OWNED.map(([c, label], i) => (
+          <div className="card kpi" key={c}><div className="label">{label}</div><div className="value num">{counts.data ? fmtNumber(counts.data[i]) : <span className="skeleton" />}</div></div>
+        ))}
+      </div>
+
+      <div className="two-col">
+        <div className="stack">
+          <div className="card stack">
+            <h3>Profil & cihaz</h3>
+            <Kv items={[
+              ['E-posta doğrulandı', yes(u.emailVerified)], ['Giriş sağlayıcı', str(u.provider)], ['Kayıt', fmtDate(u.createdAt)],
+              ['Son giriş', fmtDate(u.lastLoginAt)], ['Son aktiflik', fmtDate(u.lastActiveAt)],
+              ['Platform / sürüm', `${str(u.appPlatform) || '—'} · ${str(u.appVersion) || '—'} (${str(u.appBuild) || '—'})`],
+              ['Dil / tema', `${str(u.appLanguage)} · ${str(u.appThemeMode)}`], ['Ülke / şehir', `${str(u.countryCode)} ${str(u.homeCity)}`],
+              ['Oturumlar', `${fmtNumber(Number(u.sessionCount ?? 0))} · toplam ${fmtNumber(Math.round(Number(u.totalSessionSeconds ?? 0) / 60))} dk`],
+            ]} />
+          </div>
+          <div className="card stack">
+            <h3>Rıza durumu</h3>
+            <Kv items={[
+              ['Analitik rızası', `${yes(u.legalAnalyticsConsent)} · sürüm ${str(u.legalConsentVersion) || '—'} · ${fmtDate(u.legalConsentDate ?? u.legalConsentUpdatedAt)}`],
+              ['Pazarlama bildirimi', `${yes(u.marketingNotificationsOptIn)} · ${fmtDate(u.marketingConsentUpdatedAt)}`],
+              ['IP konumu (rızalı)', u.legalAnalyticsConsent === true ? `${str(u.liveCity)} ${str(u.liveCountryCode)}` : (u.liveCity || u.liveCountryCode ? 'Rızasız kalıntı — Bakım sayfasından temizleyin' : '—')],
+              ['Push cihazı', Array.isArray(u.fcmTokens) ? `${u.fcmTokens.length} token` : u.fcmToken ? '1 token' : 'Yok'],
+            ]} />
+          </div>
+          <div className="card stack">
+            <h3>Abonelik & kasa</h3>
+            <Kv items={[
+              ['Pro', `${pro.pro ? 'Evet' : 'Hayır'} · ${pro.source}`],
+              ['Play aboneliği', play ? `${str(play.state).replace('SUBSCRIPTION_STATE_', '')} · ${str(play.productId)} · bitiş ${fmtDate(play.expiresAt)}` : '—'],
+              ['Yenileme / deneme', play ? `${play.autoRenewing ? 'Otomatik yenileme' : 'Yenileme kapalı'}${play.inTrial ? ' · deneme' : ''}` : '—'],
+              ['Kasa kullanımı', u.vaultUsage ? `${fmtBytes(Number(u.vaultUsage.bytes ?? 0))} · ${fmtNumber(Number(u.vaultUsage.count ?? 0))} dosya` : fmtBytes(Number(u.totalVaultStorageBytes ?? 0))],
+              ['Ban', u.banStatus && u.banStatus !== 'none' ? `${u.banStatus} · ${str(u.banReason)} ${u.banExpiresAt ? `· bitiş ${fmtDate(u.banExpiresAt)}` : ''}` : 'Yok'],
+              ['Silme durumu', str(u.deletionStatus) || 'none'],
+            ]} />
+          </div>
+        </div>
+        <div className="stack">
+          <ProCard u={u} act={act} />
+          <NoticeCard u={u} act={act} />
+          <ModerationCard key={`${u.banStatus}-${u.banExpiresAt}`} u={u} act={act} />
+          <DangerCard u={u} act={act} />
+        </div>
+      </div>
+
+      <TabList u={u} act={act} onView={setViewing} />
+      <VaultViewer key={viewing?.id ?? 'none'} user={u} document={viewing} onClose={() => setViewing(null)} />
+    </>
+  );
+}
