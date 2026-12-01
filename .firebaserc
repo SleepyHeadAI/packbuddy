@@ -6,7 +6,7 @@
     "packbuddy-1": {
       "hosting": {
         "packbuddy-admin": [
-          "packbuddy-admin"
+          "packbuddy-admin-panel"
         ]
       }
     }

@@ -1,6 +1,6 @@
 [
   {
-    "origin": ["https://packbuddy-admin.web.app", "https://packbuddy-admin.firebaseapp.com", "http://localhost:5175"],
+    "origin": ["https://packbuddy-admin-panel.web.app", "https://packbuddy-admin-panel.firebaseapp.com", "http://localhost:5175"],
     "method": ["GET"],
     "maxAgeSeconds": 3600
   }

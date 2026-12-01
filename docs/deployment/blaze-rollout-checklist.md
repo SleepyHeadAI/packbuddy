@@ -244,12 +244,12 @@ Sunucu koleksiyonları için ek composite indeks gerekmez; uygulama indeksleri 3
    ```
 3. [ ] Doğrula: Console → Firestore → Indexes’te yalnızca 3. adımdaki 9 indeks kalır.
 
-## 15. Web admin paneli (`packbuddy-admin.web.app`)
+## 15. Web admin paneli (`packbuddy-admin-panel.web.app`)
 
 Ayrıntılar: [admin-panel/README.md](../../admin-panel/README.md).
 
-1. [ ] Web uygulaması + Hosting sitesi: `firebase apps:create web "PackBuddy Admin"`, `firebase hosting:sites:create packbuddy-admin`;
-   `admin-panel/.env` (`.env.example`) doldurulur; Auth yetkili alan adlarına `packbuddy-admin.web.app` eklenir.
+1. [ ] Web uygulaması + Hosting sitesi: `firebase apps:create web "PackBuddy Admin"`, `firebase hosting:sites:create packbuddy-admin-panel`;
+   `admin-panel/.env` (`.env.example`) doldurulur; Auth yetkili alan adlarına `packbuddy-admin-panel.web.app` eklenir.
 2. [ ] Storage CORS (kasa önizlemesi): `gcloud storage buckets update gs://packbuddy-1.firebasestorage.app --cors-file=admin-panel/storage-cors.json`
 3. [ ] PostHog hunisi: `firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY`, `functions/.env.packbuddy-1` → `POSTHOG_PROJECT_ID=…`
 4. [ ] Deploy: `firebase deploy --only firestore,functions,hosting:packbuddy-admin --project packbuddy-1`

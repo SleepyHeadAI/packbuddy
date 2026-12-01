@@ -55,3 +55,6 @@ graphify-out/
 .graphify_labels.json.sig
 .graphify_root
 .claude/settings.json.graphify-bak
+
+# Firebase CLI deploy cache
+.firebase/

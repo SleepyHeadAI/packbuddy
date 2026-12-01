@@ -1,7 +1,7 @@
 # PackBuddy Admin Panel
 
 Bağımsız web yönetim paneli (React + Vite + TypeScript). Firebase Hosting hedefi **`packbuddy-admin`** →
-`https://packbuddy-admin.web.app`. Mobil uygulamada admin kodu yoktur; tüm yönetim buradan yapılır.
+`https://packbuddy-admin-panel.web.app`. Mobil uygulamada admin kodu yoktur; tüm yönetim buradan yapılır.
 
 ## Kurulum
 
@@ -17,9 +17,9 @@ Tek seferlik Firebase hazırlığı (proje sahibi):
 
 1. Web uygulaması: `firebase apps:create web "PackBuddy Admin" --project packbuddy-1`, ardından
    `firebase apps:sdkconfig web <appId>` → değerleri `.env` dosyasına yazın.
-2. Hosting sitesi: `firebase hosting:sites:create packbuddy-admin --project packbuddy-1`
+2. Hosting sitesi: `firebase hosting:sites:create packbuddy-admin-panel --project packbuddy-1`
    (hedef `.firebaserc` içinde tanımlı).
-3. Auth → Ayarlar → **Yetkili alan adları**: `packbuddy-admin.web.app` ekleyin; Google sağlayıcısı açık olmalı.
+3. Auth → Ayarlar → **Yetkili alan adları**: `packbuddy-admin-panel.web.app` ekleyin; Google sağlayıcısı açık olmalı.
 4. Admin yetkisi: `cd functions && npm run admin:claim -- grant <e-posta> --project packbuddy-1`
    (çıkış yapıp yeniden giriş gerekir).
 5. Kasa önizlemesi için Storage CORS: `gcloud storage buckets update gs://packbuddy-1.firebasestorage.app --cors-file=admin-panel/storage-cors.json`
