@@ -6,7 +6,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { deletionArchive, purgeUserData } from '../account/deleteAccount';
 import { db } from '../core/app';
 import { deps } from '../core/deps';
-import { toMillis } from '../core/entitlement';
+import { LEGACY_PRO_KEYS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, fail, requireAdmin, requireObject, requireString } from '../core/guard';
 import { writeAudit } from './audit';
 import { adminNoticeEmail, inactivityWarningEmail, purgedEmail } from './emails';
@@ -132,6 +132,17 @@ export const adminSendUserNotice = onCall(async (req) => {
   return { inApp, emailQueued };
 });
 
+/**
+ * Accounts the inactivity policy never warns or purges: anyone who ever had Pro (an active or past
+ * Play subscription, or an admin grant with or without expiry) and banned accounts, whose ban record
+ * must outlive the 180 days (purging deletes the Auth user, so the e-mail could sign up again).
+ */
+export function inactivityExempt(u: DocumentData, now = Date.now()): boolean {
+  if (u.playSubscription || LEGACY_PRO_KEYS.some((k) => u[k] === true)) return true;
+  const ban = str(u.banStatus);
+  return ban === 'permanent' || ban === 'banned' || (ban === 'temporary' && toMillis(u.banExpiresAt) > now);
+}
+
 export interface InactivityScanResult {
   scanned: number;
   warningsSent: number;
@@ -142,7 +153,7 @@ export interface InactivityScanResult {
 /**
  * Inactivity policy on `lastActiveAt` (ISO string written by the app on every sign-in / resume):
  * pages only through users inactive ≥150 days (oldest first), sends the weekly 5th-month warning
- * and purges accounts inactive ≥180 days. Result → `admin_jobs/inactivity_scan`.
+ * and purges accounts inactive ≥180 days, except [inactivityExempt] ones. Result → `admin_jobs/inactivity_scan`.
  */
 export async function runInactivityScan(actor: AuthContext | 'system', now = Date.now()): Promise<InactivityScanResult> {
   const result: InactivityScanResult = { scanned: 0, warningsSent: 0, purged: 0, failures: 0 };
@@ -154,6 +165,7 @@ export async function runInactivityScan(actor: AuthContext | 'system', now = Dat
     for (const doc of page.docs) {
       result.scanned++;
       const u = doc.data();
+      if (inactivityExempt(u, now)) continue;
       const days = Math.floor((now - (Date.parse(str(u.lastActiveAt)) || now)) / DAY);
       try {
         if (days >= INACTIVITY.purgeDays) {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import firebaseConfig from '../../../firebase.json';
 import contract from '../../schema-contract.json';
 import { featureRegistry, registryParams, LiveMetric } from '../config/featureRegistry';
 import { isResidue } from './consent';
@@ -147,5 +148,17 @@ describe('feature registry', () => {
       }
     }
     expect(unknown).toEqual([]);
+  });
+});
+
+describe('hosting security headers (firebase.json)', () => {
+  it('apply to every panel path and sub-path, only Firebase reserved /__/* URLs excluded', () => {
+    const site = (firebaseConfig.hosting as Array<{ target: string; headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }> }>)
+      .find((h) => h.target === 'packbuddy-admin')!;
+    expect(site.headers.map((h) => h.source)).toEqual(['!/__/**']);
+    const headers = Object.fromEntries(site.headers[0].headers.map((h) => [h.key, h.value]));
+    expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
+    expect(headers['X-Frame-Options']).toBe('DENY');
+    expect(headers['Cache-Control']).toBe('no-cache');
   });
 });

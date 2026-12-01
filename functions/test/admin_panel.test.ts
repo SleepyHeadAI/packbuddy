@@ -11,7 +11,7 @@ import { adminNoticeEmail, ADMIN_EMAIL_LANGUAGES, inactivityWarningEmail } from 
 import { adminPaywallFunnel, funnelDeps, funnelQuery, parseFunnel } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
 import { computeAdminStats, runStatsRollup } from '../src/admin/stats';
-import { adminPurgeUser, adminSendUserNotice, runInactivityScan } from '../src/admin/users';
+import { adminPurgeUser, adminSendUserNotice, inactivityExempt, runInactivityScan } from '../src/admin/users';
 
 const DAY = 86_400_000;
 const ADMIN: TestAuth = { uid: 'boss', email: 'boss@example.com', email_verified: true };
@@ -135,6 +135,31 @@ describe('inactivity scan', () => {
     assert.deepEqual(mails.map((m) => m.type).sort(), ['inactivity_purged_6_months', 'inactivity_warning_5th_month']);
     assert.match(mails.find((m) => m.uid === 'warn')!.subject, /20 Gün İçinde Silinecek \(Uyarı #1\)/);
     assert.equal((await db().collection('admin_jobs').doc('inactivity_scan').get()).get('purged'), 1);
+  });
+
+  it('never warns or purges anyone who ever had Pro, nor banned accounts', async () => {
+    const users = db().collection('users');
+    const future = Timestamp.fromMillis(Date.now() + 30 * DAY);
+    const exempt: Record<string, object> = {
+      playActive: { playSubscription: { active: true, expiresAt: future } },
+      playPast: { playSubscription: { active: false, state: 'SUBSCRIPTION_STATE_EXPIRED', expiresAt: Timestamp.fromMillis(Date.now() - 90 * DAY) } },
+      adminUnlimited: { adminGrantedPro: true, proExpiresAt: null },
+      adminExpired: { adminGrantedPro: true, isPremium: true, proExpiresAt: Timestamp.fromMillis(Date.now() - DAY) },
+      banPermanent: { banStatus: 'permanent' },
+      banLegacy: { banStatus: 'banned' },
+      banTemporary: { banStatus: 'temporary', banExpiresAt: new Date(Date.now() + 30 * DAY).toISOString() },
+    };
+    for (const [uid, extra] of Object.entries(exempt)) {
+      await users.doc(uid).set({ email: `${uid}@example.com`, lastActiveAt: iso(400 * DAY), ...extra });
+    }
+    await users.doc('plain').set({ email: 'plain@example.com', lastActiveAt: iso(400 * DAY), banStatus: 'temporary', banExpiresAt: iso(DAY) });
+
+    const result = await runInactivityScan('system');
+    assert.deepEqual(result, { scanned: 8, warningsSent: 0, purged: 1, failures: 0 });
+    for (const uid of Object.keys(exempt)) assert.equal((await users.doc(uid).get()).exists, true, uid);
+    assert.equal((await users.doc('plain').get()).exists, false, 'an expired temporary ban does not protect');
+    assert.deepEqual(mails.map((m) => m.uid), ['plain']);
+    assert.equal(inactivityExempt({}), false);
   });
 });
 

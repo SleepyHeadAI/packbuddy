@@ -206,7 +206,8 @@ function TabList({ u, act, onView }: { u: UserRow; act: ReturnType<typeof useAct
         {(Object.keys(TABS) as Tab[]).map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{TABS[t]}</button>)}
       </div>
       <ErrorNotice error={pager.error} />
-      {pager.loading && !rows.length ? <span className="skeleton" style={{ width: '100%', height: 80 }} /> : !visible.length ? <Empty>Kayıt yok.</Empty> : (
+      {/* While a tab loads, the previous tab's rows must not show this tab's action buttons. */}
+      {pager.loading ? <span className="skeleton" style={{ width: '100%', height: 80 }} /> : !visible.length ? <Empty>Kayıt yok.</Empty> : (
         <div className="table-wrap">
           <table>
             <thead><tr>{cols[tab].map(([h]) => <th key={h}>{h}</th>)}{(tab === 'vault' || tab === 'friends') && <th />}</tr></thead>

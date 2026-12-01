@@ -33,6 +33,35 @@ async function loadCipherBytes(uid: string, d: DocumentData & { id: string }): P
 }
 
 /**
+ * Support access order: the audit entry (ticket + reason, server time) is committed first; only then
+ * are the owner's escrowed key and the encrypted blob fetched. [keep] receives every buffer so the
+ * viewer can zero it on close.
+ */
+export async function openVaultDocument(
+  user: UserRow, d: DocumentData & { id: string }, ticket: string, reason: string, keep: (b: Uint8Array) => void,
+): Promise<{ plain: Uint8Array; mime: string }> {
+  await writeAudit({
+    action: 'view_vault_document',
+    actionTitle: 'Kasa belgesi incelendi (destek)',
+    targetUid: user.id,
+    targetUserEmail: user.email || undefined,
+    targetUserName: user.displayName || undefined,
+    details: {
+      ticketId: ticket.trim(), reason: reason.trim(), documentId: d.id, title: str(d.title), category: str(d.category),
+      fileType: str(d.fileType ?? d.file_type), storagePath: str(d.storagePath ?? d.storage_path),
+    },
+  });
+  const escrow = (await getOne(doc(db, 'vault_keys', user.id))).data();
+  const cipher = await loadCipherBytes(user.id, d);
+  keep(cipher);
+  const plain = await decryptVault(cipher, typeof escrow?.key === 'string' ? escrow.key : null, [user.id, str(d.user_id ?? d.userId), str(user.email)]);
+  keep(plain);
+  const mime = sniffMime(plain);
+  if (!mime) throw new Error('Önizleme yalnızca JPEG / PNG / WebP / GIF / PDF için desteklenir.');
+  return { plain, mime };
+}
+
+/**
  * Support-only vault document viewer. Nothing is fetched before a ticket number and a reason are
  * entered and the audit entry (server time) is committed. Decryption happens in this tab only;
  * closing the window revokes the object URL and zeroes the buffers. Mount with `key={document.id}`.
@@ -70,24 +99,7 @@ export function VaultViewer({ user, document: d, onClose }: { user: UserRow; doc
     setBusy(true);
     setError(null);
     try {
-      await writeAudit({
-        action: 'view_vault_document',
-        actionTitle: 'Kasa belgesi incelendi (destek)',
-        targetUid: user.id,
-        targetUserEmail: user.email || undefined,
-        targetUserName: user.displayName || undefined,
-        details: {
-          ticketId: ticket.trim(), reason: reason.trim(), documentId: d.id, title: str(d.title), category: str(d.category),
-          fileType: str(d.fileType ?? d.file_type), storagePath: str(d.storagePath ?? d.storage_path),
-        },
-      });
-      const escrow = (await getOne(doc(db, 'vault_keys', user.id))).data();
-      const cipher = await loadCipherBytes(user.id, d);
-      buffers.current.push(cipher);
-      const plain = await decryptVault(cipher, typeof escrow?.key === 'string' ? escrow.key : null, [user.id, str(d.user_id ?? d.userId), str(user.email)]);
-      buffers.current.push(plain);
-      const mime = sniffMime(plain);
-      if (!mime) throw new Error('Önizleme yalnızca JPEG / PNG / WebP / GIF / PDF için desteklenir.');
+      const { plain, mime } = await openVaultDocument(user, d, ticket, reason, (b) => buffers.current.push(b));
       urlRef.current = URL.createObjectURL(new Blob([plain as BlobPart], { type: mime }));
       setView({ url: urlRef.current, mime });
     } catch (err) {
