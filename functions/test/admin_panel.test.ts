@@ -8,7 +8,7 @@ import { entitlementFrom } from '../src/billing/purchases';
 import { db } from '../src/core/app';
 import { deps, EmailMessage } from '../src/core/deps';
 import { adminNoticeEmail, ADMIN_EMAIL_LANGUAGES, inactivityWarningEmail } from '../src/admin/emails';
-import { adminPaywallFunnel, funnelDeps, funnelQuery, parseFunnel } from '../src/admin/funnel';
+import { adminPaywallFunnel, funnelDeps, funnelQuery, isConfigured, parseFunnel } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
 import { computeAdminStats, runStatsRollup } from '../src/admin/stats';
 import { adminPurgeUser, adminSendUserNotice, inactivityExempt, runInactivityScan } from '../src/admin/users';
@@ -248,6 +248,17 @@ describe('paywall funnel (PostHog)', () => {
     const res = await adminCall(adminPaywallFunnel, { days: 7 }) as { steps: Array<{ persons: number }> };
     assert.deepEqual(res.steps.map((s) => s.persons), [8, 4, 1]);
     await rejectsWith(adminCall(adminPaywallFunnel, { days: 3 }), 'invalid-argument', 'invalid_days');
+  });
+
+  it('reports an unconfigured PostHog instead of failing', async () => {
+    assert.equal(isConfigured('', 'phx_real'), false);
+    assert.equal(isConfigured('12345', 'unset'), false);
+    assert.equal(isConfigured('12345', ' '), false);
+    assert.equal(isConfigured('12345', 'phx_real'), true);
+
+    funnelDeps.configured = () => false;
+    funnelDeps.hogql = async () => assert.fail('PostHog must not be queried when unconfigured');
+    assert.deepEqual(await adminCall(adminPaywallFunnel, { days: 30 }), { days: 30, configured: false, steps: [] });
   });
 });
 

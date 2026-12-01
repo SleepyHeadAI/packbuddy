@@ -126,7 +126,7 @@ function History({ version }: { version: number }) {
                     <td className="num">{push ? fmtNumber(push.recipients ?? 0) : '…'}</td>
                     <td className="num">{push ? `${fmtNumber(push.successCount ?? 0)} / ${fmtNumber(push.failureCount ?? 0)}` : '—'}</td>
                     <td>{b.active === false ? <span className="badge">Pasif</span> : <span className="badge accent">Aktif</span>}</td>
-                    <td className="row" style={{ justifyContent: 'flex-end' }}>
+                    <td><div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                       <button className="btn sm" onClick={() => act(async () => {
                         const batch = writeBatch(db);
                         batch.update(d.ref, { active: b.active === false, updatedAt: serverTimestamp() });
@@ -139,7 +139,7 @@ function History({ version }: { version: number }) {
                         auditInBatch(batch, { action: 'broadcast_delete', actionTitle: `Duyuru silindi: ${str(b.title)}`, targetUid: d.id });
                         await batch.commit();
                       })}>Sil</button>
-                    </td>
+                    </div></td>
                   </tr>
                 );
               })}

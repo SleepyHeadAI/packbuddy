@@ -67,7 +67,7 @@ function DataTable({ rows, keys }: { rows: Row[]; keys: string[] }) {
 function Funnel() {
   const [days, setDays] = useState<'7' | '30' | '90'>('30');
   const { data, error, loading } = useAsync(
-    () => cached(`funnel:${days}`, () => callAdmin<{ steps: Array<{ event: string; total: number; persons: number }> }>('adminPaywallFunnel', { days: Number(days) })),
+    () => cached(`funnel:${days}`, () => callAdmin<{ configured?: boolean; steps: Array<{ event: string; total: number; persons: number }> }>('adminPaywallFunnel', { days: Number(days) })),
     [days],
   );
   const names: Record<string, string> = { paywall_viewed: 'Paywall görüntüleme', purchase_started: 'Satın alma başlatma', purchase_completed: 'Satın alma tamamlama' };
@@ -79,7 +79,9 @@ function Funnel() {
         <Seg label="Dönem" value={days} onChange={setDays} options={[['7', '7 gün'], ['30', '30 gün'], ['90', '90 gün']]} />
         {dashboard && <a href={dashboard} target="_blank" rel="noreferrer noopener" className="small">PostHog panosu ↗</a>}
       </div>
-      {error ? <ErrorNotice error={error} /> : loading && !data ? <span className="skeleton" style={{ width: '100%', height: 90 }} /> : (
+      {error ? <ErrorNotice error={error} /> : loading && !data ? <span className="skeleton" style={{ width: '100%', height: 90 }} /> : data?.configured === false ? (
+        <div className="notice" role="status">PostHog API anahtarı henüz yapılandırılmadı. Huniyi açmak için <code>POSTHOG_PERSONAL_API_KEY</code> secret'ını ve <code>POSTHOG_PROJECT_ID</code> değerini ayarlayın.</div>
+      ) : (
         <div className="funnel" role="list">
           {data?.steps.map((s, i) => (
             <div className="step" role="listitem" key={s.event}>

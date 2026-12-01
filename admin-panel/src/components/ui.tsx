@@ -28,7 +28,7 @@ const PATHS: Record<string, string> = {
 
 export function Icon({ name, title }: { name: keyof typeof PATHS | string; title?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
       role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
       <path d={PATHS[name] ?? ''} />
     </svg>

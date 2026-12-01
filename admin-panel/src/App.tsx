@@ -102,10 +102,10 @@ const NAV: Array<{ group: string; items: Array<{ path: string; label: string; ic
   ] },
 ];
 
-function useTheme(): [string, () => void] {
+function useTheme(): [boolean, () => void] {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'system');
+  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   const toggle = () => {
-    const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     const next = dark ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try {
@@ -115,13 +115,13 @@ function useTheme(): [string, () => void] {
     }
     setTheme(next);
   };
-  return [theme, toggle];
+  return [dark, toggle];
 }
 
 function Shell({ user, children, path }: { user: User; children: ReactNode; path: string }) {
   const reads = useReadCount();
   const [open, setOpen] = useState(false);
-  const [theme, toggleTheme] = useTheme();
+  const [dark, toggleTheme] = useTheme();
   const section = '/' + (path.split('/')[1] ?? '');
   const current = NAV.flatMap((g) => g.items).find((i) => i.path === section);
   return (
@@ -145,11 +145,11 @@ function Shell({ user, children, path }: { user: User; children: ReactNode; path
           <button className="btn ghost sm menu-btn" onClick={() => setOpen(true)} aria-label="Menü"><Icon name="menu" /></button>
           <div className="title"><h2>{current?.label ?? 'Kullanıcı'}</h2></div>
           <span className="chip num" title="Bu oturumda yapılan tahmini Firestore okuma sayısı (aggregation: 1 okuma / 1000 kayıt)">
-            <Icon name="db" />Oturum okuma: {fmtNumber(reads)}
+            <Icon name="db" /><span className="hide-sm">Oturum okuma:</span> {fmtNumber(reads)}
           </span>
           <button className="btn sm" onClick={refreshAll} title="Önbelleği temizle ve yeniden yükle"><Icon name="refresh" /><span className="hide-sm">Yenile</span></button>
-          <button className="btn ghost sm" onClick={toggleTheme} aria-label="Temayı değiştir" title={`Tema: ${theme}`}>
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+          <button className="btn ghost sm" onClick={toggleTheme} aria-label="Temayı değiştir" title={dark ? 'Açık temaya geç' : 'Koyu temaya geç'}>
+            <Icon name={dark ? 'sun' : 'moon'} />
           </button>
           <span className="muted small hide-sm">{user.email}</span>
           <button className="btn ghost sm" onClick={() => signOut(auth)} aria-label="Çıkış yap" title="Çıkış yap"><Icon name="logout" /></button>

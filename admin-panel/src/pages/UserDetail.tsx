@@ -216,10 +216,10 @@ function TabList({ u, act, onView }: { u: UserRow; act: ReturnType<typeof useAct
                 <tr key={r.id}>
                   {cols[tab].map(([h, f]) => <td key={h}>{f(r)}</td>)}
                   {tab === 'vault' && (
-                    <td className="row" style={{ justifyContent: 'flex-end' }}>
+                    <td><div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                       <button className="btn sm" onClick={() => onView(r)}>Görüntüle</button>
                       <button className="btn sm" disabled={act.busy} onClick={() => confirm('Belge silinsin mi? (kullanıcının cihazlarından da kalkar)') && act.run('Belge silindi', () => deleteVaultDocument(u, r.id, str(r.title)))}>Sil</button>
-                    </td>
+                    </div></td>
                   )}
                   {tab === 'friends' && (
                     <td><button className="btn sm" disabled={act.busy} onClick={() => confirm('Arkadaşlık kaldırılsın mı?') && act.run('Arkadaşlık kaldırıldı', () => removeFriendship(u, r.id, (r.users as string[]).find((x) => x !== u.id) ?? ''))}>Kaldır</button></td>

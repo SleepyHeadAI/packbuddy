@@ -42,13 +42,19 @@ export const funnelDeps = {
     const body = await res.json() as { results?: unknown[][] };
     return Array.isArray(body.results) ? body.results : [];
   },
-  configured: () => POSTHOG_PROJECT_ID.value() !== '',
+  configured: () => isConfigured(POSTHOG_PROJECT_ID.value(), POSTHOG_API_KEY.value()),
 };
+
+/** The secret holds the placeholder `unset` until a real PostHog key is stored. */
+export function isConfigured(projectId: string, apiKey: string): boolean {
+  const key = apiKey.trim();
+  return projectId.trim() !== '' && key !== '' && key !== 'unset';
+}
 
 export const adminPaywallFunnel = onCall({ secrets: [POSTHOG_API_KEY] }, async (req) => {
   requireAdmin(req);
   const days = Number(requireObject(req.data).days ?? 30);
   if (!(FUNNEL_DAYS as readonly number[]).includes(days)) fail('invalid-argument', 'invalid_days');
-  if (!funnelDeps.configured()) fail('failed-precondition', 'posthog_not_configured');
-  return { days, steps: parseFunnel(await funnelDeps.hogql(funnelQuery(days))) };
+  if (!funnelDeps.configured()) return { days, configured: false, steps: [] };
+  return { days, configured: true, steps: parseFunnel(await funnelDeps.hogql(funnelQuery(days))) };
 });
