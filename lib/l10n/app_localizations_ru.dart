@@ -1173,65 +1173,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Панель администратора';
-
-  @override
-  String get adminDashboardDesc =>
-      'Глобальные метрики платформы и управление пользователями';
-
-  @override
-  String get adminAccessRestricted => 'Доступ ограничен';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Эта зона строго предназначена только для авторизованных администраторов.';
-
-  @override
-  String get adminMetrics => 'Метрики платформы';
-
-  @override
-  String get adminTotalUsers => 'Всего пользователей';
-
-  @override
-  String get adminVerifiedUsers => 'Подтвержденные пользователи';
-
-  @override
-  String get adminProUsers => 'Pro-пользователи';
-
-  @override
-  String get adminTotalTrips => 'Всего поездок';
-
-  @override
-  String get adminTotalExpenses => 'Всего расходов';
-
-  @override
-  String get adminTotalDocs => 'Документы сейфа';
-
-  @override
-  String get adminTotalItems => 'Вещи в списках';
-
-  @override
-  String get adminUserManagement => 'Управление пользователями';
-
-  @override
-  String get adminSearchUsers => 'Поиск по email, имени или UID...';
-
-  @override
-  String get adminGrantPro => 'Выдать Pro';
-
-  @override
-  String get adminRevokePro => 'Отозвать Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Статус Pro успешно обновлен';
-
-  @override
-  String get adminNoUsersFound => 'Пользователи не найдены';
-
-  @override
-  String get adminTotalStorage => 'Хранилище сейфа';
-
-  @override
   String get adminDefaultBanReason =>
       'Нарушение условий обслуживания платформы.';
 
@@ -1262,81 +1203,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Это действие ограничено администратором.';
 
   @override
-  String get adminGeoAnalytics => 'Географическая активность и аналитика';
-
-  @override
-  String get adminPeriodLive => 'Сейчас (15м)';
-
-  @override
-  String get adminPeriodDaily => 'За сутки (24ч)';
-
-  @override
-  String get adminPeriodWeekly => 'За неделю (7д)';
-
-  @override
-  String get adminPeriodMonthly => 'За месяц (30д)';
-
-  @override
-  String get adminPeriodYearly => 'За год (365д)';
-
-  @override
-  String get adminNoActiveUsers => 'Нет активных пользователей за этот период';
-
-  @override
-  String get adminFilterAll => 'Все';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Заблокированные';
-
-  @override
-  String get adminFilterRestricted => 'С ограничениями';
-
-  @override
-  String get adminModerateUser => 'Модерация пользователя';
-
-  @override
-  String get adminBanStatusLabel => 'Блокировка аккаунта / Бан';
-
-  @override
-  String get adminUnbanned => 'Разблокирован';
-
-  @override
-  String get adminBan24h => '24 часа';
-
-  @override
-  String get adminBan7d => '7 дней';
-
-  @override
-  String get adminBan30d => '30 дней';
-
-  @override
-  String get adminBanReasonHint => 'Причина блокировки (необязательно)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'Точечные ограничения функций';
-
-  @override
-  String get adminRestrictTripCreate => 'Ограничить создание поездок';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Ограничить добавление расходов';
-
-  @override
-  String get adminRestrictVaultUpload => 'Ограничить загрузку документов';
-
-  @override
-  String get adminRestrictCloudSync => 'Ограничить синхронизацию с облаком';
-
-  @override
-  String get adminSaveChanges => 'Сохранить изменения';
-
-  @override
-  String get adminChangesSaved => 'Изменения модерации успешно сохранены';
-
-  @override
   String get adminSignOut => 'Выйти';
 
   @override
@@ -1351,17 +1217,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Официальный биллинг Google Play и App Store в настоящее время активируется для этой сборки. Подписку нельзя активировать бесплатно.';
-
-  @override
-  String get adminTestPurchaseTitle =>
-      'Тестовая покупка администратора / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Вы вошли как супер-администратор. Хотите подтвердить и активировать тестовую подписку PackBuddy Pro?';
-
-  @override
-  String get activateTestPro => 'Активировать Pro (Тест)';
 
   @override
   String get templateSummerTitle => 'Пляж и Летний Отпуск';
@@ -1408,59 +1263,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'С возвращением! Запрос на удаление аккаунта отменен, а все данные восстановлены.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Запланировано к удалению (осталось $days дн.)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Отменить удаление';
-
-  @override
-  String get adminPurgeNow => 'Удалить данные сейчас';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Удалить данные пользователя навсегда?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Это немедленно и безвозвратно удалит все поездки, расходы, списки и документы сейфа пользователя.';
-
-  @override
-  String get adminDeletionCancelled => 'Удаление аккаунта успешно отменено';
-
-  @override
-  String get adminDataPurged => 'Все данные пользователя были навсегда удалены';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Загруженные документы сейфа (Проверка / Модерация)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'Документы сейфа еще не загружены';
-
-  @override
-  String get adminInspectDocument => 'Проверить';
-
-  @override
-  String get adminDeleteDocument => 'Удалить документ';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Вы уверены, что хотите навсегда удалить этот документ из облачного сейфа?';
-
-  @override
-  String get adminDocumentDeleted => 'Документ успешно удален администратором';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Просмотр документов';
-
-  @override
-  String get adminDocumentTypeImage => 'ИЗОБРАЖЕНИЕ';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip =>
@@ -2399,81 +2201,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusPresetResting => '🏡 Отдыхаю дома';
 
   @override
-  String emailGreeting(String name) {
-    return 'Здравствуйте, $name!';
-  }
-
-  @override
   String get emailDefaultName => 'путешественник';
-
-  @override
-  String get emailContactFooter =>
-      'Если у вас есть вопросы или отзывы, свяжитесь с нами через приложение PackBuddy.';
-
-  @override
-  String get emailSignoff => 'Счастливого пути,';
-
-  @override
-  String get emailTeamSignature => 'Команда PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ Уведомление PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'Уведомление администрации PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Это уведомление отправлено администрацией PackBuddy.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Ваш аккаунт PackBuddy будет удалён через $days дн. (уведомление № $count)';
-  }
-
-  @override
-  String get emailInactivityHeading =>
-      'Уведомление о неактивности аккаунта PackBuddy';
-
-  @override
-  String get emailInactivityIntro =>
-      'Мы заметили, что вы не входили в аккаунт PackBuddy около 5 месяцев.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Согласно нашей политике хранения данных и конфиденциальности, аккаунты без входа в течение 6 месяцев (180 дней) удаляются безвозвратно вместе с поездками, расходами, списками вещей и документами сейфа.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'До безвозвратного удаления аккаунта и всех данных осталось около $days дн.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Чтобы сохранить аккаунт и все данные о поездках, просто войдите в мобильное приложение PackBuddy. Аккаунт останется активным сразу после входа.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Автоматическое еженедельное напоминание в течение 5-го месяца: № $count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Чтобы сохранить аккаунт, достаточно войти в приложение!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Это письмо отправлено автоматической службой защиты аккаунтов PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Ваш аккаунт PackBuddy удалён после 6 месяцев неактивности';
-
-  @override
-  String get emailPurgedBody =>
-      'Поскольку в аккаунт PackBuddy не входили 6 месяцев (180 дней), аккаунт и все его данные безвозвратно удалены в соответствии с нашей политикой безопасности и защиты данных.';
 
   @override
   String get widgetQuickExpenseTitle => 'Быстрый расход';
@@ -3715,13 +3443,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get feedbackEmptyError =>
       'Пожалуйста, напишите текст перед отправкой.';
-
-  @override
-  String get feedbackAdminTitle => 'Предложения пользователей';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'Предложений от пользователей пока нет.';
 
   @override
   String get helpTitle => 'Помощь и FAQ';

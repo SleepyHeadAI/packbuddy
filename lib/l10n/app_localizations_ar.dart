@@ -1159,65 +1159,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'لوحة تحكم المسؤول';
-
-  @override
-  String get adminDashboardDesc => 'مقاييس المنصة العالمية وإدارة المستخدمين';
-
-  @override
-  String get adminAccessRestricted => 'الوصول مقيد';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'هذه المنطقة مخصصة حصرياً للمسؤولين المعتمدين.';
-
-  @override
-  String get adminMetrics => 'مقاييس المنصة';
-
-  @override
-  String get adminTotalUsers => 'إجمالي المستخدمين';
-
-  @override
-  String get adminVerifiedUsers => 'المستخدمون المؤكدون';
-
-  @override
-  String get adminProUsers => 'مشتركو Pro';
-
-  @override
-  String get adminTotalTrips => 'إجمالي الرحلات';
-
-  @override
-  String get adminTotalExpenses => 'إجمالي المصروفات';
-
-  @override
-  String get adminTotalDocs => 'مستندات الخزينة';
-
-  @override
-  String get adminTotalItems => 'عناصر القائمة';
-
-  @override
-  String get adminUserManagement => 'إدارة المستخدمين';
-
-  @override
-  String get adminSearchUsers =>
-      'البحث بالبريد الإلكتروني أو الاسم أو المعرف...';
-
-  @override
-  String get adminGrantPro => 'منح Pro';
-
-  @override
-  String get adminRevokePro => 'إلغاء Pro';
-
-  @override
-  String get adminProStatusUpdated => 'تم تحديث حالة Pro بنجاح';
-
-  @override
-  String get adminNoUsersFound => 'لم يتم العثور على مستخدمين';
-
-  @override
-  String get adminTotalStorage => 'مساحة الخزنة';
-
-  @override
   String get adminDefaultBanReason => 'انتهاك شروط خدمة المنصة.';
 
   @override
@@ -1246,81 +1187,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminFeatureRestrictedNotice => 'هذا الإجراء مقيد بواسطة المسؤول.';
 
   @override
-  String get adminGeoAnalytics => 'تحليلات الموقع الجغرافي والنشاط';
-
-  @override
-  String get adminPeriodLive => 'مباشر (15 دقيقة)';
-
-  @override
-  String get adminPeriodDaily => 'يومي (24 ساعة)';
-
-  @override
-  String get adminPeriodWeekly => 'أسبوعي (7 أيام)';
-
-  @override
-  String get adminPeriodMonthly => 'شهري (30 يومًا)';
-
-  @override
-  String get adminPeriodYearly => 'سنوي (365 يومًا)';
-
-  @override
-  String get adminNoActiveUsers => 'لا يوجد مستخدمون نشطون في هذه الفترة';
-
-  @override
-  String get adminFilterAll => 'الكل';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'محظور';
-
-  @override
-  String get adminFilterRestricted => 'مقيد';
-
-  @override
-  String get adminModerateUser => 'إدارة المستخدم';
-
-  @override
-  String get adminBanStatusLabel => 'تعليق / حظر الحساب';
-
-  @override
-  String get adminUnbanned => 'نشط';
-
-  @override
-  String get adminBan24h => '24 ساعة';
-
-  @override
-  String get adminBan7d => '7 أيام';
-
-  @override
-  String get adminBan30d => '30 يومًا';
-
-  @override
-  String get adminBanReasonHint => 'سبب التعليق (اختياري)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'قيود الميزات الدقيقة';
-
-  @override
-  String get adminRestrictTripCreate => 'تقييد إنشاء الرحلات';
-
-  @override
-  String get adminRestrictExpenseAdd => 'تقييد تسجيل المصاريف';
-
-  @override
-  String get adminRestrictVaultUpload => 'تقييد رفع مستندات الخزينة';
-
-  @override
-  String get adminRestrictCloudSync => 'تقييد المزامنة السحابية';
-
-  @override
-  String get adminSaveChanges => 'حفظ التغييرات';
-
-  @override
-  String get adminChangesSaved => 'تم حفظ تغييرات الإشراف بنجاح';
-
-  @override
   String get adminSignOut => 'تسجيل الخروج';
 
   @override
@@ -1335,16 +1201,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'تجري حاليًا تهيئة الدفع الرسمي عبر متجري Google Play وApp Store لهذا الإصدار. لا يمكن تفعيل الاشتراك مجانًا.';
-
-  @override
-  String get adminTestPurchaseTitle => 'شراء تجريبي للمسؤول / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'لقد سجلت الدخول كمسؤول رئيسي. هل ترغب في تأكيد وتفعيل اشتراك PackBuddy Pro التجريبي؟';
-
-  @override
-  String get activateTestPro => 'تفعيل Pro (تجريبي)';
 
   @override
   String get templateSummerTitle => 'الشاطئ وعطلة الصيف';
@@ -1391,59 +1247,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'مرحبًا بعودتك! تم إلغاء طلب حذف حسابك واستعادة جميع بياناتك.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'مجدول للحذف (متبقي $days يوم)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'إلغاء الحذف';
-
-  @override
-  String get adminPurgeNow => 'مسح البيانات الآن';
-
-  @override
-  String get adminPurgeConfirmTitle => 'مسح بيانات المستخدم نهائيًا؟';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'سيؤدي هذا إلى حذف جميع رحلات ومصاريف وقوائم ومستندات هذا المستخدم من السحابة بشكل نهائي.';
-
-  @override
-  String get adminDeletionCancelled => 'تم إلغاء حذف الحساب بنجاح';
-
-  @override
-  String get adminDataPurged => 'تم مسح جميع بيانات المستخدم نهائيًا';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'مستندات الخزنة المرفوعة (فحص / إدارة)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'لم يتم رفع أي مستندات في الخزنة بعد';
-
-  @override
-  String get adminInspectDocument => 'معاينة';
-
-  @override
-  String get adminDeleteDocument => 'حذف المستند';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'هل أنت متأكد من رغبتك في حذف هذا المستند نهائيًا من الخزنة السحابية؟';
-
-  @override
-  String get adminDocumentDeleted => 'تم حذف المستند بنجاح بواسطة المشرف';
-
-  @override
-  String get adminDocumentPreviewTitle => 'معاينة المستند';
-
-  @override
-  String get adminDocumentTypeImage => 'صورة';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip =>
@@ -2376,80 +2179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusPresetResting => '🏡 أستريح في المنزل';
 
   @override
-  String emailGreeting(String name) {
-    return 'مرحبًا $name،';
-  }
-
-  @override
   String get emailDefaultName => 'أيها المسافر';
-
-  @override
-  String get emailContactFooter =>
-      'إذا كانت لديك أي أسئلة أو ملاحظات، يُرجى التواصل معنا عبر تطبيق PackBuddy.';
-
-  @override
-  String get emailSignoff => 'رحلة سعيدة،';
-
-  @override
-  String get emailTeamSignature => 'فريق PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ إشعار من PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'إشعار من إدارة PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'تم إرسال هذا الإشعار من فريق إدارة PackBuddy.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ سيتم حذف حسابك في PackBuddy خلال $days يومًا (إشعار رقم $count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'إشعار عدم نشاط حساب PackBuddy';
-
-  @override
-  String get emailInactivityIntro =>
-      'لاحظنا أنك لم تسجّل الدخول إلى حسابك في PackBuddy منذ نحو 5 أشهر.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'وفقًا لسياسة الاحتفاظ بالبيانات والخصوصية لدينا، تُحذف الحسابات التي لم يُسجَّل الدخول إليها لمدة 6 أشهر (180 يومًا) نهائيًا مع رحلاتها ونفقاتها وقوائم أمتعتها ومستندات الخزنة.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'يتبقى نحو $days يومًا قبل حذف حسابك وجميع بياناتك نهائيًا.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'للاحتفاظ بحسابك وجميع بيانات سفرك، ما عليك سوى تسجيل الدخول إلى تطبيق PackBuddy. سيبقى حسابك نشطًا فور تسجيل الدخول.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(تذكير أسبوعي تلقائي خلال الشهر الخامس: رقم $count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'كل ما عليك فعله للاحتفاظ بحسابك: تسجيل الدخول إلى التطبيق!';
-
-  @override
-  String get emailInactivityFooter =>
-      'تم إرسال هذه الرسالة من خدمة حماية الحسابات التلقائية في PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'تم حذف حسابك في PackBuddy بعد 6 أشهر من عدم النشاط';
-
-  @override
-  String get emailPurgedBody =>
-      'نظرًا لعدم تسجيل الدخول إلى حسابك في PackBuddy لمدة 6 أشهر (180 يومًا)، تم حذف حسابك وجميع بياناته نهائيًا وفقًا لسياسة الأمان وحماية البيانات لدينا.';
 
   @override
   String get widgetQuickExpenseTitle => 'مصروف سريع';
@@ -3686,13 +3416,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'يرجى كتابة نص الاقتراح قبل الإرسال.';
-
-  @override
-  String get feedbackAdminTitle => 'اقتراحات المستخدمين';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'لا توجد اقتراحات من المستخدمين حتى الآن.';
 
   @override
   String get helpTitle => 'المساعدة والأسئلة الشائعة';

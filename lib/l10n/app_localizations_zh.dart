@@ -1126,63 +1126,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => '管理员仪表板';
-
-  @override
-  String get adminDashboardDesc => '全局平台指标与用户管理';
-
-  @override
-  String get adminAccessRestricted => '访问受限';
-
-  @override
-  String get adminAccessRestrictedDesc => '此区域仅限授权管理员访问。';
-
-  @override
-  String get adminMetrics => '平台指标';
-
-  @override
-  String get adminTotalUsers => '用户总数';
-
-  @override
-  String get adminVerifiedUsers => '已验证用户';
-
-  @override
-  String get adminProUsers => 'Pro会员';
-
-  @override
-  String get adminTotalTrips => '旅行总数';
-
-  @override
-  String get adminTotalExpenses => '支出总数';
-
-  @override
-  String get adminTotalDocs => '保险箱文档';
-
-  @override
-  String get adminTotalItems => '清单物品';
-
-  @override
-  String get adminUserManagement => '用户管理';
-
-  @override
-  String get adminSearchUsers => '按邮箱、姓名或UID搜索用户...';
-
-  @override
-  String get adminGrantPro => '授予Pro';
-
-  @override
-  String get adminRevokePro => '撤销Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Pro状态更新成功';
-
-  @override
-  String get adminNoUsersFound => '未找到用户';
-
-  @override
-  String get adminTotalStorage => '保管库存储';
-
-  @override
   String get adminDefaultBanReason => '违反平台服务条款。';
 
   @override
@@ -1210,81 +1153,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get adminFeatureRestrictedNotice => '此操作已被管理员限制。';
 
   @override
-  String get adminGeoAnalytics => '地理分布与活跃分析';
-
-  @override
-  String get adminPeriodLive => '实时 (15分)';
-
-  @override
-  String get adminPeriodDaily => '每日 (24小时)';
-
-  @override
-  String get adminPeriodWeekly => '每周 (7天)';
-
-  @override
-  String get adminPeriodMonthly => '每月 (30天)';
-
-  @override
-  String get adminPeriodYearly => '每年 (365天)';
-
-  @override
-  String get adminNoActiveUsers => '此期间无活跃用户';
-
-  @override
-  String get adminFilterAll => '全部';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => '已封禁';
-
-  @override
-  String get adminFilterRestricted => '受限';
-
-  @override
-  String get adminModerateUser => '管理用户';
-
-  @override
-  String get adminBanStatusLabel => '账号封禁 / 暂停';
-
-  @override
-  String get adminUnbanned => '正常';
-
-  @override
-  String get adminBan24h => '24小时';
-
-  @override
-  String get adminBan7d => '7天';
-
-  @override
-  String get adminBan30d => '30天';
-
-  @override
-  String get adminBanReasonHint => '封禁原因 (选填)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => '精细化功能限制';
-
-  @override
-  String get adminRestrictTripCreate => '限制创建旅行';
-
-  @override
-  String get adminRestrictExpenseAdd => '限制记账';
-
-  @override
-  String get adminRestrictVaultUpload => '限制保险箱上传';
-
-  @override
-  String get adminRestrictCloudSync => '限制云同步';
-
-  @override
-  String get adminSaveChanges => '保存更改';
-
-  @override
-  String get adminChangesSaved => '管理配置已成功保存';
-
-  @override
   String get adminSignOut => '退出登录';
 
   @override
@@ -1299,16 +1167,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       '官方 Google Play 与 App Store 商店支付正在为该正式版激活中。不可免费跳过购买订阅。';
-
-  @override
-  String get adminTestPurchaseTitle => '管理员 / 沙盒测试购买';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      '您已作为超级管理员登录。是否确认并激活 PackBuddy Pro 测试订阅？';
-
-  @override
-  String get activateTestPro => '激活 Pro (测试)';
 
   @override
   String get templateSummerTitle => '海滩与夏日度假';
@@ -1349,57 +1207,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accountRestoredNotice => '欢迎回来！您的账户删除已取消，所有数据已完全恢复。';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return '已安排删除（剩余$days天）';
-  }
-
-  @override
-  String get adminCancelDeletion => '取消删除';
-
-  @override
-  String get adminPurgeNow => '立即清除数据';
-
-  @override
-  String get adminPurgeConfirmTitle => '永久清除用户数据？';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      '此操作将立即且不可撤销地删除该用户的所有云端行程、费用、清单和保险箱文件。';
-
-  @override
-  String get adminDeletionCancelled => '账户删除已成功取消';
-
-  @override
-  String get adminDataPurged => '所有用户数据已永久清除';
-
-  @override
-  String get adminVaultDocumentsTitle => '已上传的保险箱文件（审查／管理）';
-
-  @override
-  String get adminNoDocumentsUploaded => '暂无上传的保险箱文件';
-
-  @override
-  String get adminInspectDocument => '审查';
-
-  @override
-  String get adminDeleteDocument => '删除文件';
-
-  @override
-  String get adminDeleteDocumentConfirm => '您确定要从云端保险箱永久删除此文件吗？';
-
-  @override
-  String get adminDocumentDeleted => '管理员已成功删除文件';
-
-  @override
-  String get adminDocumentPreviewTitle => '文件审查器';
-
-  @override
-  String get adminDocumentTypeImage => '图片';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => '检查垃圾邮件／广告邮件箱';
@@ -2295,74 +2102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusPresetResting => '🏡 在家休息';
 
   @override
-  String emailGreeting(String name) {
-    return '$name，您好：';
-  }
-
-  @override
   String get emailDefaultName => '旅行者';
-
-  @override
-  String get emailContactFooter => '如有任何疑问或反馈，请通过 PackBuddy 应用联系我们。';
-
-  @override
-  String get emailSignoff => '祝您旅途愉快，';
-
-  @override
-  String get emailTeamSignature => 'PackBuddy 团队';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ PackBuddy 通知：$title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'PackBuddy 管理员通知';
-
-  @override
-  String get emailAdminNoticeFooter => '此通知由 PackBuddy 管理团队发送。';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ 您的 PackBuddy 账户将在 $days 天后删除（第 $count 次提醒）';
-  }
-
-  @override
-  String get emailInactivityHeading => 'PackBuddy 账户不活跃提醒';
-
-  @override
-  String get emailInactivityIntro => '我们注意到您已约 5 个月未登录 PackBuddy 账户。';
-
-  @override
-  String get emailInactivityPolicy =>
-      '根据我们的数据保留与隐私政策，连续 6 个月（180 天）未登录的账户及其行程、支出、行李清单和保险库文件将被永久删除。';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return '距离您的账户及所有数据被永久删除还有约 $days 天。';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      '如需保留您的账户和所有旅行数据，只需登录 PackBuddy 移动应用。登录后账户将立即保持有效。';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '（第 5 个月期间每周自动提醒：第 $count 次）';
-  }
-
-  @override
-  String get emailInactivityCta => '保留账户只需一步：登录应用！';
-
-  @override
-  String get emailInactivityFooter => '此邮件由 PackBuddy 自动账户保护服务发送。';
-
-  @override
-  String get emailPurgedSubject => '您的 PackBuddy 账户因 6 个月未活动已被删除';
-
-  @override
-  String get emailPurgedBody =>
-      '由于您的 PackBuddy 账户已 6 个月（180 天）未登录，根据我们的安全与数据保护政策，您的账户及其所有数据已被永久删除。';
 
   @override
   String get widgetQuickExpenseTitle => '快速记账';
@@ -3561,12 +3301,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => '请在提交前输入您的建议内容。';
-
-  @override
-  String get feedbackAdminTitle => '用户反馈与建议';
-
-  @override
-  String get feedbackAdminNoFeedback => '暂无用户提交的建议。';
 
   @override
   String get helpTitle => '帮助与常见问题';

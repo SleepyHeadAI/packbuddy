@@ -1162,65 +1162,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'व्यवस्थापक डैशबोर्ड';
-
-  @override
-  String get adminDashboardDesc =>
-      'वैश्विक प्लेटफ़ॉर्म मेट्रिक्स और उपयोगकर्ता प्रबंधन';
-
-  @override
-  String get adminAccessRestricted => 'पहुँच प्रतिबंधित';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'यह क्षेत्र केवल अधिकृत व्यवस्थापकों के लिए आरक्षित है।';
-
-  @override
-  String get adminMetrics => 'प्लेटफ़ॉर्म मेट्रिक्स';
-
-  @override
-  String get adminTotalUsers => 'कुल उपयोगकर्ता';
-
-  @override
-  String get adminVerifiedUsers => 'सत्यापित उपयोगकर्ता';
-
-  @override
-  String get adminProUsers => 'Pro सदस्य';
-
-  @override
-  String get adminTotalTrips => 'कुल यात्राएं';
-
-  @override
-  String get adminTotalExpenses => 'कुल खर्च';
-
-  @override
-  String get adminTotalDocs => 'वॉल्ट दस्तावेज़';
-
-  @override
-  String get adminTotalItems => 'चेकलिस्ट आइटम';
-
-  @override
-  String get adminUserManagement => 'उपयोगकर्ता प्रबंधन';
-
-  @override
-  String get adminSearchUsers => 'ईमेल, नाम या UID से खोजें...';
-
-  @override
-  String get adminGrantPro => 'Pro प्रदान करें';
-
-  @override
-  String get adminRevokePro => 'Pro रद्द करें';
-
-  @override
-  String get adminProStatusUpdated => 'Pro स्थिति सफलतापूर्वक अपडेट की गई';
-
-  @override
-  String get adminNoUsersFound => 'कोई उपयोगकर्ता नहीं मिला';
-
-  @override
-  String get adminTotalStorage => 'वॉल्ट स्टोरेज';
-
-  @override
   String get adminDefaultBanReason => 'प्लेटफ़ॉर्म सेवा की शर्तों का उल्लंघन।';
 
   @override
@@ -1250,81 +1191,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह क्रिया प्रशासक द्वारा प्रतिबंधित है।';
 
   @override
-  String get adminGeoAnalytics => 'भौगोलिक एवं गतिविधि विश्लेषण';
-
-  @override
-  String get adminPeriodLive => 'लाइव (15 मिनट)';
-
-  @override
-  String get adminPeriodDaily => 'दैनिक (24 घंटे)';
-
-  @override
-  String get adminPeriodWeekly => 'साप्ताहिक (7 दिन)';
-
-  @override
-  String get adminPeriodMonthly => 'मासिक (30 दिन)';
-
-  @override
-  String get adminPeriodYearly => 'वार्षिक (365 दिन)';
-
-  @override
-  String get adminNoActiveUsers => 'इस अवधि में कोई सक्रिय उपयोगकर्ता नहीं है';
-
-  @override
-  String get adminFilterAll => 'सभी';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'प्रतिबंधित';
-
-  @override
-  String get adminFilterRestricted => 'सीमित';
-
-  @override
-  String get adminModerateUser => 'उपयोगकर्ता नियंत्रण';
-
-  @override
-  String get adminBanStatusLabel => 'खाता निलंबन / प्रतिबंध';
-
-  @override
-  String get adminUnbanned => 'अप्रतिबंधित';
-
-  @override
-  String get adminBan24h => '24 घंटे';
-
-  @override
-  String get adminBan7d => '7 दिन';
-
-  @override
-  String get adminBan30d => '30 दिन';
-
-  @override
-  String get adminBanReasonHint => 'निलंबन का कारण (वैकल्पिक)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'विस्तृत सुविधा प्रतिबंध';
-
-  @override
-  String get adminRestrictTripCreate => 'यात्रा निर्माण प्रतिबंधित करें';
-
-  @override
-  String get adminRestrictExpenseAdd => 'व्यय जोड़ना प्रतिबंधित करें';
-
-  @override
-  String get adminRestrictVaultUpload => 'वॉल्ट अपलोड प्रतिबंधित करें';
-
-  @override
-  String get adminRestrictCloudSync => 'क्लाउड सिंक प्रतिबंधित करें';
-
-  @override
-  String get adminSaveChanges => 'बदलाव सहेजें';
-
-  @override
-  String get adminChangesSaved => 'नियंत्रण परिवर्तन सफलतापूर्वक सहेजे गए';
-
-  @override
   String get adminSignOut => 'साइन आउट';
 
   @override
@@ -1339,16 +1205,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'इस उत्पादन संस्करण के लिए आधिकारिक Google Play और App Store बिलिंग सक्रिय की जा रही है। सदस्यता को निःशुल्क बाईपास नहीं किया जा सकता है।';
-
-  @override
-  String get adminTestPurchaseTitle => 'व्यवस्थापक / सैंडबॉक्स परीक्षण खरीद';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'आप सुपर एडमिन के रूप में लॉग इन हैं। क्या आप PackBuddy Pro परीक्षण सदस्यता की पुष्टि और सक्रिय करना चाहते हैं?';
-
-  @override
-  String get activateTestPro => 'Pro सक्रिय करें (परीक्षण)';
 
   @override
   String get templateSummerTitle => 'समुद्र तट और गर्मी की छुट्टियां';
@@ -1395,62 +1251,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'वापसी पर स्वागत है! आपका खाता हटाने का अनुरोध रद्द कर दिया गया है और डेटा पुनर्स्थापित हो गया है।';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'हटाने के लिए निर्धारित ($days दिन शेष)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'हटाना रद्द करें';
-
-  @override
-  String get adminPurgeNow => 'डेटा अभी स्थायी हटाएं';
-
-  @override
-  String get adminPurgeConfirmTitle => 'उपयोगकर्ता डेटा स्थायी रूप से मिटाएं?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'यह इस उपयोगकर्ता की सभी यात्राओं, खर्चों, सूचियों और वॉल्ट दस्तावेज़ों को तुरंत और हमेशा के लिए हटा देगा।';
-
-  @override
-  String get adminDeletionCancelled => 'खाता हटाना सफलतापूर्वक रद्द किया गया';
-
-  @override
-  String get adminDataPurged =>
-      'सभी उपयोगकर्ता डेटा स्थायी रूप से मिटा दिया गया';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'अपलोड किए गए वॉल्ट दस्तावेज़ (निरीक्षण / मॉडरेशन)';
-
-  @override
-  String get adminNoDocumentsUploaded =>
-      'अभी तक कोई वॉल्ट दस्तावेज़ अपलोड नहीं किया गया है';
-
-  @override
-  String get adminInspectDocument => 'निरीक्षण';
-
-  @override
-  String get adminDeleteDocument => 'दस्तावेज़ हटाएं';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'क्या आप वाकई इस दस्तावेज़ को क्लाउड वॉल्ट से स्थायी रूप से हटाना चाहते हैं?';
-
-  @override
-  String get adminDocumentDeleted =>
-      'व्यवस्थापक द्वारा दस्तावेज़ सफलतापूर्वक हटा दिया गया';
-
-  @override
-  String get adminDocumentPreviewTitle => 'दस्तावेज़ निरीक्षक';
-
-  @override
-  String get adminDocumentTypeImage => 'चित्र';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => 'स्पैम / प्रमोशन फ़ोल्डर जांचें';
@@ -2387,80 +2187,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusPresetResting => '🏡 घर पर आराम';
 
   @override
-  String emailGreeting(String name) {
-    return 'नमस्ते $name,';
-  }
-
-  @override
   String get emailDefaultName => 'यात्री';
-
-  @override
-  String get emailContactFooter =>
-      'किसी भी प्रश्न या सुझाव के लिए कृपया PackBuddy ऐप के माध्यम से हमसे संपर्क करें।';
-
-  @override
-  String get emailSignoff => 'शुभ यात्रा,';
-
-  @override
-  String get emailTeamSignature => 'PackBuddy टीम';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ PackBuddy सूचना: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'PackBuddy व्यवस्थापक सूचना';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'यह सूचना PackBuddy प्रशासन टीम द्वारा भेजी गई है।';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ आपका PackBuddy खाता $days दिनों में हटा दिया जाएगा (सूचना #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'PackBuddy खाता निष्क्रियता सूचना';
-
-  @override
-  String get emailInactivityIntro =>
-      'हमने देखा है कि आपने लगभग 5 महीनों से अपने PackBuddy खाते में साइन इन नहीं किया है।';
-
-  @override
-  String get emailInactivityPolicy =>
-      'हमारी डेटा प्रतिधारण और गोपनीयता नीति के अनुसार, 6 महीने (180 दिन) तक साइन इन न किए गए खाते उनकी यात्राओं, खर्चों, पैकिंग सूचियों और वॉल्ट दस्तावेज़ों सहित स्थायी रूप से हटा दिए जाते हैं।';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'आपके खाते और सभी डेटा के स्थायी रूप से हटाए जाने में लगभग $days दिन बचे हैं।';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'अपना खाता और सारा यात्रा डेटा सुरक्षित रखने के लिए बस PackBuddy मोबाइल ऐप में साइन इन करें। साइन इन करते ही आपका खाता सक्रिय बना रहेगा।';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(5वें महीने के दौरान भेजा जाने वाला साप्ताहिक स्वचालित अनुस्मारक: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'अपना खाता बनाए रखने के लिए बस ऐप में साइन इन करें!';
-
-  @override
-  String get emailInactivityFooter =>
-      'यह ईमेल PackBuddy की स्वचालित खाता सुरक्षा सेवा द्वारा भेजा गया है।';
-
-  @override
-  String get emailPurgedSubject =>
-      '6 महीने की निष्क्रियता के बाद आपका PackBuddy खाता हटा दिया गया';
-
-  @override
-  String get emailPurgedBody =>
-      'आपके PackBuddy खाते में 6 महीने (180 दिन) तक साइन इन नहीं किया गया, इसलिए हमारी सुरक्षा और डेटा सुरक्षा नीति के अनुसार आपका खाता और उसका सारा डेटा स्थायी रूप से हटा दिया गया है।';
 
   @override
   String get widgetQuickExpenseTitle => 'त्वरित खर्च';
@@ -3691,12 +3418,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'कृपया सबमिट करने से पहले कुछ लिखें।';
-
-  @override
-  String get feedbackAdminTitle => 'उपयोगकर्ता सुझाव';
-
-  @override
-  String get feedbackAdminNoFeedback => 'अभी तक कोई सुझाव प्राप्त नहीं हुआ है।';
 
   @override
   String get helpTitle => 'सहायता और अक्सर पूछे जाने वाले प्रश्न';

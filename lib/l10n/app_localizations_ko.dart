@@ -1126,63 +1126,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => '관리자 대시보드';
-
-  @override
-  String get adminDashboardDesc => '플랫폼 지표 및 사용자 관리';
-
-  @override
-  String get adminAccessRestricted => '접근 제한됨';
-
-  @override
-  String get adminAccessRestrictedDesc => '이 영역은 승인된 관리자 전용입니다.';
-
-  @override
-  String get adminMetrics => '플랫폼 지표';
-
-  @override
-  String get adminTotalUsers => '총 사용자';
-
-  @override
-  String get adminVerifiedUsers => '인증된 사용자';
-
-  @override
-  String get adminProUsers => 'Pro 회원';
-
-  @override
-  String get adminTotalTrips => '총 여행';
-
-  @override
-  String get adminTotalExpenses => '총 지출';
-
-  @override
-  String get adminTotalDocs => '금고 문서';
-
-  @override
-  String get adminTotalItems => '체크리스트 항목';
-
-  @override
-  String get adminUserManagement => '사용자 관리';
-
-  @override
-  String get adminSearchUsers => '이메일, 이름 또는 UID로 검색...';
-
-  @override
-  String get adminGrantPro => 'Pro 부여';
-
-  @override
-  String get adminRevokePro => 'Pro 해제';
-
-  @override
-  String get adminProStatusUpdated => 'Pro 상태가 성공적으로 업데이트되었습니다';
-
-  @override
-  String get adminNoUsersFound => '사용자를 찾을 수 없습니다';
-
-  @override
-  String get adminTotalStorage => '보관함 저장공간';
-
-  @override
   String get adminDefaultBanReason => '플랫폼 서비스 이용 약관 위반.';
 
   @override
@@ -1211,81 +1154,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get adminFeatureRestrictedNotice => '관리자에 의해 제한된 작업입니다.';
 
   @override
-  String get adminGeoAnalytics => '지역 및 활동 분석';
-
-  @override
-  String get adminPeriodLive => '실시간 (15분)';
-
-  @override
-  String get adminPeriodDaily => '일간 (24시간)';
-
-  @override
-  String get adminPeriodWeekly => '주간 (7일)';
-
-  @override
-  String get adminPeriodMonthly => '월간 (30일)';
-
-  @override
-  String get adminPeriodYearly => '연간 (365일)';
-
-  @override
-  String get adminNoActiveUsers => '해당 기간 동안 활성 사용자가 없습니다';
-
-  @override
-  String get adminFilterAll => '전체';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => '정지됨';
-
-  @override
-  String get adminFilterRestricted => '제한됨';
-
-  @override
-  String get adminModerateUser => '사용자 관리';
-
-  @override
-  String get adminBanStatusLabel => '계정 정지 / 차단';
-
-  @override
-  String get adminUnbanned => '정지 해제';
-
-  @override
-  String get adminBan24h => '24시간';
-
-  @override
-  String get adminBan7d => '7일';
-
-  @override
-  String get adminBan30d => '30일';
-
-  @override
-  String get adminBanReasonHint => '정지 사유 (선택 사항)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => '세부 기능 제한';
-
-  @override
-  String get adminRestrictTripCreate => '여행 생성 제한';
-
-  @override
-  String get adminRestrictExpenseAdd => '지출 기록 제한';
-
-  @override
-  String get adminRestrictVaultUpload => '보관함 업로드 제한';
-
-  @override
-  String get adminRestrictCloudSync => '클라우드 동기화 제한';
-
-  @override
-  String get adminSaveChanges => '변경 사항 저장';
-
-  @override
-  String get adminChangesSaved => '관리 설정이 성공적으로 저장되었습니다';
-
-  @override
   String get adminSignOut => '로그아웃';
 
   @override
@@ -1300,16 +1168,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       '공식 Google Play 및 App Store 인앱 결제가 현재 본 프로덕션 빌드용으로 활성화되는 중입니다. 무료로 구독을 우회할 수 없습니다.';
-
-  @override
-  String get adminTestPurchaseTitle => '관리자 / 샌드박스 테스트 구매';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      '최고 관리자로 로그인되어 있습니다. PackBuddy Pro 테스트 구독을 확인하고 활성화하시겠습니까?';
-
-  @override
-  String get activateTestPro => 'Pro 활성화 (테스트)';
 
   @override
   String get templateSummerTitle => '해변 및 여름 휴가';
@@ -1351,57 +1209,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       '다시 오신 것을 환영합니다! 계정 삭제가 취소되고 모든 데이터가 복원되었습니다.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return '삭제 예정 (남은 기간 $days일)';
-  }
-
-  @override
-  String get adminCancelDeletion => '삭제 취소';
-
-  @override
-  String get adminPurgeNow => '지금 데이터 완전히 삭제';
-
-  @override
-  String get adminPurgeConfirmTitle => '사용자 데이터를 영구 삭제하시겠습니까?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      '이 작업은 이 사용자의 모든 클라우드 여행, 경비, 체크리스트 및 보관함 문서를 즉시 영구 삭제합니다.';
-
-  @override
-  String get adminDeletionCancelled => '계정 삭제가 성공적으로 취소되었습니다';
-
-  @override
-  String get adminDataPurged => '모든 사용자 데이터가 영구 삭제되었습니다';
-
-  @override
-  String get adminVaultDocumentsTitle => '업로드된 보관함 문서 (검사 / 관리)';
-
-  @override
-  String get adminNoDocumentsUploaded => '아직 업로드된 보관함 문서가 없습니다';
-
-  @override
-  String get adminInspectDocument => '검사';
-
-  @override
-  String get adminDeleteDocument => '문서 삭제';
-
-  @override
-  String get adminDeleteDocumentConfirm => '이 문서를 클라우드 보관함에서 영구 삭제하시겠습니까?';
-
-  @override
-  String get adminDocumentDeleted => '관리자가 문서를 성공적으로 삭제했습니다';
-
-  @override
-  String get adminDocumentPreviewTitle => '문서 검사기';
-
-  @override
-  String get adminDocumentTypeImage => '이미지';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => '스팸 / 프로모션 편지함 확인';
@@ -2307,75 +2114,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statusPresetResting => '🏡 집에서 휴식 중';
 
   @override
-  String emailGreeting(String name) {
-    return '$name님, 안녕하세요.';
-  }
-
-  @override
   String get emailDefaultName => '여행자';
-
-  @override
-  String get emailContactFooter => '문의 사항이나 의견이 있으시면 PackBuddy 앱을 통해 연락해 주세요.';
-
-  @override
-  String get emailSignoff => '즐거운 여행 되세요.';
-
-  @override
-  String get emailTeamSignature => 'PackBuddy 팀';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ PackBuddy 알림: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'PackBuddy 관리자 알림';
-
-  @override
-  String get emailAdminNoticeFooter => '이 알림은 PackBuddy 관리팀이 보냈습니다.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ PackBuddy 계정이 $days일 후 삭제됩니다 (알림 #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'PackBuddy 계정 미사용 알림';
-
-  @override
-  String get emailInactivityIntro => '약 5개월 동안 PackBuddy 계정에 로그인하지 않으셨습니다.';
-
-  @override
-  String get emailInactivityPolicy =>
-      '데이터 보존 및 개인정보 보호 정책에 따라 6개월(180일) 동안 로그인하지 않은 계정은 여행, 지출, 짐 목록, 보관함 문서와 함께 영구 삭제됩니다.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return '계정과 모든 데이터가 영구 삭제되기까지 약 $days일 남았습니다.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      '계정과 모든 여행 데이터를 유지하려면 PackBuddy 앱에 로그인하기만 하면 됩니다. 로그인하는 즉시 계정이 활성 상태로 유지됩니다.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(5개월째 매주 발송되는 자동 알림: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta => '계정을 유지하려면 앱에 로그인하기만 하면 됩니다!';
-
-  @override
-  String get emailInactivityFooter =>
-      '이 이메일은 PackBuddy 자동 계정 보호 서비스에서 발송되었습니다.';
-
-  @override
-  String get emailPurgedSubject => '6개월간 사용하지 않아 PackBuddy 계정이 삭제되었습니다';
-
-  @override
-  String get emailPurgedBody =>
-      '6개월(180일) 동안 PackBuddy 계정에 로그인하지 않아 보안 및 데이터 보호 정책에 따라 계정과 모든 데이터가 영구 삭제되었습니다.';
 
   @override
   String get widgetQuickExpenseTitle => '빠른 지출';
@@ -3586,12 +3325,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => '제출하기 전에 의견을 입력해 주세요.';
-
-  @override
-  String get feedbackAdminTitle => '사용자 제안 및 피드백';
-
-  @override
-  String get feedbackAdminNoFeedback => '아직 접수된 사용자 제안이 없습니다.';
 
   @override
   String get helpTitle => '도움말 및 FAQ';

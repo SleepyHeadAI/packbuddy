@@ -1186,65 +1186,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Πίνακας διαχειριστή';
-
-  @override
-  String get adminDashboardDesc =>
-      'Συνολικά στατιστικά πλατφόρμας και διαχείριση χρηστών';
-
-  @override
-  String get adminAccessRestricted => 'Περιορισμένη πρόσβαση';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Αυτή η περιοχή προορίζεται αυστηρά για εξουσιοδοτημένους διαχειριστές.';
-
-  @override
-  String get adminMetrics => 'Στατιστικά πλατφόρμας';
-
-  @override
-  String get adminTotalUsers => 'Σύνολο χρηστών';
-
-  @override
-  String get adminVerifiedUsers => 'Επαληθευμένοι χρήστες';
-
-  @override
-  String get adminProUsers => 'Μέλη Pro';
-
-  @override
-  String get adminTotalTrips => 'Σύνολο ταξιδιών';
-
-  @override
-  String get adminTotalExpenses => 'Συνολικά έξοδα';
-
-  @override
-  String get adminTotalDocs => 'Έγγραφα θησαυροφυλακίου';
-
-  @override
-  String get adminTotalItems => 'Αντικείμενα λίστας';
-
-  @override
-  String get adminUserManagement => 'Διαχείριση χρηστών';
-
-  @override
-  String get adminSearchUsers => 'Αναζήτηση χρηστών με email, όνομα ή UID...';
-
-  @override
-  String get adminGrantPro => 'Χορήγηση Pro';
-
-  @override
-  String get adminRevokePro => 'Ανάκληση Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Η κατάσταση Pro ενημερώθηκε με επιτυχία';
-
-  @override
-  String get adminNoUsersFound => 'Δεν βρέθηκαν χρήστες';
-
-  @override
-  String get adminTotalStorage => 'Χώρος Θησαυρού';
-
-  @override
   String get adminDefaultBanReason =>
       'Παραβίαση των όρων χρήσης της πλατφόρμας.';
 
@@ -1275,83 +1216,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Αυτή η ενέργεια έχει περιοριστεί από διαχειριστή.';
 
   @override
-  String get adminGeoAnalytics => 'Γεωγραφική & Δραστηριότητας Ανάλυση';
-
-  @override
-  String get adminPeriodLive => 'Ζωντανά (15λ)';
-
-  @override
-  String get adminPeriodDaily => 'Ημερήσια (24ω)';
-
-  @override
-  String get adminPeriodWeekly => 'Εβδομαδιαία (7ημ)';
-
-  @override
-  String get adminPeriodMonthly => 'Μηνιαία (30ημ)';
-
-  @override
-  String get adminPeriodYearly => 'Ετήσια (365ημ)';
-
-  @override
-  String get adminNoActiveUsers =>
-      'Δεν υπάρχουν ενεργοί χρήστες σε αυτήν την περίοδο';
-
-  @override
-  String get adminFilterAll => 'Όλα';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Αποκλεισμένοι';
-
-  @override
-  String get adminFilterRestricted => 'Περιορισμένοι';
-
-  @override
-  String get adminModerateUser => 'Διαχείριση χρήστη';
-
-  @override
-  String get adminBanStatusLabel => 'Αναστολή / Αποκλεισμός λογαριασμού';
-
-  @override
-  String get adminUnbanned => 'Ενεργός';
-
-  @override
-  String get adminBan24h => '24 Ώρες';
-
-  @override
-  String get adminBan7d => '7 Ημέρες';
-
-  @override
-  String get adminBan30d => '30 Ημέρες';
-
-  @override
-  String get adminBanReasonHint => 'Αιτία αναστολής (προαιρετικό)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel =>
-      'Λεπτομερείς περιορισμοί λειτουργιών';
-
-  @override
-  String get adminRestrictTripCreate => 'Περιορισμός δημιουργίας ταξιδιού';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Περιορισμός προσθήκης εξόδων';
-
-  @override
-  String get adminRestrictVaultUpload => 'Περιορισμός μεταφόρτωσης θυρίδας';
-
-  @override
-  String get adminRestrictCloudSync => 'Περιορισμός συγχρονισμού cloud';
-
-  @override
-  String get adminSaveChanges => 'Αποθήκευση αλλαγών';
-
-  @override
-  String get adminChangesSaved => 'Οι αλλαγές εποπτείας αποθηκεύτηκαν επιτυχώς';
-
-  @override
   String get adminSignOut => 'Αποσύνδεση';
 
   @override
@@ -1366,17 +1230,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Η επίσημη χρέωση Google Play και App Store ενεργοποιείται για αυτήν την έκδοση. Οι συνδρομές δεν μπορούν να παρακαμφθούν δωρεάν.';
-
-  @override
-  String get adminTestPurchaseTitle =>
-      'Δοκιμαστική αγορά διαχειριστή / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Έχετε συνδεθεί ως Super Admin. Θέλετε να επιβεβαιώσετε και να ενεργοποιήσετε τη δοκιμαστική συνδρομή PackBuddy Pro;';
-
-  @override
-  String get activateTestPro => 'Ενεργοποίηση Pro (Δοκιμή)';
 
   @override
   String get templateSummerTitle => 'Παραλία & Καλοκαιρινές Διακοπές';
@@ -1423,62 +1276,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Καλώς ήρθατε πίσω! Η διαγραφή του λογαριασμού σας ακυρώθηκε και όλα τα δεδομένα σας αποκαταστάθηκαν.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Προγραμματισμένη διαγραφή (απομένουν $daysημ.)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Ακύρωση διαγραφής';
-
-  @override
-  String get adminPurgeNow => 'Εκκαθάριση δεδομένων τώρα';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Οριστική εκκαθάριση δεδομένων χρήστη;';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Αυτό θα διαγράψει άμεσα και αμετάκλητα όλα τα ταξίδια, έξοδα, λίστες και έγγραφα του χρήστη.';
-
-  @override
-  String get adminDeletionCancelled =>
-      'Η διαγραφή λογαριασμού ακυρώθηκε με επιτυχία';
-
-  @override
-  String get adminDataPurged =>
-      'Όλα τα δεδομένα του χρήστη εκκαθαρίστηκαν οριστικά';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Μεταφορτωμένα έγγραφα θησαυροφυλακίου (Επιθεώρηση / Διαχείριση)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'Δεν έχουν μεταφορτωθεί έγγραφα ακόμα';
-
-  @override
-  String get adminInspectDocument => 'Επιθεώρηση';
-
-  @override
-  String get adminDeleteDocument => 'Διαγραφή εγγράφου';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Είστε βέβαιοι ότι θέλετε να διαγράψετε οριστικά αυτό το έγγραφο από το θησαυροφυλάκιο cloud;';
-
-  @override
-  String get adminDocumentDeleted =>
-      'Το έγγραφο διαγράφηκε επιτυχώς από τον διαχειριστή';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Επιθεωρητής εγγράφων';
-
-  @override
-  String get adminDocumentTypeImage => 'ΕΙΚΟΝΑ';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip =>
@@ -2423,81 +2220,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get statusPresetResting => '🏡 Ξεκουράζομαι στο σπίτι';
 
   @override
-  String emailGreeting(String name) {
-    return 'Γεια σας $name,';
-  }
-
-  @override
   String get emailDefaultName => 'ταξιδιώτη';
-
-  @override
-  String get emailContactFooter =>
-      'Για ερωτήσεις ή σχόλια, επικοινωνήστε μαζί μας μέσω της εφαρμογής PackBuddy.';
-
-  @override
-  String get emailSignoff => 'Καλό ταξίδι,';
-
-  @override
-  String get emailTeamSignature => 'Η ομάδα του PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ Ειδοποίηση PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'Ειδοποίηση διαχείρισης PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Αυτή η ειδοποίηση στάλθηκε από την ομάδα διαχείρισης του PackBuddy.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Ο λογαριασμός σας στο PackBuddy θα διαγραφεί σε $days ημέρες (ειδοποίηση #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading =>
-      'Ειδοποίηση αδράνειας λογαριασμού PackBuddy';
-
-  @override
-  String get emailInactivityIntro =>
-      'Παρατηρήσαμε ότι δεν έχετε συνδεθεί στον λογαριασμό σας στο PackBuddy εδώ και περίπου 5 μήνες.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Σύμφωνα με την πολιτική διατήρησης δεδομένων και απορρήτου μας, οι λογαριασμοί χωρίς σύνδεση για 6 μήνες (180 ημέρες) διαγράφονται οριστικά μαζί με ταξίδια, έξοδα, λίστες αποσκευών και έγγραφα θησαυροφυλακίου.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Απομένουν περίπου $days ημέρες μέχρι την οριστική διαγραφή του λογαριασμού και όλων των δεδομένων σας.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Για να διατηρήσετε τον λογαριασμό και όλα τα ταξιδιωτικά σας δεδομένα, απλώς συνδεθείτε στην εφαρμογή PackBuddy. Ο λογαριασμός σας παραμένει ενεργός μόλις συνδεθείτε.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Αυτόματη εβδομαδιαία υπενθύμιση κατά τον 5ο μήνα: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Το μόνο που χρειάζεται για να κρατήσετε τον λογαριασμό σας: σύνδεση στην εφαρμογή!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Αυτό το email στάλθηκε από την αυτόματη υπηρεσία προστασίας λογαριασμών του PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Ο λογαριασμός σας στο PackBuddy διαγράφηκε μετά από 6 μήνες αδράνειας';
-
-  @override
-  String get emailPurgedBody =>
-      'Επειδή δεν έγινε σύνδεση στον λογαριασμό σας στο PackBuddy για 6 μήνες (180 ημέρες), ο λογαριασμός και όλα τα δεδομένα του διαγράφηκαν οριστικά σύμφωνα με την πολιτική ασφάλειας και προστασίας δεδομένων μας.';
 
   @override
   String get widgetQuickExpenseTitle => 'Γρήγορο έξοδο';
@@ -3744,12 +3467,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get feedbackEmptyError =>
       'Παρακαλώ εισάγετε κείμενο πριν την υποβολή.';
-
-  @override
-  String get feedbackAdminTitle => 'Προτάσεις Χρηστών';
-
-  @override
-  String get feedbackAdminNoFeedback => 'Δεν υπάρχουν προτάσεις χρηστών ακόμα.';
 
   @override
   String get helpTitle => 'Βοήθεια & Συχνές Ερωτήσεις';

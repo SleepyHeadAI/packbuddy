@@ -1169,65 +1169,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Administratörspanel';
-
-  @override
-  String get adminDashboardDesc =>
-      'Globala plattformsmått och användarhantering';
-
-  @override
-  String get adminAccessRestricted => 'Åtkomst begränsad';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Detta område är strikt reserverat för auktoriserade administratörer.';
-
-  @override
-  String get adminMetrics => 'Plattformsmått';
-
-  @override
-  String get adminTotalUsers => 'Totalt antal användare';
-
-  @override
-  String get adminVerifiedUsers => 'Verifierade användare';
-
-  @override
-  String get adminProUsers => 'Pro-medlemmar';
-
-  @override
-  String get adminTotalTrips => 'Totalt antal resor';
-
-  @override
-  String get adminTotalExpenses => 'Totala utgifter';
-
-  @override
-  String get adminTotalDocs => 'Valvdokument';
-
-  @override
-  String get adminTotalItems => 'Checklisteartiklar';
-
-  @override
-  String get adminUserManagement => 'Användarhantering';
-
-  @override
-  String get adminSearchUsers => 'Sök användare via e-post, namn eller UID...';
-
-  @override
-  String get adminGrantPro => 'Bevilja Pro';
-
-  @override
-  String get adminRevokePro => 'Återkalla Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Pro-status har uppdaterats';
-
-  @override
-  String get adminNoUsersFound => 'Inga användare hittades';
-
-  @override
-  String get adminTotalStorage => 'Valvlagring';
-
-  @override
   String get adminDefaultBanReason => 'Brott mot plattformens användarvillkor.';
 
   @override
@@ -1257,82 +1198,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Denna åtgärd är begränsad av en administratör.';
 
   @override
-  String get adminGeoAnalytics => 'Geografisk och aktivitetsanalys';
-
-  @override
-  String get adminPeriodLive => 'Realtid (15m)';
-
-  @override
-  String get adminPeriodDaily => 'Dagligen (24t)';
-
-  @override
-  String get adminPeriodWeekly => 'Veckovis (7d)';
-
-  @override
-  String get adminPeriodMonthly => 'Månadsvis (30d)';
-
-  @override
-  String get adminPeriodYearly => 'Årligen (365d)';
-
-  @override
-  String get adminNoActiveUsers => 'Inga aktiva användare under denna period';
-
-  @override
-  String get adminFilterAll => 'Alla';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Avstängda';
-
-  @override
-  String get adminFilterRestricted => 'Begränsade';
-
-  @override
-  String get adminModerateUser => 'Moderera användare';
-
-  @override
-  String get adminBanStatusLabel => 'Kontoavstängning / Spärr';
-
-  @override
-  String get adminUnbanned => 'Inte avstängd';
-
-  @override
-  String get adminBan24h => '24 timmar';
-
-  @override
-  String get adminBan7d => '7 dagar';
-
-  @override
-  String get adminBan30d => '30 dagar';
-
-  @override
-  String get adminBanReasonHint => 'Anledning till avstängning (valfritt)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel =>
-      'Granulära funktionsbegränsningar';
-
-  @override
-  String get adminRestrictTripCreate => 'Begränsa skapande av resor';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Begränsa registrering av utgifter';
-
-  @override
-  String get adminRestrictVaultUpload => 'Begränsa uppladdning till valv';
-
-  @override
-  String get adminRestrictCloudSync => 'Begränsa molnsynkronisering';
-
-  @override
-  String get adminSaveChanges => 'Spara ändringar';
-
-  @override
-  String get adminChangesSaved => 'Modereringsändringar har sparats';
-
-  @override
   String get adminSignOut => 'Logga ut';
 
   @override
@@ -1347,16 +1212,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Officiell fakturering via Google Play och App Store aktiveras för denna version. Prenumerationer kan inte kringgås gratis.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Admin / Sandbox testköp';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Du är inloggad som superadministratör. Vill du bekräfta och aktivera PackBuddy Pro-testprenumerationen?';
-
-  @override
-  String get activateTestPro => 'Aktivera Pro (Test)';
 
   @override
   String get templateSummerTitle => 'Strand & Sommarsemester';
@@ -1403,59 +1258,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Välkommen tillbaka! Din kontoradering avbröts och alla data har återställts.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Schemalagt för radering (${days}d kvar)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Avbryt radering';
-
-  @override
-  String get adminPurgeNow => 'Rensa data nu';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Rensa användardata permanent?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Detta raderar omedelbart och oåterkalleligt alla resor, utgifter, listor och valvdokument för denna användare.';
-
-  @override
-  String get adminDeletionCancelled => 'Kontoradering avbröts framgångsrikt';
-
-  @override
-  String get adminDataPurged => 'Alla användardata har rensats permanent';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Uppladdade valvdokument (Inspektera / Moderera)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'Inga valvdokument har laddats upp än';
-
-  @override
-  String get adminInspectDocument => 'Inspektera';
-
-  @override
-  String get adminDeleteDocument => 'Radera dokument';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Är du säker på att du vill radera detta dokument permanent från molnvalvet?';
-
-  @override
-  String get adminDocumentDeleted => 'Dokumentet raderades av administratören';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Dokumentinspektör';
-
-  @override
-  String get adminDocumentTypeImage => 'BILD';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => 'Kontrollera skräppost / kampanjer';
@@ -2388,81 +2190,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statusPresetResting => '🏡 Vilar hemma';
 
   @override
-  String emailGreeting(String name) {
-    return 'Hej $name,';
-  }
-
-  @override
   String get emailDefaultName => 'resenär';
-
-  @override
-  String get emailContactFooter =>
-      'Har du frågor eller feedback? Kontakta oss via PackBuddy-appen.';
-
-  @override
-  String get emailSignoff => 'Trevlig resa,';
-
-  @override
-  String get emailTeamSignature => 'PackBuddy-teamet';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ Meddelande från PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading =>
-      'Meddelande från PackBuddys administratörer';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Detta meddelande skickades av PackBuddys administrationsteam.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Ditt PackBuddy-konto raderas om $days dagar (meddelande #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'Meddelande om inaktivt PackBuddy-konto';
-
-  @override
-  String get emailInactivityIntro =>
-      'Vi har märkt att du inte har loggat in på ditt PackBuddy-konto på ungefär 5 månader.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Enligt vår policy för datalagring och integritet raderas konton utan inloggning på 6 månader (180 dagar) permanent, tillsammans med resor, utgifter, packlistor och valvdokument.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Om cirka $days dagar raderas ditt konto och alla dina data permanent.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'För att behålla ditt konto och alla resedata räcker det att logga in i PackBuddy-appen. Kontot förblir aktivt så fort du loggar in.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Automatisk veckopåminnelse under den 5:e månaden: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Allt du behöver göra för att behålla kontot: logga in i appen!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Detta mejl skickades av PackBuddys automatiska kontoskyddstjänst.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Ditt PackBuddy-konto har raderats efter 6 månaders inaktivitet';
-
-  @override
-  String get emailPurgedBody =>
-      'Eftersom ingen har loggat in på ditt PackBuddy-konto på 6 månader (180 dagar) har kontot och alla dess data raderats permanent enligt vår policy för säkerhet och dataskydd.';
 
   @override
   String get widgetQuickExpenseTitle => 'Snabbutgift';
@@ -3702,13 +3430,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'Vänligen ange en text innan du skickar.';
-
-  @override
-  String get feedbackAdminTitle => 'Användarförslag';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'Inga användarförslag har inkommit ännu.';
 
   @override
   String get helpTitle => 'Hjälp & FAQ';

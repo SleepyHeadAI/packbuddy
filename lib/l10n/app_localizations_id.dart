@@ -1176,66 +1176,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Dasbor Admin';
-
-  @override
-  String get adminDashboardDesc =>
-      'Metrik platform global dan manajemen pengguna';
-
-  @override
-  String get adminAccessRestricted => 'Akses Dibatasi';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Area ini hanya ditujukan untuk administrator resmi.';
-
-  @override
-  String get adminMetrics => 'Metrik Platform';
-
-  @override
-  String get adminTotalUsers => 'Total Pengguna';
-
-  @override
-  String get adminVerifiedUsers => 'Pengguna Terverifikasi';
-
-  @override
-  String get adminProUsers => 'Anggota Pro';
-
-  @override
-  String get adminTotalTrips => 'Total Perjalanan';
-
-  @override
-  String get adminTotalExpenses => 'Total Pengeluaran';
-
-  @override
-  String get adminTotalDocs => 'Dokumen Brankas';
-
-  @override
-  String get adminTotalItems => 'Item Daftar Periksa';
-
-  @override
-  String get adminUserManagement => 'Manajemen Pengguna';
-
-  @override
-  String get adminSearchUsers =>
-      'Cari pengguna berdasarkan email, nama, atau UID...';
-
-  @override
-  String get adminGrantPro => 'Berikan Pro';
-
-  @override
-  String get adminRevokePro => 'Cabut Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Status Pro berhasil diperbarui';
-
-  @override
-  String get adminNoUsersFound => 'Pengguna tidak ditemukan';
-
-  @override
-  String get adminTotalStorage => 'Penyimpanan Brankas';
-
-  @override
   String get adminDefaultBanReason =>
       'Pelanggaran terhadap ketentuan layanan platform.';
 
@@ -1266,81 +1206,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Tindakan ini dibatasi oleh administrator.';
 
   @override
-  String get adminGeoAnalytics => 'Analitik Geografis & Aktivitas';
-
-  @override
-  String get adminPeriodLive => 'Langsung (15m)';
-
-  @override
-  String get adminPeriodDaily => 'Harian (24j)';
-
-  @override
-  String get adminPeriodWeekly => 'Mingguan (7h)';
-
-  @override
-  String get adminPeriodMonthly => 'Bulanan (30h)';
-
-  @override
-  String get adminPeriodYearly => 'Tahunan (365h)';
-
-  @override
-  String get adminNoActiveUsers => 'Tidak ada pengguna aktif dalam periode ini';
-
-  @override
-  String get adminFilterAll => 'Semua';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Diblokir';
-
-  @override
-  String get adminFilterRestricted => 'Dibatasi';
-
-  @override
-  String get adminModerateUser => 'Moderasi Pengguna';
-
-  @override
-  String get adminBanStatusLabel => 'Penangguhan / Pemblokiran Akun';
-
-  @override
-  String get adminUnbanned => 'Tidak Diblokir';
-
-  @override
-  String get adminBan24h => '24 Jam';
-
-  @override
-  String get adminBan7d => '7 Hari';
-
-  @override
-  String get adminBan30d => '30 Hari';
-
-  @override
-  String get adminBanReasonHint => 'Alasan penangguhan (opsional)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'Pembatasan Fitur Terperinci';
-
-  @override
-  String get adminRestrictTripCreate => 'Batasi Pembuatan Perjalanan';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Batasi Pencatatan Pengeluaran';
-
-  @override
-  String get adminRestrictVaultUpload => 'Batasi Unggahan Brankas';
-
-  @override
-  String get adminRestrictCloudSync => 'Batasi Sinkronisasi Cloud';
-
-  @override
-  String get adminSaveChanges => 'Simpan Perubahan';
-
-  @override
-  String get adminChangesSaved => 'Perubahan moderasi berhasil disimpan';
-
-  @override
   String get adminSignOut => 'Keluar';
 
   @override
@@ -1355,16 +1220,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Penagihan resmi Google Play & App Store saat ini sedang diaktifkan untuk build ini. Transaksi langganan tidak dapat dilewati secara gratis.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Pembelian Uji Coba Admin / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Anda masuk sebagai Super Admin. Apakah Anda ingin mengonfirmasi dan mengaktifkan langganan uji coba PackBuddy Pro?';
-
-  @override
-  String get activateTestPro => 'Aktifkan Pro (Uji Coba)';
 
   @override
   String get templateSummerTitle => 'Pantai & Liburan Musim Panas';
@@ -1411,60 +1266,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Selamat datang kembali! Penghapusan akun dibatalkan dan seluruh data Anda telah dipulihkan.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Dijadwalkan untuk dihapus (sisa $days hari)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Batalkan Penghapusan';
-
-  @override
-  String get adminPurgeNow => 'Bersihkan Data Sekarang';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Hapus Data Pengguna Secara Permanen?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Tindakan ini akan segera dan secara permanen menghapus semua perjalanan, pengeluaran, daftar periksa, dan dokumen brankas pengguna ini.';
-
-  @override
-  String get adminDeletionCancelled => 'Penghapusan akun berhasil dibatalkan';
-
-  @override
-  String get adminDataPurged => 'Semua data pengguna berhasil dihapus permanen';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Dokumen Brankas Diunggah (Periksa / Kelola)';
-
-  @override
-  String get adminNoDocumentsUploaded =>
-      'Belum ada dokumen brankas yang diunggah';
-
-  @override
-  String get adminInspectDocument => 'Periksa';
-
-  @override
-  String get adminDeleteDocument => 'Hapus Dokumen';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Apakah Anda yakin ingin menghapus permanen dokumen ini dari brankas cloud?';
-
-  @override
-  String get adminDocumentDeleted => 'Dokumen berhasil dihapus oleh admin';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Inspektur Dokumen';
-
-  @override
-  String get adminDocumentTypeImage => 'GAMBAR';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => 'Periksa Folder Spam / Promosi';
@@ -2401,81 +2202,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get statusPresetResting => '🏡 Beristirahat di rumah';
 
   @override
-  String emailGreeting(String name) {
-    return 'Halo $name,';
-  }
-
-  @override
   String get emailDefaultName => 'Pelancong';
-
-  @override
-  String get emailContactFooter =>
-      'Jika ada pertanyaan atau masukan, silakan hubungi kami melalui aplikasi PackBuddy.';
-
-  @override
-  String get emailSignoff => 'Selamat jalan,';
-
-  @override
-  String get emailTeamSignature => 'Tim PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ Pemberitahuan PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'Pemberitahuan Admin PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Pemberitahuan ini dikirim oleh tim admin PackBuddy.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Akun PackBuddy Anda akan dihapus dalam $days hari (Pemberitahuan #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading =>
-      'Pemberitahuan Akun PackBuddy Tidak Aktif';
-
-  @override
-  String get emailInactivityIntro =>
-      'Kami melihat Anda belum masuk ke akun PackBuddy selama sekitar 5 bulan.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Sesuai kebijakan retensi data dan privasi kami, akun yang tidak masuk selama 6 bulan (180 hari) akan dihapus permanen beserta perjalanan, pengeluaran, daftar bawaan, dan dokumen brankas.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Sekitar $days hari lagi akun dan semua data Anda akan dihapus permanen.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Untuk mempertahankan akun dan semua data perjalanan, cukup masuk ke aplikasi PackBuddy. Akun Anda tetap aktif begitu Anda masuk.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Pengingat mingguan otomatis selama bulan ke-5: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Untuk mempertahankan akun, Anda cukup masuk ke aplikasi!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Email ini dikirim oleh layanan perlindungan akun otomatis PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Akun PackBuddy Anda dihapus setelah 6 bulan tidak aktif';
-
-  @override
-  String get emailPurgedBody =>
-      'Karena akun PackBuddy Anda tidak dimasuki selama 6 bulan (180 hari), akun dan semua datanya telah dihapus permanen sesuai kebijakan keamanan dan perlindungan data kami.';
 
   @override
   String get widgetQuickExpenseTitle => 'Pengeluaran Cepat';
@@ -3712,12 +3439,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'Harap masukkan teks sebelum mengirim.';
-
-  @override
-  String get feedbackAdminTitle => 'Saran Pengguna';
-
-  @override
-  String get feedbackAdminNoFeedback => 'Belum ada saran dari pengguna.';
 
   @override
   String get helpTitle => 'Bantuan & FAQ';

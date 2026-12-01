@@ -1178,65 +1178,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Yönetici Paneli';
-
-  @override
-  String get adminDashboardDesc =>
-      'Genel platform metrikleri ve kullanıcı yönetimi';
-
-  @override
-  String get adminAccessRestricted => 'Erişim Kısıtlandı';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Bu alan yalnızca yetkili yöneticiler için ayrılmıştır.';
-
-  @override
-  String get adminMetrics => 'Platform Metrikleri';
-
-  @override
-  String get adminTotalUsers => 'Toplam Kullanıcı';
-
-  @override
-  String get adminVerifiedUsers => 'Doğrulanmış Kullanıcı';
-
-  @override
-  String get adminProUsers => 'Pro Üyeler';
-
-  @override
-  String get adminTotalTrips => 'Toplam Seyahat';
-
-  @override
-  String get adminTotalExpenses => 'Toplam Harcama';
-
-  @override
-  String get adminTotalDocs => 'Kasa Belgeleri';
-
-  @override
-  String get adminTotalItems => 'Liste Eşyaları';
-
-  @override
-  String get adminUserManagement => 'Kullanıcı Yönetimi';
-
-  @override
-  String get adminSearchUsers => 'E-posta, isim veya UID ile ara...';
-
-  @override
-  String get adminGrantPro => 'Pro Tanımla';
-
-  @override
-  String get adminRevokePro => 'Pro İptal Et';
-
-  @override
-  String get adminProStatusUpdated => 'Pro durumu başarıyla güncellendi';
-
-  @override
-  String get adminNoUsersFound => 'Kullanıcı bulunamadı';
-
-  @override
-  String get adminTotalStorage => 'Kasa Depolama';
-
-  @override
   String get adminDefaultBanReason => 'Platform hizmet şartlarının ihlali.';
 
   @override
@@ -1266,81 +1207,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu işlem bir yönetici tarafından kısıtlanmıştır.';
 
   @override
-  String get adminGeoAnalytics => 'Coğrafi ve Etkinlik Analitiği';
-
-  @override
-  String get adminPeriodLive => 'Canlı (15dk)';
-
-  @override
-  String get adminPeriodDaily => 'Günlük (24s)';
-
-  @override
-  String get adminPeriodWeekly => 'Haftalık (7g)';
-
-  @override
-  String get adminPeriodMonthly => 'Aylık (30g)';
-
-  @override
-  String get adminPeriodYearly => 'Yıllık (365g)';
-
-  @override
-  String get adminNoActiveUsers => 'Bu dönemde aktif kullanıcı yok';
-
-  @override
-  String get adminFilterAll => 'Tümü';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Engellenen';
-
-  @override
-  String get adminFilterRestricted => 'Kısıtlanan';
-
-  @override
-  String get adminModerateUser => 'Kullanıcıyı Yönet';
-
-  @override
-  String get adminBanStatusLabel => 'Hesap Engeli / Askıya Alma';
-
-  @override
-  String get adminUnbanned => 'Engelsiz';
-
-  @override
-  String get adminBan24h => '24 Saat';
-
-  @override
-  String get adminBan7d => '7 Gün';
-
-  @override
-  String get adminBan30d => '30 Gün';
-
-  @override
-  String get adminBanReasonHint => 'Askıya alma nedeni (isteğe bağlı)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'Ayrıntılı Özellik Kısıtlamaları';
-
-  @override
-  String get adminRestrictTripCreate => 'Seyahat Oluşturmayı Kısıtla';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Harcama Eklemeyi Kısıtla';
-
-  @override
-  String get adminRestrictVaultUpload => 'Kasa Yüklemelerini Kısıtla';
-
-  @override
-  String get adminRestrictCloudSync => 'Bulut Senkronizasyonunu Kısıtla';
-
-  @override
-  String get adminSaveChanges => 'Değişiklikleri Kaydet';
-
-  @override
-  String get adminChangesSaved => 'Yönetim değişiklikleri başarıyla kaydedildi';
-
-  @override
   String get adminSignOut => 'Çıkış Yap';
 
   @override
@@ -1355,16 +1221,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Resmi Google Play ve App Store mağaza ödemeleri bu sürüm için etkinleştirilmektedir. Abonelik işlemleri ücretsiz olarak atlanamaz.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Yönetici / Sandbox Test Satın Alımı';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Süper Yönetici olarak oturum açtınız. PackBuddy Pro test aboneliğini onaylayıp aktifleştirmek istiyor musunuz?';
-
-  @override
-  String get activateTestPro => 'Pro\'yu Aktifleştir (Test)';
 
   @override
   String get templateSummerTitle => 'Plaj & Yaz Tatili';
@@ -1411,61 +1267,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Tekrar hoş geldiniz! Hesap silme talebiniz iptal edildi ve tüm verileriniz geri yüklendi.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Silinmesi planlandı ($days gün kaldı)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Silme Talebini İptal Et';
-
-  @override
-  String get adminPurgeNow => 'Verileri Şimdi Kalıcı Sil';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Kullanıcı Verileri Kalıcı Silinsin mi?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Bu işlem kullanıcının tüm bulut seyahatlerini, harcamalarını, kontrol listelerini ve kasa belgelerini derhal ve kalıcı olarak silecektir.';
-
-  @override
-  String get adminDeletionCancelled =>
-      'Hesap silme işlemi başarıyla iptal edildi';
-
-  @override
-  String get adminDataPurged => 'Tüm kullanıcı verileri kalıcı olarak silindi';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Yüklenen Kasa Belgeleri (İncele / Yönet)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'Henüz yüklenmiş kasa belgesi yok';
-
-  @override
-  String get adminInspectDocument => 'İncele';
-
-  @override
-  String get adminDeleteDocument => 'Belgeyi Sil';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Bu belgeyi bulut kasasından kalıcı olarak silmek istediğinizden emin misiniz?';
-
-  @override
-  String get adminDocumentDeleted =>
-      'Belge yönetici tarafından başarıyla silindi';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Belge İnceleyici';
-
-  @override
-  String get adminDocumentTypeImage => 'GÖRSEL';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip =>
@@ -2407,80 +2208,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusPresetResting => '🏡 Dinleniyor';
 
   @override
-  String emailGreeting(String name) {
-    return 'Merhaba $name,';
-  }
-
-  @override
   String get emailDefaultName => 'Gezgin';
-
-  @override
-  String get emailContactFooter =>
-      'Sorularınız veya geri bildiriminiz için lütfen PackBuddy uygulaması üzerinden bizimle iletişime geçiniz.';
-
-  @override
-  String get emailSignoff => 'İyi yolculuklar,';
-
-  @override
-  String get emailTeamSignature => 'PackBuddy Ekibi';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ PackBuddy Bildirimi: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'PackBuddy Yönetici Uyarısı';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Bu bildirim PackBuddy yönetim paneli tarafından iletilmiştir.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ PackBuddy Hesabınız $days Gün İçinde Silinecek (Uyarı #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'PackBuddy Hesap İnaktiflik Uyarısı';
-
-  @override
-  String get emailInactivityIntro =>
-      'PackBuddy hesabınıza yaklaşık 5 aydır giriş yapmadığınızı fark ettik.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Veri saklama ve gizlilik politikamız gereğince 6 ay (180 gün) boyunca giriş yapılmayan hesaplar ve bu hesaplara ait seyahatler, harcamalar, bavul kontrol listeleri ve kasa belgeleri kalıcı olarak silinmektedir.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Hesabınızın ve tüm verilerinizin kalıcı olarak silinmesine yaklaşık $days gün kaldı.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Hesabınızı ve tüm seyahat verilerinizi korumak için lütfen PackBuddy mobil uygulamasına giriş yapınız. Giriş yaptığınız anda hesabınız otomatik olarak aktif kalmaya devam edecektir.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(5. ay boyunca her hafta gönderilen otomatik uyarı e-postası: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Hesabınızı korumak için tek yapmanız gereken: Uygulamaya giriş yapmak!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Bu e-posta PackBuddy otomatik hesap koruma servisi tarafından gönderilmiştir.';
-
-  @override
-  String get emailPurgedSubject =>
-      'PackBuddy Hesabınız 6 Aylık İnaktiflik Nedeniyle Silindi';
-
-  @override
-  String get emailPurgedBody =>
-      'PackBuddy hesabınıza 6 ay (180 gün) boyunca giriş yapılmadığı için güvenlik ve veri koruma ilkelerimiz uyarınca hesabınız ve tüm verileriniz kalıcı olarak silinmiştir.';
 
   @override
   String get widgetQuickExpenseTitle => 'Hızlı Harcama';
@@ -3715,13 +3443,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get feedbackEmptyError =>
       'Lütfen göndermeden önce bir öneri metni yazın.';
-
-  @override
-  String get feedbackAdminTitle => 'Kullanıcı Önerileri';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'Henüz hiç kullanıcı önerisi bulunmuyor.';
 
   @override
   String get helpTitle => 'Yardım & SSS';

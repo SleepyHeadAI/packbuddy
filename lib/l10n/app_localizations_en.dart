@@ -1169,65 +1169,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Admin Dashboard';
-
-  @override
-  String get adminDashboardDesc =>
-      'Global platform metrics and user management';
-
-  @override
-  String get adminAccessRestricted => 'Access Restricted';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'This area is strictly reserved for authorized administrators.';
-
-  @override
-  String get adminMetrics => 'Platform Metrics';
-
-  @override
-  String get adminTotalUsers => 'Total Users';
-
-  @override
-  String get adminVerifiedUsers => 'Verified Users';
-
-  @override
-  String get adminProUsers => 'Pro Members';
-
-  @override
-  String get adminTotalTrips => 'Total Trips';
-
-  @override
-  String get adminTotalExpenses => 'Total Expenses';
-
-  @override
-  String get adminTotalDocs => 'Vault Documents';
-
-  @override
-  String get adminTotalItems => 'Checklist Items';
-
-  @override
-  String get adminUserManagement => 'User Management';
-
-  @override
-  String get adminSearchUsers => 'Search users by email, name or UID...';
-
-  @override
-  String get adminGrantPro => 'Grant Pro';
-
-  @override
-  String get adminRevokePro => 'Revoke Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Pro status successfully updated';
-
-  @override
-  String get adminNoUsersFound => 'No users found';
-
-  @override
-  String get adminTotalStorage => 'Vault Storage';
-
-  @override
   String get adminDefaultBanReason => 'Violation of platform terms of service.';
 
   @override
@@ -1257,81 +1198,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This action is restricted by an administrator.';
 
   @override
-  String get adminGeoAnalytics => 'Geographic & Activity Analytics';
-
-  @override
-  String get adminPeriodLive => 'Live (15m)';
-
-  @override
-  String get adminPeriodDaily => 'Daily (24h)';
-
-  @override
-  String get adminPeriodWeekly => 'Weekly (7d)';
-
-  @override
-  String get adminPeriodMonthly => 'Monthly (30d)';
-
-  @override
-  String get adminPeriodYearly => 'Yearly (365d)';
-
-  @override
-  String get adminNoActiveUsers => 'No active users in this period';
-
-  @override
-  String get adminFilterAll => 'All';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Banned';
-
-  @override
-  String get adminFilterRestricted => 'Restricted';
-
-  @override
-  String get adminModerateUser => 'Moderate User';
-
-  @override
-  String get adminBanStatusLabel => 'Account Suspension / Ban';
-
-  @override
-  String get adminUnbanned => 'Unbanned';
-
-  @override
-  String get adminBan24h => '24 Hours';
-
-  @override
-  String get adminBan7d => '7 Days';
-
-  @override
-  String get adminBan30d => '30 Days';
-
-  @override
-  String get adminBanReasonHint => 'Reason for suspension (optional)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'Granular Feature Restrictions';
-
-  @override
-  String get adminRestrictTripCreate => 'Restrict Trip Creation';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Restrict Expense Logging';
-
-  @override
-  String get adminRestrictVaultUpload => 'Restrict Vault Uploads';
-
-  @override
-  String get adminRestrictCloudSync => 'Restrict Cloud Sync';
-
-  @override
-  String get adminSaveChanges => 'Save Changes';
-
-  @override
-  String get adminChangesSaved => 'Moderation changes saved successfully';
-
-  @override
   String get adminSignOut => 'Sign Out';
 
   @override
@@ -1346,16 +1212,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Official Google Play & App Store billing is currently being activated for this production build. Subscription transactions cannot be bypassed for free.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Admin / Sandbox Test Purchase';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'You are signed in as Super Admin. Would you like to confirm and activate PackBuddy Pro test subscription?';
-
-  @override
-  String get activateTestPro => 'Activate Pro (Test)';
 
   @override
   String get templateSummerTitle => 'Beach & Summer Vacation';
@@ -1402,60 +1258,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Welcome back! Your account deletion was cancelled and all your data has been restored.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Scheduled for deletion (${days}d remaining)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Cancel Deletion';
-
-  @override
-  String get adminPurgeNow => 'Purge Data Now';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Permanently Purge User Data?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'This will immediately and irrevocably delete all cloud trips, expenses, checklists, and vault documents for this user.';
-
-  @override
-  String get adminDeletionCancelled =>
-      'Account deletion successfully cancelled';
-
-  @override
-  String get adminDataPurged => 'All user data was permanently purged';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Uploaded Vault Documents (Inspect / Moderate)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'No vault documents uploaded yet';
-
-  @override
-  String get adminInspectDocument => 'Inspect';
-
-  @override
-  String get adminDeleteDocument => 'Delete Document';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Are you sure you want to permanently delete this document from the cloud vault?';
-
-  @override
-  String get adminDocumentDeleted => 'Document successfully deleted by admin';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Document Inspector';
-
-  @override
-  String get adminDocumentTypeImage => 'IMAGE';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => 'Check Spam / Promotions Folder';
@@ -2392,80 +2194,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusPresetResting => '🏡 Resting at home';
 
   @override
-  String emailGreeting(String name) {
-    return 'Hello $name,';
-  }
-
-  @override
   String get emailDefaultName => 'Traveler';
-
-  @override
-  String get emailContactFooter =>
-      'If you have any questions or feedback, please contact us through the PackBuddy app.';
-
-  @override
-  String get emailSignoff => 'Safe travels,';
-
-  @override
-  String get emailTeamSignature => 'The PackBuddy Team';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ PackBuddy Notice: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'PackBuddy Administrator Notice';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'This notice was sent by the PackBuddy administration team.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Your PackBuddy account will be deleted in $days days (Notice #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'PackBuddy Account Inactivity Notice';
-
-  @override
-  String get emailInactivityIntro =>
-      'We noticed that you haven\'t signed in to your PackBuddy account for about 5 months.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Under our data retention and privacy policy, accounts with no sign-in for 6 months (180 days) are permanently deleted, together with their trips, expenses, packing lists and vault documents.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'About $days days remain before your account and all your data are permanently deleted.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'To keep your account and all your travel data, simply sign in to the PackBuddy mobile app. Your account stays active the moment you sign in.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Automatic weekly reminder sent during the 5th month: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'All you need to do to keep your account: sign in to the app!';
-
-  @override
-  String get emailInactivityFooter =>
-      'This email was sent by the PackBuddy automatic account protection service.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Your PackBuddy account was deleted after 6 months of inactivity';
-
-  @override
-  String get emailPurgedBody =>
-      'Because your PackBuddy account was not signed in to for 6 months (180 days), your account and all its data have been permanently deleted in line with our security and data protection policy.';
 
   @override
   String get widgetQuickExpenseTitle => 'Quick Expense';
@@ -3711,13 +3440,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get feedbackEmptyError =>
       'Please enter your feedback text before submitting.';
-
-  @override
-  String get feedbackAdminTitle => 'User Suggestions & Feedback';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'No user suggestions have been submitted yet.';
 
   @override
   String get helpTitle => 'Help & FAQ';

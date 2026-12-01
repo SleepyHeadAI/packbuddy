@@ -1163,64 +1163,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'แดชบอร์ดผู้ดูแลระบบ';
-
-  @override
-  String get adminDashboardDesc => 'ข้อมูลสถิติแพลตฟอร์มและการจัดการผู้ใช้';
-
-  @override
-  String get adminAccessRestricted => 'จำกัดการเข้าถึง';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'พื้นที่นี้สงวนไว้สำหรับผู้ดูแลระบบที่ได้รับอนุญาตเท่านั้น';
-
-  @override
-  String get adminMetrics => 'สถิติแพลตฟอร์ม';
-
-  @override
-  String get adminTotalUsers => 'ผู้ใช้ทั้งหมด';
-
-  @override
-  String get adminVerifiedUsers => 'ผู้ใช้ที่ยืนยันแล้ว';
-
-  @override
-  String get adminProUsers => 'สมาชิก Pro';
-
-  @override
-  String get adminTotalTrips => 'การเดินทางทั้งหมด';
-
-  @override
-  String get adminTotalExpenses => 'ค่าใช้จ่ายทั้งหมด';
-
-  @override
-  String get adminTotalDocs => 'เอกสารนิรภัย';
-
-  @override
-  String get adminTotalItems => 'รายการสัมภาระ';
-
-  @override
-  String get adminUserManagement => 'การจัดการผู้ใช้';
-
-  @override
-  String get adminSearchUsers => 'ค้นหาผู้ใช้ตามอีเมล ชื่อ หรือ UID...';
-
-  @override
-  String get adminGrantPro => 'ให้สิทธิ์ Pro';
-
-  @override
-  String get adminRevokePro => 'ยกเลิกสิทธิ์ Pro';
-
-  @override
-  String get adminProStatusUpdated => 'อัปเดตสถานะ Pro สำเร็จแล้ว';
-
-  @override
-  String get adminNoUsersFound => 'ไม่พบผู้ใช้';
-
-  @override
-  String get adminTotalStorage => 'พื้นที่ห้องนิรภัย';
-
-  @override
   String get adminDefaultBanReason =>
       'การละเมิดข้อกำหนดในการให้บริการของแพลตฟอร์ม';
 
@@ -1251,81 +1193,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'การดำเนินการนี้ถูกจำกัดโดยผู้ดูแลระบบ';
 
   @override
-  String get adminGeoAnalytics => 'การวิเคราะห์ภูมิศาสตร์และกิจกรรม';
-
-  @override
-  String get adminPeriodLive => 'เรียลไทม์ (15น.)';
-
-  @override
-  String get adminPeriodDaily => 'รายวัน (24ชม.)';
-
-  @override
-  String get adminPeriodWeekly => 'รายสัปดาห์ (7วัน)';
-
-  @override
-  String get adminPeriodMonthly => 'รายเดือน (30วัน)';
-
-  @override
-  String get adminPeriodYearly => 'รายปี (365วัน)';
-
-  @override
-  String get adminNoActiveUsers => 'ไม่มีผู้ใช้ที่ใช้งานในช่วงเวลานี้';
-
-  @override
-  String get adminFilterAll => 'ทั้งหมด';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'ถูกระงับ';
-
-  @override
-  String get adminFilterRestricted => 'ถูกจำกัด';
-
-  @override
-  String get adminModerateUser => 'จัดการผู้ใช้';
-
-  @override
-  String get adminBanStatusLabel => 'การระงับบัญชี / แบน';
-
-  @override
-  String get adminUnbanned => 'ปกติ';
-
-  @override
-  String get adminBan24h => '24 ชั่วโมง';
-
-  @override
-  String get adminBan7d => '7 วัน';
-
-  @override
-  String get adminBan30d => '30 วัน';
-
-  @override
-  String get adminBanReasonHint => 'เหตุผลในการระงับ (ไม่บังคับ)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'การจำกัดฟีเจอร์อย่างละเอียด';
-
-  @override
-  String get adminRestrictTripCreate => 'จำกัดการสร้างทริป';
-
-  @override
-  String get adminRestrictExpenseAdd => 'จำกัดการบันทึกค่าใช้จ่าย';
-
-  @override
-  String get adminRestrictVaultUpload => 'จำกัดการอัปโหลดเอกสาร';
-
-  @override
-  String get adminRestrictCloudSync => 'จำกัดการซิงค์บนคลาวด์';
-
-  @override
-  String get adminSaveChanges => 'บันทึกการเปลี่ยนแปลง';
-
-  @override
-  String get adminChangesSaved => 'บันทึกการเปลี่ยนแปลงการจัดการเรียบร้อยแล้ว';
-
-  @override
   String get adminSignOut => 'ออกจากระบบ';
 
   @override
@@ -1340,17 +1207,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'ระบบชำระเงิน Google Play และ App Store กำลังเปิดใช้งานสำหรับเวอร์ชันนี้ ไม่สามารถข้ามการสมัครเพื่อรับสิทธิ์ฟรีได้';
-
-  @override
-  String get adminTestPurchaseTitle =>
-      'การสั่งซื้อทดสอบของผู้ดูแลระบบ / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'คุณเข้าสู่ระบบในฐานะผู้ดูแลระบบระดับสูง คุณต้องการยืนยันและเปิดใช้งานการทดสอบสมาชิก PackBuddy Pro หรือไม่?';
-
-  @override
-  String get activateTestPro => 'เปิดใช้งาน Pro (ทดสอบ)';
 
   @override
   String get templateSummerTitle => 'ชายหาดและวันหยุดฤดูร้อน';
@@ -1397,59 +1253,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'ยินดีต้อนรับกลับมา! การขอลบบัญชีของคุณถูกยกเลิกแล้ว และข้อมูลทั้งหมดได้รับการกู้คืนแล้ว';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'กำหนดลบแล้ว (เหลือ $days วัน)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'ยกเลิกการลบ';
-
-  @override
-  String get adminPurgeNow => 'ล้างข้อมูลทันที';
-
-  @override
-  String get adminPurgeConfirmTitle => 'ล้างข้อมูลผู้ใช้อย่างถาวรหรือไม่?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'การดำเนินการนี้จะลบทริป ค่าใช้จ่าย รายการ และเอกสารในตู้นิรภัยของผู้ใช้นี้ทันทีและไม่สามารถกู้คืนได้';
-
-  @override
-  String get adminDeletionCancelled => 'ยกเลิกการลบบัญชีสำเร็จแล้ว';
-
-  @override
-  String get adminDataPurged => 'ล้างข้อมูลผู้ใช้ทั้งหมดอย่างถาวรแล้ว';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'เอกสารตู้นิรภัยที่อัปโหลด (ตรวจสอบ / จัดการ)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'ยังไม่มีเอกสารในตู้นิรภัยที่อัปโหลด';
-
-  @override
-  String get adminInspectDocument => 'ตรวจสอบ';
-
-  @override
-  String get adminDeleteDocument => 'ลบเอกสาร';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'คุณแน่ใจหรือไม่ว่าต้องการลบเอกสารนี้ออกจากตู้นิรภัยบนคลาวด์อย่างถาวร?';
-
-  @override
-  String get adminDocumentDeleted => 'ผู้ดูแลระบบลบเอกสารสำเร็จแล้ว';
-
-  @override
-  String get adminDocumentPreviewTitle => 'เครื่องมือตรวจสอบเอกสาร';
-
-  @override
-  String get adminDocumentTypeImage => 'รูปภาพ';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => 'ตรวจสอบโฟลเดอร์สแปม / จดหมายขยะ';
@@ -2384,80 +2187,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get statusPresetResting => '🏡 พักผ่อนอยู่บ้าน';
 
   @override
-  String emailGreeting(String name) {
-    return 'สวัสดี $name';
-  }
-
-  @override
   String get emailDefaultName => 'นักเดินทาง';
-
-  @override
-  String get emailContactFooter =>
-      'หากมีคำถามหรือข้อเสนอแนะ โปรดติดต่อเราผ่านแอป PackBuddy';
-
-  @override
-  String get emailSignoff => 'ขอให้เดินทางปลอดภัย';
-
-  @override
-  String get emailTeamSignature => 'ทีมงาน PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ ประกาศจาก PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'ประกาศจากผู้ดูแล PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter => 'ประกาศนี้ส่งโดยทีมผู้ดูแล PackBuddy';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ บัญชี PackBuddy ของคุณจะถูกลบใน $days วัน (แจ้งเตือนครั้งที่ $count)';
-  }
-
-  @override
-  String get emailInactivityHeading =>
-      'แจ้งเตือนบัญชี PackBuddy ไม่มีการใช้งาน';
-
-  @override
-  String get emailInactivityIntro =>
-      'เราพบว่าคุณไม่ได้ลงชื่อเข้าใช้บัญชี PackBuddy มาประมาณ 5 เดือนแล้ว';
-
-  @override
-  String get emailInactivityPolicy =>
-      'ตามนโยบายการเก็บรักษาข้อมูลและความเป็นส่วนตัว บัญชีที่ไม่ได้ลงชื่อเข้าใช้เป็นเวลา 6 เดือน (180 วัน) จะถูกลบอย่างถาวร พร้อมทริป ค่าใช้จ่าย รายการจัดกระเป๋า และเอกสารในตู้นิรภัย';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'เหลือเวลาประมาณ $days วันก่อนที่บัญชีและข้อมูลทั้งหมดของคุณจะถูกลบอย่างถาวร';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'หากต้องการเก็บบัญชีและข้อมูลการเดินทางทั้งหมดไว้ เพียงลงชื่อเข้าใช้แอป PackBuddy บัญชีของคุณจะยังคงใช้งานได้ทันทีที่ลงชื่อเข้าใช้';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(การแจ้งเตือนอัตโนมัติรายสัปดาห์ในเดือนที่ 5: ครั้งที่ $count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'สิ่งเดียวที่ต้องทำเพื่อเก็บบัญชีไว้: ลงชื่อเข้าใช้แอป!';
-
-  @override
-  String get emailInactivityFooter =>
-      'อีเมลนี้ส่งโดยบริการปกป้องบัญชีอัตโนมัติของ PackBuddy';
-
-  @override
-  String get emailPurgedSubject =>
-      'บัญชี PackBuddy ของคุณถูกลบหลังจากไม่มีการใช้งาน 6 เดือน';
-
-  @override
-  String get emailPurgedBody =>
-      'เนื่องจากไม่มีการลงชื่อเข้าใช้บัญชี PackBuddy ของคุณเป็นเวลา 6 เดือน (180 วัน) บัญชีและข้อมูลทั้งหมดจึงถูกลบอย่างถาวรตามนโยบายความปลอดภัยและการคุ้มครองข้อมูลของเรา';
 
   @override
   String get widgetQuickExpenseTitle => 'ค่าใช้จ่ายด่วน';
@@ -3687,12 +3417,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'กรุณากรอกข้อความก่อนส่ง';
-
-  @override
-  String get feedbackAdminTitle => 'ข้อเสนอแนะจากผู้ใช้';
-
-  @override
-  String get feedbackAdminNoFeedback => 'ยังไม่มีข้อเสนอแนะจากผู้ใช้';
 
   @override
   String get helpTitle => 'ความช่วยเหลือและคำถามที่พบบ่อย';

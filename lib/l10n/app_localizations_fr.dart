@@ -1185,65 +1185,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Tableau de bord administrateur';
-
-  @override
-  String get adminDashboardDesc =>
-      'Métriques globales et gestion des utilisateurs';
-
-  @override
-  String get adminAccessRestricted => 'Accès restreint';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Cette zone est strictement réservée aux administrateurs autorisés.';
-
-  @override
-  String get adminMetrics => 'Métriques de la plateforme';
-
-  @override
-  String get adminTotalUsers => 'Utilisateurs totaux';
-
-  @override
-  String get adminVerifiedUsers => 'Utilisateurs vérifiés';
-
-  @override
-  String get adminProUsers => 'Membres Pro';
-
-  @override
-  String get adminTotalTrips => 'Voyages totaux';
-
-  @override
-  String get adminTotalExpenses => 'Dépenses totales';
-
-  @override
-  String get adminTotalDocs => 'Documents du coffre';
-
-  @override
-  String get adminTotalItems => 'Articles de la liste';
-
-  @override
-  String get adminUserManagement => 'Gestion des utilisateurs';
-
-  @override
-  String get adminSearchUsers => 'Rechercher par e-mail, nom ou UID...';
-
-  @override
-  String get adminGrantPro => 'Accorder Pro';
-
-  @override
-  String get adminRevokePro => 'Révoquer Pro';
-
-  @override
-  String get adminProStatusUpdated => 'Statut Pro mis à jour avec succès';
-
-  @override
-  String get adminNoUsersFound => 'Aucun utilisateur trouvé';
-
-  @override
-  String get adminTotalStorage => 'Stockage Coffre';
-
-  @override
   String get adminDefaultBanReason =>
       'Violation des conditions d\'utilisation de la plateforme.';
 
@@ -1274,84 +1215,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette action est restreinte par un administrateur.';
 
   @override
-  String get adminGeoAnalytics => 'Analytique géographique et d\'activité';
-
-  @override
-  String get adminPeriodLive => 'En direct (15m)';
-
-  @override
-  String get adminPeriodDaily => 'Quotidien (24h)';
-
-  @override
-  String get adminPeriodWeekly => 'Hebdomadaire (7j)';
-
-  @override
-  String get adminPeriodMonthly => 'Mensuel (30j)';
-
-  @override
-  String get adminPeriodYearly => 'Annuel (365j)';
-
-  @override
-  String get adminNoActiveUsers => 'Aucun utilisateur actif sur cette période';
-
-  @override
-  String get adminFilterAll => 'Tous';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Bannis';
-
-  @override
-  String get adminFilterRestricted => 'Restreints';
-
-  @override
-  String get adminModerateUser => 'Modérer l\'utilisateur';
-
-  @override
-  String get adminBanStatusLabel => 'Suspension de compte / Bannissement';
-
-  @override
-  String get adminUnbanned => 'Non banni';
-
-  @override
-  String get adminBan24h => '24 heures';
-
-  @override
-  String get adminBan7d => '7 jours';
-
-  @override
-  String get adminBan30d => '30 jours';
-
-  @override
-  String get adminBanReasonHint => 'Motif de suspension (optionnel)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel =>
-      'Restrictions granulaires des fonctionnalités';
-
-  @override
-  String get adminRestrictTripCreate => 'Restreindre la création de voyage';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Restreindre l\'ajout de dépenses';
-
-  @override
-  String get adminRestrictVaultUpload =>
-      'Restreindre les téléversements du coffre';
-
-  @override
-  String get adminRestrictCloudSync => 'Restreindre la synchronisation cloud';
-
-  @override
-  String get adminSaveChanges => 'Enregistrer les modifications';
-
-  @override
-  String get adminChangesSaved =>
-      'Modifications de modération enregistrées avec succès';
-
-  @override
   String get adminSignOut => 'Se déconnecter';
 
   @override
@@ -1366,16 +1229,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'La facturation officielle Google Play et App Store est en cours d\'activation pour cette version. Les abonnements ne peuvent pas être obtenus gratuitement.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Achat test administrateur / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Vous êtes connecté en tant que Super Admin. Souhaitez-vous confirmer et activer l\'abonnement test PackBuddy Pro ?';
-
-  @override
-  String get activateTestPro => 'Activer Pro (Test)';
 
   @override
   String get templateSummerTitle => 'Plage & Vacances d\'été';
@@ -1422,64 +1275,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Bon retour ! La suppression de votre compte a été annulée et vos données ont été restaurées.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Prévu pour suppression (${days}j restants)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Annuler la suppression';
-
-  @override
-  String get adminPurgeNow => 'Purger les données maintenant';
-
-  @override
-  String get adminPurgeConfirmTitle =>
-      'Purger définitivement les données utilisateur ?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Cela supprimera immédiatement et irrévocablement tous les voyages, dépenses, listes et documents de cet utilisateur.';
-
-  @override
-  String get adminDeletionCancelled =>
-      'Suppression du compte annulée avec succès';
-
-  @override
-  String get adminDataPurged =>
-      'Toutes les données utilisateur ont été définitivement purgées';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Documents du coffre importés (Inspecter / Modérer)';
-
-  @override
-  String get adminNoDocumentsUploaded =>
-      'Aucun document du coffre importé pour le moment';
-
-  @override
-  String get adminInspectDocument => 'Inspecter';
-
-  @override
-  String get adminDeleteDocument => 'Supprimer le document';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Voulez-vous vraiment supprimer définitivement ce document du coffre cloud ?';
-
-  @override
-  String get adminDocumentDeleted =>
-      'Document supprimé avec succès par l\'administrateur';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Inspecteur de document';
-
-  @override
-  String get adminDocumentTypeImage => 'IMAGE';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip =>
@@ -2424,80 +2219,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusPresetResting => '🏡 Je me repose à la maison';
 
   @override
-  String emailGreeting(String name) {
-    return 'Bonjour $name,';
-  }
-
-  @override
   String get emailDefaultName => 'voyageur';
-
-  @override
-  String get emailContactFooter =>
-      'Pour toute question ou remarque, contactez-nous depuis l\'application PackBuddy.';
-
-  @override
-  String get emailSignoff => 'Bon voyage,';
-
-  @override
-  String get emailTeamSignature => 'L\'équipe PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ Avis PackBuddy : $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'Avis de l\'administration PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Cet avis a été envoyé par l\'équipe d\'administration de PackBuddy.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Votre compte PackBuddy sera supprimé dans $days jours (Avis n° $count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'Avis d\'inactivité du compte PackBuddy';
-
-  @override
-  String get emailInactivityIntro =>
-      'Nous avons remarqué que vous ne vous êtes pas connecté à votre compte PackBuddy depuis environ 5 mois.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Conformément à notre politique de conservation des données et de confidentialité, les comptes sans connexion pendant 6 mois (180 jours) sont définitivement supprimés, avec leurs voyages, dépenses, listes de bagages et documents du coffre.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Il reste environ $days jours avant la suppression définitive de votre compte et de toutes vos données.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Pour conserver votre compte et toutes vos données de voyage, connectez-vous simplement à l\'application mobile PackBuddy. Votre compte reste actif dès votre connexion.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Rappel hebdomadaire automatique pendant le 5e mois : n° $count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Pour conserver votre compte, il suffit de vous connecter à l\'application !';
-
-  @override
-  String get emailInactivityFooter =>
-      'Cet e-mail a été envoyé par le service automatique de protection des comptes PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Votre compte PackBuddy a été supprimé après 6 mois d\'inactivité';
-
-  @override
-  String get emailPurgedBody =>
-      'Faute de connexion à votre compte PackBuddy pendant 6 mois (180 jours), votre compte et toutes ses données ont été définitivement supprimés conformément à notre politique de sécurité et de protection des données.';
 
   @override
   String get widgetQuickExpenseTitle => 'Dépense rapide';
@@ -3751,13 +3473,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get feedbackEmptyError =>
       'Veuillez saisir votre suggestion avant de l\'envoyer.';
-
-  @override
-  String get feedbackAdminTitle => 'Suggestions des Utilisateurs';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'Aucune suggestion d\'utilisateur pour le moment.';
 
   @override
   String get helpTitle => 'Aide et FAQ';

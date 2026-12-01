@@ -1171,65 +1171,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Bảng điều khiển quản trị';
-
-  @override
-  String get adminDashboardDesc => 'Chỉ số nền tảng và quản lý người dùng';
-
-  @override
-  String get adminAccessRestricted => 'Truy cập bị hạn chế';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Khu vực này chỉ dành riêng cho quản trị viên được ủy quyền.';
-
-  @override
-  String get adminMetrics => 'Chỉ số nền tảng';
-
-  @override
-  String get adminTotalUsers => 'Tổng số người dùng';
-
-  @override
-  String get adminVerifiedUsers => 'Người dùng đã xác minh';
-
-  @override
-  String get adminProUsers => 'Thành viên Pro';
-
-  @override
-  String get adminTotalTrips => 'Tổng chuyến đi';
-
-  @override
-  String get adminTotalExpenses => 'Tổng chi tiêu';
-
-  @override
-  String get adminTotalDocs => 'Tài liệu két an toàn';
-
-  @override
-  String get adminTotalItems => 'Vật dụng danh sách';
-
-  @override
-  String get adminUserManagement => 'Quản lý người dùng';
-
-  @override
-  String get adminSearchUsers => 'Tìm người dùng theo email, tên hoặc UID...';
-
-  @override
-  String get adminGrantPro => 'Cấp Pro';
-
-  @override
-  String get adminRevokePro => 'Hủy Pro';
-
-  @override
-  String get adminProStatusUpdated =>
-      'Trạng thái Pro đã được cập nhật thành công';
-
-  @override
-  String get adminNoUsersFound => 'Không tìm thấy người dùng';
-
-  @override
-  String get adminTotalStorage => 'Dung lượng kho';
-
-  @override
   String get adminDefaultBanReason =>
       'Vi phạm điều khoản dịch vụ của nền tảng.';
 
@@ -1260,82 +1201,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hành động này bị quản trị viên hạn chế.';
 
   @override
-  String get adminGeoAnalytics => 'Phân tích địa lý & hoạt động';
-
-  @override
-  String get adminPeriodLive => 'Trực tiếp (15p)';
-
-  @override
-  String get adminPeriodDaily => 'Hàng ngày (24g)';
-
-  @override
-  String get adminPeriodWeekly => 'Hàng tuần (7n)';
-
-  @override
-  String get adminPeriodMonthly => 'Hàng tháng (30n)';
-
-  @override
-  String get adminPeriodYearly => 'Hàng năm (365n)';
-
-  @override
-  String get adminNoActiveUsers =>
-      'Không có người dùng hoạt động trong khoảng thời gian này';
-
-  @override
-  String get adminFilterAll => 'Tất cả';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Đã khóa';
-
-  @override
-  String get adminFilterRestricted => 'Bị hạn chế';
-
-  @override
-  String get adminModerateUser => 'Kiểm duyệt người dùng';
-
-  @override
-  String get adminBanStatusLabel => 'Đình chỉ / Khóa tài khoản';
-
-  @override
-  String get adminUnbanned => 'Hoạt động';
-
-  @override
-  String get adminBan24h => '24 giờ';
-
-  @override
-  String get adminBan7d => '7 ngày';
-
-  @override
-  String get adminBan30d => '30 ngày';
-
-  @override
-  String get adminBanReasonHint => 'Lý do đình chỉ (tùy chọn)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'Hạn chế tính năng chi tiết';
-
-  @override
-  String get adminRestrictTripCreate => 'Hạn chế tạo chuyến đi';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Hạn chế ghi chi tiêu';
-
-  @override
-  String get adminRestrictVaultUpload => 'Hạn chế tải lên két an toàn';
-
-  @override
-  String get adminRestrictCloudSync => 'Hạn chế đồng bộ đám mây';
-
-  @override
-  String get adminSaveChanges => 'Lưu thay đổi';
-
-  @override
-  String get adminChangesSaved => 'Đã lưu thay đổi kiểm duyệt thành công';
-
-  @override
   String get adminSignOut => 'Đăng xuất';
 
   @override
@@ -1350,16 +1215,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Thanh toán chính thức qua Google Play và App Store đang được kích hoạt cho bản dựng này. Không thể bỏ qua thanh toán để nhận miễn phí.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Mua thử nghiệm quản trị viên / Sandbox';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'Bạn đã đăng nhập với tư cách Quản trị viên cấp cao. Bạn có muốn xác nhận và kích hoạt đăng ký thử nghiệm PackBuddy Pro không?';
-
-  @override
-  String get activateTestPro => 'Kích hoạt Pro (Thử nghiệm)';
 
   @override
   String get templateSummerTitle => 'Bãi biển & Nghỉ dưỡng mùa hè';
@@ -1406,60 +1261,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Chào mừng bạn quay lại! Yêu cầu xóa tài khoản đã được hủy và toàn bộ dữ liệu đã được khôi phục.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Lên lịch xóa (còn $days ngày)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Hủy xóa tài khoản';
-
-  @override
-  String get adminPurgeNow => 'Xóa sạch dữ liệu ngay';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Xóa vĩnh viễn dữ liệu người dùng?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Hành động này sẽ xóa vĩnh viễn toàn bộ chuyến đi, chi phí, danh sách và tài liệu của người dùng này khỏi đám mây.';
-
-  @override
-  String get adminDeletionCancelled => 'Đã hủy xóa tài khoản thành công';
-
-  @override
-  String get adminDataPurged => 'Đã xóa sạch toàn bộ dữ liệu người dùng';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Tài liệu két an toàn đã tải lên (Kiểm tra / Quản trị)';
-
-  @override
-  String get adminNoDocumentsUploaded =>
-      'Chưa có tài liệu két an toàn nào được tải lên';
-
-  @override
-  String get adminInspectDocument => 'Kiểm tra';
-
-  @override
-  String get adminDeleteDocument => 'Xóa tài liệu';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Bạn có chắc chắn muốn xóa vĩnh viễn tài liệu này khỏi két an toàn đám mây không?';
-
-  @override
-  String get adminDocumentDeleted => 'Quản trị viên đã xóa tài liệu thành công';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Xem trước tài liệu';
-
-  @override
-  String get adminDocumentTypeImage => 'HÌNH ẢNH';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip => 'Kiểm tra hộp thư rác / Quảng cáo';
@@ -2397,81 +2198,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusPresetResting => '🏡 Nghỉ ngơi ở nhà';
 
   @override
-  String emailGreeting(String name) {
-    return 'Xin chào $name,';
-  }
-
-  @override
   String get emailDefaultName => 'du khách';
-
-  @override
-  String get emailContactFooter =>
-      'Nếu có câu hỏi hoặc góp ý, vui lòng liên hệ với chúng tôi qua ứng dụng PackBuddy.';
-
-  @override
-  String get emailSignoff => 'Chúc bạn thượng lộ bình an,';
-
-  @override
-  String get emailTeamSignature => 'Đội ngũ PackBuddy';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ Thông báo PackBuddy: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'Thông báo từ quản trị viên PackBuddy';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Thông báo này được gửi bởi đội ngũ quản trị PackBuddy.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Tài khoản PackBuddy của bạn sẽ bị xóa sau $days ngày (Thông báo #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading =>
-      'Thông báo tài khoản PackBuddy không hoạt động';
-
-  @override
-  String get emailInactivityIntro =>
-      'Chúng tôi nhận thấy bạn chưa đăng nhập vào tài khoản PackBuddy khoảng 5 tháng.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Theo chính sách lưu giữ dữ liệu và quyền riêng tư, các tài khoản không đăng nhập trong 6 tháng (180 ngày) sẽ bị xóa vĩnh viễn cùng với chuyến đi, chi tiêu, danh sách hành lý và tài liệu trong kho bảo mật.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Còn khoảng $days ngày trước khi tài khoản và toàn bộ dữ liệu của bạn bị xóa vĩnh viễn.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Để giữ tài khoản và toàn bộ dữ liệu chuyến đi, bạn chỉ cần đăng nhập vào ứng dụng PackBuddy. Tài khoản sẽ tiếp tục hoạt động ngay khi bạn đăng nhập.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Nhắc nhở tự động hằng tuần trong tháng thứ 5: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Để giữ tài khoản, bạn chỉ cần đăng nhập vào ứng dụng!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Email này được gửi bởi dịch vụ bảo vệ tài khoản tự động của PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Tài khoản PackBuddy của bạn đã bị xóa sau 6 tháng không hoạt động';
-
-  @override
-  String get emailPurgedBody =>
-      'Do tài khoản PackBuddy của bạn không được đăng nhập trong 6 tháng (180 ngày), tài khoản và toàn bộ dữ liệu đã bị xóa vĩnh viễn theo chính sách bảo mật và bảo vệ dữ liệu của chúng tôi.';
 
   @override
   String get widgetQuickExpenseTitle => 'Chi tiêu nhanh';
@@ -3704,12 +3431,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'Vui lòng nhập nội dung trước khi gửi.';
-
-  @override
-  String get feedbackAdminTitle => 'Đề xuất từ người dùng';
-
-  @override
-  String get feedbackAdminNoFeedback => 'Chưa có đề xuất nào từ người dùng.';
 
   @override
   String get helpTitle => 'Trợ giúp & Câu hỏi thường gặp';

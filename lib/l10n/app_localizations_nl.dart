@@ -1172,65 +1172,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get adminDashboard => 'Beheerdersdashboard';
-
-  @override
-  String get adminDashboardDesc =>
-      'Wereldwijde platformstatistieken en gebruikersbeheer';
-
-  @override
-  String get adminAccessRestricted => 'Toegang beperkt';
-
-  @override
-  String get adminAccessRestrictedDesc =>
-      'Dit gebied is strikt voorbehouden aan bevoegde beheerders.';
-
-  @override
-  String get adminMetrics => 'Platformstatistieken';
-
-  @override
-  String get adminTotalUsers => 'Totaal aantal gebruikers';
-
-  @override
-  String get adminVerifiedUsers => 'Geverifieerde gebruikers';
-
-  @override
-  String get adminProUsers => 'Pro-leden';
-
-  @override
-  String get adminTotalTrips => 'Totaal aantal reizen';
-
-  @override
-  String get adminTotalExpenses => 'Totale uitgaven';
-
-  @override
-  String get adminTotalDocs => 'Kluisdocumenten';
-
-  @override
-  String get adminTotalItems => 'Checklist-items';
-
-  @override
-  String get adminUserManagement => 'Gebruikersbeheer';
-
-  @override
-  String get adminSearchUsers => 'Zoek gebruikers op e-mail, naam of UID...';
-
-  @override
-  String get adminGrantPro => 'Pro toekennen';
-
-  @override
-  String get adminRevokePro => 'Pro intrekken';
-
-  @override
-  String get adminProStatusUpdated => 'Pro-status succesvol bijgewerkt';
-
-  @override
-  String get adminNoUsersFound => 'Geen gebruikers gevonden';
-
-  @override
-  String get adminTotalStorage => 'Kluisopslag';
-
-  @override
   String get adminDefaultBanReason =>
       'Schending van de servicevoorwaarden van het platform.';
 
@@ -1261,81 +1202,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze actie is beperkt door een beheerder.';
 
   @override
-  String get adminGeoAnalytics => 'Geografische en activiteitsanalyse';
-
-  @override
-  String get adminPeriodLive => 'Nu (15m)';
-
-  @override
-  String get adminPeriodDaily => 'Dagelijks (24u)';
-
-  @override
-  String get adminPeriodWeekly => 'Wekelijks (7d)';
-
-  @override
-  String get adminPeriodMonthly => 'Maandelijks (30d)';
-
-  @override
-  String get adminPeriodYearly => 'Jaarlijks (365d)';
-
-  @override
-  String get adminNoActiveUsers => 'Geen actieve gebruikers in deze periode';
-
-  @override
-  String get adminFilterAll => 'Alle';
-
-  @override
-  String get adminFilterPro => 'Pro';
-
-  @override
-  String get adminFilterBanned => 'Geblokkeerd';
-
-  @override
-  String get adminFilterRestricted => 'Beperkt';
-
-  @override
-  String get adminModerateUser => 'Gebruiker modereren';
-
-  @override
-  String get adminBanStatusLabel => 'Accountopschorting / Blokkade';
-
-  @override
-  String get adminUnbanned => 'Niet geblokkeerd';
-
-  @override
-  String get adminBan24h => '24 uur';
-
-  @override
-  String get adminBan7d => '7 dagen';
-
-  @override
-  String get adminBan30d => '30 dagen';
-
-  @override
-  String get adminBanReasonHint => 'Reden voor opschorting (optioneel)...';
-
-  @override
-  String get adminFeatureRestrictionsLabel => 'Granulaire functiebeperkingen';
-
-  @override
-  String get adminRestrictTripCreate => 'Reizen aanmaken beperken';
-
-  @override
-  String get adminRestrictExpenseAdd => 'Uitgaven toevoegen beperken';
-
-  @override
-  String get adminRestrictVaultUpload => 'Kluis-uploads beperken';
-
-  @override
-  String get adminRestrictCloudSync => 'Cloud-synchronisatie beperken';
-
-  @override
-  String get adminSaveChanges => 'Wijzigingen opslaan';
-
-  @override
-  String get adminChangesSaved => 'Moderatiewijzigingen succesvol opgeslagen';
-
-  @override
   String get adminSignOut => 'Uitloggen';
 
   @override
@@ -1350,16 +1216,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get storeBillingRequiredMessage =>
       'Officiële facturering via Google Play en de App Store wordt momenteel geactiveerd voor deze versie. Abonnementen kunnen niet gratis worden omzeild.';
-
-  @override
-  String get adminTestPurchaseTitle => 'Beheerder / Sandbox test aankoop';
-
-  @override
-  String get adminTestPurchaseMessage =>
-      'U bent ingelogd als hoofdbeheerder. Wilt u het PackBuddy Pro-testabonnement bevestigen en activeren?';
-
-  @override
-  String get activateTestPro => 'Activeer Pro (Test)';
 
   @override
   String get templateSummerTitle => 'Strand & Zomervakantie';
@@ -1406,62 +1262,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get accountRestoredNotice =>
       'Welkom terug! Uw accountverwijdering is geannuleerd en al uw gegevens zijn hersteld.';
-
-  @override
-  String adminPendingDeletionBadge(int days) {
-    return 'Gepland voor verwijdering (nog ${days}d)';
-  }
-
-  @override
-  String get adminCancelDeletion => 'Verwijdering annuleren';
-
-  @override
-  String get adminPurgeNow => 'Gegevens nu wissen';
-
-  @override
-  String get adminPurgeConfirmTitle => 'Gebruikersgegevens definitief wissen?';
-
-  @override
-  String get adminPurgeConfirmMessage =>
-      'Hiermee worden alle reizen, uitgaven, lijsten en kluisdocumenten van deze gebruiker onherroepelijk gewist.';
-
-  @override
-  String get adminDeletionCancelled =>
-      'Accountverwijdering succesvol geannuleerd';
-
-  @override
-  String get adminDataPurged =>
-      'Alle gebruikersgegevens zijn definitief gewist';
-
-  @override
-  String get adminVaultDocumentsTitle =>
-      'Geüploade kluisdocumenten (Inspecteren / Beheren)';
-
-  @override
-  String get adminNoDocumentsUploaded => 'Nog geen kluisdocumenten geüpload';
-
-  @override
-  String get adminInspectDocument => 'Inspecteren';
-
-  @override
-  String get adminDeleteDocument => 'Document verwijderen';
-
-  @override
-  String get adminDeleteDocumentConfirm =>
-      'Weet u zeker dat u dit document definitief uit de cloudkluis wilt verwijderen?';
-
-  @override
-  String get adminDocumentDeleted =>
-      'Document succesvol verwijderd door beheerder';
-
-  @override
-  String get adminDocumentPreviewTitle => 'Documentinspecteur';
-
-  @override
-  String get adminDocumentTypeImage => 'AFBEELDING';
-
-  @override
-  String get adminDocumentTypePdf => 'PDF';
 
   @override
   String get emailVerifySpamFolderTip =>
@@ -2398,80 +2198,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusPresetResting => '🏡 Thuis aan het uitrusten';
 
   @override
-  String emailGreeting(String name) {
-    return 'Hallo $name,';
-  }
-
-  @override
   String get emailDefaultName => 'reiziger';
-
-  @override
-  String get emailContactFooter =>
-      'Heb je vragen of feedback? Neem contact met ons op via de PackBuddy-app.';
-
-  @override
-  String get emailSignoff => 'Goede reis,';
-
-  @override
-  String get emailTeamSignature => 'Het PackBuddy-team';
-
-  @override
-  String emailAdminNoticeSubject(String title) {
-    return '⚠️ PackBuddy-melding: $title';
-  }
-
-  @override
-  String get emailAdminNoticeHeading => 'Melding van PackBuddy-beheer';
-
-  @override
-  String get emailAdminNoticeFooter =>
-      'Deze melding is verstuurd door het PackBuddy-beheerteam.';
-
-  @override
-  String emailInactivitySubject(int days, int count) {
-    return '⚠️ Je PackBuddy-account wordt over $days dagen verwijderd (melding #$count)';
-  }
-
-  @override
-  String get emailInactivityHeading => 'Melding inactiviteit PackBuddy-account';
-
-  @override
-  String get emailInactivityIntro =>
-      'We zagen dat je al ongeveer 5 maanden niet bent ingelogd op je PackBuddy-account.';
-
-  @override
-  String get emailInactivityPolicy =>
-      'Volgens ons beleid voor gegevensbewaring en privacy worden accounts zonder aanmelding gedurende 6 maanden (180 dagen) definitief verwijderd, samen met reizen, uitgaven, paklijsten en kluisdocumenten.';
-
-  @override
-  String emailInactivityRemaining(int days) {
-    return 'Over ongeveer $days dagen worden je account en al je gegevens definitief verwijderd.';
-  }
-
-  @override
-  String get emailInactivityAction =>
-      'Om je account en al je reisgegevens te behouden, log je gewoon in op de PackBuddy-app. Je account blijft actief zodra je inlogt.';
-
-  @override
-  String emailInactivityNoticeCount(int count) {
-    return '(Automatische wekelijkse herinnering in de 5e maand: #$count)';
-  }
-
-  @override
-  String get emailInactivityCta =>
-      'Het enige wat je hoeft te doen om je account te behouden: inloggen in de app!';
-
-  @override
-  String get emailInactivityFooter =>
-      'Deze e-mail is verstuurd door de automatische accountbeveiliging van PackBuddy.';
-
-  @override
-  String get emailPurgedSubject =>
-      'Je PackBuddy-account is verwijderd na 6 maanden inactiviteit';
-
-  @override
-  String get emailPurgedBody =>
-      'Omdat er 6 maanden (180 dagen) niet is ingelogd op je PackBuddy-account, zijn je account en alle gegevens definitief verwijderd volgens ons beveiligings- en gegevensbeschermingsbeleid.';
 
   @override
   String get widgetQuickExpenseTitle => 'Snelle uitgave';
@@ -3711,13 +3438,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get feedbackEmptyError => 'Voer een tekst in voordat u verzendt.';
-
-  @override
-  String get feedbackAdminTitle => 'Gebruikerssuggesties';
-
-  @override
-  String get feedbackAdminNoFeedback =>
-      'Er zijn nog geen suggesties ontvangen.';
 
   @override
   String get helpTitle => 'Hulp & FAQ';
