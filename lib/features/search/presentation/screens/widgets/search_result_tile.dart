@@ -19,7 +19,9 @@ class SearchResultTile extends StatelessWidget {
   /// Packing items get a localized "category • quantity • status" subtitle.
   String _localizedSubtitle(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (result.type != SearchResultType.packingItem || l10n == null) return result.subtitle;
+    if (result.type != SearchResultType.packingItem || l10n == null) {
+      return result.subtitle;
+    }
     final rawCategory = result.category ?? '';
     final String category;
     switch (ChecklistState.normalizeCategoryToken(rawCategory)) {
@@ -69,11 +71,7 @@ class SearchResultTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
-                child: Icon(
-                  result.icon,
-                  size: 22,
-                  color: result.color,
-                ),
+                child: Icon(result.icon, size: 22, color: result.color),
               ),
             ),
             const SizedBox(width: 14),
@@ -111,6 +109,9 @@ class SearchResultTile extends StatelessWidget {
 
             // Type Label Pill
             Container(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: result.color.withValues(alpha: isDark ? 0.18 : 0.09),
@@ -118,6 +119,8 @@ class SearchResultTile extends StatelessWidget {
               ),
               child: Text(
                 _getTypeBadge(result.type, AppLocalizations.of(context)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -152,4 +155,3 @@ class SearchResultTile extends StatelessWidget {
     }
   }
 }
-

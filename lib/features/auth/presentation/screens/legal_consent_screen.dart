@@ -12,6 +12,7 @@ import '../../../../shared/widgets/app_logo.dart';
 import '../../../../shared/widgets/bouncy_pressable.dart';
 import '../../auth_controller.dart';
 import '../../legal_consent_provider.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/services/legal_consent_content.dart';
 
@@ -305,7 +306,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
             IconButton(
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: () => Navigator.of(context).pop(),
-              tooltip: 'Back',
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             ),
           ] else ...[
             Container(
@@ -820,7 +821,8 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      AppLocalizations.of(context)!.consentArticleNumber('${article.number}'),
+                      AppLocalizations.of(context)!
+                          .consentArticleNumber('${article.number}'),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
@@ -932,8 +934,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                         }
                       });
                     },
-                    label:
-                        appL10nFor(lang).legalMandatoryDataConsentCheckbox,
+                    label: appL10nFor(lang).legalMandatoryDataConsentCheckbox,
                     isMandatory: true,
                   ),
                   SizedBox(height: isSmallScreen ? 5 : 8),
@@ -949,8 +950,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                         _acceptedAnalytics = val ?? false;
                       });
                     },
-                    label:
-                        appL10nFor(lang).legalOptionalAnalyticsCheckbox,
+                    label: appL10nFor(lang).legalOptionalAnalyticsCheckbox,
                     isMandatory: false,
                   ),
                   SizedBox(height: isSmallScreen ? 4 : 6),

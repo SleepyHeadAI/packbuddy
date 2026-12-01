@@ -31,7 +31,11 @@ class SettleUpCard extends ConsumerWidget {
     required this.settlements,
   });
 
-  Future<void> _markPaid(BuildContext context, WidgetRef ref, DebtTransfer transfer) async {
+  Future<void> _markPaid(
+    BuildContext context,
+    WidgetRef ref,
+    DebtTransfer transfer,
+  ) async {
     AppHaptics.medium();
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -45,11 +49,16 @@ class SettleUpCard extends ConsumerWidget {
     if (settlement == null) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(l10n.settleUpRecorded),
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(label: l10n.undo, onPressed: () => notifier.undoSettlement(settlement.id)),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.settleUpRecorded),
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () => notifier.undoSettlement(settlement.id),
+          ),
+        ),
+      );
   }
 
   @override
@@ -66,19 +75,26 @@ class SettleUpCard extends ConsumerWidget {
       memberLabel: appL10nFor(lang).collabCollaborator,
       myUid: me?.uid,
       myEmail: me?.email,
-      myName: ExpenseController.displayNameFor(ref.watch(profileControllerProvider).profile?.displayName, me),
+      myName: ExpenseController.displayNameFor(
+        ref.watch(profileControllerProvider).profile?.displayName,
+        me,
+      ),
     );
     final currency = trip.defaultCurrency;
-    final transfers = SettleUp.simplify(SettleUp.balances(
-      members: directory.memberIds,
-      expenses: expenses,
-      settlements: settlements,
-      currency: currency,
-      idByName: directory.idByName,
-    ));
+    final transfers = SettleUp.simplify(
+      SettleUp.balances(
+        members: directory.memberIds,
+        expenses: expenses,
+        settlements: settlements,
+        currency: currency,
+        idByName: directory.idByName,
+      ),
+    );
     final role = trip.roleOf(me?.uid, email: me?.email);
     bool canMark(DebtTransfer t) =>
-        role == TripRole.owner || (role == TripRole.editor && (directory.isMe(t.fromId) || directory.isMe(t.toId)));
+        role == TripRole.owner ||
+        (role == TripRole.editor &&
+            (directory.isMe(t.fromId) || directory.isMe(t.toId)));
 
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -94,7 +110,11 @@ class SettleUpCard extends ConsumerWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.handshake_outlined, size: 20, color: theme.colorScheme.primary),
+                child: Icon(
+                  Icons.handshake_outlined,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -103,13 +123,17 @@ class SettleUpCard extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.settleUpTitle,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       l10n.settleUpSubtitle(currency),
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -122,12 +146,18 @@ class SettleUpCard extends ConsumerWidget {
           if (transfers.isEmpty)
             Row(
               children: [
-                const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF10B981)),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: Color(0xFF10B981),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.settleUpAllSettled,
-                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -139,7 +169,9 @@ class SettleUpCard extends ConsumerWidget {
                 from: directory.labelOf(t.fromId),
                 to: directory.labelOf(t.toId),
                 amount: CurrencyFormatter.format(t.amount, currency: currency),
-                onMarkPaid: canMark(t) ? () => _markPaid(context, ref, t) : null,
+                onMarkPaid: canMark(t)
+                    ? () => _markPaid(context, ref, t)
+                    : null,
               ),
         ],
       ),
@@ -165,58 +197,84 @@ class _TransferRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final nameStyle = theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
+    final nameStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              label: l10n.settleUpTransferSemantics(from, to, amount),
-              excludeSemantics: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(child: Text(from, style: nameStyle, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        // arrow_forward mirrors itself in RTL locales
-                        child: Icon(Icons.arrow_forward_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant),
-                      ),
-                      Flexible(child: Text(to, style: nameStyle, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    amount,
-                    style: AppTypography.mono(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.primary,
-                      tabularFigures: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                label: l10n.settleUpTransferSemantics(from, to, amount),
+                excludeSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            from,
+                            style: nameStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          // arrow_forward mirrors itself in RTL locales
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 14,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Flexible(
+                          child: Text(
+                            to,
+                            style: nameStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      amount,
+                      style: AppTypography.mono(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.primary,
+                        tabularFigures: true,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (onMarkPaid != null) ...[
-            const SizedBox(width: 8),
-            Flexible(
-              child: AppButton.secondary(
-                label: l10n.settleUpMarkPaid,
-                leadingIcon: Icons.check_rounded,
-                size: AppButtonSize.small,
-                onPressed: onMarkPaid,
+            if (onMarkPaid != null) ...[
+              const SizedBox(width: 8),
+              // Up to 60 % of the row: the action label stays whole, the names beside it ellipsize first.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.6,
+                ),
+                child: AppButton.secondary(
+                  label: l10n.settleUpMarkPaid,
+                  leadingIcon: Icons.check_rounded,
+                  size: AppButtonSize.small,
+                  onPressed: onMarkPaid,
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

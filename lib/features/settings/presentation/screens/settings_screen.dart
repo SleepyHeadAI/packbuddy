@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/theme/app_icons.dart';
@@ -72,7 +73,7 @@ class SettingsScreen extends ConsumerWidget {
           titleSpacing: 16,
           title: FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -80,7 +81,7 @@ class SettingsScreen extends ConsumerWidget {
                   tag: 'settings-hero-badge',
                   child: Container(
                     padding: const EdgeInsets.all(6),
-                    margin: const EdgeInsets.only(right: 8),
+                    margin: const EdgeInsetsDirectional.only(end: 8),
                     decoration: BoxDecoration(
                       color: AppColors.brandAccent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
@@ -98,8 +99,11 @@ class SettingsScreen extends ConsumerWidget {
                     type: MaterialType.transparency,
                     child: Text(
                       l10n.settings,
-                      style: theme.appBarTheme.titleTextStyle ??
-                          theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      style:
+                          theme.appBarTheme.titleTextStyle ??
+                          theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
                   ),
                 ),
@@ -108,7 +112,12 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         body: ListView(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, math.max(120.0, MediaQuery.paddingOf(context).bottom + 100.0)),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            math.max(120.0, MediaQuery.paddingOf(context).bottom + 100.0),
+          ),
           children: [
             // 0. Group: Profile & Membership (Executive Hub)
             AppCard(
@@ -121,7 +130,9 @@ class SettingsScreen extends ConsumerWidget {
                     _SettingsTile(
                       icon: Icons.admin_panel_settings_rounded,
                       iconColor: AppColors.brandAccent,
-                      iconBgColor: AppColors.brandAccent.withValues(alpha: 0.12),
+                      iconBgColor: AppColors.brandAccent.withValues(
+                        alpha: 0.12,
+                      ),
                       title: l10n.adminDashboard,
                       badge: 'EXECUTIVE',
                       badgeColor: AppColors.brandAccent,
@@ -143,13 +154,18 @@ class SettingsScreen extends ConsumerWidget {
                       AppHaptics.selectionClick();
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => const ProfileScreen(avatarHeroTag: 'settings-profile-avatar'),
+                          builder: (_) => const ProfileScreen(
+                            avatarHeroTag: 'settings-profile-avatar',
+                          ),
                         ),
                       );
                     },
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: [
                           Hero(
@@ -168,11 +184,18 @@ class SettingsScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  profileState.profile?.displayName?.isNotEmpty == true
+                                  profileState
+                                              .profile
+                                              ?.displayName
+                                              ?.isNotEmpty ==
+                                          true
                                       ? profileState.profile!.displayName!
-                                      : (authUser?.displayName?.isNotEmpty == true
-                                          ? authUser!.displayName!
-                                          : appL10nFor(currentLocale.languageCode).profileTitle),
+                                      : (authUser?.displayName?.isNotEmpty ==
+                                                true
+                                            ? authUser!.displayName!
+                                            : appL10nFor(
+                                                currentLocale.languageCode,
+                                              ).profileTitle),
                                   style: AppTypography.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14.5,
@@ -196,7 +219,8 @@ class SettingsScreen extends ConsumerWidget {
                           Icon(
                             AppIcons.chevronRight,
                             size: 18,
-                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                            color: theme.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.5),
                           ),
                         ],
                       ),
@@ -208,13 +232,22 @@ class SettingsScreen extends ConsumerWidget {
                   // PackBuddy Pro Tile
                   _SettingsTile(
                     icon: proState.isPro ? AppIcons.verified : AppIcons.crown,
-                    iconColor: proState.isPro ? AppColors.successPastel : AppColors.brandAccent,
-                    iconBgColor: (proState.isPro ? AppColors.successPastel : AppColors.brandAccent)
-                        .withValues(alpha: 0.12),
+                    iconColor: proState.isPro
+                        ? AppColors.successPastel
+                        : AppColors.brandAccent,
+                    iconBgColor:
+                        (proState.isPro
+                                ? AppColors.successPastel
+                                : AppColors.brandAccent)
+                            .withValues(alpha: 0.12),
                     title: l10n.proTitle,
                     badge: proState.isPro ? l10n.activeStatus : l10n.proBadge,
-                    badgeColor: proState.isPro ? AppColors.successPastel : AppColors.brandAccent,
-                    subtitle: proState.isPro ? l10n.purchaseSuccess : l10n.upgradeToPro,
+                    badgeColor: proState.isPro
+                        ? AppColors.successPastel
+                        : AppColors.brandAccent,
+                    subtitle: proState.isPro
+                        ? l10n.purchaseSuccess
+                        : l10n.upgradeToPro,
                     onTap: () => PaywallSheet.show(context),
                   ),
                 ],
@@ -237,14 +270,19 @@ class SettingsScreen extends ConsumerWidget {
                       showLanguageSelectorSheet(context, ref, currentLocale);
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: [
                           Container(
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white10 : const Color(0xFFF1F5F9),
+                              color: isDark
+                                  ? Colors.white10
+                                  : const Color(0xFFF1F5F9),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             alignment: Alignment.center,
@@ -279,7 +317,8 @@ class SettingsScreen extends ConsumerWidget {
                           Icon(
                             AppIcons.chevronRight,
                             size: 18,
-                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                            color: theme.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.5),
                           ),
                         ],
                       ),
@@ -300,7 +339,10 @@ class SettingsScreen extends ConsumerWidget {
 
                   // Notifications & Packing Reminders
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     child: Row(
                       children: [
                         Container(
@@ -309,7 +351,9 @@ class SettingsScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: packingRemindersEnabled
                                 ? AppColors.brandAccent.withValues(alpha: 0.12)
-                                : (isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
+                                : (isDark
+                                      ? Colors.white10
+                                      : const Color(0xFFF1F5F9)),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
@@ -349,7 +393,9 @@ class SettingsScreen extends ConsumerWidget {
                           value: packingRemindersEnabled,
                           activeTrackColor: AppColors.brandAccent,
                           onChanged: (value) {
-                            ref.read(packingRemindersProvider.notifier).toggle(value);
+                            ref
+                                .read(packingRemindersProvider.notifier)
+                                .toggle(value);
                           },
                         ),
                       ],
@@ -357,15 +403,32 @@ class SettingsScreen extends ConsumerWidget {
                   ),
 
                   for (final (kind, icon, title, subtitle) in [
-                    (ReminderKind.documentExpiry, Icons.event_busy_outlined, l10n.reminderSettingsDocumentExpiry,
-                        l10n.reminderSettingsDocumentExpirySubtitle),
-                    (ReminderKind.activity, Icons.alarm_rounded, l10n.reminderSettingsActivity,
-                        l10n.reminderSettingsActivitySubtitle),
-                    (ReminderKind.budget, Icons.savings_outlined, l10n.reminderSettingsBudget,
-                        l10n.reminderSettingsBudgetSubtitle),
+                    (
+                      ReminderKind.documentExpiry,
+                      Icons.event_busy_outlined,
+                      l10n.reminderSettingsDocumentExpiry,
+                      l10n.reminderSettingsDocumentExpirySubtitle,
+                    ),
+                    (
+                      ReminderKind.activity,
+                      Icons.alarm_rounded,
+                      l10n.reminderSettingsActivity,
+                      l10n.reminderSettingsActivitySubtitle,
+                    ),
+                    (
+                      ReminderKind.budget,
+                      Icons.savings_outlined,
+                      l10n.reminderSettingsBudget,
+                      l10n.reminderSettingsBudgetSubtitle,
+                    ),
                   ]) ...[
                     _buildHairlineDivider(isDark),
-                    _ReminderKindRow(kind: kind, icon: icon, title: title, subtitle: subtitle),
+                    _ReminderKindRow(
+                      kind: kind,
+                      icon: icon,
+                      title: title,
+                      subtitle: subtitle,
+                    ),
                   ],
                 ],
               ),
@@ -403,7 +466,9 @@ class SettingsScreen extends ConsumerWidget {
                           children: [
                             Text(
                               _getSyncTitle(syncState.status, l10n),
-                              style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.bold),
+                              style: AppTypography.titleSmall.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -414,7 +479,9 @@ class SettingsScreen extends ConsumerWidget {
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
                                 color: theme.colorScheme.onSurfaceVariant,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
@@ -442,13 +509,19 @@ class SettingsScreen extends ConsumerWidget {
                     child: TextButton.icon(
                       onPressed: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SyncStatusScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SyncStatusScreen(),
+                          ),
                         );
                       },
                       icon: const Icon(AppIcons.history, size: 15),
                       label: Text(
-                        appL10nFor(Localizations.localeOf(context).languageCode).connSyncStatusTitle,
-                        style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, fontSize: 12),
+                        appL10nFor(Localizations.localeOf(context).languageCode)
+                            .connSyncStatusTitle,
+                        style: AppTypography.caption.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -468,58 +541,83 @@ class SettingsScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
                       leading: Container(
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
                           color: vaultState.hasPin
                               ? AppColors.successPastel.withValues(alpha: 0.12)
-                              : (isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
+                              : (isDark
+                                    ? Colors.white10
+                                    : const Color(0xFFF1F5F9)),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
                           vaultState.hasPin ? AppIcons.lock : AppIcons.lockOpen,
-                          color: vaultState.hasPin ? AppColors.successPastel : theme.colorScheme.onSurfaceVariant,
+                          color: vaultState.hasPin
+                              ? AppColors.successPastel
+                              : theme.colorScheme.onSurfaceVariant,
                           size: 17,
                         ),
                       ),
                       title: Text(
                         l10n.vaultPinProtection,
-                        style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                       subtitle: Text(
-                        vaultState.hasPin ? l10n.pinProtectionActive : l10n.unprotectedSetPin,
+                        vaultState.hasPin
+                            ? l10n.pinProtectionActive
+                            : l10n.unprotectedSetPin,
                         style: AppTypography.caption.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontSize: 11.5,
                         ),
                       ),
                       trailing: TextButton(
-                        onPressed: () => _showPinDialog(context, ref, vaultState.hasPin),
+                        onPressed: () =>
+                            _showPinDialog(context, ref, vaultState.hasPin),
                         child: Text(
                           vaultState.hasPin ? l10n.change : l10n.setup,
-                          style: const TextStyle(color: AppColors.brandAccent, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            color: AppColors.brandAccent,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
                     _buildHairlineDivider(isDark),
                     SwitchListTile.adaptive(
                       key: const Key('biometric_unlock_switch_tile'),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 2,
+                      ),
                       activeTrackColor: AppColors.brandAccent,
                       secondary: Container(
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: (vaultState.isBiometricEnabled && vaultState.hasPin)
+                          color:
+                              (vaultState.isBiometricEnabled &&
+                                  vaultState.hasPin)
                               ? AppColors.brandAccent.withValues(alpha: 0.12)
-                              : (isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
+                              : (isDark
+                                    ? Colors.white10
+                                    : const Color(0xFFF1F5F9)),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
                           AppIcons.fingerprint,
-                          color: (vaultState.isBiometricEnabled && vaultState.hasPin)
+                          color:
+                              (vaultState.isBiometricEnabled &&
+                                  vaultState.hasPin)
                               ? AppColors.brandAccent
                               : theme.colorScheme.onSurfaceVariant,
                           size: 18,
@@ -527,7 +625,10 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       title: Text(
                         l10n.biometricUnlock,
-                        style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                       subtitle: Text(
                         !vaultState.hasPin
@@ -545,7 +646,8 @@ class SettingsScreen extends ConsumerWidget {
                           return;
                         }
                         if (enabled) {
-                          final available = await BiometricService.instance.isBiometricsAvailable();
+                          final available = await BiometricService.instance
+                              .isBiometricsAvailable();
                           if (!available && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -555,11 +657,14 @@ class SettingsScreen extends ConsumerWidget {
                             );
                             return;
                           }
-                          final authSuccess = await BiometricService.instance.authenticate(
-                            localizedReason: l10n.vaultBiometricReason,
-                          );
+                          final authSuccess = await BiometricService.instance
+                              .authenticate(
+                                localizedReason: l10n.vaultBiometricReason,
+                              );
                           if (authSuccess) {
-                            await ref.read(vaultControllerProvider.notifier).setBiometricEnabled(true);
+                            await ref
+                                .read(vaultControllerProvider.notifier)
+                                .setBiometricEnabled(true);
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -570,7 +675,9 @@ class SettingsScreen extends ConsumerWidget {
                             }
                           }
                         } else {
-                          await ref.read(vaultControllerProvider.notifier).setBiometricEnabled(false);
+                          await ref
+                              .read(vaultControllerProvider.notifier)
+                              .setBiometricEnabled(false);
                         }
                       },
                     ),
@@ -587,7 +694,9 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // 5. Group: Support, Feedback & Legal
-            _SectionHeader(title: appL10nFor(currentLocale.languageCode).legalTitle),
+            _SectionHeader(
+              title: appL10nFor(currentLocale.languageCode).legalTitle,
+            ),
             const SizedBox(height: 8),
             AppCard(
               borderRadius: AppRadius.card,
@@ -598,13 +707,15 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingsTile(
                     icon: AppIcons.tour,
                     iconColor: const Color(0xFF8B5CF6),
-                    iconBgColor: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                    iconBgColor: const Color(0xFF8B5CF6)
+                        .withValues(alpha: 0.12),
                     title: l10n.replayTour,
                     subtitle: l10n.onboardingTitle1,
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => const OnboardingScreen(isReplay: true),
+                          builder: (_) =>
+                              const OnboardingScreen(isReplay: true),
                         ),
                       );
                     },
@@ -616,8 +727,12 @@ class SettingsScreen extends ConsumerWidget {
                     icon: AppIcons.bulb,
                     iconColor: AppColors.brandAccent,
                     iconBgColor: AppColors.brandAccent.withValues(alpha: 0.12),
-                    title: appL10nFor(Localizations.localeOf(context).languageCode).feedbackTitle,
-                    subtitle: appL10nFor(Localizations.localeOf(context).languageCode).feedbackSubtitle,
+                    title: appL10nFor(
+                      Localizations.localeOf(context).languageCode,
+                    ).feedbackTitle,
+                    subtitle: appL10nFor(
+                      Localizations.localeOf(context).languageCode,
+                    ).feedbackSubtitle,
                     onTap: () => FeedbackSheet.show(context),
                   ),
                   _buildHairlineDivider(isDark),
@@ -626,9 +741,14 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingsTile(
                     icon: AppIcons.help,
                     iconColor: const Color(0xFF0F766E),
-                    iconBgColor: const Color(0xFF0F766E).withValues(alpha: 0.12),
-                    title: appL10nFor(Localizations.localeOf(context).languageCode).helpTitle,
-                    subtitle: appL10nFor(Localizations.localeOf(context).languageCode).helpSubtitle,
+                    iconBgColor: const Color(0xFF0F766E)
+                        .withValues(alpha: 0.12),
+                    title: appL10nFor(
+                      Localizations.localeOf(context).languageCode,
+                    ).helpTitle,
+                    subtitle: appL10nFor(
+                      Localizations.localeOf(context).languageCode,
+                    ).helpSubtitle,
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const HelpScreen()),
@@ -641,9 +761,13 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingsTile(
                     icon: AppIcons.legal,
                     iconColor: const Color(0xFF64748B),
-                    iconBgColor: const Color(0xFF64748B).withValues(alpha: 0.12),
+                    iconBgColor: const Color(0xFF64748B)
+                        .withValues(alpha: 0.12),
                     title: appL10nFor(currentLocale.languageCode).legalTitle,
-                    subtitle: appL10nFor(currentLocale.languageCode).legalAcceptedStatus(PreferencesService.instance.getLegalConsentVersion()),
+                    subtitle: appL10nFor(currentLocale.languageCode)
+                        .legalAcceptedStatus(
+                          PreferencesService.instance.getLegalConsentVersion(),
+                        ),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -681,7 +805,9 @@ class SettingsScreen extends ConsumerWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       tabularFigures: true,
-                      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
                     ),
                   ),
                 ],
@@ -696,7 +822,7 @@ class SettingsScreen extends ConsumerWidget {
 
   static Widget _buildHairlineDivider(bool isDark) {
     return Padding(
-      padding: const EdgeInsets.only(left: 58, right: 14),
+      padding: const EdgeInsetsDirectional.only(start: 58, end: 14),
       child: Divider(
         height: 0.5,
         thickness: 0.5,
@@ -713,8 +839,12 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-        backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        backgroundColor: isDark
+            ? AppColors.surfaceRaisedDark
+            : AppColors.surfaceRaisedLight,
         title: Text(
           hasPin ? l10n.changeOrRemovePin : l10n.setVaultPin,
           style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w800),
@@ -725,7 +855,9 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             Text(
               hasPin ? l10n.changePinDescription : l10n.setPinDescription,
-              style: AppTypography.bodyMedium.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: AppTypography.bodyMedium.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -734,11 +866,17 @@ class SettingsScreen extends ConsumerWidget {
               maxLength: 4,
               obscureText: true,
               autofocus: true,
-              style: AppTypography.mono(fontSize: 18, fontWeight: FontWeight.bold, tabularFigures: true),
+              style: AppTypography.mono(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                tabularFigures: true,
+              ),
               decoration: InputDecoration(
                 labelText: l10n.fourDigitPin,
                 prefixIcon: const Icon(Icons.pin_rounded),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
               ),
             ),
           ],
@@ -797,7 +935,9 @@ class SettingsScreen extends ConsumerWidget {
         return AppColors.errorPastel.withValues(alpha: 0.15);
       case SyncStatus.noInternet:
       case SyncStatus.idle:
-        return theme.brightness == Brightness.dark ? Colors.white10 : const Color(0xFFF1F5F9);
+        return theme.brightness == Brightness.dark
+            ? Colors.white10
+            : const Color(0xFFF1F5F9);
     }
   }
 
@@ -836,10 +976,12 @@ class _MarketingNotificationsTile extends StatefulWidget {
   const _MarketingNotificationsTile();
 
   @override
-  State<_MarketingNotificationsTile> createState() => _MarketingNotificationsTileState();
+  State<_MarketingNotificationsTile> createState() =>
+      _MarketingNotificationsTileState();
 }
 
-class _MarketingNotificationsTileState extends State<_MarketingNotificationsTile> {
+class _MarketingNotificationsTileState
+    extends State<_MarketingNotificationsTile> {
   bool _optIn = PreferencesService.instance.isMarketingNotificationsOptIn();
 
   @override
@@ -865,13 +1007,18 @@ class _MarketingNotificationsTileState extends State<_MarketingNotificationsTile
           ),
           child: Icon(
             Icons.campaign_outlined,
-            color: _optIn ? AppColors.brandAccent : theme.colorScheme.onSurfaceVariant,
+            color: _optIn
+                ? AppColors.brandAccent
+                : theme.colorScheme.onSurfaceVariant,
             size: 18,
           ),
         ),
         title: Text(
           l10n.marketingNotificationsTitle,
-          style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+          style: AppTypography.titleSmall.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
         ),
         subtitle: Text(
           l10n.marketingNotificationsSubtitle,
@@ -897,7 +1044,12 @@ class _ReminderKindRow extends ConsumerWidget {
   final String title;
   final String subtitle;
 
-  const _ReminderKindRow({required this.kind, required this.icon, required this.title, required this.subtitle});
+  const _ReminderKindRow({
+    required this.kind,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -920,15 +1072,31 @@ class _ReminderKindRow extends ConsumerWidget {
                 : (isDark ? Colors.white10 : const Color(0xFFF1F5F9)),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: enabled ? AppColors.brandAccent : theme.colorScheme.onSurfaceVariant, size: 18),
+          child: Icon(
+            icon,
+            color: enabled
+                ? AppColors.brandAccent
+                : theme.colorScheme.onSurfaceVariant,
+            size: 18,
+          ),
         ),
-        title: Text(title, style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+        title: Text(
+          title,
+          style: AppTypography.titleSmall.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
+        ),
         subtitle: Text(
           subtitle,
-          style: AppTypography.caption.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 11.5),
+          style: AppTypography.caption.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontSize: 11.5,
+          ),
         ),
         value: enabled,
-        onChanged: (value) => ref.read(reminderToggleProvider(kind).notifier).toggle(value),
+        onChanged: (value) =>
+            ref.read(reminderToggleProvider(kind).notifier).toggle(value),
       ),
     );
   }
@@ -944,7 +1112,7 @@ class _SectionHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.only(left: 6, bottom: 2),
+      padding: const EdgeInsetsDirectional.only(start: 6, bottom: 2),
       child: Text(
         title,
         style: AppTypography.titleSmall.copyWith(
@@ -1000,11 +1168,7 @@ class _SettingsTile extends StatelessWidget {
                 color: iconBgColor,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                icon,
-                size: 17,
-                color: iconColor,
-              ),
+              child: Icon(icon, size: 17, color: iconColor),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1012,29 +1176,36 @@ class _SettingsTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  // Wrap: a long title at large text pushes the badge to its own line instead of overflowing.
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          style: AppTypography.titleSmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      Text(
+                        title,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (badge != null) ...[
-                        const SizedBox(width: 6),
+                      if (badge != null)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2.5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6.5,
+                            vertical: 2.5,
+                          ),
                           decoration: BoxDecoration(
-                            color: (badgeColor ?? iconColor).withValues(alpha: 0.14),
+                            color: (badgeColor ?? iconColor).withValues(
+                              alpha: 0.14,
+                            ),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: (badgeColor ?? iconColor).withValues(alpha: 0.25),
+                              color: (badgeColor ?? iconColor).withValues(
+                                alpha: 0.25,
+                              ),
                               width: 0.6,
                             ),
                           ),
@@ -1049,7 +1220,6 @@ class _SettingsTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                   if (subtitle != null) ...[
@@ -1205,7 +1375,9 @@ class _ThemeModeSegmentedControl extends StatelessWidget {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.25 : 0.08,
+                      ),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -1233,7 +1405,9 @@ class _ThemeModeSegmentedControl extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 11.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: isSelected
                           ? (isDark ? Colors.white : const Color(0xFF0F172A))
                           : (isDark ? Colors.white70 : const Color(0xFF64748B)),
@@ -1369,28 +1543,50 @@ class _AccountSessionCard extends ConsumerWidget {
 
   /// Immediate, permanent account deletion (v1.0). Re-authentication happens first:
   /// email/password users confirm with their password, Google users re-sign in with Google.
-  void _confirmAccountDeletion(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+  void _confirmAccountDeletion(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final user = ref.read(authUserProvider);
-    final usesPassword = user?.providerData.any((p) => p.providerId == 'password') ?? false;
+    final usesPassword =
+        user?.providerData.any((p) => p.providerId == 'password') ?? false;
     final passwordController = TextEditingController();
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-          backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
+          actionsPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+          backgroundColor: isDark
+              ? AppColors.surfaceRaisedDark
+              : AppColors.surfaceRaisedLight,
           title: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: AppColors.errorPastel, size: 24),
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: AppColors.errorPastel,
+                size: 24,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   l10n.deleteAccountNowTitle,
-                  style: AppTypography.titleLarge.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: AppTypography.titleLarge.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -1402,7 +1598,10 @@ class _AccountSessionCard extends ConsumerWidget {
               children: [
                 Text(
                   l10n.deleteAccountNowMessage,
-                  style: AppTypography.bodyMedium.copyWith(fontSize: 13, height: 1.45),
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 if (usesPassword)
@@ -1415,7 +1614,9 @@ class _AccountSessionCard extends ConsumerWidget {
                     decoration: InputDecoration(
                       labelText: l10n.deleteAccountPasswordLabel,
                       prefixIcon: const Icon(Icons.lock_outline_rounded),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
                     ),
                   )
                 else
@@ -1440,7 +1641,9 @@ class _AccountSessionCard extends ConsumerWidget {
               onPressed: (usesPassword && passwordController.text.isEmpty)
                   ? null
                   : () async {
-                      final password = usesPassword ? passwordController.text : null;
+                      final password = usesPassword
+                          ? passwordController.text
+                          : null;
                       Navigator.of(ctx).pop();
                       final success = await ref
                           .read(authControllerProvider.notifier)
@@ -1448,13 +1651,18 @@ class _AccountSessionCard extends ConsumerWidget {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(success ? l10n.deleteAccountDoneNotice : l10n.deleteAccountFailedNotice),
+                          content: Text(
+                            success
+                                ? l10n.deleteAccountDoneNotice
+                                : l10n.deleteAccountFailedNotice,
+                          ),
                           backgroundColor: AppColors.errorPastel,
                           duration: const Duration(seconds: 6),
                         ),
                       );
                       if (success && Navigator.of(context).canPop()) {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
                       }
                     },
               label: l10n.deleteAccountNowButton,
@@ -1465,21 +1673,31 @@ class _AccountSessionCard extends ConsumerWidget {
     ).whenComplete(passwordController.dispose);
   }
 
-  void _confirmSignOut(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+  void _confirmSignOut(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-        backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        backgroundColor: isDark
+            ? AppColors.surfaceRaisedDark
+            : AppColors.surfaceRaisedLight,
         title: Text(
           l10n.signOutConfirmTitle,
           style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w800),
         ),
         content: Text(
           l10n.signOutConfirmMessage,
-          style: AppTypography.bodyMedium.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: AppTypography.bodyMedium.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         actions: [
           AppButton.outline(

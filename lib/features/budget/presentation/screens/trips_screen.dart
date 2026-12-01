@@ -250,7 +250,9 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                   size: 20,
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(localizeUserError(l10n, next.errorMessage))),
+                Expanded(
+                  child: Text(localizeUserError(l10n, next.errorMessage)),
+                ),
               ],
             ),
             backgroundColor: AppColors.errorPastel,
@@ -306,7 +308,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
           titleSpacing: 8,
           title: FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -314,7 +316,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                   tag: 'trips-hero-badge',
                   child: Container(
                     padding: const EdgeInsets.all(6),
-                    margin: const EdgeInsets.only(right: 8),
+                    margin: const EdgeInsetsDirectional.only(end: 8),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.primary.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
@@ -399,195 +401,199 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
               ? 'loading'
               : (allTrips.isEmpty ? 'empty' : 'content'),
           child: tripState.isLoading
-            ? const AppSkeletonList()
-            : allTrips.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AppFloatingIllustration(
-                        floatDistance: 7.0,
-                        duration: const Duration(milliseconds: 2800),
-                        child: Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer
-                                .withValues(alpha: 0.5),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.flight_takeoff_rounded,
-                            size: 44,
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.noTripsYet,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.noTripsSubtitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      AppButton.primary(
-                        label: l10n.addTrip,
-                        leadingIcon: Icons.add_rounded,
-                        onPressed: () => AddTripSheet.show(context),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : Column(
-                children: [
-                  // Modern Segmented Filter Bar: Tümü • Aktif • Tamamlandı
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest
-                            .withValues(
-                              alpha:
-                                  Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? 0.35
-                                  : 0.55,
+              ? const AppSkeletonList()
+              : allTrips.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AppFloatingIllustration(
+                          floatDistance: 7.0,
+                          duration: const Duration(milliseconds: 2800),
+                          child: Container(
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primaryContainer
+                                  .withValues(alpha: 0.5),
+                              shape: BoxShape.circle,
                             ),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: theme.colorScheme.outlineVariant.withValues(
-                            alpha: 0.2,
+                            child: Icon(
+                              Icons.flight_takeoff_rounded,
+                              size: 44,
+                              color: theme.colorScheme.primary,
+                            ),
                           ),
-                          width: 1,
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          _buildSegmentItem(
-                            key: 'all',
-                            label: l10n.allTrips,
-                            count: allTrips.length,
-                            isSelected: _selectedFilter == 'all',
-                            theme: theme,
+                        const SizedBox(height: 20),
+                        Text(
+                          l10n.noTripsYet,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
                           ),
-                          const SizedBox(width: 4),
-                          _buildSegmentItem(
-                            key: 'active',
-                            label: l10n.ongoingTrip,
-                            count: activeCount,
-                            isSelected: _selectedFilter == 'active',
-                            theme: theme,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.noTripsSubtitle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(width: 4),
-                          _buildSegmentItem(
-                            key: 'past',
-                            label: l10n.completed,
-                            count: pastCount,
-                            isSelected: _selectedFilter == 'past',
-                            theme: theme,
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 20),
+                        AppButton.primary(
+                          label: l10n.addTrip,
+                          leadingIcon: Icons.add_rounded,
+                          onPressed: () => AddTripSheet.show(context),
+                        ),
+                      ],
                     ),
                   ),
-
-                  // Trips List
-                  Expanded(
-                    child: filteredTrips.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(32),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.filter_list_off_rounded,
-                                    size: 40,
-                                    color: theme.colorScheme.onSurfaceVariant
-                                        .withValues(alpha: 0.5),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    l10n.noTripsSubtitle,
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextButton(
-                                    onPressed: () =>
-                                        setState(() => _selectedFilter = 'all'),
-                                    child: Text(l10n.allTrips),
-                                  ),
-                                ],
+                )
+              : Column(
+                  children: [
+                    // Modern Segmented Filter Bar: Tümü • Aktif • Tamamlandı
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest
+                              .withValues(
+                                alpha:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? 0.35
+                                    : 0.55,
                               ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant.withValues(
+                              alpha: 0.2,
                             ),
-                          )
-                        : ListView.builder(
-                            scrollCacheExtent: const ScrollCacheExtent.pixels(
-                              600.0,
-                            ),
-                            padding: EdgeInsets.only(
-                              left: 20,
-                              right: 20,
-                              top: 4,
-                              bottom: math.max(
-                                120.0,
-                                MediaQuery.paddingOf(context).bottom + 100.0,
-                              ),
-                            ),
-                            itemCount: filteredTrips.length,
-                            itemBuilder: (context, index) {
-                              final trip = filteredTrips[index];
-                              final cardWidget = Padding(
-                                padding: const EdgeInsets.only(bottom: 14),
-                                child: _ModernTripCard(
-                                  trip: trip,
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            TripDetailScreen(trip: trip),
-                                      ),
-                                    );
-                                  },
-                                  onEdit: () => AddTripSheet.show(
-                                    context,
-                                    tripToEdit: trip,
-                                  ),
-                                  onShare: () =>
-                                      ShareTripSheet.show(context, trip),
-                                  onDelete: () =>
-                                      _showDeleteDialog(context, trip),
-                                ),
-                              );
-
-                              if (index < 6) {
-                                return AppFadeSlide(
-                                  delay: Duration(milliseconds: 30 * index),
-                                  child: cardWidget,
-                                );
-                              }
-                              return cardWidget;
-                            },
+                            width: 1,
                           ),
-                  ),
-                ],
-              ),
+                        ),
+                        child: Row(
+                          children: [
+                            _buildSegmentItem(
+                              key: 'all',
+                              label: l10n.allTrips,
+                              count: allTrips.length,
+                              isSelected: _selectedFilter == 'all',
+                              theme: theme,
+                            ),
+                            const SizedBox(width: 4),
+                            _buildSegmentItem(
+                              key: 'active',
+                              label: l10n.ongoingTrip,
+                              count: activeCount,
+                              isSelected: _selectedFilter == 'active',
+                              theme: theme,
+                            ),
+                            const SizedBox(width: 4),
+                            _buildSegmentItem(
+                              key: 'past',
+                              label: l10n.completed,
+                              count: pastCount,
+                              isSelected: _selectedFilter == 'past',
+                              theme: theme,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Trips List
+                    Expanded(
+                      child: filteredTrips.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.filter_list_off_rounded,
+                                      size: 40,
+                                      color: theme.colorScheme.onSurfaceVariant
+                                          .withValues(alpha: 0.5),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      l10n.noTripsSubtitle,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextButton(
+                                      onPressed: () => setState(
+                                        () => _selectedFilter = 'all',
+                                      ),
+                                      child: Text(l10n.allTrips),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              scrollCacheExtent: const ScrollCacheExtent.pixels(
+                                600.0,
+                              ),
+                              padding: EdgeInsets.only(
+                                left: 20,
+                                right: 20,
+                                top: 4,
+                                bottom: math.max(
+                                  120.0,
+                                  MediaQuery.paddingOf(context).bottom + 100.0,
+                                ),
+                              ),
+                              itemCount: filteredTrips.length,
+                              itemBuilder: (context, index) {
+                                final trip = filteredTrips[index];
+                                final cardWidget = Padding(
+                                  padding: const EdgeInsets.only(bottom: 14),
+                                  child: _ModernTripCard(
+                                    trip: trip,
+                                    onTap: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              TripDetailScreen(trip: trip),
+                                        ),
+                                      );
+                                    },
+                                    onEdit: () => AddTripSheet.show(
+                                      context,
+                                      tripToEdit: trip,
+                                    ),
+                                    onShare: () =>
+                                        ShareTripSheet.show(context, trip),
+                                    onDelete: () =>
+                                        _showDeleteDialog(context, trip),
+                                  ),
+                                );
+
+                                if (index < 6) {
+                                  return AppFadeSlide(
+                                    delay: Duration(milliseconds: 30 * index),
+                                    child: cardWidget,
+                                  );
+                                }
+                                return cardWidget;
+                              },
+                            ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -700,7 +706,7 @@ class _ModernTripCard extends ConsumerWidget {
         children: [
           // Header Bar: Destination & Live Status Badge
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 10),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(

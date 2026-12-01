@@ -10,23 +10,23 @@ import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 class ContactSupportCard extends StatelessWidget {
   final String languageCode;
 
-  const ContactSupportCard({
-    super.key,
-    required this.languageCode,
-  });
+  const ContactSupportCard({super.key, required this.languageCode});
 
   Future<void> _contactSupport(BuildContext context) async {
     final success = await EmailDispatchService.instance.launchEmailDraft(
       toEmail: 'sleepyheadaitr@gmail.com',
       subject: 'PackBuddy Help & Support [v${AppConstants.appVersion}]',
-      body: '\n\n---\nApp Version: ${AppConstants.appVersion}\nLocale: $languageCode\nPlatform: Mobile',
+      body:
+          '\n\n---\nApp Version: ${AppConstants.appVersion}\nLocale: $languageCode\nPlatform: Mobile',
     );
 
     if (!success && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Email: sleepyheadaitr@gmail.com'),
-          duration: Duration(seconds: 4),
+        SnackBar(
+          content: Text(
+            '${appL10nFor(languageCode).authEmail}: sleepyheadaitr@gmail.com',
+          ),
+          duration: const Duration(seconds: 4),
         ),
       );
     }
@@ -127,7 +127,10 @@ class ContactSupportCard extends StatelessWidget {
                   icon: const Icon(Icons.restart_alt_rounded, size: 18),
                   label: Text(
                     appL10nFor(languageCode).helpReplayWalkthrough,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),

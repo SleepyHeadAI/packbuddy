@@ -10,6 +10,7 @@ import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
+
 import 'document_expiry_widgets.dart';
 
 /// Modal bottom sheet to choose source (camera/gallery/PDF file) and add a document with category hierarchy
@@ -40,21 +41,41 @@ class AddDocumentSheet extends ConsumerStatefulWidget {
   }) {
     if (ref != null && oldDocumentIdToReplace == null) {
       final isPro = ref.read(proSubscriptionProvider).isPro;
-      final docs = ref.read(vaultControllerProvider).documents.where((d) => !d.isDeleted).toList();
+      final docs = ref
+          .read(vaultControllerProvider)
+          .documents
+          .where((d) => !d.isDeleted)
+          .toList();
       if (!isPro && docs.length >= ProFeatureGate.kFreeMaxVaultDocs) {
-        PaywallSheet.show(context, triggerSource: 'vault_limit', highlightFeature: 'vault_limit');
+        PaywallSheet.show(
+          context,
+          triggerSource: 'vault_limit',
+          highlightFeature: 'vault_limit',
+        );
         return Future.value();
       }
     }
-    if (PreferencesService.instance.getRestrictedFeatures().contains('vault_upload')) {
+    if (PreferencesService.instance.getRestrictedFeatures().contains(
+      'vault_upload',
+    )) {
       final l10n = AppLocalizations.of(context);
-      final msg = l10n != null ? l10n.adminFeatureRestrictedNotice : 'This feature has been restricted by an administrator.';
+      final msg = l10n != null
+          ? l10n.adminFeatureRestrictedNotice
+          : 'This feature has been restricted by an administrator.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           backgroundColor: AppColors.errorPastel,
-          content: Text(msg, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+          content: Text(
+            msg,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       );
       return Future.value();
@@ -108,53 +129,93 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
 
   static String _getOptionalSuffix(String locale) {
     switch (locale) {
-      case 'tr': return '(Opsiyonel)';
-      case 'de': return '(Optional)';
-      case 'es': return '(Opcional)';
-      case 'fr': return '(Optionnel)';
-      case 'it': return '(Opzionale)';
-      case 'pt': return '(Opcional)';
-      case 'ru': return '(Необязательно)';
-      case 'zh': return '(可选)';
-      case 'ja': return '(任意)';
-      case 'ko': return '(선택)';
-      case 'ar': return '(اختياري)';
-      case 'hi': return '(वैकल्पिक)';
-      case 'id': return '(Opsional)';
-      case 'nl': return '(Optioneel)';
-      case 'pl': return '(Opcjonalnie)';
-      case 'sv': return '(Valfritt)';
-      case 'th': return '(ไม่บังคับ)';
-      case 'vi': return '(Tùy chọn)';
-      case 'el': return '(Προαιρετικό)';
+      case 'tr':
+        return '(Opsiyonel)';
+      case 'de':
+        return '(Optional)';
+      case 'es':
+        return '(Opcional)';
+      case 'fr':
+        return '(Optionnel)';
+      case 'it':
+        return '(Opzionale)';
+      case 'pt':
+        return '(Opcional)';
+      case 'ru':
+        return '(Необязательно)';
+      case 'zh':
+        return '(可选)';
+      case 'ja':
+        return '(任意)';
+      case 'ko':
+        return '(선택)';
+      case 'ar':
+        return '(اختياري)';
+      case 'hi':
+        return '(वैकल्पिक)';
+      case 'id':
+        return '(Opsional)';
+      case 'nl':
+        return '(Optioneel)';
+      case 'pl':
+        return '(Opcjonalnie)';
+      case 'sv':
+        return '(Valfritt)';
+      case 'th':
+        return '(ไม่บังคับ)';
+      case 'vi':
+        return '(Tùy chọn)';
+      case 'el':
+        return '(Προαιρετικό)';
       case 'en':
-      default: return '(Optional)';
+      default:
+        return '(Optional)';
     }
   }
 
   static String _getNoneSubCategoryLabel(String locale) {
     switch (locale) {
-      case 'tr': return 'Genel / Belirtilmemiş';
-      case 'de': return 'Allgemein / Nicht angegeben';
-      case 'es': return 'General / No especificado';
-      case 'fr': return 'Général / Non spécifié';
-      case 'it': return 'Generale / Non specificato';
-      case 'pt': return 'Geral / Não especificado';
-      case 'ru': return 'Общий / Не указано';
-      case 'zh': return '常规 / 未指定';
-      case 'ja': return '一般 / 未指定';
-      case 'ko': return '일반 / 지정 안 됨';
-      case 'ar': return 'عام / غير محدد';
-      case 'hi': return 'सामान्य / अनिर्दिष्ट';
-      case 'id': return 'Umum / Tidak ditentukan';
-      case 'nl': return 'Algemeen / Niet gespecificeerd';
-      case 'pl': return 'Ogólne / Nie określono';
-      case 'sv': return 'Allmänt / Ej specificerat';
-      case 'th': return 'ทั่วไป / ไม่ได้ระบุ';
-      case 'vi': return 'Chung / Không xác định';
-      case 'el': return 'Γενικό / Μη καθορισμένο';
+      case 'tr':
+        return 'Genel / Belirtilmemiş';
+      case 'de':
+        return 'Allgemein / Nicht angegeben';
+      case 'es':
+        return 'General / No especificado';
+      case 'fr':
+        return 'Général / Non spécifié';
+      case 'it':
+        return 'Generale / Non specificato';
+      case 'pt':
+        return 'Geral / Não especificado';
+      case 'ru':
+        return 'Общий / Не указано';
+      case 'zh':
+        return '常规 / 未指定';
+      case 'ja':
+        return '一般 / 未指定';
+      case 'ko':
+        return '일반 / 지정 안 됨';
+      case 'ar':
+        return 'عام / غير محدد';
+      case 'hi':
+        return 'सामान्य / अनिर्दिष्ट';
+      case 'id':
+        return 'Umum / Tidak ditentukan';
+      case 'nl':
+        return 'Algemeen / Niet gespecificeerd';
+      case 'pl':
+        return 'Ogólne / Nie określono';
+      case 'sv':
+        return 'Allmänt / Ej specificerat';
+      case 'th':
+        return 'ทั่วไป / ไม่ได้ระบุ';
+      case 'vi':
+        return 'Chung / Không xác định';
+      case 'el':
+        return 'Γενικό / Μη καθορισμένο';
       case 'en':
-      default: return 'General / Unspecified';
+      default:
+        return 'General / Unspecified';
     }
   }
 
@@ -203,7 +264,9 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialCategory ?? (widget.isCategoryLocked ? 'Passport' : 'Ticket');
+    _selectedCategory =
+        widget.initialCategory ??
+        (widget.isCategoryLocked ? 'Passport' : 'Ticket');
     _selectedSubCategory = widget.initialSubCategory;
     _isSubCategoryExpanded = widget.initialSubCategory != null;
     _selectedTripId = widget.initialTripId;
@@ -224,17 +287,45 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
       l10n.ferryTicket.toLowerCase(),
       l10n.trainTicket.toLowerCase(),
       l10n.otherTransport.toLowerCase(),
-      'tickets', 'ticket', 'biletler', 'bilet',
-      'passport', 'my passport', 'pasaport', 'pasaportum',
-      'hotel booking', 'booking', 'otel rezervasyonu', 'rezervasyon', 'accommodation', 'konaklama',
-      'health & insurance', 'insurance', 'sağlık & sigorta', 'sigorta', 'sağlık',
-      'private photos', 'private photo', 'private', 'özel resimler', 'özel resim', 'özel fotoğraflar',
-      'other documents', 'other document', 'other', 'diğer belgeler', 'diğer',
+      'tickets',
+      'ticket',
+      'biletler',
+      'bilet',
+      'passport',
+      'my passport',
+      'pasaport',
+      'pasaportum',
+      'hotel booking',
+      'booking',
+      'otel rezervasyonu',
+      'rezervasyon',
+      'accommodation',
+      'konaklama',
+      'health & insurance',
+      'insurance',
+      'sağlık & sigorta',
+      'sigorta',
+      'sağlık',
+      'private photos',
+      'private photo',
+      'private',
+      'özel resimler',
+      'özel resim',
+      'özel fotoğraflar',
+      'other documents',
+      'other document',
+      'other',
+      'diğer belgeler',
+      'diğer',
     ];
     return defaultTitles.contains(t);
   }
 
-  String _getDefaultTitleForCategory(String category, AppLocalizations l10n, {String? subCategory}) {
+  String _getDefaultTitleForCategory(
+    String category,
+    AppLocalizations l10n, {
+    String? subCategory,
+  }) {
     switch (category) {
       case 'Passport':
         return l10n.myPassport;
@@ -282,10 +373,28 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
     final t = title.toLowerCase().trim();
     if (t.isEmpty) return false;
     const keywords = [
-      'private', 'özel', 'ozel', 'الصور الخاصة', 'private fotos', 'προσωπικ',
-      'fotos privadas', 'foto privada', 'photos privées', 'photo privée',
-      'निजी', 'foto pribadi', 'foto private', 'プライベート', '비공개',
-      'privéfoto', 'prywatne', 'личные', 'privata foton', 'ส่วนตัว', 'riêng tư', '隐私'
+      'private',
+      'özel',
+      'ozel',
+      'الصور الخاصة',
+      'private fotos',
+      'προσωπικ',
+      'fotos privadas',
+      'foto privada',
+      'photos privées',
+      'photo privée',
+      'निजी',
+      'foto pribadi',
+      'foto private',
+      'プライベート',
+      '비공개',
+      'privéfoto',
+      'prywatne',
+      'личные',
+      'privata foton',
+      'ส่วนตัว',
+      'riêng tư',
+      '隐私',
     ];
     for (final kw in keywords) {
       if (t.contains(kw)) return true;
@@ -299,7 +408,9 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
       var category = widget.isCategoryLocked
           ? (widget.initialCategory ?? 'Passport')
           : _selectedCategory;
-      if (!widget.isCategoryLocked && category == 'Ticket' && _isPrivateTitle(title)) {
+      if (!widget.isCategoryLocked &&
+          category == 'Ticket' &&
+          _isPrivateTitle(title)) {
         category = 'PrivatePhotos';
       }
       final subCategory = category == 'Ticket' ? _selectedSubCategory : null;
@@ -309,10 +420,18 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
 
       if (widget.oldDocumentIdToReplace == null) {
         final isPro = ref.read(proSubscriptionProvider).isPro;
-        final docs = ref.read(vaultControllerProvider).documents.where((d) => !d.isDeleted).toList();
+        final docs = ref
+            .read(vaultControllerProvider)
+            .documents
+            .where((d) => !d.isDeleted)
+            .toList();
         if (!isPro && docs.length >= ProFeatureGate.kFreeMaxVaultDocs) {
           Navigator.of(context).pop();
-          PaywallSheet.show(context, triggerSource: 'vault_limit', highlightFeature: 'vault_limit');
+          PaywallSheet.show(
+            context,
+            triggerSource: 'vault_limit',
+            highlightFeature: 'vault_limit',
+          );
           return;
         }
       }
@@ -320,10 +439,14 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
       Navigator.of(context).pop();
 
       if (widget.oldDocumentIdToReplace != null) {
-        ref.read(vaultControllerProvider.notifier).deleteDocument(widget.oldDocumentIdToReplace!);
+        ref
+            .read(vaultControllerProvider.notifier)
+            .deleteDocument(widget.oldDocumentIdToReplace!);
       }
 
-      ref.read(vaultControllerProvider.notifier).pickAndAddDocument(
+      ref
+          .read(vaultControllerProvider.notifier)
+          .pickAndAddDocument(
             source: source,
             title: title,
             category: category,
@@ -341,7 +464,9 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
       var category = widget.isCategoryLocked
           ? (widget.initialCategory ?? 'Passport')
           : _selectedCategory;
-      if (!widget.isCategoryLocked && category == 'Ticket' && _isPrivateTitle(title)) {
+      if (!widget.isCategoryLocked &&
+          category == 'Ticket' &&
+          _isPrivateTitle(title)) {
         category = 'PrivatePhotos';
       }
       final subCategory = category == 'Ticket' ? _selectedSubCategory : null;
@@ -351,10 +476,18 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
 
       if (widget.oldDocumentIdToReplace == null) {
         final isPro = ref.read(proSubscriptionProvider).isPro;
-        final docs = ref.read(vaultControllerProvider).documents.where((d) => !d.isDeleted).toList();
+        final docs = ref
+            .read(vaultControllerProvider)
+            .documents
+            .where((d) => !d.isDeleted)
+            .toList();
         if (!isPro && docs.length >= ProFeatureGate.kFreeMaxVaultDocs) {
           Navigator.of(context).pop();
-          PaywallSheet.show(context, triggerSource: 'vault_limit', highlightFeature: 'vault_limit');
+          PaywallSheet.show(
+            context,
+            triggerSource: 'vault_limit',
+            highlightFeature: 'vault_limit',
+          );
           return;
         }
       }
@@ -362,10 +495,14 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
       Navigator.of(context).pop();
 
       if (widget.oldDocumentIdToReplace != null) {
-        ref.read(vaultControllerProvider.notifier).deleteDocument(widget.oldDocumentIdToReplace!);
+        ref
+            .read(vaultControllerProvider.notifier)
+            .deleteDocument(widget.oldDocumentIdToReplace!);
       }
 
-      ref.read(vaultControllerProvider.notifier).pickAndAddFileDocument(
+      ref
+          .read(vaultControllerProvider.notifier)
+          .pickAndAddFileDocument(
             title: title,
             category: category,
             subCategory: subCategory,
@@ -385,12 +522,42 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
     final tripState = ref.watch(tripControllerProvider);
 
     final categories = [
-      {'key': 'Ticket', 'label': l10n.tickets, 'icon': Icons.confirmation_number_outlined, 'color': AppColors.secondaryLight},
-      {'key': 'Booking', 'label': l10n.accommodation, 'icon': Icons.hotel_outlined, 'color': AppColors.warningPastel},
-      {'key': 'Passport', 'label': l10n.idAndPassport, 'icon': Icons.badge_outlined, 'color': AppColors.primaryLight},
-      {'key': 'Insurance', 'label': l10n.healthAndInsurance, 'icon': Icons.health_and_safety_outlined, 'color': AppColors.errorPastel},
-      {'key': 'PrivatePhotos', 'label': l10n.privatePhotos, 'icon': Icons.lock_outline_rounded, 'color': const Color(0xFFE11D48)},
-      {'key': 'Other', 'label': l10n.otherDocuments, 'icon': Icons.folder_open_rounded, 'color': theme.colorScheme.outline},
+      {
+        'key': 'Ticket',
+        'label': l10n.tickets,
+        'icon': Icons.confirmation_number_outlined,
+        'color': AppColors.secondaryLight,
+      },
+      {
+        'key': 'Booking',
+        'label': l10n.accommodation,
+        'icon': Icons.hotel_outlined,
+        'color': AppColors.warningPastel,
+      },
+      {
+        'key': 'Passport',
+        'label': l10n.idAndPassport,
+        'icon': Icons.badge_outlined,
+        'color': AppColors.primaryLight,
+      },
+      {
+        'key': 'Insurance',
+        'label': l10n.healthAndInsurance,
+        'icon': Icons.health_and_safety_outlined,
+        'color': AppColors.errorPastel,
+      },
+      {
+        'key': 'PrivatePhotos',
+        'label': l10n.privatePhotos,
+        'icon': Icons.lock_outline_rounded,
+        'color': const Color(0xFFE11D48),
+      },
+      {
+        'key': 'Other',
+        'label': l10n.otherDocuments,
+        'icon': Icons.folder_open_rounded,
+        'color': theme.colorScheme.outline,
+      },
     ];
 
     return SafeArea(
@@ -423,455 +590,535 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              // Handle
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Title Header
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
+                // Handle
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 4.5,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      widget.isCategoryLocked && (widget.initialCategory == 'Passport' || widget.initialCategory == null)
-                          ? Icons.menu_book_rounded
-                          : Icons.shield_outlined,
-                      color: theme.colorScheme.primary,
-                      size: 20,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      widget.isCategoryLocked && (widget.initialCategory == 'Passport' || widget.initialCategory == null)
-                          ? (widget.oldDocumentIdToReplace != null
-                              ? '${l10n.passport} ${l10n.change}'
-                              : l10n.saveYourPassport)
-                          : l10n.addDocument,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Document Name (No autofocus to avoid animation lag)
-              TextFormField(
-                controller: _titleController,
-                textCapitalization: TextCapitalization.words,
-                autofocus: false,
-                onChanged: (val) {
-                  if (!widget.isCategoryLocked && _selectedCategory == 'Ticket' && _isPrivateTitle(val)) {
-                    setState(() {
-                      _selectedCategory = 'PrivatePhotos';
-                      _selectedSubCategory = null;
-                      _isSubCategoryExpanded = false;
-                    });
-                  }
-                },
-                decoration: InputDecoration(
-                  labelText: l10n.documentName,
-                  hintText: l10n.documentNameHint,
-                  prefixIcon: const Icon(Icons.description_outlined, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                validator: (value) =>
-                    (value == null || value.trim().isEmpty) ? l10n.documentName : null,
-              ),
-              const SizedBox(height: 14),
-
-              // Main Category Selector
-              Text(
-                l10n.mainCategory,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (widget.isCategoryLocked)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: isDark ? 0.15 : 0.08),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.badge_outlined,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.idAndPassport,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.lock_rounded, size: 10, color: theme.colorScheme.primary),
-                            const SizedBox(width: 3),
-                            Text(
-                              l10n.pinnedBadge,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: categories.map((cat) {
-                      final isSelected = _selectedCategory == cat['key'];
-                      final color = cat['color'] as Color;
-
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          selected: isSelected,
-                          avatar: Icon(
-                            cat['icon'] as IconData,
-                            size: 16,
-                            color: isSelected ? Colors.white : color,
-                          ),
-                          label: Text(cat['label'] as String),
-                          selectedColor: color,
-                          checkmarkColor: Colors.white,
-                          labelStyle: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white : theme.colorScheme.onSurface,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(
-                              color: isSelected
-                                  ? Colors.transparent
-                                  : theme.colorScheme.outlineVariant,
-                            ),
-                          ),
-                          onSelected: (selected) {
-                            if (selected) {
-                              setState(() {
-                                final newCat = cat['key'] as String;
-                                final shouldUpdateTitle = _isDefaultCategoryTitle(_titleController.text, l10n);
-                                _selectedCategory = newCat;
-                                if (_selectedCategory != 'Ticket') {
-                                  _selectedSubCategory = null;
-                                  _isSubCategoryExpanded = false;
-                                }
-                                if (shouldUpdateTitle) {
-                                  _titleController.text = _getDefaultTitleForCategory(
-                                    newCat,
-                                    l10n,
-                                    subCategory: _selectedSubCategory,
-                                  );
-                                }
-                              });
-                            }
-                          },
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              const SizedBox(height: 12),
-
-              // Sub-category selector (Only shown for Biletler / Ticket category, compact & collapsible)
-              if (!widget.isCategoryLocked && _selectedCategory == 'Ticket') ...[
-                _buildSubCategorySection(
-                  theme: theme,
-                  isDark: isDark,
-                  l10n: l10n,
-                  currentLocale: currentLocale,
                 ),
                 const SizedBox(height: 14),
-              ],
 
-              // Trip Association Dropdown
-              if (tripState.trips.isNotEmpty) ...[
-                DropdownButtonFormField<String?>(
-                  initialValue: _selectedTripId,
-                  isExpanded: true,
-                  menuMaxHeight: 280,
-                  borderRadius: BorderRadius.circular(16),
-                  decoration: InputDecoration(
-                    labelText: l10n.documentScope,
-                    prefixIcon: const Icon(Icons.luggage_outlined, size: 20),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  items: [
-                    DropdownMenuItem<String?>(
-                      value: null,
+                // Title Header
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        widget.isCategoryLocked &&
+                                (widget.initialCategory == 'Passport' ||
+                                    widget.initialCategory == null)
+                            ? Icons.menu_book_rounded
+                            : Icons.shield_outlined,
+                        color: theme.colorScheme.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
                       child: Text(
-                        l10n.generalDocumentAllTrips,
+                        widget.isCategoryLocked &&
+                                (widget.initialCategory == 'Passport' ||
+                                    widget.initialCategory == null)
+                            ? (widget.oldDocumentIdToReplace != null
+                                  ? '${l10n.passport} ${l10n.change}'
+                                  : l10n.saveYourPassport)
+                            : l10n.addDocument,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    ...tripState.trips.map((trip) {
-                      return DropdownMenuItem<String?>(
-                        value: trip.id,
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Document Name (No autofocus to avoid animation lag)
+                TextFormField(
+                  controller: _titleController,
+                  textCapitalization: TextCapitalization.words,
+                  autofocus: false,
+                  onChanged: (val) {
+                    if (!widget.isCategoryLocked &&
+                        _selectedCategory == 'Ticket' &&
+                        _isPrivateTitle(val)) {
+                      setState(() {
+                        _selectedCategory = 'PrivatePhotos';
+                        _selectedSubCategory = null;
+                        _isSubCategoryExpanded = false;
+                      });
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: l10n.documentName,
+                    hintText: l10n.documentNameHint,
+                    prefixIcon: const Icon(
+                      Icons.description_outlined,
+                      size: 20,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? l10n.documentName
+                      : null,
+                ),
+                const SizedBox(height: 14),
+
+                // Main Category Selector
+                Text(
+                  l10n.mainCategory,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (widget.isCategoryLocked)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(
+                        alpha: isDark ? 0.15 : 0.08,
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.35,
+                        ),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.badge_outlined,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.idAndPassport,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.15,
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.lock_rounded,
+                                size: 10,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                l10n.pinnedBadge,
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: categories.map((cat) {
+                        final isSelected = _selectedCategory == cat['key'];
+                        final color = cat['color'] as Color;
+
+                        return Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: FilterChip(
+                            selected: isSelected,
+                            avatar: Icon(
+                              cat['icon'] as IconData,
+                              size: 16,
+                              color: isSelected ? Colors.white : color,
+                            ),
+                            label: Text(cat['label'] as String),
+                            selectedColor: color,
+                            checkmarkColor: Colors.white,
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected
+                                  ? Colors.white
+                                  : theme.colorScheme.onSurface,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: BorderSide(
+                                color: isSelected
+                                    ? Colors.transparent
+                                    : theme.colorScheme.outlineVariant,
+                              ),
+                            ),
+                            onSelected: (selected) {
+                              if (selected) {
+                                setState(() {
+                                  final newCat = cat['key'] as String;
+                                  final shouldUpdateTitle =
+                                      _isDefaultCategoryTitle(
+                                        _titleController.text,
+                                        l10n,
+                                      );
+                                  _selectedCategory = newCat;
+                                  if (_selectedCategory != 'Ticket') {
+                                    _selectedSubCategory = null;
+                                    _isSubCategoryExpanded = false;
+                                  }
+                                  if (shouldUpdateTitle) {
+                                    _titleController.text =
+                                        _getDefaultTitleForCategory(
+                                          newCat,
+                                          l10n,
+                                          subCategory: _selectedSubCategory,
+                                        );
+                                  }
+                                });
+                              }
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+
+                // Sub-category selector (Only shown for Biletler / Ticket category, compact & collapsible)
+                if (!widget.isCategoryLocked &&
+                    _selectedCategory == 'Ticket') ...[
+                  _buildSubCategorySection(
+                    theme: theme,
+                    isDark: isDark,
+                    l10n: l10n,
+                    currentLocale: currentLocale,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+
+                // Trip Association Dropdown
+                if (tripState.trips.isNotEmpty) ...[
+                  DropdownButtonFormField<String?>(
+                    initialValue: _selectedTripId,
+                    isExpanded: true,
+                    menuMaxHeight: 280,
+                    borderRadius: BorderRadius.circular(16),
+                    decoration: InputDecoration(
+                      labelText: l10n.documentScope,
+                      prefixIcon: const Icon(Icons.luggage_outlined, size: 20),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    items: [
+                      DropdownMenuItem<String?>(
+                        value: null,
                         child: Text(
-                          '✈️ ${trip.title} (${trip.destination})',
+                          l10n.generalDocumentAllTrips,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      );
-                    }),
-                  ],
-                  onChanged: (val) {
-                    setState(() => _selectedTripId = val);
-                  },
-                ),
-                const SizedBox(height: 14),
-              ],
+                      ),
+                      ...tripState.trips.map((trip) {
+                        return DropdownMenuItem<String?>(
+                          value: trip.id,
+                          child: Text(
+                            '✈️ ${trip.title} (${trip.destination})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }),
+                    ],
+                    onChanged: (val) {
+                      setState(() => _selectedTripId = val);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                ],
 
-              // Notes Input Field
-              TextFormField(
-                controller: _notesController,
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.documentNotesLabel,
-                  hintText: l10n.documentNotesHint,
-                  prefixIcon: const Icon(Icons.note_alt_outlined, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Optional expiry date (drives the expiry badge and offline reminders)
-              DocumentExpiryField(
-                value: _expiryDate,
-                onChanged: (date) => setState(() => _expiryDate = date),
-              ),
-              const SizedBox(height: 14),
-
-              // Legal Compliance & Cloud Backup Notice
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
-                    width: 0.8,
+                // Notes Input Field
+                TextFormField(
+                  controller: _notesController,
+                  maxLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.documentNotesLabel,
+                    hintText: l10n.documentNotesHint,
+                    prefixIcon: const Icon(Icons.note_alt_outlined, size: 20),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.cloud_done_outlined, size: 16, color: theme.colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.vaultCloudBackupNotice,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.35,
-                          color: theme.colorScheme.onSurfaceVariant,
+                const SizedBox(height: 14),
+
+                // Optional expiry date (drives the expiry badge and offline reminders)
+                DocumentExpiryField(
+                  value: _expiryDate,
+                  onChanged: (date) => setState(() => _expiryDate = date),
+                ),
+                const SizedBox(height: 14),
+
+                // Legal Compliance & Cloud Backup Notice
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.cloud_done_outlined,
+                        size: 16,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.vaultCloudBackupNotice,
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.35,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-              // Source Options: Camera, Gallery, PDF/File
-              Text(
-                l10n.uploadDocumentPrompt,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurfaceVariant,
+                // Source Options: Camera, Gallery, PDF/File
+                Text(
+                  l10n.uploadDocumentPrompt,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Camera
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _pickAndSaveImage(ImageSource.camera),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Camera
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => _pickAndSaveImage(ImageSource.camera),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.surfaceVariantDark
+                                  : AppColors.surfaceVariantLight,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.outlineDark
+                                    : AppColors.outlineLight,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.camera_alt_outlined,
+                                  size: 20,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: 6),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    l10n.camera,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: theme.colorScheme.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.camera_alt_outlined, size: 20, color: theme.colorScheme.primary),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  l10n.camera,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
+                      const SizedBox(width: 8),
 
-                    // Gallery
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _pickAndSaveImage(ImageSource.gallery),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                      // Gallery
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => _pickAndSaveImage(ImageSource.gallery),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.surfaceVariantDark
+                                  : AppColors.surfaceVariantLight,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.outlineDark
+                                    : AppColors.outlineLight,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.photo_library_outlined,
+                                  size: 20,
+                                  color: theme.colorScheme.secondary,
+                                ),
+                                const SizedBox(height: 6),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    l10n.gallery,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: theme.colorScheme.secondary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.photo_library_outlined, size: 20, color: theme.colorScheme.secondary),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  l10n.gallery,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.colorScheme.secondary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
+                      const SizedBox(width: 8),
 
-                    // PDF / Document File
-                    Expanded(
-                      child: InkWell(
-                        onTap: _pickAndSaveFile,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.picture_as_pdf_rounded, size: 20, color: Colors.white),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  l10n.pdfOrFile,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
+                      // PDF / Document File
+                      Expanded(
+                        child: InkWell(
+                          onTap: _pickAndSaveFile,
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: 0.3,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.picture_as_pdf_rounded,
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(height: 6),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    l10n.pdfOrFile,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildSubCategorySection({
     required ThemeData theme,
@@ -907,13 +1154,18 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                 });
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.alt_route_rounded,
                       size: 18,
-                      color: hasSelection ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                      color: hasSelection
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -934,7 +1186,8 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w500,
-                                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
+                                    color: theme.colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.75),
                                   ),
                                 ),
                               ],
@@ -948,7 +1201,8 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                               _getNoneSubCategoryLabel(currentLocale),
                               style: TextStyle(
                                 fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
+                                color: theme.colorScheme.onSurfaceVariant
+                                    .withValues(alpha: 0.65),
                               ),
                             ),
                           ],
@@ -957,12 +1211,19 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                     ),
                     if (hasSelection) ...[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3.5,
+                        ),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.12,
+                          ),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.25),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.25,
+                            ),
                           ),
                         ),
                         child: Row(
@@ -988,7 +1249,11 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                               behavior: HitTestBehavior.opaque,
                               onTap: () {
                                 setState(() {
-                                  final shouldUpdateTitle = _isDefaultCategoryTitle(_titleController.text, l10n);
+                                  final shouldUpdateTitle =
+                                      _isDefaultCategoryTitle(
+                                        _titleController.text,
+                                        l10n,
+                                      );
                                   _selectedSubCategory = null;
                                   if (shouldUpdateTitle) {
                                     _titleController.text = l10n.tickets;
@@ -1033,7 +1298,9 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                         Divider(
                           height: 1,
                           thickness: 1,
-                          color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                          color: isDark
+                              ? Colors.white10
+                              : const Color(0xFFE2E8F0),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
@@ -1046,20 +1313,32 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                                 avatar: Icon(
                                   Icons.check_circle_outline_rounded,
                                   size: 14,
-                                  color: _selectedSubCategory == null ? Colors.white : theme.colorScheme.onSurfaceVariant,
+                                  color: _selectedSubCategory == null
+                                      ? Colors.white
+                                      : theme.colorScheme.onSurfaceVariant,
                                 ),
-                                label: Text(_getNoneSubCategoryLabel(currentLocale)),
+                                label: Text(
+                                  _getNoneSubCategoryLabel(currentLocale),
+                                ),
                                 selected: _selectedSubCategory == null,
-                                selectedColor: isDark ? const Color(0xFF334155) : const Color(0xFF64748B),
+                                selectedColor: isDark
+                                    ? const Color(0xFF334155)
+                                    : const Color(0xFF64748B),
                                 labelStyle: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: _selectedSubCategory == null ? Colors.white : theme.colorScheme.onSurface,
+                                  color: _selectedSubCategory == null
+                                      ? Colors.white
+                                      : theme.colorScheme.onSurface,
                                 ),
                                 onSelected: (val) {
                                   if (val) {
                                     setState(() {
-                                      final shouldUpdateTitle = _isDefaultCategoryTitle(_titleController.text, l10n);
+                                      final shouldUpdateTitle =
+                                          _isDefaultCategoryTitle(
+                                            _titleController.text,
+                                            l10n,
+                                          );
                                       _selectedSubCategory = null;
                                       if (shouldUpdateTitle) {
                                         _titleController.text = l10n.tickets;
@@ -1071,12 +1350,15 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
 
                               // Ticket types
                               ..._ticketSubCategories.map((sub) {
-                                final isSubSelected = _selectedSubCategory == sub;
+                                final isSubSelected =
+                                    _selectedSubCategory == sub;
                                 return ChoiceChip(
                                   avatar: Icon(
                                     _getSubCategoryIcon(sub),
                                     size: 14,
-                                    color: isSubSelected ? theme.colorScheme.onPrimary : theme.colorScheme.primary,
+                                    color: isSubSelected
+                                        ? theme.colorScheme.onPrimary
+                                        : theme.colorScheme.primary,
                                   ),
                                   label: Text(_getSubCategoryLabel(sub, l10n)),
                                   selected: isSubSelected,
@@ -1084,15 +1366,22 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                                   labelStyle: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
-                                    color: isSubSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                                    color: isSubSelected
+                                        ? theme.colorScheme.onPrimary
+                                        : theme.colorScheme.onSurface,
                                   ),
                                   onSelected: (val) {
                                     setState(() {
                                       _selectedSubCategory = val ? sub : null;
-                                      final shouldUpdateTitle = _isDefaultCategoryTitle(_titleController.text, l10n);
+                                      final shouldUpdateTitle =
+                                          _isDefaultCategoryTitle(
+                                            _titleController.text,
+                                            l10n,
+                                          );
                                       if (shouldUpdateTitle) {
                                         if (val) {
-                                          _titleController.text = _getSubCategoryLabel(sub, l10n);
+                                          _titleController.text =
+                                              _getSubCategoryLabel(sub, l10n);
                                         } else {
                                           _titleController.text = l10n.tickets;
                                         }

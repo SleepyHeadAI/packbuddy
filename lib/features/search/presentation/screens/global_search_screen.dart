@@ -49,9 +49,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         final trip = trips.where((t) => t.id == result.id).firstOrNull;
         if (trip != null) {
           Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => TripDetailScreen(trip: trip),
-            ),
+            MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
           );
         } else {
           _showTripNotFoundMessage();
@@ -64,9 +62,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           final trip = trips.where((t) => t.id == result.tripId).firstOrNull;
           if (trip != null) {
             Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => TripDetailScreen(trip: trip),
-              ),
+              MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
             );
             return;
           }
@@ -100,9 +96,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           final trip = trips.where((t) => t.id == result.tripId).firstOrNull;
           if (trip != null) {
             Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => TripDetailScreen(trip: trip),
-              ),
+              MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
             );
             return;
           }
@@ -111,14 +105,19 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         break;
 
       case SearchResultType.itinerary:
-        final trip = ref.read(tripControllerProvider).trips.where((t) => t.id == result.tripId).firstOrNull;
+        final trip = ref
+            .read(tripControllerProvider)
+            .trips
+            .where((t) => t.id == result.tripId)
+            .firstOrNull;
         if (trip == null) {
           _showTripNotFoundMessage();
           break;
         }
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => ItineraryScreen(trip: trip, initialDay: result.dayNumber),
+            builder: (_) =>
+                ItineraryScreen(trip: trip, initialDay: result.dayNumber),
           ),
         );
         break;
@@ -191,11 +190,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         ),
         title: Container(
           height: 42,
-          margin: const EdgeInsets.only(right: 16),
+          margin: const EdgeInsetsDirectional.only(end: 16),
           decoration: BoxDecoration(
             color: isDark
                 ? theme.colorScheme.surfaceContainer
-                : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                : theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
+                  ),
             borderRadius: BorderRadius.circular(14),
           ),
           child: TextField(
@@ -208,7 +209,9 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               hintText: appL10nFor(langCode).searchSearchHint,
               hintStyle: TextStyle(
                 fontSize: 13,
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.6,
+                ),
               ),
               prefixIcon: Icon(
                 Icons.search_rounded,
@@ -225,7 +228,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                     )
                   : null,
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 11,
+              ),
             ),
             onChanged: (text) => searchNotifier.onQueryChanged(text),
             onSubmitted: (text) => searchNotifier.executeSearch(text),
@@ -271,9 +277,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     required String langCode,
   }) {
     if (state.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     // 1. Query is empty: Show Recent Searches & Helpful prompt
@@ -377,7 +381,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   ),
                   child: Text(
                     appL10nFor(langCode).searchClear,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -392,7 +399,8 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   deleteIcon: const Icon(Icons.close_rounded, size: 14),
                   onDeleted: () => notifier.removeRecentSearch(item),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.35),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
@@ -443,4 +451,3 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     );
   }
 }
-

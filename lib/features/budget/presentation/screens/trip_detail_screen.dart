@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_skeleton.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
@@ -66,36 +67,53 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   }
 
   void _loadPersistedBudgetCurrency() {
-    final saved = PreferencesService.instance.getTripBudgetCurrency(widget.trip.id);
+    final saved = PreferencesService.instance.getTripBudgetCurrency(
+      widget.trip.id,
+    );
     if (saved != null && saved.isNotEmpty) {
       _selectedBudgetCurrency = saved;
     }
   }
 
-  Future<void> _handleCurrencyChanged(String newCurrency, Trip currentTrip) async {
+  Future<void> _handleCurrencyChanged(
+    String newCurrency,
+    Trip currentTrip,
+  ) async {
     final code = newCurrency.toUpperCase().trim();
     if (code == currentTrip.defaultCurrency.toUpperCase()) {
       setState(() {
         _selectedBudgetCurrency = null;
       });
-      await PreferencesService.instance.setTripBudgetCurrency(currentTrip.id, null);
+      await PreferencesService.instance.setTripBudgetCurrency(
+        currentTrip.id,
+        null,
+      );
     } else {
       setState(() {
         _selectedBudgetCurrency = code;
       });
-      await PreferencesService.instance.setTripBudgetCurrency(currentTrip.id, code);
+      await PreferencesService.instance.setTripBudgetCurrency(
+        currentTrip.id,
+        code,
+      );
       await PreferencesService.instance.setDefaultCurrency(code);
     }
   }
 
-  Future<void> _handleSetAsBaseCurrency(String newBaseCurrency, Trip currentTrip) async {
+  Future<void> _handleSetAsBaseCurrency(
+    String newBaseCurrency,
+    Trip currentTrip,
+  ) async {
     final code = newBaseCurrency.toUpperCase().trim();
     final updatedTrip = currentTrip.copyWith(
       defaultCurrency: code,
       updatedAt: DateTime.now(),
     );
     await ref.read(tripControllerProvider.notifier).updateTrip(updatedTrip);
-    await PreferencesService.instance.setTripBudgetCurrency(currentTrip.id, null);
+    await PreferencesService.instance.setTripBudgetCurrency(
+      currentTrip.id,
+      null,
+    );
     await PreferencesService.instance.setDefaultCurrency(code);
     if (mounted) {
       setState(() {
@@ -105,16 +123,27 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           backgroundColor: AppColors.successPastel,
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  appL10nFor(lang).budgetTripCurrencyUpdated('$code (${CurrencyFormatter.getSymbol(code)})'),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  appL10nFor(lang).budgetTripCurrencyUpdated(
+                    '$code (${CurrencyFormatter.getSymbol(code)})',
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -125,7 +154,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     }
   }
 
-  Future<void> _pickCurrencyForBudget(BuildContext context, Trip currentTrip, String activeCurrency) async {
+  Future<void> _pickCurrencyForBudget(
+    BuildContext context,
+    Trip currentTrip,
+    String activeCurrency,
+  ) async {
     final picked = await CurrencyPickerSheet.show(
       context,
       selectedCurrency: activeCurrency,
@@ -148,13 +181,19 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final cat = category.toLowerCase().trim();
     if (cat.contains('food') || cat.contains('yemek')) return 'Food';
     if (cat.contains('transport') || cat.contains('ulaşım')) return 'Transport';
-    if (cat.contains('accommodation') || cat.contains('konaklama') || cat.contains('otel')) {
+    if (cat.contains('accommodation') ||
+        cat.contains('konaklama') ||
+        cat.contains('otel')) {
       return 'Accommodation';
     }
-    if (cat.contains('entertainment') || cat.contains('eğlence') || cat.contains('aktivite')) {
+    if (cat.contains('entertainment') ||
+        cat.contains('eğlence') ||
+        cat.contains('aktivite')) {
       return 'Entertainment';
     }
-    if (cat.contains('shopping') || cat.contains('alışveriş')) return 'Shopping';
+    if (cat.contains('shopping') || cat.contains('alışveriş')) {
+      return 'Shopping';
+    }
     if (cat == 'other' || cat == 'diğer') return 'Other';
     return category.isNotEmpty ? category : 'Other';
   }
@@ -280,8 +319,12 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-        backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        backgroundColor: isDark
+            ? AppColors.surfaceDark
+            : AppColors.surfaceLight,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         child: Padding(
           padding: const EdgeInsets.all(22),
@@ -297,7 +340,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Center(
-                  child: Icon(Icons.delete_outline_rounded, color: AppColors.errorPastel, size: 24),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.errorPastel,
+                    size: 24,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -333,7 +380,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       label: l10n.deleteTrip,
                       size: AppButtonSize.medium,
                       onPressed: () {
-                        ref.read(tripControllerProvider.notifier).deleteTrip(tripToDelete.id);
+                        ref
+                            .read(tripControllerProvider.notifier)
+                            .deleteTrip(tripToDelete.id);
                         Navigator.of(ctx).pop();
                         Navigator.of(context).pop();
                       },
@@ -359,9 +408,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       padding: const EdgeInsets.all(16),
       onTap: () {
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ItineraryScreen(trip: currentTrip),
-          ),
+          MaterialPageRoute(builder: (_) => ItineraryScreen(trip: currentTrip)),
         );
       },
       child: Row(
@@ -370,7 +417,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF0284C7).withValues(alpha: isDark ? 0.22 : 0.12),
+              color: const Color(0xFF0284C7)
+                  .withValues(alpha: isDark ? 0.22 : 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
@@ -418,16 +466,26 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   Widget _buildViewModeSelector(ThemeData theme, AppLocalizations l10n) {
     final isDark = theme.brightness == Brightness.dark;
     final modes = [
-      {'mode': 0, 'label': l10n.allFilter, 'icon': Icons.format_list_bulleted_rounded},
+      {
+        'mode': 0,
+        'label': l10n.allFilter,
+        'icon': Icons.format_list_bulleted_rounded,
+      },
       {'mode': 1, 'label': l10n.category, 'icon': Icons.category_outlined},
-      {'mode': 2, 'label': l10n.paymentMethod, 'icon': Icons.account_balance_wallet_outlined},
+      {
+        'mode': 2,
+        'label': l10n.paymentMethod,
+        'icon': Icons.account_balance_wallet_outlined,
+      },
     ];
 
     return Container(
       height: 42,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: isDark ? 0.6 : 0.4),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: isDark ? 0.6 : 0.4,
+        ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
@@ -474,7 +532,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     Icon(
                       m['icon'] as IconData,
                       size: 14,
-                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                      color: isSelected
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 5),
                     Flexible(
@@ -482,8 +542,12 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         m['label'] as String,
                         style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -512,7 +576,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       child: Row(
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: FilterChip(
               key: const Key('category_filter_all'),
               selected: _selectedCategoryFilter == null,
@@ -520,8 +584,12 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               label: Text('${l10n.allFilter} ($totalCount)'),
               labelStyle: TextStyle(
                 fontSize: 12,
-                fontWeight: _selectedCategoryFilter == null ? FontWeight.w700 : FontWeight.w500,
-                color: _selectedCategoryFilter == null ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                fontWeight: _selectedCategoryFilter == null
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+                color: _selectedCategoryFilter == null
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurface,
               ),
               selectedColor: theme.colorScheme.primary,
               onSelected: (_) {
@@ -543,12 +611,15 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           ),
           ...entries.map((entry) {
             final isSelected = _selectedCategoryFilter == entry.key;
-            final catName = BudgetAnalyticsCard.getCategoryDisplayName(entry.key, l10n);
+            final catName = BudgetAnalyticsCard.getCategoryDisplayName(
+              entry.key,
+              l10n,
+            );
             final color = _getCategoryColor(entry.key);
             final icon = _getCategoryIcon(entry.key);
 
             return Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: FilterChip(
                 key: Key('category_filter_${entry.key}'),
                 selected: isSelected,
@@ -562,7 +633,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 labelStyle: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+                  color: isSelected
+                      ? Colors.white
+                      : theme.colorScheme.onSurface,
                 ),
                 selectedColor: color,
                 onSelected: (_) {
@@ -576,7 +649,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   side: BorderSide(
                     color: isSelected
                         ? color
-                        : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+                        : theme.colorScheme.outlineVariant.withValues(
+                            alpha: 0.5,
+                          ),
                   ),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -601,7 +676,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       child: Row(
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: FilterChip(
               key: const Key('payment_filter_all'),
               selected: _selectedPaymentMethodFilter == null,
@@ -609,8 +684,12 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               label: Text('${l10n.allFilter} ($totalCount)'),
               labelStyle: TextStyle(
                 fontSize: 12,
-                fontWeight: _selectedPaymentMethodFilter == null ? FontWeight.w700 : FontWeight.w500,
-                color: _selectedPaymentMethodFilter == null ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                fontWeight: _selectedPaymentMethodFilter == null
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+                color: _selectedPaymentMethodFilter == null
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurface,
               ),
               selectedColor: theme.colorScheme.primary,
               onSelected: (_) {
@@ -637,7 +716,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             final icon = _getPaymentIcon(entry.key);
 
             return Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: FilterChip(
                 key: Key('payment_filter_${entry.key}'),
                 selected: isSelected,
@@ -651,13 +730,17 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 labelStyle: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+                  color: isSelected
+                      ? Colors.white
+                      : theme.colorScheme.onSurface,
                 ),
                 selectedColor: color,
                 onSelected: (_) {
                   AppHaptics.selection();
                   setState(() {
-                    _selectedPaymentMethodFilter = isSelected ? null : entry.key;
+                    _selectedPaymentMethodFilter = isSelected
+                        ? null
+                        : entry.key;
                   });
                 },
                 shape: RoundedRectangleBorder(
@@ -665,7 +748,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   side: BorderSide(
                     color: isSelected
                         ? color
-                        : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+                        : theme.colorScheme.outlineVariant.withValues(
+                            alpha: 0.5,
+                          ),
                   ),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -689,7 +774,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final categoryColor = _getCategoryColor(categoryKey);
     final categoryIcon = _getCategoryIcon(categoryKey);
-    final categoryName = BudgetAnalyticsCard.getCategoryDisplayName(categoryKey, l10n);
+    final categoryName = BudgetAnalyticsCard.getCategoryDisplayName(
+      categoryKey,
+      l10n,
+    );
     final targetCurrency = activeCurrency ?? currentTrip.defaultCurrency;
 
     final categoryTotal = expenses.fold<double>(
@@ -749,7 +837,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       children: [
                         Text(
                           categoryName,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -759,13 +850,21 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           runSpacing: 2,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                _formatExpenseCountLabel(expenses.length, context),
+                                _formatExpenseCountLabel(
+                                  expenses.length,
+                                  context,
+                                ),
                                 style: AppTypography.mono(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
@@ -775,7 +874,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: categoryColor.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
@@ -815,7 +917,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
                     color: theme.colorScheme.onSurfaceVariant,
                     size: 20,
                   ),
@@ -830,15 +934,20 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               height: 1,
               color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
             ),
-            ...expenses.map((expense) => _buildExpenseTileItem(
-                  expense: expense,
-                  currentTrip: currentTrip,
-                  theme: theme,
-                  l10n: l10n,
-                  secondaryBadge: _formatPaymentMethod(expense.paymentMethod, l10n),
-                  secondaryIcon: _getPaymentIcon(expense.paymentMethod),
-                  activeCurrency: activeCurrency,
-                )),
+            ...expenses.map(
+              (expense) => _buildExpenseTileItem(
+                expense: expense,
+                currentTrip: currentTrip,
+                theme: theme,
+                l10n: l10n,
+                secondaryBadge: _formatPaymentMethod(
+                  expense.paymentMethod,
+                  l10n,
+                ),
+                secondaryIcon: _getPaymentIcon(expense.paymentMethod),
+                activeCurrency: activeCurrency,
+              ),
+            ),
           ],
         ],
       ),
@@ -917,7 +1026,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       children: [
                         Text(
                           methodName,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -927,13 +1039,21 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           runSpacing: 2,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                _formatExpenseCountLabel(expenses.length, context),
+                                _formatExpenseCountLabel(
+                                  expenses.length,
+                                  context,
+                                ),
                                 style: AppTypography.mono(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
@@ -943,7 +1063,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: methodColor.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
@@ -983,7 +1106,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
                     color: theme.colorScheme.onSurfaceVariant,
                     size: 20,
                   ),
@@ -998,15 +1123,20 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               height: 1,
               color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
             ),
-            ...expenses.map((expense) => _buildExpenseTileItem(
-                  expense: expense,
-                  currentTrip: currentTrip,
-                  theme: theme,
-                  l10n: l10n,
-                  secondaryBadge: BudgetAnalyticsCard.getCategoryDisplayName(expense.category, l10n),
-                  secondaryIcon: _getCategoryIcon(expense.category),
-                  activeCurrency: activeCurrency,
-                )),
+            ...expenses.map(
+              (expense) => _buildExpenseTileItem(
+                expense: expense,
+                currentTrip: currentTrip,
+                theme: theme,
+                l10n: l10n,
+                secondaryBadge: BudgetAnalyticsCard.getCategoryDisplayName(
+                  expense.category,
+                  l10n,
+                ),
+                secondaryIcon: _getCategoryIcon(expense.category),
+                activeCurrency: activeCurrency,
+              ),
+            ),
           ],
         ],
       ),
@@ -1029,20 +1159,34 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final authState = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final currentUserId = authState.user?.uid;
-    final currentUserName = profileState.profile?.displayName ??
+    final currentUserName =
+        profileState.profile?.displayName ??
         authState.user?.displayName ??
-        (authState.user?.email != null ? authState.user!.email!.split('@').first : null);
-    final isMe = (currentUserId != null && expense.userId == currentUserId) ||
-        (currentUserName != null && expense.createdByName != null && expense.createdByName!.trim().toLowerCase() == currentUserName.trim().toLowerCase());
-    final authorText = _attributionText(expense, isMe: isMe, currentUserName: currentUserName);
-    final canEdit = currentTrip.canEditBy(currentUserId, email: authState.user?.email);
+        (authState.user?.email != null
+            ? authState.user!.email!.split('@').first
+            : null);
+    final isMe =
+        (currentUserId != null && expense.userId == currentUserId) ||
+        (currentUserName != null &&
+            expense.createdByName != null &&
+            expense.createdByName!.trim().toLowerCase() ==
+                currentUserName.trim().toLowerCase());
+    final authorText = _attributionText(
+      expense,
+      isMe: isMe,
+      currentUserName: currentUserName,
+    );
+    final canEdit = currentTrip.canEditBy(
+      currentUserId,
+      email: authState.user?.email,
+    );
 
     return Dismissible(
       key: Key('exp-tile-${expense.id}'),
       direction: canEdit ? DismissDirection.endToStart : DismissDirection.none,
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
         color: AppColors.errorPastel,
         child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
       ),
@@ -1082,7 +1226,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   children: [
                     Text(
                       expense.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.5,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1092,16 +1239,23 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       spacing: 4,
                       runSpacing: 2,
                       children: [
-                        if (secondaryBadge != null && secondaryBadge.isNotEmpty) ...[
+                        if (secondaryBadge != null &&
+                            secondaryBadge.isNotEmpty) ...[
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (secondaryIcon != null) ...[
-                                Icon(secondaryIcon, size: 11, color: theme.colorScheme.onSurfaceVariant),
+                                Icon(
+                                  secondaryIcon,
+                                  size: 11,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                                 const SizedBox(width: 3),
                               ],
                               ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 100),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 100,
+                                ),
                                 child: Text(
                                   secondaryBadge,
                                   style: TextStyle(
@@ -1116,13 +1270,17 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           ),
                           Text(
                             '•',
-                            style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                         Text(
                           AppDateFormatter.formatMMMd(
                             expense.date,
-                            locale: Localizations.localeOf(context).languageCode,
+                            locale: Localizations.localeOf(context)
+                                .languageCode,
                           ),
                           style: TextStyle(
                             fontSize: 11,
@@ -1133,23 +1291,35 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         if (isCollaborative) ...[
                           Text(
                             '•',
-                            style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1.5,
+                            ),
                             decoration: BoxDecoration(
                               color: isMe
-                                  ? const Color(0xFF6366F1).withValues(alpha: 0.12)
-                                  : const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+                                  ? const Color(0xFF6366F1)
+                                        .withValues(alpha: 0.12)
+                                  : const Color(0xFF0EA5E9)
+                                        .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  isMe ? Icons.person_rounded : Icons.person_outline_rounded,
+                                  isMe
+                                      ? Icons.person_rounded
+                                      : Icons.person_outline_rounded,
                                   size: 10,
-                                  color: isMe ? const Color(0xFF6366F1) : const Color(0xFF0EA5E9),
+                                  color: isMe
+                                      ? const Color(0xFF6366F1)
+                                      : const Color(0xFF0EA5E9),
                                 ),
                                 const SizedBox(width: 3),
                                 Flexible(
@@ -1158,7 +1328,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: isMe ? const Color(0xFF6366F1) : const Color(0xFF0EA5E9),
+                                      color: isMe
+                                          ? const Color(0xFF6366F1)
+                                          : const Color(0xFF0EA5E9),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1190,7 +1362,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       tabularFigures: true,
                     ),
                   ),
-                  if (expense.currency.toUpperCase() != targetCurrency.toUpperCase()) ...[
+                  if (expense.currency.toUpperCase() !=
+                      targetCurrency.toUpperCase()) ...[
                     const SizedBox(height: 2),
                     _convertedAmountLine(expense, targetCurrency, theme),
                   ],
@@ -1218,20 +1391,34 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final authState = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final currentUserId = authState.user?.uid;
-    final currentUserName = profileState.profile?.displayName ??
+    final currentUserName =
+        profileState.profile?.displayName ??
         authState.user?.displayName ??
-        (authState.user?.email != null ? authState.user!.email!.split('@').first : null);
-    final isMe = (currentUserId != null && expense.userId == currentUserId) ||
-        (currentUserName != null && expense.createdByName != null && expense.createdByName!.trim().toLowerCase() == currentUserName.trim().toLowerCase());
-    final authorText = _attributionText(expense, isMe: isMe, currentUserName: currentUserName);
-    final canEdit = currentTrip.canEditBy(currentUserId, email: authState.user?.email);
+        (authState.user?.email != null
+            ? authState.user!.email!.split('@').first
+            : null);
+    final isMe =
+        (currentUserId != null && expense.userId == currentUserId) ||
+        (currentUserName != null &&
+            expense.createdByName != null &&
+            expense.createdByName!.trim().toLowerCase() ==
+                currentUserName.trim().toLowerCase());
+    final authorText = _attributionText(
+      expense,
+      isMe: isMe,
+      currentUserName: currentUserName,
+    );
+    final canEdit = currentTrip.canEditBy(
+      currentUserId,
+      email: authState.user?.email,
+    );
 
     return Dismissible(
       key: Key(expense.id),
       direction: canEdit ? DismissDirection.endToStart : DismissDirection.none,
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
         decoration: BoxDecoration(
           color: AppColors.errorPastel,
           borderRadius: BorderRadius.circular(16),
@@ -1247,7 +1434,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Material(
-          color: theme.brightness == Brightness.dark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          color: theme.brightness == Brightness.dark
+              ? AppColors.surfaceDark
+              : AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: Container(
             decoration: BoxDecoration(
@@ -1260,144 +1449,175 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               ),
             ),
             child: ListTile(
-          onTap: !canEdit
-              ? null
-              : () {
-                  AddExpenseSheet.show(
-                    context,
-                    tripId: currentTrip.id,
-                    defaultCurrency: currentTrip.defaultCurrency,
-                    expenseToEdit: expense,
-                  );
-                },
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          leading: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: categoryColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(categoryIcon, color: categoryColor, size: 20),
-          ),
-          title: Text(
-            expense.title,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 6,
-            runSpacing: 2,
-            children: [
-              if (expense.paymentMethod != null && expense.paymentMethod!.isNotEmpty) ...[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(paymentIcon, size: 12, color: theme.colorScheme.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 110),
-                      child: Text(
-                        _formatPaymentMethod(expense.paymentMethod, l10n),
-                        style: TextStyle(
-                          fontSize: 11,
+              onTap: !canEdit
+                  ? null
+                  : () {
+                      AddExpenseSheet.show(
+                        context,
+                        tripId: currentTrip.id,
+                        defaultCurrency: currentTrip.defaultCurrency,
+                        expenseToEdit: expense,
+                      );
+                    },
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 4,
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: categoryColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(categoryIcon, color: categoryColor, size: 20),
+              ),
+              title: Text(
+                expense.title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 2,
+                children: [
+                  if (expense.paymentMethod != null &&
+                      expense.paymentMethod!.isNotEmpty) ...[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          paymentIcon,
+                          size: 12,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        const SizedBox(width: 4),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 110),
+                          child: Text(
+                            _formatPaymentMethod(expense.paymentMethod, l10n),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '•',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
-                ),
-                Text(
-                  '•',
-                  style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
-              Text(
-                AppDateFormatter.formatMMMd(
-                  expense.date,
-                  locale: Localizations.localeOf(context).languageCode,
-                ),
-                style: TextStyle(
-                  fontSize: 11,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              // Author attribution (ONLY when currentTrip.isCollaborative is true)
-              if (isCollaborative) ...[
-                Text(
-                  '•',
-                  style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                  decoration: BoxDecoration(
-                    color: isMe
-                        ? const Color(0xFF6366F1).withValues(alpha: 0.12)
-                        : const Color(0xFF0EA5E9).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(4),
+                  Text(
+                    AppDateFormatter.formatMMMd(
+                      expense.date,
+                      locale: Localizations.localeOf(context).languageCode,
+                    ),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isMe ? Icons.person_rounded : Icons.person_outline_rounded,
-                        size: 10,
-                        color: isMe ? const Color(0xFF6366F1) : const Color(0xFF0EA5E9),
+                  // Author attribution (ONLY when currentTrip.isCollaborative is true)
+                  if (isCollaborative) ...[
+                    Text(
+                      '•',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          authorText,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: isMe ? const Color(0xFF6366F1) : const Color(0xFF0EA5E9),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isMe
+                            ? const Color(0xFF6366F1).withValues(alpha: 0.12)
+                            : const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isMe
+                                ? Icons.person_rounded
+                                : Icons.person_outline_rounded,
+                            size: 10,
+                            color: isMe
+                                ? const Color(0xFF6366F1)
+                                : const Color(0xFF0EA5E9),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              authorText,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: isMe
+                                    ? const Color(0xFF6366F1)
+                                    : const Color(0xFF0EA5E9),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                CurrencyFormatter.format(
-                  expense.amount,
-                  currency: expense.currency,
-                ),
-                style: AppTypography.mono(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: theme.colorScheme.onSurface,
-                  tabularFigures: true,
-                ),
+                    ),
+                  ],
+                ],
               ),
-              if (expense.currency.toUpperCase() != targetCurrency.toUpperCase()) ...[
-                const SizedBox(height: 2),
-                _convertedAmountLine(expense, targetCurrency, theme),
-              ],
-            ],
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    CurrencyFormatter.format(
+                      expense.amount,
+                      currency: expense.currency,
+                    ),
+                    style: AppTypography.mono(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: theme.colorScheme.onSurface,
+                      tabularFigures: true,
+                    ),
+                  ),
+                  if (expense.currency.toUpperCase() !=
+                      targetCurrency.toUpperCase()) ...[
+                    const SizedBox(height: 2),
+                    _convertedAmountLine(expense, targetCurrency, theme),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
-}
+    );
+  }
 
   /// Spec 5.4: "Paid by X", or "Paid by X • Added by Y" when someone else recorded it.
   /// Legacy rows without any name keep the previous "added by" badge.
-  String _attributionText(Expense expense, {required bool isMe, required String? currentUserName}) {
+  String _attributionText(
+    Expense expense, {
+    required bool isMe,
+    required String? currentUserName,
+  }) {
     final lang = Localizations.localeOf(context).languageCode;
     final payer = expense.effectivePayer;
     if (payer.isEmpty) {
@@ -1406,14 +1626,23 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     final you = appL10nFor(lang).collabYou;
     final creator = expense.createdByName?.trim() ?? '';
-    final payerIsCreator = creator.isEmpty || creator.toLowerCase() == payer.toLowerCase();
-    final payerIsMe = payer.toLowerCase() == currentUserName?.trim().toLowerCase() || (isMe && payerIsCreator);
+    final payerIsCreator =
+        creator.isEmpty || creator.toLowerCase() == payer.toLowerCase();
+    final payerIsMe =
+        payer.toLowerCase() == currentUserName?.trim().toLowerCase() ||
+        (isMe && payerIsCreator);
     final payerLabel = payerIsMe ? you : payer;
-    return payerIsCreator ? l10n.paidByName(payerLabel) : l10n.paidByAndAddedBy(payerLabel, isMe ? you : creator);
+    return payerIsCreator
+        ? l10n.paidByName(payerLabel)
+        : l10n.paidByAndAddedBy(payerLabel, isMe ? you : creator);
   }
 
   /// "≈ converted" line; a lock (with the rate as tooltip) marks the rate frozen at entry.
-  Widget _convertedAmountLine(Expense expense, String targetCurrency, ThemeData theme) {
+  Widget _convertedAmountLine(
+    Expense expense,
+    String targetCurrency,
+    ThemeData theme,
+  ) {
     final text = Text(
       '≈ ${CurrencyFormatter.format(expense.amountIn(targetCurrency), currency: targetCurrency)}',
       style: AppTypography.mono(
@@ -1434,7 +1663,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             rate.toStringAsFixed(rate >= 1 ? 2 : 4),
             expense.tripCurrencySnapshot!,
           ),
-          child: Icon(Icons.lock_outline_rounded, size: 10, color: theme.colorScheme.onSurfaceVariant),
+          child: Icon(
+            Icons.lock_outline_rounded,
+            size: 10,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(width: 2),
         text,
@@ -1451,7 +1684,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final left = await TripMembersSheet.show(context, trip);
     if (left != true) return;
     await navigator.maybePop();
-    messenger.showSnackBar(SnackBar(content: Text(leftMessage), behavior: SnackBarBehavior.floating));
+    messenger.showSnackBar(
+      SnackBar(content: Text(leftMessage), behavior: SnackBarBehavior.floating),
+    );
   }
 
   @override
@@ -1460,9 +1695,13 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final theme = Theme.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final trips = ref.watch(tripControllerProvider).trips;
-    final currentTrip = trips.firstWhere((t) => t.id == widget.trip.id, orElse: () => widget.trip);
+    final currentTrip = trips.firstWhere(
+      (t) => t.id == widget.trip.id,
+      orElse: () => widget.trip,
+    );
     if (_selectedBudgetCurrency != null &&
-        _selectedBudgetCurrency!.toUpperCase() == currentTrip.defaultCurrency.toUpperCase()) {
+        _selectedBudgetCurrency!.toUpperCase() ==
+            currentTrip.defaultCurrency.toUpperCase()) {
       _selectedBudgetCurrency = null;
       PreferencesService.instance.setTripBudgetCurrency(currentTrip.id, null);
     }
@@ -1471,10 +1710,15 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final role = currentTrip.roleOf(me?.uid, email: me?.email);
     final canEdit = role != TripRole.viewer;
     final country = Country.findByCode(currentTrip.countryCode);
-    final transportIcon = TripsScreen.getTransportIcon(currentTrip.transportMode);
+    final transportIcon = TripsScreen.getTransportIcon(
+      currentTrip.transportMode,
+    );
 
-    final activeBudgetCurrency = _selectedBudgetCurrency ?? currentTrip.defaultCurrency;
-    final isCustomBudgetCurrency = activeBudgetCurrency.toUpperCase() != currentTrip.defaultCurrency.toUpperCase();
+    final activeBudgetCurrency =
+        _selectedBudgetCurrency ?? currentTrip.defaultCurrency;
+    final isCustomBudgetCurrency =
+        activeBudgetCurrency.toUpperCase() !=
+        currentTrip.defaultCurrency.toUpperCase();
     final displayTotalSpent = isCustomBudgetCurrency
         ? CurrencyService.convert(
             amount: expenseState.totalSpent,
@@ -1482,7 +1726,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             toCurrency: activeBudgetCurrency,
           )
         : expenseState.totalSpent;
-    final displayBudgetLimit = (isCustomBudgetCurrency && currentTrip.budgetLimit != null)
+    final displayBudgetLimit =
+        (isCustomBudgetCurrency && currentTrip.budgetLimit != null)
         ? CurrencyService.convert(
             amount: currentTrip.budgetLimit!,
             fromCurrency: currentTrip.defaultCurrency,
@@ -1530,27 +1775,43 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
 
     final filteredCategoryEntries = _selectedCategoryFilter == null
         ? sortedCategoryEntries
-        : sortedCategoryEntries.where((e) => e.key == _selectedCategoryFilter).toList();
+        : sortedCategoryEntries
+              .where((e) => e.key == _selectedCategoryFilter)
+              .toList();
 
     final filteredPaymentEntries = _selectedPaymentMethodFilter == null
         ? sortedPaymentEntries
-        : sortedPaymentEntries.where((e) => e.key == _selectedPaymentMethodFilter).toList();
+        : sortedPaymentEntries
+              .where((e) => e.key == _selectedPaymentMethodFilter)
+              .toList();
 
     // Listen for database errors and notify user cleanly
-    ref.listen<ExpenseState>(expenseControllerProvider(currentTrip.id), (previous, next) {
-      if (next.errorMessage != null && next.errorMessage != previous?.errorMessage) {
+    ref.listen<ExpenseState>(expenseControllerProvider(currentTrip.id), (
+      previous,
+      next,
+    ) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(localizeUserError(l10n, next.errorMessage))),
+                Expanded(
+                  child: Text(localizeUserError(l10n, next.errorMessage)),
+                ),
               ],
             ),
             backgroundColor: AppColors.errorPastel,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -1571,7 +1832,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               type: MaterialType.transparency,
               child: Text(
                 currentTrip.title,
-                style: theme.appBarTheme.titleTextStyle ??
+                style:
+                    theme.appBarTheme.titleTextStyle ??
                     theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -1644,7 +1906,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
         body: RefreshIndicator(
           onRefresh: () async {
             await CurrencyService.syncRates(force: true);
-            await ref.read(expenseControllerProvider(widget.trip.id).notifier).loadExpenses();
+            await ref
+                .read(expenseControllerProvider(widget.trip.id).notifier)
+                .loadExpenses();
           },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -1652,7 +1916,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1676,9 +1943,17 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         budgetLimit: displayBudgetLimit,
                         totalSpent: displayTotalSpent,
                         currency: activeBudgetCurrency,
-                        originalCurrency: isCustomBudgetCurrency ? currentTrip.defaultCurrency : null,
-                        originalTotalSpent: isCustomBudgetCurrency ? expenseState.totalSpent : null,
-                        onCurrencyTap: () => _pickCurrencyForBudget(context, currentTrip, activeBudgetCurrency),
+                        originalCurrency: isCustomBudgetCurrency
+                            ? currentTrip.defaultCurrency
+                            : null,
+                        originalTotalSpent: isCustomBudgetCurrency
+                            ? expenseState.totalSpent
+                            : null,
+                        onCurrencyTap: () => _pickCurrencyForBudget(
+                          context,
+                          currentTrip,
+                          activeBudgetCurrency,
+                        ),
                       ),
                       if (expenseState.expenses.isNotEmpty) ...[
                         const SizedBox(height: 16),
@@ -1686,15 +1961,20 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           expenses: expenseState.expenses,
                           tripCurrency: currentTrip.defaultCurrency,
                           selectedCurrency: activeBudgetCurrency,
-                          onCurrencyChanged: (newCurrency) => _handleCurrencyChanged(newCurrency, currentTrip),
+                          onCurrencyChanged: (newCurrency) =>
+                              _handleCurrencyChanged(newCurrency, currentTrip),
                           onSetAsBaseCurrency: isCustomBudgetCurrency
-                              ? () => _handleSetAsBaseCurrency(activeBudgetCurrency, currentTrip)
+                              ? () => _handleSetAsBaseCurrency(
+                                  activeBudgetCurrency,
+                                  currentTrip,
+                                )
                               : null,
                           totalSpent: expenseState.totalSpent,
                           trip: currentTrip,
                         ),
                       ],
-                      if (currentTrip.isCollaborative && expenseState.expenses.isNotEmpty) ...[
+                      if (currentTrip.isCollaborative &&
+                          expenseState.expenses.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         SettleUpCard(
                           trip: currentTrip,
@@ -1702,22 +1982,34 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           settlements: expenseState.settlements,
                         ),
                       ],
-                      if (expenseState.expenses.any((e) =>
-                          e.currency.toUpperCase() != currentTrip.defaultCurrency.toUpperCase())) ...[
+                      if (expenseState.expenses.any(
+                        (e) =>
+                            e.currency.toUpperCase() !=
+                            currentTrip.defaultCurrency.toUpperCase(),
+                      )) ...[
                         const SizedBox(height: 12),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.25),
+                            color: theme.colorScheme.primaryContainer
+                                .withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.2,
+                              ),
                             ),
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.currency_exchange_rounded,
-                                  size: 16, color: theme.colorScheme.primary),
+                              Icon(
+                                Icons.currency_exchange_rounded,
+                                size: 16,
+                                color: theme.colorScheme.primary,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -1755,9 +2047,14 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           if (expenseState.expenses.isNotEmpty) ...[
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.12,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -1775,13 +2072,23 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       if (expenseState.expenses.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         _buildViewModeSelector(theme, l10n),
-                        if (_viewMode == 1 && sortedCategoryEntries.length > 1) ...[
+                        if (_viewMode == 1 &&
+                            sortedCategoryEntries.length > 1) ...[
                           const SizedBox(height: 10),
-                          _buildCategoryFilterChips(sortedCategoryEntries, theme, l10n),
+                          _buildCategoryFilterChips(
+                            sortedCategoryEntries,
+                            theme,
+                            l10n,
+                          ),
                         ],
-                        if (_viewMode == 2 && sortedPaymentEntries.length > 1) ...[
+                        if (_viewMode == 2 &&
+                            sortedPaymentEntries.length > 1) ...[
                           const SizedBox(height: 10),
-                          _buildPaymentMethodFilterChips(sortedPaymentEntries, theme, l10n),
+                          _buildPaymentMethodFilterChips(
+                            sortedPaymentEntries,
+                            theme,
+                            l10n,
+                          ),
                         ],
                       ],
                       const SizedBox(height: 10),
@@ -1807,7 +2114,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           Container(
                             padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+                              color: theme.colorScheme.primaryContainer
+                                  .withValues(alpha: 0.5),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -1833,17 +2141,17 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           ),
                           const SizedBox(height: 18),
                           if (canEdit)
-                          AppButton.primary(
-                            label: l10n.addExpense,
-                            leadingIcon: Icons.add_rounded,
-                            onPressed: () {
-                              AddExpenseSheet.show(
-                                context,
-                                tripId: currentTrip.id,
-                                defaultCurrency: currentTrip.defaultCurrency,
-                              );
-                            },
-                          ),
+                            AppButton.primary(
+                              label: l10n.addExpense,
+                              leadingIcon: Icons.add_rounded,
+                              onPressed: () {
+                                AddExpenseSheet.show(
+                                  context,
+                                  tripId: currentTrip.id,
+                                  defaultCurrency: currentTrip.defaultCurrency,
+                                );
+                              },
+                            ),
                         ],
                       ),
                     ),
@@ -1855,22 +2163,22 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   padding: EdgeInsets.only(
                     left: 20,
                     right: 20,
-                    bottom: math.max(120.0, MediaQuery.paddingOf(context).bottom + 100.0),
+                    bottom: math.max(
+                      120.0,
+                      MediaQuery.paddingOf(context).bottom + 100.0,
+                    ),
                   ),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final expense = expenseState.expenses[index];
-                        return _buildExpenseListItem(
-                          expense: expense,
-                          currentTrip: currentTrip,
-                          theme: theme,
-                          l10n: l10n,
-                          activeCurrency: activeBudgetCurrency,
-                        );
-                      },
-                      childCount: expenseState.expenses.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final expense = expenseState.expenses[index];
+                      return _buildExpenseListItem(
+                        expense: expense,
+                        currentTrip: currentTrip,
+                        theme: theme,
+                        l10n: l10n,
+                        activeCurrency: activeBudgetCurrency,
+                      );
+                    }, childCount: expenseState.expenses.length),
                   ),
                 )
               else if (_viewMode == 1)
@@ -1894,67 +2202,67 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     padding: EdgeInsets.only(
                       left: 20,
                       right: 20,
-                      bottom: math.max(120.0, MediaQuery.paddingOf(context).bottom + 100.0),
+                      bottom: math.max(
+                        120.0,
+                        MediaQuery.paddingOf(context).bottom + 100.0,
+                      ),
                     ),
                     sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final entry = filteredCategoryEntries[index];
-                          return _buildCategoryGroupCard(
-                            categoryKey: entry.key,
-                            expenses: entry.value,
-                            totalSpent: expenseState.totalSpent,
-                            currentTrip: currentTrip,
-                            theme: theme,
-                            l10n: l10n,
-                            activeCurrency: activeBudgetCurrency,
-                          );
-                        },
-                        childCount: filteredCategoryEntries.length,
-                      ),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final entry = filteredCategoryEntries[index];
+                        return _buildCategoryGroupCard(
+                          categoryKey: entry.key,
+                          expenses: entry.value,
+                          totalSpent: expenseState.totalSpent,
+                          currentTrip: currentTrip,
+                          theme: theme,
+                          l10n: l10n,
+                          activeCurrency: activeBudgetCurrency,
+                        );
+                      }, childCount: filteredCategoryEntries.length),
                     ),
                   )
               else
-                // Mode 2: By Payment Method (Grouped with summary cards & breakdown lists)
-                if (filteredPaymentEntries.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Center(
-                        child: Text(
-                          l10n.noExpensesYet,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+              // Mode 2: By Payment Method (Grouped with summary cards & breakdown lists)
+              if (filteredPaymentEntries.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Center(
+                      child: Text(
+                        l10n.noExpensesYet,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
-                  )
-                else
-                  SliverPadding(
-                    padding: EdgeInsets.only(
-                      left: 20,
-                      right: 20,
-                      bottom: math.max(120.0, MediaQuery.paddingOf(context).bottom + 100.0),
-                    ),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final entry = filteredPaymentEntries[index];
-                          return _buildPaymentMethodGroupCard(
-                            methodKey: entry.key,
-                            expenses: entry.value,
-                            totalSpent: expenseState.totalSpent,
-                            currentTrip: currentTrip,
-                            theme: theme,
-                            l10n: l10n,
-                            activeCurrency: activeBudgetCurrency,
-                          );
-                        },
-                        childCount: filteredPaymentEntries.length,
-                      ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    bottom: math.max(
+                      120.0,
+                      MediaQuery.paddingOf(context).bottom + 100.0,
                     ),
                   ),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final entry = filteredPaymentEntries[index];
+                      return _buildPaymentMethodGroupCard(
+                        methodKey: entry.key,
+                        expenses: entry.value,
+                        totalSpent: expenseState.totalSpent,
+                        currentTrip: currentTrip,
+                        theme: theme,
+                        l10n: l10n,
+                        activeCurrency: activeBudgetCurrency,
+                      );
+                    }, childCount: filteredPaymentEntries.length),
+                  ),
+                ),
             ],
           ),
         ),
@@ -2041,12 +2349,21 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     spacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: currentTrip.countries
-                        .map((c) => Text(c.flag, style: const TextStyle(fontSize: 16)))
+                        .map(
+                          (c) => Text(
+                            c.flag,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        )
                         .toList(),
                   ),
                   const SizedBox(width: 6),
                 ] else ...[
-                  Icon(Icons.place_outlined, size: 16, color: theme.colorScheme.primary),
+                  Icon(
+                    Icons.place_outlined,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(width: 4),
                 ],
                 Expanded(
@@ -2073,7 +2390,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 // Capped at half the row so long labels (e.g. "ongoing" in id/pt/th/tr/vi) ellipsize
                 // on 320px screens instead of overflowing; short badges keep their natural width.
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 2,
+                  ),
                   child: _buildTripStatusBadge(currentTrip, l10n, theme),
                 ),
               ],
@@ -2087,11 +2406,15 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              if (currentTrip.transportMode != null && currentTrip.transportMode!.isNotEmpty) ...[
+              if (currentTrip.transportMode != null &&
+                  currentTrip.transportMode!.isNotEmpty) ...[
                 Hero(
                   tag: 'trip-transport-icon-${currentTrip.id}',
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
@@ -2099,11 +2422,18 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(transportIcon, size: 12, color: theme.colorScheme.primary),
+                        Icon(
+                          transportIcon,
+                          size: 12,
+                          color: theme.colorScheme.primary,
+                        ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            TripsScreen.formatTransportMode(currentTrip.transportMode, l10n),
+                            TripsScreen.formatTransportMode(
+                              currentTrip.transportMode,
+                              l10n,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -2119,11 +2449,17 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 ),
               ],
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 76),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width - 76,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.calendar_today_rounded, size: 12, color: theme.colorScheme.secondary),
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 12,
+                      color: theme.colorScheme.secondary,
+                    ),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
@@ -2151,7 +2487,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 onTap: () => _openTripCrew(currentTrip),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
@@ -2185,18 +2524,31 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      CollaboratorAvatarStack(collaborators: currentTrip.collaborators, size: 16),
-                      const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF059669)),
+                      CollaboratorAvatarStack(
+                        collaborators: currentTrip.collaborators,
+                        size: 16,
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: Color(0xFF059669),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-            if (!currentTrip.canEditBy(ref.watch(authUserProvider)?.uid, email: ref.watch(authUserProvider)?.email)) ...[
+            if (!currentTrip.canEditBy(
+              ref.watch(authUserProvider)?.uid,
+              email: ref.watch(authUserProvider)?.email,
+            )) ...[
               const SizedBox(height: 8),
               Container(
                 key: const ValueKey('trip-read-only-badge'),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(8),
@@ -2204,7 +2556,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.visibility_outlined, size: 14, color: theme.colorScheme.onSecondaryContainer),
+                    Icon(
+                      Icons.visibility_outlined,
+                      size: 14,
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -2225,7 +2581,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           ],
 
           // Trip Notes Banner if present
-          if (currentTrip.notes != null && currentTrip.notes!.trim().isNotEmpty) ...[
+          if (currentTrip.notes != null &&
+              currentTrip.notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
@@ -2234,7 +2591,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 color: theme.colorScheme.surface.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: 0.3,
+                  ),
                 ),
               ),
               child: Row(
@@ -2266,7 +2625,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     );
   }
 
-  Widget _buildTripStatusBadge(Trip currentTrip, AppLocalizations l10n, ThemeData theme) {
+  Widget _buildTripStatusBadge(
+    Trip currentTrip,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
     if (currentTrip.isOngoing) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -2314,7 +2677,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       );
     } else if (currentTrip.isUpcoming) {
       final days = currentTrip.daysUntilStart;
-      final label = days == 0 ? l10n.today.toUpperCase() : l10n.daysRemaining(days).toUpperCase();
+      final label = days == 0
+          ? l10n.today.toUpperCase()
+          : l10n.daysRemaining(days).toUpperCase();
 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -2330,7 +2695,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(Icons.schedule_rounded, size: 10, color: theme.colorScheme.primary),
+            Icon(
+              Icons.schedule_rounded,
+              size: 10,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
@@ -2353,14 +2722,20 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+          color: theme.colorScheme.surfaceContainerHighest.withValues(
+            alpha: 0.6,
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle_outline_rounded, size: 10, color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.check_circle_outline_rounded,
+              size: 10,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(

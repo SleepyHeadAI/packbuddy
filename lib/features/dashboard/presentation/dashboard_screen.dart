@@ -1,7 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/locale_provider.dart';
@@ -47,6 +49,7 @@ import '../../profile/presentation/screens/profile_screen.dart';
 import '../../profile/presentation/controllers/profile_controller.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
 import '../../profile/presentation/screens/widgets/collaborator_avatar_stack.dart';
+
 import 'package:packbuddy/features/search/presentation/screens/global_search_screen.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/l10n/l10n_formatters.dart';
@@ -77,7 +80,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   static DateFormat _getCachedYMMMd(String lang) {
-    return _ymmmDateFormatCache.putIfAbsent(lang, () => DateFormat.yMMMMd(lang));
+    return _ymmmDateFormatCache.putIfAbsent(
+      lang,
+      () => DateFormat.yMMMMd(lang),
+    );
   }
 
   @override
@@ -97,10 +103,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   bool _hasUnreadNotifications(List<Trip> trips) {
     final lastRead = PreferencesService.instance.getLastReadNotificationsAt();
     final now = DateTime.now();
-    final hasUpcoming = trips.any((t) =>
-        !t.isDeleted &&
-        t.startDate.isAfter(now.subtract(const Duration(hours: 12))) &&
-        t.startDate.difference(now).inDays <= 7);
+    final hasUpcoming = trips.any(
+      (t) =>
+          !t.isDeleted &&
+          t.startDate.isAfter(now.subtract(const Duration(hours: 12))) &&
+          t.startDate.difference(now).inDays <= 7,
+    );
     if (hasUpcoming && (now.millisecondsSinceEpoch - lastRead) > 43200000) {
       return true;
     }
@@ -147,23 +155,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _triggerSyncAndRefresh() {
-    ref.read(syncEngineProvider.notifier).performSync().then((_) {
-      if (mounted) {
-        ref.read(tripControllerProvider.notifier).loadTrips().then((_) {
-          final trips = ref.read(tripControllerProvider).trips;
-          final items = ref.read(checklistControllerProvider).items;
-          if (trips.isNotEmpty) {
-            AppWidgetService.updateWidgetPayload(
-              upcomingTrip: trips.first,
-              items: items,
-            );
+    ref
+        .read(syncEngineProvider.notifier)
+        .performSync()
+        .then((_) {
+          if (mounted) {
+            ref.read(tripControllerProvider.notifier).loadTrips().then((_) {
+              final trips = ref.read(tripControllerProvider).trips;
+              final items = ref.read(checklistControllerProvider).items;
+              if (trips.isNotEmpty) {
+                AppWidgetService.updateWidgetPayload(
+                  upcomingTrip: trips.first,
+                  items: items,
+                );
+              }
+            });
+            ref.read(vaultControllerProvider.notifier).loadDocuments();
+            ref.read(checklistControllerProvider.notifier).loadItems();
+            ref.read(travelMapControllerProvider.notifier).loadCountries();
           }
-        });
-        ref.read(vaultControllerProvider.notifier).loadDocuments();
-        ref.read(checklistControllerProvider.notifier).loadItems();
-        ref.read(travelMapControllerProvider.notifier).loadCountries();
-      }
-    }).catchError((_) {});
+        })
+        .catchError((_) {});
   }
 
   String _getTimeBasedGreeting(AppLocalizations l10n, String lang) {
@@ -220,8 +232,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       onResetToDefault: () async {
         await PreferencesService.instance.resetDashboardCustomization();
         setState(() {
-          _sectionOrder = PreferencesService.instance.getDashboardSectionOrder();
-          _hiddenSections = PreferencesService.instance.getDashboardHiddenSections();
+          _sectionOrder = PreferencesService.instance
+              .getDashboardSectionOrder();
+          _hiddenSections = PreferencesService.instance
+              .getDashboardHiddenSections();
         });
       },
     );
@@ -239,8 +253,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     // 1. Ongoing trip
     final ongoingTrips = trips.where((t) {
-      final start = DateTime(t.startDate.year, t.startDate.month, t.startDate.day);
-      final end = DateTime(t.endDate.year, t.endDate.month, t.endDate.day, 23, 59, 59);
+      final start = DateTime(
+        t.startDate.year,
+        t.startDate.month,
+        t.startDate.day,
+      );
+      final end = DateTime(
+        t.endDate.year,
+        t.endDate.month,
+        t.endDate.day,
+        23,
+        59,
+        59,
+      );
       return now.isAfter(start) && now.isBefore(end);
     }).toList();
 
@@ -250,10 +275,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     // 2. Upcoming trips in future (startDate >= today)
     final futureTrips = trips.where((t) {
-      final start = DateTime(t.startDate.year, t.startDate.month, t.startDate.day);
+      final start = DateTime(
+        t.startDate.year,
+        t.startDate.month,
+        t.startDate.day,
+      );
       return start.isAfter(today) || start.isAtSameMomentAs(today);
-    }).toList()
-      ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    }).toList()..sort((a, b) => a.startDate.compareTo(b.startDate));
 
     if (futureTrips.isNotEmpty) {
       return futureTrips.first;
@@ -310,7 +338,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       case SyncStatus.noInternet:
         syncLabel = appL10nFor(lang).dashSyncStatusBanner('noInternet');
         syncIcon = AppIcons.cloudOff;
-        syncBgColor = theme.colorScheme.secondaryContainer.withValues(alpha: 0.7);
+        syncBgColor = theme.colorScheme.secondaryContainer.withValues(
+          alpha: 0.7,
+        );
         syncTextColor = theme.colorScheme.secondary;
         break;
       case SyncStatus.idle:
@@ -331,8 +361,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     String featuredTripBadge = l10n.upcomingRoute.toUpperCase();
     if (upcomingTrip != null) {
-      final start = DateTime(upcomingTrip.startDate.year, upcomingTrip.startDate.month, upcomingTrip.startDate.day);
-      final end = DateTime(upcomingTrip.endDate.year, upcomingTrip.endDate.month, upcomingTrip.endDate.day, 23, 59, 59);
+      final start = DateTime(
+        upcomingTrip.startDate.year,
+        upcomingTrip.startDate.month,
+        upcomingTrip.startDate.day,
+      );
+      final end = DateTime(
+        upcomingTrip.endDate.year,
+        upcomingTrip.endDate.month,
+        upcomingTrip.endDate.day,
+        23,
+        59,
+        59,
+      );
       if (now.isAfter(start) && now.isBefore(end)) {
         featuredTripBadge = l10n.ongoingTrip.toUpperCase();
       } else if (today.isAfter(end)) {
@@ -341,7 +382,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
 
     final checklistCompletionRatio = checklistState.completionRatio;
-    final checklistStatusColor = checklistCompletionRatio >= 1.0 && checklistState.totalCount > 0
+    final checklistStatusColor =
+        checklistCompletionRatio >= 1.0 && checklistState.totalCount > 0
         ? AppColors.successPastel
         : theme.colorScheme.primary;
 
@@ -374,7 +416,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 maxScale: 1.05,
                 duration: const Duration(milliseconds: 1600),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2.5,
+                  ),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
@@ -406,14 +451,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           // Notification Bell
           IconButton(
             icon: Stack(
-              alignment: Alignment.topRight,
+              alignment: AlignmentDirectional.topEnd,
               children: [
                 const Icon(AppIcons.notification, size: 20),
                 if (_hasUnreadNotifications(tripState.trips))
                   Container(
                     width: 7,
                     height: 7,
-                    margin: const EdgeInsets.only(top: 1, right: 1),
+                    margin: const EdgeInsetsDirectional.only(top: 1, end: 1),
                     decoration: const BoxDecoration(
                       color: AppColors.errorPastel,
                       shape: BoxShape.circle,
@@ -448,7 +493,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     : AppColors.surfaceRaisedLight,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(
-                  color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                  color: isDark
+                      ? AppColors.borderSubtleDark
+                      : AppColors.borderSubtleLight,
                   width: 0.8,
                 ),
               ),
@@ -481,9 +528,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         elevation: 3,
         backgroundColor: AppColors.brandAccent,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         onPressed: () {
           AppHaptics.light();
           QuickActionsSheet.showForDashboard(
@@ -498,7 +543,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       floatingActionButtonLocation: kFloatingActionButtonAboveFloatingBar,
       body: SafeArea(
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
           padding: EdgeInsets.fromLTRB(
             AppSpacing.md,
             AppSpacing.xs,
@@ -516,7 +563,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               subtitle: _getCachedYMMMd(lang).format(now),
               onProfileTap: () {
                 Navigator.of(context).push(
-                  _createSmoothRoute(const ProfileScreen(avatarHeroTag: 'dashboard-profile-avatar')),
+                  _createSmoothRoute(
+                    const ProfileScreen(
+                      avatarHeroTag: 'dashboard-profile-avatar',
+                    ),
+                  ),
                 );
               },
               onSearchTap: () {
@@ -541,7 +592,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     SnackBar(
                       content: Row(
                         children: [
-                          const Icon(AppIcons.checkCircle, color: Colors.white, size: 20),
+                          const Icon(
+                            AppIcons.checkCircle,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Text(l10n.syncUpToDate),
                         ],
@@ -556,11 +611,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     SnackBar(
                       content: Row(
                         children: [
-                          const Icon(AppIcons.error, color: Colors.white, size: 20),
+                          const Icon(
+                            AppIcons.error,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              sync.errorMessage != null && sync.errorMessage!.isNotEmpty
+                              sync.errorMessage != null &&
+                                      sync.errorMessage!.isNotEmpty
                                   ? '${l10n.syncFailed}: ${sync.errorMessage}'
                                   : l10n.syncFailed,
                               maxLines: 2,
@@ -814,9 +874,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           isDark: isDark,
           l10n: l10n,
           onTap: () {
-            Navigator.of(context).push(
-              _createSmoothRoute(const ChecklistScreen(isTabMode: false)),
-            );
+            Navigator.of(
+              context,
+            ).push(_createSmoothRoute(const ChecklistScreen(isTabMode: false)));
           },
         );
 
@@ -830,9 +890,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           worldPercentage: travelMapState.worldPercentage,
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context).push(
-              _createSmoothRoute(const TravelMapScreen(isTabMode: false)),
-            );
+            Navigator.of(
+              context,
+            ).push(_createSmoothRoute(const TravelMapScreen(isTabMode: false)));
           },
         );
 
@@ -841,9 +901,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           docCount: docCount,
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context).push(
-              _createSmoothRoute(const VaultScreen(isTabMode: false)),
-            );
+            Navigator.of(context)
+                .push(_createSmoothRoute(const VaultScreen(isTabMode: false)));
           },
         );
 
@@ -852,9 +911,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           tripCount: tripCount,
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context).push(
-              _createSmoothRoute(const TripsScreen()),
-            );
+            Navigator.of(context).push(_createSmoothRoute(const TripsScreen()));
           },
         );
 
@@ -862,9 +919,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         return DashboardMiniTripComparison(
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context).push(
-              _createSmoothRoute(const TripComparisonScreen()),
-            );
+            Navigator.of(context)
+                .push(_createSmoothRoute(const TripComparisonScreen()));
           },
         );
 
@@ -937,7 +993,9 @@ class _HorizontalGreetingBar extends StatelessWidget {
                     Icon(
                       isDayTime ? AppIcons.sun : AppIcons.moon,
                       size: 13.5,
-                      color: isDayTime ? const Color(0xFFF59E0B) : const Color(0xFF818CF8),
+                      color: isDayTime
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFF818CF8),
                     ),
                     const SizedBox(width: 5),
                     Flexible(
@@ -945,7 +1003,9 @@ class _HorizontalGreetingBar extends StatelessWidget {
                         cleanGreeting,
                         style: AppTypography.caption.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                          color: isDark
+                              ? AppColors.textSecondaryDark
+                              : AppColors.textSecondaryLight,
                           letterSpacing: 0.15,
                         ),
                         maxLines: 1,
@@ -987,17 +1047,23 @@ class _HorizontalGreetingBar extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+                      color: isDark
+                          ? AppColors.surfaceRaisedDark
+                          : AppColors.surfaceRaisedLight,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       border: Border.all(
-                        color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                        color: isDark
+                            ? AppColors.borderSubtleDark
+                            : AppColors.borderSubtleLight,
                         width: 0.8,
                       ),
                     ),
                     child: Icon(
                       AppIcons.search,
                       size: 15,
-                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                      color: isDark
+                          ? AppColors.textSecondaryDark
+                          : AppColors.textSecondaryLight,
                     ),
                   ),
                 ),
@@ -1014,17 +1080,23 @@ class _HorizontalGreetingBar extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+                    color: isDark
+                        ? AppColors.surfaceRaisedDark
+                        : AppColors.surfaceRaisedLight,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(
-                      color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                      color: isDark
+                          ? AppColors.borderSubtleDark
+                          : AppColors.borderSubtleLight,
                       width: 0.8,
                     ),
                   ),
                   child: Icon(
                     AppIcons.tune,
                     size: 15,
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight,
                   ),
                 ),
               ),
@@ -1082,7 +1154,9 @@ class _HorizontalGreetingBar extends StatelessWidget {
                               Icon(
                                 AppIcons.chevronRight,
                                 size: 16,
-                                color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                                color: isDark
+                                    ? AppColors.textMutedDark
+                                    : AppColors.textMutedLight,
                               ),
                             ],
                           ),
@@ -1093,14 +1167,23 @@ class _HorizontalGreetingBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.48),
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.48,
+                  ),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+                      color: isDark
+                          ? AppColors.surfaceRaisedDark
+                          : AppColors.surfaceRaisedLight,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       border: Border.all(
-                        color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                        color: isDark
+                            ? AppColors.borderSubtleDark
+                            : AppColors.borderSubtleLight,
                         width: 0.8,
                       ),
                     ),
@@ -1111,14 +1194,18 @@ class _HorizontalGreetingBar extends StatelessWidget {
                         Icon(
                           AppIcons.calendar,
                           size: 11,
-                          color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                          color: isDark
+                              ? AppColors.textMutedDark
+                              : AppColors.textMutedLight,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             subtitle,
                             style: AppTypography.caption.copyWith(
-                              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                              color: isDark
+                                  ? AppColors.textSecondaryDark
+                                  : AppColors.textSecondaryLight,
                               fontWeight: FontWeight.w600,
                               fontSize: 10.5,
                               height: 1.15,
@@ -1144,9 +1231,7 @@ class _HorizontalGreetingBar extends StatelessWidget {
 class _EmptyTripHeroCard extends StatelessWidget {
   final VoidCallback onAddTrip;
 
-  const _EmptyTripHeroCard({
-    required this.onAddTrip,
-  });
+  const _EmptyTripHeroCard({required this.onAddTrip});
 
   @override
   Widget build(BuildContext context) {
@@ -1180,7 +1265,9 @@ class _EmptyTripHeroCard extends StatelessWidget {
             style: AppTypography.titleMedium.copyWith(
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+              color: isDark
+                  ? AppColors.textPrimaryDark
+                  : AppColors.textPrimaryLight,
             ),
             textAlign: TextAlign.center,
           ),
@@ -1188,7 +1275,9 @@ class _EmptyTripHeroCard extends StatelessWidget {
           Text(
             l10n.noTripsSubtitle,
             style: AppTypography.bodySmall.copyWith(
-              color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+              color: isDark
+                  ? AppColors.textMutedDark
+                  : AppColors.textMutedLight,
               fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
@@ -1233,8 +1322,10 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
     final runes = trimmed.runes.toList();
     int i = 0;
     while (i + 1 < runes.length &&
-        runes[i] >= 0x1F1E6 && runes[i] <= 0x1F1FF &&
-        runes[i + 1] >= 0x1F1E6 && runes[i + 1] <= 0x1F1FF) {
+        runes[i] >= 0x1F1E6 &&
+        runes[i] <= 0x1F1FF &&
+        runes[i + 1] >= 0x1F1E6 &&
+        runes[i + 1] <= 0x1F1FF) {
       i += 2;
       while (i < runes.length && (runes[i] == 0x20 || runes[i] == 0x00A0)) {
         i++;
@@ -1249,7 +1340,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final isLight = !isDark;
     final country = Country.findByCode(trip.countryCode);
-    final tripCountries = (trip is Trip) ? (trip as Trip).countries : <Country>[];
+    final tripCountries = (trip is Trip)
+        ? (trip as Trip).countries
+        : <Country>[];
     final rawTransportIcon = TripsScreen.getTransportIcon(trip.transportMode);
     // Distinct Journey/Transport Identity: Route card must never duplicate luggage icon
     final transportIcon = (rawTransportIcon == AppIcons.luggage)
@@ -1261,8 +1354,19 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
     // Remaining Days calculation
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final tripStart = DateTime(trip.startDate.year, trip.startDate.month, trip.startDate.day);
-    final tripEnd = DateTime(trip.endDate.year, trip.endDate.month, trip.endDate.day, 23, 59, 59);
+    final tripStart = DateTime(
+      trip.startDate.year,
+      trip.startDate.month,
+      trip.startDate.day,
+    );
+    final tripEnd = DateTime(
+      trip.endDate.year,
+      trip.endDate.month,
+      trip.endDate.day,
+      23,
+      59,
+      59,
+    );
 
     String countdownPill;
     if (now.isAfter(tripStart) && now.isBefore(tripEnd)) {
@@ -1276,7 +1380,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
       }
     }
 
-    final pillTextColor = isLight ? AppColors.brandAccentTextLight : AppColors.brandAccentTextDark;
+    final pillTextColor = isLight
+        ? AppColors.brandAccentTextLight
+        : AppColors.brandAccentTextDark;
     final pillBgColor = isLight
         ? AppColors.brandAccent.withValues(alpha: 0.12)
         : AppColors.brandAccent.withValues(alpha: 0.18);
@@ -1298,10 +1404,7 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                   AppColors.surfaceBaseDark,
                   AppColors.brandAccent.withValues(alpha: 0.05),
                 ]
-              : [
-                  Colors.white,
-                  AppColors.brandAccent.withValues(alpha: 0.07),
-                ],
+              : [Colors.white, AppColors.brandAccent.withValues(alpha: 0.07)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1322,14 +1425,20 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.22),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.22,
+                          ),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
                       ],
                     ),
                     child: Center(
-                      child: Icon(transportIcon, color: theme.colorScheme.onPrimary, size: 20),
+                      child: Icon(
+                        transportIcon,
+                        color: theme.colorScheme.onPrimary,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ),
@@ -1357,12 +1466,20 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                             Wrap(
                               spacing: 2,
                               children: tripCountries
-                                  .map((c) => Text(c.flag, style: const TextStyle(fontSize: 12)))
+                                  .map(
+                                    (c) => Text(
+                                      c.flag,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  )
                                   .toList(),
                             ),
                           ] else if (country != null) ...[
                             const SizedBox(width: 5),
-                            Text(country.flag, style: const TextStyle(fontSize: 12)),
+                            Text(
+                              country.flag,
+                              style: const TextStyle(fontSize: 12),
+                            ),
                           ],
                         ],
                       ),
@@ -1376,7 +1493,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                             style: AppTypography.titleMedium.copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
-                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                              color: isDark
+                                  ? AppColors.textPrimaryDark
+                                  : AppColors.textPrimaryLight,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -1386,67 +1505,84 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Countdown Pill & View All Link
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                      decoration: BoxDecoration(
-                        color: pillBgColor,
-                        borderRadius: BorderRadius.circular(7),
-                        border: Border.all(
-                          color: pillTextColor.withValues(alpha: 0.25),
-                          width: 0.6,
+                // Countdown Pill & View All Link (capped so long countdowns at large text never squeeze the title out)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: pillBgColor,
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: pillTextColor.withValues(alpha: 0.25),
+                            width: 0.6,
+                          ),
+                        ),
+                        child: Text(
+                          countdownPill,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: pillTextColor,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            height: 1.15,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        countdownPill,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: pillTextColor,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          height: 1.15,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    BouncyPressable(
-                      scaleFactor: 0.95,
-                      onTap: () {
-                        AppHaptics.light();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const TripsScreen()),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.viewAll,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
+                      const SizedBox(height: 4),
+                      BouncyPressable(
+                        scaleFactor: 0.95,
+                        onTap: () {
+                          AppHaptics.light();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const TripsScreen(),
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 2,
+                            vertical: 1,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l10n.viewAll,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                AppIcons.chevronRight,
+                                size: 11,
                                 color: theme.colorScheme.primary,
                               ),
-                            ),
-                            const SizedBox(width: 2),
-                            Icon(
-                              AppIcons.chevronRight,
-                              size: 11,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1459,7 +1595,8 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                 builder: (context, constraints) {
                   const dashWidth = 4.0;
                   const dashSpace = 4.0;
-                  final count = (constraints.maxWidth / (dashWidth + dashSpace)).floor();
+                  final count = (constraints.maxWidth / (dashWidth + dashSpace))
+                      .floor();
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(count, (_) {
@@ -1505,7 +1642,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                               cleanDest.isNotEmpty ? cleanDest : trip.title,
                               style: AppTypography.bodySmall.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : AppColors.textPrimaryLight,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1525,7 +1664,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                       Icon(
                         AppIcons.calendar,
                         size: 12.5,
-                        color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                        color: isDark
+                            ? AppColors.textMutedDark
+                            : AppColors.textMutedLight,
                       ),
                       const SizedBox(width: 4),
                       Flexible(
@@ -1536,7 +1677,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                             locale: lang,
                           ),
                           style: AppTypography.caption.copyWith(
-                            color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                            color: isDark
+                                ? AppColors.textMutedDark
+                                : AppColors.textMutedLight,
                             fontWeight: FontWeight.w500,
                           ),
                           maxLines: 1,
@@ -1559,11 +1702,15 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                     color: theme.colorScheme.primary,
                   ),
                   const SizedBox(width: 5),
-                  Text(
-                    l10n.sharedTrip,
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.primary,
+                  Flexible(
+                    child: Text(
+                      l10n.sharedTrip,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1583,17 +1730,20 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                 child: ShaderMask(
                   shaderCallback: (Rect bounds) {
                     return const LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
                       colors: [Colors.black, Colors.black, Colors.transparent],
                       stops: [0.0, 0.88, 1.0],
-                    ).createShader(bounds);
+                    ).createShader(
+                      bounds,
+                      textDirection: Directionality.of(context),
+                    );
                   },
                   blendMode: BlendMode.dstIn,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.only(right: 24),
+                    padding: const EdgeInsetsDirectional.only(end: 24),
                     itemCount: allTrips.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 6),
                     itemBuilder: (context, index) {
@@ -1616,16 +1766,27 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: isCurrent
-                                ? theme.colorScheme.primary.withValues(alpha: 0.12)
-                                : (isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight),
+                                ? theme.colorScheme.primary.withValues(
+                                    alpha: 0.12,
+                                  )
+                                : (isDark
+                                      ? AppColors.surfaceRaisedDark
+                                      : AppColors.surfaceRaisedLight),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: isCurrent
-                                  ? theme.colorScheme.primary.withValues(alpha: 0.4)
-                                  : (isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight),
+                                  ? theme.colorScheme.primary.withValues(
+                                      alpha: 0.4,
+                                    )
+                                  : (isDark
+                                        ? AppColors.borderSubtleDark
+                                        : AppColors.borderSubtleLight),
                               width: 0.6,
                             ),
                           ),
@@ -1636,22 +1797,34 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                                 Wrap(
                                   spacing: 2,
                                   children: t.countries
-                                      .map((c) => Text(c.flag, style: const TextStyle(fontSize: 11)))
+                                      .map(
+                                        (c) => Text(
+                                          c.flag,
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                      )
                                       .toList(),
                                 ),
                                 const SizedBox(width: 4),
                               ] else if (tCountry != null) ...[
-                                Text(tCountry.flag, style: const TextStyle(fontSize: 11)),
+                                Text(
+                                  tCountry.flag,
+                                  style: const TextStyle(fontSize: 11),
+                                ),
                                 const SizedBox(width: 4),
                               ],
                               Text(
                                 cleanTDest.isNotEmpty ? cleanTDest : t.title,
                                 style: TextStyle(
                                   fontSize: 10.5,
-                                  fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
+                                  fontWeight: isCurrent
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
                                   color: isCurrent
                                       ? theme.colorScheme.primary
-                                      : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
+                                      : (isDark
+                                            ? AppColors.textSecondaryDark
+                                            : AppColors.textSecondaryLight),
                                 ),
                               ),
                             ],
@@ -1706,10 +1879,7 @@ class _LuggageChecklistCard extends StatelessWidget {
                   AppColors.surfaceBaseDark,
                   AppColors.brandAccent.withValues(alpha: 0.05),
                 ]
-              : [
-                  Colors.white,
-                  AppColors.brandAccent.withValues(alpha: 0.07),
-                ],
+              : [Colors.white, AppColors.brandAccent.withValues(alpha: 0.07)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1748,7 +1918,9 @@ class _LuggageChecklistCard extends StatelessWidget {
                             style: AppTypography.titleSmall.copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.2,
-                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                              color: isDark
+                                  ? AppColors.textPrimaryDark
+                                  : AppColors.textPrimaryLight,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -1760,7 +1932,9 @@ class _LuggageChecklistCard extends StatelessWidget {
                         Text(
                           l10n.noItemsYet,
                           style: AppTypography.caption.copyWith(
-                            color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                            color: isDark
+                                ? AppColors.textMutedDark
+                                : AppColors.textMutedLight,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1770,22 +1944,30 @@ class _LuggageChecklistCard extends StatelessWidget {
                           TextSpan(
                             children: [
                               TextSpan(
-                                text: '${checklistState.packedCount}/${checklistState.totalCount}',
+                                text:
+                                    '${checklistState.packedCount}/${checklistState.totalCount}',
                                 style: AppTypography.mono(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                  color: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : AppColors.textPrimaryLight,
                                   tabularFigures: true,
                                 ),
                               ),
                               TextSpan(
                                 text: ' ${l10n.itemsReady} • ',
                                 style: AppTypography.caption.copyWith(
-                                  color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                                  color: isDark
+                                      ? AppColors.textMutedDark
+                                      : AppColors.textMutedLight,
                                 ),
                               ),
                               TextSpan(
-                                text: Localizations.localeOf(context).languageCode.toLowerCase().startsWith('tr')
+                                text:
+                                    Localizations.localeOf(context).languageCode
+                                        .toLowerCase()
+                                        .startsWith('tr')
                                     ? '%${(checklistCompletionRatio * 100).toInt()}'
                                     : '${(checklistCompletionRatio * 100).toInt()}%',
                                 style: AppTypography.mono(
@@ -1803,9 +1985,15 @@ class _LuggageChecklistCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Status Badge
+                // Status Badge (capped like the trip countdown pill)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3.5),
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7.5,
+                    vertical: 3.5,
+                  ),
                   decoration: BoxDecoration(
                     color: checklistStatusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -1818,8 +2006,8 @@ class _LuggageChecklistCard extends StatelessWidget {
                     checklistState.totalCount == 0
                         ? l10n.listEmpty.toUpperCase()
                         : (checklistCompletionRatio >= 1.0
-                            ? l10n.completed.toUpperCase()
-                            : l10n.preparing.toUpperCase()),
+                              ? l10n.completed.toUpperCase()
+                              : l10n.preparing.toUpperCase()),
                     style: AppTypography.caption.copyWith(
                       color: checklistStatusColor,
                       fontSize: 9.5,
@@ -1835,7 +2023,9 @@ class _LuggageChecklistCard extends StatelessWidget {
                 Icon(
                   AppIcons.chevronRight,
                   size: 14,
-                  color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                  color: isDark
+                      ? AppColors.textMutedDark
+                      : AppColors.textMutedLight,
                 ),
               ],
             ),
@@ -1857,16 +2047,24 @@ class _LuggageChecklistCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+                color: isDark
+                    ? AppColors.surfaceRaisedDark
+                    : AppColors.surfaceRaisedLight,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(
-                  color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                  color: isDark
+                      ? AppColors.borderSubtleDark
+                      : AppColors.borderSubtleLight,
                   width: 0.8,
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(AppIcons.flightTakeoff, size: 14, color: theme.colorScheme.primary),
+                  Icon(
+                    AppIcons.flightTakeoff,
+                    size: 14,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -1877,7 +2075,9 @@ class _LuggageChecklistCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.caption.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                        color: isDark
+                            ? AppColors.textPrimaryDark
+                            : AppColors.textPrimaryLight,
                       ),
                     ),
                   ),

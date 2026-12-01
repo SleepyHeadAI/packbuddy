@@ -210,347 +210,370 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
               // Membership (invite code, friends, collaborators) is owner-only (firestore.rules);
               // other members still get the read-only sharing options below.
               if (isOwner) ...[
-              // Feature F-1: Invite Code Card (hidden in v1.0: invite-code join is disabled)
-              if (AppConstants.kInviteCodeJoinEnabled) ...[
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF1E293B)
-                        : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n?.inviteCode ?? 'Collaborator Invite Code',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          if (_isLoading)
-                            const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SelectableText(
-                              code,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 2,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                          IconButton.filledTonal(
-                            icon: const Icon(Icons.copy_rounded, size: 18),
-                            tooltip: l10n?.copyCode ?? 'Copy Code',
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: code));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    l10n?.codeCopied ??
-                                        'Invite code copied to clipboard',
-                                  ),
-                                  duration: const Duration(seconds: 2),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 6),
-                          IconButton.filled(
-                            icon: const Icon(Icons.send_rounded, size: 18),
-                            tooltip: l10n?.shareTripInvite ?? 'Send Invite',
-                            onPressed: () {
-                              ShareService.shareInviteCode(
-                                trip: currentTrip,
-                                inviteCode: code,
-                                l10n: l10n,
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              // Feature: Quick Add from Friends
-              Builder(
-                builder: (context) {
-                  final friends = ref.watch(friendsControllerProvider).friends;
-                  if (friends.isEmpty) return const SizedBox.shrink();
-                  final lang = Localizations.localeOf(context).languageCode;
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            appL10nFor(lang).friendAddFromFriends,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Text(
-                            '${friends.length}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 52,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: friends.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 8),
-                          itemBuilder: (context, index) {
-                            final friend = friends[index];
-                            // Shown to the user; the stored collaborator entry is the uid.
-                            final handle =
-                                friend.username != null &&
-                                    friend.username!.isNotEmpty
-                                ? '@${friend.username}'
-                                : (friend.displayName ?? '');
-                            // Matches the uid and legacy `@handle` / name entries.
-                            final matches = currentTrip.collaborators
-                                .where(
-                                  (c) =>
-                                      CollaboratorAvatarStack.matchFriend(
-                                        c,
-                                        [friend],
-                                      ) !=
-                                      null,
-                                )
-                                .toList();
-                            final isAdded = matches.isNotEmpty;
-
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () async {
-                                AppHaptics.light();
-                                if (isAdded) {
-                                  for (final entry in matches) {
-                                    await _removeCollaborator(entry);
-                                  }
-                                } else {
-                                  await ref
-                                      .read(tripControllerProvider.notifier)
-                                      .addCollaborator(
-                                        widget.trip.id,
-                                        friend.uid,
-                                      );
-                                  if (mounted) setState(() {});
-                                }
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isAdded
-                                      ? theme.colorScheme.primaryContainer
-                                            .withValues(alpha: 0.5)
-                                      : theme
-                                            .colorScheme
-                                            .surfaceContainerHighest
-                                            .withValues(alpha: 0.4),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: isAdded
-                                        ? theme.colorScheme.primary
-                                        : theme.colorScheme.outlineVariant
-                                              .withValues(alpha: 0.4),
-                                    width: isAdded ? 1.5 : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    UserAvatar(
-                                      photoUrl: friend.photoUrl,
-                                      displayName: friend.displayName,
-                                      size: 28,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          friend.displayName?.isNotEmpty == true
-                                              ? friend.displayName!
-                                              : (friend.username ?? 'Friend'),
-                                          style: const TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        Text(
-                                          handle,
-                                          style: TextStyle(
-                                            fontSize: 9.5,
-                                            color: isAdded
-                                                ? theme.colorScheme.primary
-                                                : theme
-                                                      .colorScheme
-                                                      .onSurfaceVariant,
-                                            fontWeight: isAdded
-                                                ? FontWeight.w700
-                                                : FontWeight.normal,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Icon(
-                                      isAdded
-                                          ? Icons.check_circle_rounded
-                                          : Icons.add_circle_outline_rounded,
-                                      size: 16,
-                                      color: isAdded
-                                          ? theme.colorScheme.primary
-                                          : theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                // Feature F-1: Invite Code Card (hidden in v1.0: invite-code join is disabled)
+                if (AppConstants.kInviteCodeJoinEnabled) ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.25,
                         ),
                       ),
-                      const SizedBox(height: 14),
-                    ],
-                  );
-                },
-              ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              l10n?.inviteCode ?? 'Collaborator Invite Code',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            if (_isLoading)
+                              const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SelectableText(
+                                code,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 2,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              tooltip: l10n?.copyCode ?? 'Copy Code',
+                              onPressed: () {
+                                Clipboard.setData(ClipboardData(text: code));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      l10n?.codeCopied ??
+                                          'Invite code copied to clipboard',
+                                    ),
+                                    duration: const Duration(seconds: 2),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            IconButton.filled(
+                              icon: const Icon(Icons.send_rounded, size: 18),
+                              tooltip: l10n?.shareTripInvite ?? 'Send Invite',
+                              onPressed: () {
+                                ShareService.shareInviteCode(
+                                  trip: currentTrip,
+                                  inviteCode: code,
+                                  l10n: l10n,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
-              // Collaborators List
-              Text(
-                '${l10n?.collaborators ?? 'Collaborators'} (${currentTrip.collaborators.length})',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurfaceVariant,
+                // Feature: Quick Add from Friends
+                Builder(
+                  builder: (context) {
+                    final friends = ref
+                        .watch(friendsControllerProvider)
+                        .friends;
+                    if (friends.isEmpty) return const SizedBox.shrink();
+                    final lang = Localizations.localeOf(context).languageCode;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                appL10nFor(lang).friendAddFromFriends,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${friends.length}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          // Two text lines per chip: grow with the user's text scale.
+                          height: MediaQuery.textScalerOf(context).scale(52),
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: friends.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 8),
+                            itemBuilder: (context, index) {
+                              final friend = friends[index];
+                              // Shown to the user; the stored collaborator entry is the uid.
+                              final handle =
+                                  friend.username != null &&
+                                      friend.username!.isNotEmpty
+                                  ? '@${friend.username}'
+                                  : (friend.displayName ?? '');
+                              // Matches the uid and legacy `@handle` / name entries.
+                              final matches = currentTrip.collaborators
+                                  .where(
+                                    (c) =>
+                                        CollaboratorAvatarStack.matchFriend(c, [
+                                          friend,
+                                        ]) !=
+                                        null,
+                                  )
+                                  .toList();
+                              final isAdded = matches.isNotEmpty;
+
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () async {
+                                  AppHaptics.light();
+                                  if (isAdded) {
+                                    for (final entry in matches) {
+                                      await _removeCollaborator(entry);
+                                    }
+                                  } else {
+                                    await ref
+                                        .read(tripControllerProvider.notifier)
+                                        .addCollaborator(
+                                          widget.trip.id,
+                                          friend.uid,
+                                        );
+                                    if (mounted) setState(() {});
+                                  }
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isAdded
+                                        ? theme.colorScheme.primaryContainer
+                                              .withValues(alpha: 0.5)
+                                        : theme
+                                              .colorScheme
+                                              .surfaceContainerHighest
+                                              .withValues(alpha: 0.4),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: isAdded
+                                          ? theme.colorScheme.primary
+                                          : theme.colorScheme.outlineVariant
+                                                .withValues(alpha: 0.4),
+                                      width: isAdded ? 1.5 : 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      UserAvatar(
+                                        photoUrl: friend.photoUrl,
+                                        displayName: friend.displayName,
+                                        size: 28,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            friend.displayName?.isNotEmpty ==
+                                                    true
+                                                ? friend.displayName!
+                                                : (friend.username ?? 'Friend'),
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text(
+                                            handle,
+                                            style: TextStyle(
+                                              fontSize: 9.5,
+                                              color: isAdded
+                                                  ? theme.colorScheme.primary
+                                                  : theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                              fontWeight: isAdded
+                                                  ? FontWeight.w700
+                                                  : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Icon(
+                                        isAdded
+                                            ? Icons.check_circle_rounded
+                                            : Icons.add_circle_outline_rounded,
+                                        size: 16,
+                                        color: isAdded
+                                            ? theme.colorScheme.primary
+                                            : theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                    );
+                  },
                 ),
-              ),
-              const SizedBox(height: 8),
 
-              // Collaborator input
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _collabController,
-                      decoration: InputDecoration(
-                        hintText:
-                            l10n?.collaboratorEmailOrNameHint ??
-                            'alex@example.com / Name',
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
+                // Collaborators List
+                Text(
+                  '${l10n?.collaborators ?? 'Collaborators'} (${currentTrip.collaborators.length})',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Collaborator input
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _collabController,
+                        decoration: InputDecoration(
+                          hintText:
+                              l10n?.collaboratorEmailOrNameHint ??
+                              'alex@example.com / Name',
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onSubmitted: (_) => _addCollaborator(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(
+                      onPressed: _addCollaborator,
+                      style: FilledButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 10,
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                       ),
-                      onSubmitted: (_) => _addCollaborator(),
+                      child: const Icon(Icons.person_add_rounded, size: 18),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.tonal(
-                    onPressed: _addCollaborator,
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                    ),
-                    child: const Icon(Icons.person_add_rounded, size: 18),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+                  ],
+                ),
+                const SizedBox(height: 8),
 
-              // Collaborator chips
-              if (currentTrip.collaborators.isNotEmpty) ...[
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: currentTrip.collaborators.map((entry) {
-                    // Entries are uids (or legacy handles / e-mails): show `@username` or a name.
-                    final friend = CollaboratorAvatarStack.matchFriend(entry, collabFriends);
-                    final label = friend?.username?.isNotEmpty == true
-                        ? '@${friend!.username}'
-                        : (friend == null && CollaboratorAvatarStack.looksLikeUid(entry))
-                            ? appL10nFor(Localizations.localeOf(context).languageCode).collabCollaborator
-                            : CollaboratorAvatarStack.labelFor(entry, collabFriends);
-                    return Chip(
-                      avatar: CircleAvatar(
-                        backgroundColor: theme.colorScheme.primary.withValues(
-                          alpha: 0.2,
-                        ),
-                        child: Text(
-                          label.replaceFirst('@', '').isNotEmpty
-                              ? label.replaceFirst('@', '')[0].toUpperCase()
-                              : '?',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.primary,
+                // Collaborator chips
+                if (currentTrip.collaborators.isNotEmpty) ...[
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: currentTrip.collaborators.map((entry) {
+                      // Entries are uids (or legacy handles / e-mails): show `@username` or a name.
+                      final friend = CollaboratorAvatarStack.matchFriend(
+                        entry,
+                        collabFriends,
+                      );
+                      final label = friend?.username?.isNotEmpty == true
+                          ? '@${friend!.username}'
+                          : (friend == null &&
+                                CollaboratorAvatarStack.looksLikeUid(entry))
+                          ? appL10nFor(
+                              Localizations.localeOf(context).languageCode,
+                            ).collabCollaborator
+                          : CollaboratorAvatarStack.labelFor(
+                              entry,
+                              collabFriends,
+                            );
+                      return Chip(
+                        avatar: CircleAvatar(
+                          backgroundColor: theme.colorScheme.primary.withValues(
+                            alpha: 0.2,
+                          ),
+                          child: Text(
+                            label.replaceFirst('@', '').isNotEmpty
+                                ? label.replaceFirst('@', '')[0].toUpperCase()
+                                : '?',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
+                            ),
                           ),
                         ),
-                      ),
-                      label: Text(label, style: const TextStyle(fontSize: 11)),
-                      deleteIcon: const Icon(Icons.close_rounded, size: 14),
-                      onDeleted: () => _removeCollaborator(entry),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-              const SizedBox(height: 18),
-
+                        label: Text(
+                          label,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        deleteIcon: const Icon(Icons.close_rounded, size: 14),
+                        onDeleted: () => _removeCollaborator(entry),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+                const SizedBox(height: 18),
               ],
 
               // Social Sharing Options (F-8)
@@ -667,27 +690,42 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
                   icon: const Icon(Icons.table_chart_rounded, size: 18),
                   label: Text(
                     (l10n ?? appL10nFor()).csvExportButton,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   onPressed: () async {
                     if (!_canExport('share_trip_csv')) return;
                     final t = l10n ?? appL10nFor();
                     final messenger = ScaffoldMessenger.of(context);
-                    final expenses = ref.read(expenseControllerProvider(currentTrip.id)).expenses;
+                    final expenses = ref
+                        .read(expenseControllerProvider(currentTrip.id))
+                        .expenses;
                     try {
                       await ExpenseCsvReport.share(
                         trip: currentTrip,
-                        expenses: expenses.where((e) => e.tripId == currentTrip.id).toList(),
+                        expenses: expenses
+                            .where((e) => e.tripId == currentTrip.id)
+                            .toList(),
                         l10n: t,
-                        categoryLabel: (c) => BudgetAnalyticsCard.getCategoryDisplayName(c, t),
+                        categoryLabel: (c) =>
+                            BudgetAnalyticsCard.getCategoryDisplayName(c, t),
                       );
                     } catch (_) {
-                      messenger.showSnackBar(SnackBar(content: Text(t.csvExportFailed)));
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(t.csvExportFailed)),
+                      );
                     }
                   },
                 ),
@@ -701,11 +739,20 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
 
   /// Pro gate shared by the text summary and the CSV report; non-Pro users see the paywall.
   bool _canExport(String gateContext) {
-    if (ProFeatureGate.canExportBudget(isPro: ref.read(proSubscriptionProvider).isPro)) {
+    if (ProFeatureGate.canExportBudget(
+      isPro: ref.read(proSubscriptionProvider).isPro,
+    )) {
       return true;
     }
-    TelemetryService.instance.logProGateHit(featureKey: 'export_locked', context: gateContext);
-    PaywallSheet.show(context, triggerSource: 'export_locked', highlightFeature: 'export_locked');
+    TelemetryService.instance.logProGateHit(
+      featureKey: 'export_locked',
+      context: gateContext,
+    );
+    PaywallSheet.show(
+      context,
+      triggerSource: 'export_locked',
+      highlightFeature: 'export_locked',
+    );
     return false;
   }
 }

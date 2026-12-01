@@ -34,7 +34,11 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
     if (day != null) {
       // After the first frame: a provider must not change while the tree builds.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(itineraryControllerFamily(widget.trip.id).notifier).selectDay(day);
+        if (mounted) {
+          ref
+              .read(itineraryControllerFamily(widget.trip.id).notifier)
+              .selectDay(day);
+        }
       });
     }
   }
@@ -46,19 +50,30 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
     final langCode = Localizations.localeOf(context).languageCode;
 
     final itineraryState = ref.watch(itineraryControllerFamily(widget.trip.id));
-    final itineraryNotifier = ref.read(itineraryControllerFamily(widget.trip.id).notifier);
+    final itineraryNotifier = ref.read(
+      itineraryControllerFamily(widget.trip.id).notifier,
+    );
 
     final trips = ref.watch(tripControllerProvider).trips;
-    final liveTrip = trips.firstWhere((t) => t.id == widget.trip.id, orElse: () => widget.trip);
+    final liveTrip = trips.firstWhere(
+      (t) => t.id == widget.trip.id,
+      orElse: () => widget.trip,
+    );
     final isCollaborative = liveTrip.isCollaborative;
     final authState = ref.watch(authControllerProvider);
     final profileState = ref.watch(profileControllerProvider);
     final currentUserId = authState.user?.uid;
     // Viewers of a shared trip see the plan read-only (no add, edit, tick, reorder or delete).
-    final canEdit = liveTrip.canEditBy(currentUserId, email: authState.user?.email);
-    final currentUserName = profileState.profile?.displayName ??
+    final canEdit = liveTrip.canEditBy(
+      currentUserId,
+      email: authState.user?.email,
+    );
+    final currentUserName =
+        profileState.profile?.displayName ??
         authState.user?.displayName ??
-        (authState.user?.email != null ? authState.user!.email!.split('@').first : null);
+        (authState.user?.email != null
+            ? authState.user!.email!.split('@').first
+            : null);
 
     final selectedDay = itineraryState.selectedDay;
     final totalDays = itineraryState.totalDays;
@@ -120,40 +135,48 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
         ),
         actions: [
           if (canEdit)
-          IconButton(
-            icon: const Icon(Icons.add_rounded),
-            tooltip: appL10nFor(langCode).itinAddActivity,
-            onPressed: () {
-              AddActivitySheet.show(
-                context,
-                tripId: widget.trip.id,
-                initialDay: selectedDay,
-                totalDays: totalDays,
-                tripStartDate: widget.trip.startDate.toIso8601String().split('T').first,
-                languageCode: langCode,
-              );
-            },
-          ),
+            IconButton(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: appL10nFor(langCode).itinAddActivity,
+              onPressed: () {
+                AddActivitySheet.show(
+                  context,
+                  tripId: widget.trip.id,
+                  initialDay: selectedDay,
+                  totalDays: totalDays,
+                  tripStartDate: widget.trip.startDate
+                      .toIso8601String()
+                      .split('T')
+                      .first,
+                  languageCode: langCode,
+                );
+              },
+            ),
           const SizedBox(width: 8),
         ],
       ),
-      floatingActionButton: !canEdit ? null : FloatingActionButton.extended(
-        onPressed: () {
-          AddActivitySheet.show(
-            context,
-            tripId: widget.trip.id,
-            initialDay: selectedDay,
-            totalDays: totalDays,
-            tripStartDate: widget.trip.startDate.toIso8601String().split('T').first,
-            languageCode: langCode,
-          );
-        },
-        icon: const Icon(Icons.add_rounded),
-        label: Text(
-          appL10nFor(langCode).itinAddActivity,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+      floatingActionButton: !canEdit
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () {
+                AddActivitySheet.show(
+                  context,
+                  tripId: widget.trip.id,
+                  initialDay: selectedDay,
+                  totalDays: totalDays,
+                  tripStartDate: widget.trip.startDate
+                      .toIso8601String()
+                      .split('T')
+                      .first,
+                  languageCode: langCode,
+                );
+              },
+              icon: const Icon(Icons.add_rounded),
+              label: Text(
+                appL10nFor(langCode).itinAddActivity,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -176,13 +199,17 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                   borderRadius: BorderRadius.circular(20),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? theme.colorScheme.primary
                           : (isDark
-                              ? theme.colorScheme.surfaceContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)),
+                                ? theme.colorScheme.surfaceContainer
+                                : theme.colorScheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.4)),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
@@ -196,7 +223,9 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                         appL10nFor(langCode).itinDay(dayNum),
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: isSelected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
                           color: isSelected
                               ? theme.colorScheme.onPrimary
                               : theme.colorScheme.onSurface,
@@ -213,19 +242,28 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
           // 2. Day Summary & Progress Pill Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            // Wrap: at large text the progress pill drops below the day label instead of overflowing.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 Text(
                   appL10nFor(langCode).itinDay(selectedDay),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
                 ),
-                const Spacer(),
                 if (dayTotalCount > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: dayCompletedCount == dayTotalCount
                           ? const Color(0xFF10B981).withValues(alpha: 0.14)
@@ -233,7 +271,8 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      appL10nFor(langCode).itinCompletedBadge(dayCompletedCount, dayTotalCount),
+                      appL10nFor(langCode)
+                          .itinCompletedBadge(dayCompletedCount, dayTotalCount),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -255,95 +294,114 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                   ? 'loading'
                   : (dayItems.isEmpty ? 'empty' : 'content'),
               child: itineraryState.isLoading
-                ? const AppSkeletonList(showHeader: false, itemCount: 4)
-                : dayItems.isEmpty
-                    ? _buildEmptyState(
-                        context: context,
-                        theme: theme,
-                        langCode: langCode,
-                        selectedDay: selectedDay,
-                        totalDays: totalDays,
-                      )
-                    : Theme(
-                        data: theme.copyWith(
-                          canvasColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                        ),
-                        child: ReorderableListView.builder(
-                          buildDefaultDragHandles: false,
-                          padding: const EdgeInsets.only(top: 4, bottom: 96),
-                          itemCount: dayItems.length,
-                          onReorderItem: (oldIndex, newIndex) {
-                            // onReorderItem already compensates for the removed
-                            // item; the controller expects legacy onReorder
-                            // indices (it applies the -1 itself), so map back.
-                            itineraryNotifier.reorderActivities(
-                              selectedDay,
-                              oldIndex,
-                              newIndex > oldIndex ? newIndex + 1 : newIndex,
-                            );
-                          },
-                          proxyDecorator: (child, index, animation) {
-                            return AnimatedBuilder(
-                              animation: animation,
-                              builder: (context, child) {
-                                final double elevation =
-                                    Tween<double>(begin: 0, end: 6).animate(animation).value;
-                                return Material(
-                                  elevation: elevation,
-                                  color: Colors.transparent,
-                                  shadowColor: Colors.black26,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: child,
-                                );
-                              },
-                              child: child,
-                            );
-                          },
-                          itemBuilder: (context, index) {
-                            final item = dayItems[index];
-                            return DayTimelineCard(
-                              key: ValueKey(item.id),
-                              item: item,
-                              languageCode: langCode,
-                              isCollaborative: isCollaborative,
-                              currentUserId: currentUserId,
-                              currentUserName: currentUserName,
-                              dragHandle: !canEdit ? null : ReorderableDragStartListener(
-                                index: index,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                                  child: Icon(
-                                    Icons.drag_indicator_rounded,
-                                    size: 19,
-                                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                                  ),
-                                ),
-                              ),
-                              onToggleCompleted: !canEdit
-                                  ? null
-                                  : () => itineraryNotifier.toggleCompleted(item.id),
-                              onEdit: !canEdit ? null : () {
-                                AddActivitySheet.show(
-                                  context,
-                                  tripId: widget.trip.id,
-                                  initialDay: item.dayNumber,
-                                  totalDays: totalDays,
-                                  tripStartDate: widget.trip.startDate.toIso8601String().split('T').first,
-                                  languageCode: langCode,
-                                  itemToEdit: item,
-                                );
-                              },
-                              onDelete: !canEdit ? null : () => _confirmDelete(
-                                context,
-                                item.id,
-                                langCode,
-                                itineraryNotifier,
-                              ),
-                            );
-                          },
-                        ),
+                  ? const AppSkeletonList(showHeader: false, itemCount: 4)
+                  : dayItems.isEmpty
+                  ? _buildEmptyState(
+                      context: context,
+                      theme: theme,
+                      langCode: langCode,
+                      selectedDay: selectedDay,
+                      totalDays: totalDays,
+                    )
+                  : Theme(
+                      data: theme.copyWith(
+                        canvasColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
                       ),
+                      child: ReorderableListView.builder(
+                        buildDefaultDragHandles: false,
+                        padding: const EdgeInsets.only(top: 4, bottom: 96),
+                        itemCount: dayItems.length,
+                        onReorderItem: (oldIndex, newIndex) {
+                          // onReorderItem already compensates for the removed
+                          // item; the controller expects legacy onReorder
+                          // indices (it applies the -1 itself), so map back.
+                          itineraryNotifier.reorderActivities(
+                            selectedDay,
+                            oldIndex,
+                            newIndex > oldIndex ? newIndex + 1 : newIndex,
+                          );
+                        },
+                        proxyDecorator: (child, index, animation) {
+                          return AnimatedBuilder(
+                            animation: animation,
+                            builder: (context, child) {
+                              final double elevation = Tween<double>(
+                                begin: 0,
+                                end: 6,
+                              ).animate(animation).value;
+                              return Material(
+                                elevation: elevation,
+                                color: Colors.transparent,
+                                shadowColor: Colors.black26,
+                                borderRadius: BorderRadius.circular(16),
+                                child: child,
+                              );
+                            },
+                            child: child,
+                          );
+                        },
+                        itemBuilder: (context, index) {
+                          final item = dayItems[index];
+                          return DayTimelineCard(
+                            key: ValueKey(item.id),
+                            item: item,
+                            languageCode: langCode,
+                            isCollaborative: isCollaborative,
+                            currentUserId: currentUserId,
+                            currentUserName: currentUserName,
+                            dragHandle: !canEdit
+                                ? null
+                                : ReorderableDragStartListener(
+                                    index: index,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 4,
+                                      ),
+                                      child: Icon(
+                                        Icons.drag_indicator_rounded,
+                                        size: 19,
+                                        color: theme
+                                            .colorScheme
+                                            .onSurfaceVariant
+                                            .withValues(alpha: 0.5),
+                                      ),
+                                    ),
+                                  ),
+                            onToggleCompleted: !canEdit
+                                ? null
+                                : () => itineraryNotifier.toggleCompleted(
+                                    item.id,
+                                  ),
+                            onEdit: !canEdit
+                                ? null
+                                : () {
+                                    AddActivitySheet.show(
+                                      context,
+                                      tripId: widget.trip.id,
+                                      initialDay: item.dayNumber,
+                                      totalDays: totalDays,
+                                      tripStartDate: widget.trip.startDate
+                                          .toIso8601String()
+                                          .split('T')
+                                          .first,
+                                      languageCode: langCode,
+                                      itemToEdit: item,
+                                    );
+                                  },
+                            onDelete: !canEdit
+                                ? null
+                                : () => _confirmDelete(
+                                    context,
+                                    item.id,
+                                    langCode,
+                                    itineraryNotifier,
+                                  ),
+                          );
+                        },
+                      ),
+                    ),
             ),
           ),
         ],
@@ -360,7 +418,9 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
         title: Text(appL10nFor(langCode).itinDeleteConfirmTitle),
         content: Text(appL10nFor(langCode).itinDeleteConfirmMessage),
         actions: [
@@ -371,7 +431,9 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(appL10nFor(langCode).itinDelete),
