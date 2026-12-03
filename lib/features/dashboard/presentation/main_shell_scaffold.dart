@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -293,58 +292,57 @@ class _FloatingGlassNavigationBar extends StatelessWidget {
             ),
           ],
         ),
+        // No BackdropFilter: under a ~90% opaque fill the blur was barely visible, yet it forced a
+        // full backdrop copy + Gaussian pass on every scroll frame of every tab (120 Hz budget).
         child: ClipRRect(
           borderRadius: BorderRadius.circular(barRadius),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 20.0, sigmaY: 20.0),
-            child: Container(
-              height: barHeight,
-              padding: const EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: verticalPadding,
+          child: Container(
+            height: barHeight,
+            padding: const EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: verticalPadding,
+            ),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? [
+                        AppColors.surfaceRaisedDark.withValues(alpha: 0.97),
+                        AppColors.surfaceBaseDark.withValues(alpha: 0.95),
+                      ]
+                    : [
+                        AppColors.surfaceBaseLight.withValues(alpha: 0.98),
+                        AppColors.surfaceBaseLight.withValues(alpha: 0.96),
+                      ],
               ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? [
-                          AppColors.surfaceRaisedDark.withValues(alpha: 0.92),
-                          AppColors.surfaceBaseDark.withValues(alpha: 0.88),
-                        ]
-                      : [
-                          AppColors.surfaceBaseLight.withValues(alpha: 0.95),
-                          AppColors.surfaceBaseLight.withValues(alpha: 0.90),
-                        ],
-                ),
-                borderRadius: BorderRadius.circular(barRadius),
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.borderSubtleDark
-                      : AppColors.borderSubtleLight,
-                  width: 0.5,
-                ),
+              borderRadius: BorderRadius.circular(barRadius),
+              border: Border.all(
+                color: isDark
+                    ? AppColors.borderSubtleDark
+                    : AppColors.borderSubtleLight,
+                width: 0.5,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(items.length, (index) {
-                  final item = items[index];
-                  final isSelected = index == selectedIndex;
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(items.length, (index) {
+                final item = items[index];
+                final isSelected = index == selectedIndex;
 
-                  return Expanded(
-                    child: _FloatingNavItem(
-                      item: item,
-                      isSelected: isSelected,
-                      isDark: isDark,
-                      theme: theme,
-                      onTap: () {
-                        AppHaptics.selection();
-                        onDestinationSelected(index);
-                      },
-                    ),
-                  );
-                }),
-              ),
+                return Expanded(
+                  child: _FloatingNavItem(
+                    item: item,
+                    isSelected: isSelected,
+                    isDark: isDark,
+                    theme: theme,
+                    onTap: () {
+                      AppHaptics.selection();
+                      onDestinationSelected(index);
+                    },
+                  ),
+                );
+              }),
             ),
           ),
         ),

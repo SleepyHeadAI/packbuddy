@@ -70,7 +70,7 @@ class MyBuddyQrSheet extends StatelessWidget {
         left: 24,
         right: 24,
         top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
       ),
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,

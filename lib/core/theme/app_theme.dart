@@ -371,7 +371,9 @@ class AppTheme {
         backgroundColor: AppColors.surfaceLight,
         modalBackgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
-        clipBehavior: Clip.antiAliasWithSaveLayer,
+        // antiAlias, not antiAliasWithSaveLayer: same rounded edge without an offscreen layer
+        // on every frame of the sheet animation and of any list scrolling inside the sheet.
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
       ),
       dialogTheme: DialogThemeData(
@@ -698,7 +700,9 @@ class AppTheme {
         backgroundColor: AppColors.surfaceDark,
         modalBackgroundColor: AppColors.surfaceDark,
         surfaceTintColor: Colors.transparent,
-        clipBehavior: Clip.antiAliasWithSaveLayer,
+        // antiAlias, not antiAliasWithSaveLayer: same rounded edge without an offscreen layer
+        // on every frame of the sheet animation and of any list scrolling inside the sheet.
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
       ),
       dialogTheme: DialogThemeData(

@@ -30,6 +30,7 @@ import '../../budget/presentation/screens/widgets/add_trip_sheet.dart';
 import '../../settings/data/mock_revenuecat_service.dart';
 import '../../vault/presentation/controllers/vault_controller.dart';
 import '../../vault/presentation/screens/vault_screen.dart';
+import '../../checklist/domain/airline_baggage_guide.dart';
 import '../../checklist/presentation/controllers/checklist_controller.dart';
 import '../../checklist/presentation/screens/checklist_screen.dart';
 import '../../auth/auth_controller.dart';
@@ -60,6 +61,35 @@ import 'package:packbuddy/core/services/telemetry_service.dart';
 /// Top: Fixed horizontal greeting banner (Welcome, time-based greeting, live sync, customize trigger).
 /// Body: Reorderable sections (Active Trip, Baggage Checklist, Live Currency Converter, Mini Boxes).
 /// Graceful fallback: If an item is missing or empty, the lower sections automatically slide up.
+/// The checklist figures the home tab shows. A record compares by value, so `select` rebuilds
+/// the dashboard only when one of these changes.
+typedef _ChecklistSummary = ({
+  int totalCount,
+  int packedCount,
+  double completionRatio,
+  AirlineBaggageRule? selectedAirline,
+});
+
+_ChecklistSummary _checklistSummary(ChecklistState s) => (
+  totalCount: s.totalCount,
+  packedCount: s.packedCount,
+  completionRatio: s.completionRatio,
+  selectedAirline: s.selectedAirline,
+);
+
+/// The travel map figures the home tab shows (see [_ChecklistSummary]).
+typedef _MapSummary = ({
+  int visitedCount,
+  int wishlistCount,
+  double worldPercentage,
+});
+
+_MapSummary _mapSummary(TravelMapState s) => (
+  visitedCount: s.visitedCount,
+  wishlistCount: s.wishlistCount,
+  worldPercentage: s.worldPercentage,
+);
+
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -300,14 +330,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final l10n = AppLocalizations.of(context)!;
     final currentLocale = ref.watch(localeProvider);
     final lang = currentLocale.languageCode;
-    final syncState = ref.watch(syncEngineProvider);
-    final tripState = ref.watch(tripControllerProvider);
-    final vaultState = ref.watch(vaultControllerProvider);
-    final checklistState = ref.watch(checklistControllerProvider);
-    final proState = ref.watch(proSubscriptionProvider);
-    final travelMapState = ref.watch(travelMapControllerProvider);
-    final authState = ref.watch(authControllerProvider);
-    final profileState = ref.watch(profileControllerProvider);
+    // Select only what the home tab shows: it stays mounted behind the other tabs, so any other
+    // change (a checklist search, a map filter, vault lock state…) used to rebuild all of it.
+    final syncStatus = ref.watch(syncEngineProvider.select((s) => s.status));
+    final trips = ref.watch(tripControllerProvider.select((s) => s.trips));
+    final docCount = ref.watch(
+      vaultControllerProvider.select((s) => s.documents.length),
+    );
+    final checklistState = ref.watch(
+      checklistControllerProvider.select(_checklistSummary),
+    );
+    final isPro = ref.watch(proSubscriptionProvider.select((s) => s.isPro));
+    final travelMapState = ref.watch(
+      travelMapControllerProvider.select(_mapSummary),
+    );
+    final displayName = ref.watch(
+      authControllerProvider.select((s) => s.user?.displayName),
+    );
+    final photoUrl = ref.watch(
+      profileControllerProvider.select((s) => s.profile?.photoUrl),
+    );
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final dateFormat = _getCachedMMMd(lang);
@@ -318,7 +360,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     Color syncBgColor;
     Color syncTextColor;
 
-    switch (syncState.status) {
+    switch (syncStatus) {
       case SyncStatus.syncing:
         syncLabel = appL10nFor(lang).dashSyncStatusBanner('syncing');
         syncIcon = AppIcons.refresh;
@@ -353,13 +395,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         break;
     }
 
-    final tripCount = tripState.trips.length;
-    final docCount = vaultState.documents.length;
+    final tripCount = trips.length;
 
     // Active / Upcoming Trip Resolution
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final upcomingTrip = _findFeaturedTrip(tripState.trips, now, today);
+    final upcomingTrip = _findFeaturedTrip(trips, now, today);
 
     String featuredTripBadge = l10n.upcomingRoute.toUpperCase();
     if (upcomingTrip != null) {
@@ -411,7 +452,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 ),
               ),
             ),
-            if (proState.isPro) ...[
+            if (isPro) ...[
               const SizedBox(width: 8),
               AppPulse(
                 minScale: 0.94,
@@ -456,7 +497,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               alignment: AlignmentDirectional.topEnd,
               children: [
                 const Icon(AppIcons.notification, size: 20),
-                if (_hasUnreadNotifications(tripState.trips))
+                if (_hasUnreadNotifications(trips))
                   Container(
                     width: 7,
                     height: 7,
@@ -560,8 +601,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             // =========================================================================
             _HorizontalGreetingBar(
               greeting: _getTimeBasedGreeting(l10n, lang),
-              userName: authState.user?.displayName,
-              photoUrl: profileState.profile?.photoUrl,
+              userName: displayName,
+              photoUrl: photoUrl,
               subtitle: _getCachedYMMMd(lang).format(now),
               onProfileTap: () {
                 Navigator.of(context).push(
@@ -587,7 +628,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               syncIcon: syncIcon,
               syncBgColor: syncBgColor,
               syncTextColor: syncTextColor,
-              isSyncing: syncState.status == SyncStatus.syncing,
+              isSyncing: syncStatus == SyncStatus.syncing,
               onSyncTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 messenger.clearSnackBars();
@@ -661,7 +702,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               hidden: _hiddenSections,
               upcomingTrip: upcomingTrip,
               featuredTripBadge: featuredTripBadge,
-              tripState: tripState,
+              trips: trips,
               checklistState: checklistState,
               checklistCompletionRatio: checklistCompletionRatio,
               checklistStatusColor: checklistStatusColor,
@@ -685,11 +726,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required Set<String> hidden,
     required Trip? upcomingTrip,
     required String featuredTripBadge,
-    required dynamic tripState,
-    required dynamic checklistState,
+    required List<Trip> trips,
+    required _ChecklistSummary checklistState,
     required double checklistCompletionRatio,
     required Color checklistStatusColor,
-    required dynamic travelMapState,
+    required _MapSummary travelMapState,
     required int docCount,
     required int tripCount,
     required DateFormat dateFormat,
@@ -729,7 +770,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         isMini: true,
                         upcomingTrip: upcomingTrip,
                         featuredTripBadge: featuredTripBadge,
-                        tripState: tripState,
+                        trips: trips,
                         checklistState: checklistState,
                         checklistCompletionRatio: checklistCompletionRatio,
                         checklistStatusColor: checklistStatusColor,
@@ -749,7 +790,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         isMini: true,
                         upcomingTrip: upcomingTrip,
                         featuredTripBadge: featuredTripBadge,
-                        tripState: tripState,
+                        trips: trips,
                         checklistState: checklistState,
                         checklistCompletionRatio: checklistCompletionRatio,
                         checklistStatusColor: checklistStatusColor,
@@ -778,7 +819,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 isMini: false,
                 upcomingTrip: upcomingTrip,
                 featuredTripBadge: featuredTripBadge,
-                tripState: tripState,
+                trips: trips,
                 checklistState: checklistState,
                 checklistCompletionRatio: checklistCompletionRatio,
                 checklistStatusColor: checklistStatusColor,
@@ -804,7 +845,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               isMini: false,
               upcomingTrip: upcomingTrip,
               featuredTripBadge: featuredTripBadge,
-              tripState: tripState,
+              trips: trips,
               checklistState: checklistState,
               checklistCompletionRatio: checklistCompletionRatio,
               checklistStatusColor: checklistStatusColor,
@@ -839,11 +880,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required bool isMini,
     required Trip? upcomingTrip,
     required String featuredTripBadge,
-    required dynamic tripState,
-    required dynamic checklistState,
+    required List<Trip> trips,
+    required _ChecklistSummary checklistState,
     required double checklistCompletionRatio,
     required Color checklistStatusColor,
-    required dynamic travelMapState,
+    required _MapSummary travelMapState,
     required int docCount,
     required int tripCount,
     required DateFormat dateFormat,
@@ -864,7 +905,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           trip: upcomingTrip,
           badgeText: featuredTripBadge,
           dateFormat: dateFormat,
-          allTrips: tripState.trips,
+          allTrips: trips,
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -1876,7 +1917,7 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
 
 /// Luggage and Packing Checklist Status Card
 class _LuggageChecklistCard extends StatelessWidget {
-  final dynamic checklistState;
+  final _ChecklistSummary checklistState;
   final double checklistCompletionRatio;
   final Color checklistStatusColor;
   final bool isDark;

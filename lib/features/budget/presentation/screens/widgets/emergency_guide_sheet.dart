@@ -99,7 +99,7 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
         borderRadius: AppRadius.sheetRadius,
       ),
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

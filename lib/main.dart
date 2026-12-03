@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,21 +88,22 @@ void main() async {
     debugPrint('[AppCheck] Activation notice: $e');
   }
 
+  // Independent startup work runs concurrently so cold start waits for the slowest step only.
   // Remote Config: cached free-plan limits / update thresholds apply at once (built-in defaults
   // offline); a fresh fetch runs in the background and never delays startup.
-  await RemoteConfigService.instance.init();
+  // PostHog starts opted out (EU Cloud, masked session replay); consent is applied below.
+  // Exchange rates: cached values load now, a non-blocking refresh follows when online.
+  await Future.wait([
+    RemoteConfigService.instance.init(),
+    _guarded(TelemetryService.instance.init),
+    _guarded(initializeDateFormatting),
+    _guarded(PreferencesService.init),
+    _guarded(() async {
+      await CurrencyService.init();
+      unawaited(CurrencyService.syncRates());
+    }),
+  ]);
 
-  // Initialize PostHog EU Cloud with Session Replay & PII text masking
-  try {
-    await TelemetryService.instance.init();
-  } catch (_) {}
-
-  try {
-    await initializeDateFormatting();
-  } catch (_) {}
-  try {
-    await PreferencesService.init();
-  } catch (_) {}
   try {
     // Load the signed-in user's hashed vault PIN (and migrate legacy plaintext) before UI starts.
     await VaultPinService.instance.ensureLoaded();
@@ -111,11 +114,6 @@ void main() async {
       PreferencesService.instance.isAnalyticsConsentGiven(),
     );
   } catch (_) {}
-  try {
-    await CurrencyService.init();
-    // Non-blocking background sync when online
-    CurrencyService.syncRates();
-  } catch (_) {}
 
   // 120 FPS performance optimizations: boost image cache for smooth fling scrolling
   PaintingBinding.instance.imageCache.maximumSize = 1000;
@@ -123,6 +121,13 @@ void main() async {
       100 * 1024 * 1024; // 100 MB
 
   runApp(const ProviderScope(child: PackBuddyApp()));
+}
+
+/// Startup steps are best effort: a failing one must never block the others or the first frame.
+Future<void> _guarded(Future<void> Function() step) async {
+  try {
+    await step();
+  } catch (_) {}
 }
 
 class PackBuddyApp extends ConsumerStatefulWidget {

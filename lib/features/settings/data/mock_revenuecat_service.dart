@@ -104,6 +104,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   /// How long [restorePurchases] waits for the store to answer on the purchase stream.
   static Duration restoreTimeout = const Duration(seconds: 7);
 
+  /// Upper bound for one Play Billing connection / product query. A sideloaded APK or a stuck
+  /// Play service otherwise leaves the paywall or restore spinner waiting forever.
+  static Duration storeCallTimeout = const Duration(seconds: 8);
+
   /// Online check before trusting a store "no subscription" answer: Play answers from its
   /// local cache when offline, so only an answer given while online may revoke Pro.
   @visibleForTesting
@@ -259,7 +263,7 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
 
     try {
-      final available = await _iap.isAvailable();
+      final available = await _iap.isAvailable().timeout(storeCallTimeout);
       if (!available) {
         state = state.copyWith(isAvailable: false);
         return;
@@ -306,7 +310,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   Future<void> queryProductDetails() async {
     if (enableTestPurchasesForUnitTests || !isStoreBillingConfigured) return;
     try {
-      final response = await _iap.queryProductDetails(productIds);
+      final response = await _iap
+          .queryProductDetails(productIds)
+          .timeout(storeCallTimeout);
       if (response.error != null) {
         debugPrint(
           '[SubscriptionService] queryProductDetails error: ${response.error}',
@@ -822,7 +828,7 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     // 2. Ask the store and wait for its answer on the purchase stream (A4).
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       try {
-        final isAvailable = await _iap.isAvailable();
+        final isAvailable = await _iap.isAvailable().timeout(storeCallTimeout);
         if (isAvailable) {
           final restored = await _awaitStoreRestore();
           if (restored) {

@@ -50,12 +50,26 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final currentLocale = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final syncState = ref.watch(syncEngineProvider);
-    final proState = ref.watch(proSubscriptionProvider);
-    final vaultState = ref.watch(vaultControllerProvider);
+    // Records of only the fields shown here: this tab stays mounted, and whole-state watches
+    // rebuilt it on every vault document load, sync count or store product refresh.
+    final syncState = ref.watch(
+      syncEngineProvider.select(
+        (s) => (status: s.status, lastSyncTime: s.lastSyncTime),
+      ),
+    );
+    final proState = ref.watch(
+      proSubscriptionProvider.select((s) => (isPro: s.isPro)),
+    );
+    final vaultState = ref.watch(
+      vaultControllerProvider.select(
+        (s) => (hasPin: s.hasPin, isBiometricEnabled: s.isBiometricEnabled),
+      ),
+    );
     final packingRemindersEnabled = ref.watch(packingRemindersProvider);
     final authUser = ref.watch(authUserProvider);
-    final profileState = ref.watch(profileControllerProvider);
+    final profileState = ref.watch(
+      profileControllerProvider.select((s) => (profile: s.profile)),
+    );
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 

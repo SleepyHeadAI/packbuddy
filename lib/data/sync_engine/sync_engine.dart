@@ -599,6 +599,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .listen(
           (snap) async {
             bool changed = false;
+            // Local lookups are read once per snapshot, not once per change: a large initial
+            // snapshot used to re-query the whole table for every document (O(n²) on open).
+            List<PackingItem>? localDeleted;
             for (final docChange in snap.docChanges) {
               try {
                 final data = docChange.doc.data();
@@ -611,8 +614,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   if (item.isDeleted) {
                     await _dbHelper.hardDeleteChecklistItem(docChange.doc.id);
                   } else {
-                    final localDeleted = await _dbHelper
-                        .getDeletedChecklistItems();
+                    localDeleted ??= await _dbHelper.getDeletedChecklistItems();
                     final isLocallyDeleted = localDeleted.any(
                       (d) =>
                           d.id == item.id &&
@@ -665,6 +667,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .listen(
           (snap) async {
             bool changed = false;
+            // Local lookups are read once per snapshot, not once per change: a large initial
+            // snapshot used to re-query the whole table for every document (O(n²) on open).
+            List<Expense>? localDeleted;
             for (final docChange in snap.docChanges) {
               try {
                 final data = docChange.doc.data();
@@ -677,7 +682,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   if (exp.isDeleted) {
                     await _dbHelper.hardDeleteExpense(docChange.doc.id);
                   } else {
-                    final localDeleted = await _dbHelper.getDeletedExpenses();
+                    localDeleted ??= await _dbHelper.getDeletedExpenses();
                     final isLocallyDeleted = localDeleted.any(
                       (d) =>
                           d.id == exp.id && !exp.updatedAt.isAfter(d.updatedAt),
@@ -721,6 +726,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .listen(
           (snap) async {
             bool changed = false;
+            // Local lookups are read once per snapshot, not once per change: a large initial
+            // snapshot used to re-query the whole table for every document (O(n²) on open).
+            List<Map<String, dynamic>>? localDeleted;
+            List<Map<String, dynamic>>? localRows;
             for (final docChange in snap.docChanges) {
               try {
                 final data = docChange.doc.data();
@@ -734,8 +743,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   if (item.isDeleted) {
                     await _dbHelper.hardDeleteItineraryItem(docChange.doc.id);
                   } else {
-                    final localDeleted = await _dbHelper
-                        .getDeletedItineraryItems();
+                    localDeleted ??= await _dbHelper.getDeletedItineraryItems();
                     final isLocallyDeleted = localDeleted.any(
                       (d) =>
                           d['id'] == item.id &&
@@ -747,7 +755,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                     );
                     if (!isLocallyDeleted) {
                       final local =
-                          (await _dbHelper.getItineraryItemsByTrip(tripId))
+                          (localRows ??= await _dbHelper
+                                  .getItineraryItemsByTrip(tripId))
                               .where((row) => row['id'] == item.id)
                               .map((row) => ItineraryItem.fromMap(row).toMap())
                               .firstOrNull;
@@ -789,6 +798,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .listen(
           (snap) async {
             bool changed = false;
+            // Local lookups are read once per snapshot, not once per change: a large initial
+            // snapshot used to re-query the whole table for every document (O(n²) on open).
+            List<Settlement>? localDeleted;
             for (final docChange in snap.docChanges) {
               try {
                 final data = docChange.doc.data();
@@ -800,9 +812,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                 if (docChange.type == DocumentChangeType.removed ||
                     settlement.isDeleted) {
                   await _dbHelper.hardDeleteSettlement(settlement.id);
-                } else if (!(await _dbHelper.getDeletedSettlements()).any(
-                  (d) => d.id == settlement.id,
-                )) {
+                } else if (!(localDeleted ??= await _dbHelper
+                        .getDeletedSettlements())
+                    .any((d) => d.id == settlement.id)) {
                   await _dbHelper.upsertSettlement(
                     settlement,
                   ); // a pending local undo wins

@@ -353,25 +353,31 @@ class _AnimatedStrikethroughTextState extends State<AnimatedStrikethroughText>
       animation: _animation,
       builder: (context, child) {
         final progress = _animation.value;
-        final currentOpacity = 1.0 - (progress * (1.0 - widget.crossedOpacity));
+        final currentOpacity =
+            (1.0 - (progress * (1.0 - widget.crossedOpacity))).clamp(0.0, 1.0);
+        // Fade through the colours instead of an Opacity widget: text and line overlap, so
+        // Opacity needed an offscreen layer per crossed row while a checklist scrolls.
+        Color faded(Color c) => c.withValues(alpha: c.a * currentOpacity);
+        final textColor =
+            effectiveStyle.color ?? DefaultTextStyle.of(context).style.color;
 
-        return Opacity(
-          opacity: currentOpacity.clamp(0.0, 1.0),
-          child: CustomPaint(
-            foregroundPainter: _StrikethroughCustomPainter(
-              progress: progress,
-              text: widget.text,
-              style: effectiveStyle,
-              direction: direction,
-              maxLines: widget.maxLines,
-              lineColor: defaultLineColor,
-              strokeWidth: widget.strokeWidth,
-            ),
-            child: Text(
-              widget.text,
-              maxLines: widget.maxLines,
-              overflow: widget.overflow,
-              style: effectiveStyle.copyWith(decoration: TextDecoration.none),
+        return CustomPaint(
+          foregroundPainter: _StrikethroughCustomPainter(
+            progress: progress,
+            text: widget.text,
+            style: effectiveStyle,
+            direction: direction,
+            maxLines: widget.maxLines,
+            lineColor: faded(defaultLineColor),
+            strokeWidth: widget.strokeWidth,
+          ),
+          child: Text(
+            widget.text,
+            maxLines: widget.maxLines,
+            overflow: widget.overflow,
+            style: effectiveStyle.copyWith(
+              decoration: TextDecoration.none,
+              color: textColor == null ? null : faded(textColor),
             ),
           ),
         );

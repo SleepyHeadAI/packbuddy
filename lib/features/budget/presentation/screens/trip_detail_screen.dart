@@ -2455,7 +2455,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               ],
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width - 76,
+                  maxWidth: MediaQuery.sizeOf(context).width - 76,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

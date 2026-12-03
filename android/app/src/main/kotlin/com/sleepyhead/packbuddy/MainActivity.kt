@@ -24,19 +24,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // The display can change while paused (foldables, external screens).
         enableHighRefreshRate()
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        enableHighRefreshRate()
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            enableHighRefreshRate()
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -44,49 +33,34 @@ class MainActivity : FlutterFragmentActivity() {
         setIntent(intent)
     }
 
+    /**
+     * Asks for the fastest mode at the current resolution (e.g. 120 Hz on a Galaxy S25 FE):
+     * adaptive panels otherwise often keep apps at 60 Hz. Modes with another resolution are
+     * never picked, and the window is only updated when the preferred mode actually changes.
+     */
     private fun enableHighRefreshRate() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                window.setPreferMinimalPostProcessing(true)
-            } catch (_: Exception) {
-                // Not supported on some OEM variants
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        try {
+            val display: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                @Suppress("DEPRECATION")
+                windowManager.defaultDisplay
             }
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                val display: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    display
-                } else {
-                    @Suppress("DEPRECATION")
-                    windowManager.defaultDisplay
+            val current = display?.mode ?: return
+            val best = display.supportedModes
+                .filter {
+                    it.physicalWidth == current.physicalWidth &&
+                        it.physicalHeight == current.physicalHeight
                 }
-
-                display?.supportedModes?.let { modes ->
-                    var bestMode: Display.Mode? = null
-                    var maxRate = 60.0f
-                    for (mode in modes) {
-                        if (mode.refreshRate > maxRate) {
-                            maxRate = mode.refreshRate
-                            bestMode = mode
-                        }
-                    }
-                    val params = window.attributes
-                    if (bestMode != null) {
-                        params.preferredDisplayModeId = bestMode.modeId
-                    }
-                    try {
-                        val minField = params.javaClass.getField("preferredMinDisplayRefreshRate")
-                        minField.setFloat(params, maxRate)
-                        val maxField = params.javaClass.getField("preferredMaxDisplayRefreshRate")
-                        maxField.setFloat(params, maxRate)
-                    } catch (_: Exception) {
-                        // Fields might not be present on older SDK compile targets
-                    }
-                    window.attributes = params
-                }
-            } catch (_: Exception) {
-                // Ignore if device restricts dynamic mode switching
+                .maxByOrNull { it.refreshRate } ?: return
+            val params = window.attributes
+            if (params.preferredDisplayModeId != best.modeId) {
+                params.preferredDisplayModeId = best.modeId
+                window.attributes = params
             }
+        } catch (_: Exception) {
+            // Some OEM builds restrict mode switching: the default rate stays.
         }
     }
 

@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:pdfx/pdfx.dart';
@@ -10,19 +11,70 @@ import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
-/// In-memory LRU-like cache for decrypted vault thumbnails and rendered PDF first-page previews
+/// A decoded-ready thumbnail: encoded bytes plus their pixel size (null when unreadable).
+typedef _Thumbnail = ({Uint8List bytes, Size? size});
+
+/// In-memory LRU cache for decrypted vault thumbnails and rendered PDF first-page previews.
+/// Bounded by total bytes as well as entries: a few full-size camera photos would otherwise
+/// keep hundreds of MB alive.
 class _VaultThumbnailCache {
-  static final Map<String, Uint8List> _memoryCache = {};
+  static final Map<String, _Thumbnail> _memoryCache = {};
   static const int _maxEntries = 120;
+  static const int _maxBytes = 48 * 1024 * 1024;
+  static int _bytes = 0;
 
-  static Uint8List? get(String key) => _memoryCache[key];
-
-  static void set(String key, Uint8List bytes) {
-    if (_memoryCache.length >= _maxEntries) {
-      _memoryCache.remove(_memoryCache.keys.first);
-    }
-    _memoryCache[key] = bytes;
+  static _Thumbnail? get(String key) {
+    final hit = _memoryCache.remove(key);
+    if (hit != null) _memoryCache[key] = hit; // most recently used last
+    return hit;
   }
+
+  static void set(String key, _Thumbnail thumbnail) {
+    final previous = _memoryCache.remove(key);
+    if (previous != null) _bytes -= previous.bytes.length;
+    while (_memoryCache.isNotEmpty &&
+        (_memoryCache.length >= _maxEntries ||
+            _bytes + thumbnail.bytes.length > _maxBytes)) {
+      _bytes -= _memoryCache.remove(_memoryCache.keys.first)!.bytes.length;
+    }
+    _memoryCache[key] = thumbnail;
+    _bytes += thumbnail.bytes.length;
+  }
+}
+
+/// Pixel size of encoded image bytes from the header only (no full decode); null if unreadable.
+Future<Size?> _encodedImageSize(Uint8List bytes) async {
+  try {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    final descriptor = await ui.ImageDescriptor.encoded(buffer);
+    final size = Size(
+      descriptor.width.toDouble(),
+      descriptor.height.toDouble(),
+    );
+    descriptor.dispose();
+    buffer.dispose();
+    return size;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Decode size for an [image] drawn with [BoxFit.cover] into [box] at [devicePixelRatio].
+/// Only the side that cover scales to the box is bounded, so the other side keeps the aspect
+/// ratio and still fills the tile: a 12 MP photo decodes at tile size instead of ~48 MB RGBA.
+@visibleForTesting
+({int? width, int? height}) coverDecodeSize(
+  Size box,
+  Size image,
+  double devicePixelRatio,
+) {
+  if (!box.isFinite || box.isEmpty || image.isEmpty) {
+    return (width: null, height: null);
+  }
+  // Image relatively taller than the box: cover matches widths and crops the height.
+  return image.width / image.height <= box.width / box.height
+      ? (width: (box.width * devicePixelRatio).ceil(), height: null)
+      : (width: null, height: (box.height * devicePixelRatio).ceil());
 }
 
 /// Secure, high-performance thumbnail renderer for vault documents.
@@ -50,7 +102,7 @@ class VaultThumbnailWidget extends StatefulWidget {
 }
 
 class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
-  Uint8List? _thumbnailBytes;
+  _Thumbnail? _thumbnail;
   bool _isLoading = true;
   bool _hasError = false;
 
@@ -78,7 +130,7 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
     if (cached != null) {
       if (mounted) {
         setState(() {
-          _thumbnailBytes = cached;
+          _thumbnail = cached;
           _isLoading = false;
           _hasError = false;
         });
@@ -101,7 +153,10 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
         try {
           var clean = widget.document.cloudDataBase64!.trim();
           if (clean.contains(',')) clean = clean.split(',').last;
-          rawBytes = base64Decode(clean);
+          // Multi-MB legacy payloads decode off the UI thread.
+          rawBytes = clean.length > 256 * 1024
+              ? await compute(base64Decode, clean)
+              : base64Decode(clean);
         } catch (_) {}
       }
     }
@@ -143,10 +198,14 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
         }
 
         if (renderedPdfBytes != null) {
-          _VaultThumbnailCache.set(_cacheKey, renderedPdfBytes);
+          final thumbnail = (
+            bytes: renderedPdfBytes,
+            size: await _encodedImageSize(renderedPdfBytes),
+          );
+          _VaultThumbnailCache.set(_cacheKey, thumbnail);
           if (mounted) {
             setState(() {
-              _thumbnailBytes = renderedPdfBytes;
+              _thumbnail = thumbnail;
               _isLoading = false;
               _hasError = false;
             });
@@ -164,10 +223,14 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
         }
       } else {
         // Standard Image document
-        _VaultThumbnailCache.set(_cacheKey, decrypted);
+        final thumbnail = (
+          bytes: decrypted,
+          size: await _encodedImageSize(decrypted),
+        );
+        _VaultThumbnailCache.set(_cacheKey, thumbnail);
         if (mounted) {
           setState(() {
-            _thumbnailBytes = decrypted;
+            _thumbnail = thumbnail;
             _isLoading = false;
             _hasError = false;
           });
@@ -262,34 +325,39 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Container(
-        color: widget.categoryColor.withValues(alpha: 0.08),
-        child: Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(widget.categoryColor),
-            ),
-          ),
-        ),
-      );
+      // Static skeleton tint: a spinner per grid tile kept the whole grid repainting each frame;
+      // the image fades in over it once decrypted.
+      return Container(color: widget.categoryColor.withValues(alpha: 0.08));
     }
 
-    if (_hasError || _thumbnailBytes == null) {
+    final thumbnail = _thumbnail;
+    if (_hasError || thumbnail == null) {
       return _buildFallback(context);
     }
 
-    return Image.memory(
-      _thumbnailBytes!,
-      fit: widget.fit,
-      gaplessPlayback: true,
-      frameBuilder: appImageFadeInFrameBuilder,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (context, error, stackTrace) {
-        return _buildFallback(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = thumbnail.size;
+        final decode = size == null || widget.fit != BoxFit.cover
+            ? (width: null, height: null)
+            : coverDecodeSize(
+                constraints.biggest,
+                size,
+                MediaQuery.devicePixelRatioOf(context),
+              );
+        return Image.memory(
+          thumbnail.bytes,
+          cacheWidth: decode.width,
+          cacheHeight: decode.height,
+          fit: widget.fit,
+          gaplessPlayback: true,
+          frameBuilder: appImageFadeInFrameBuilder,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (context, error, stackTrace) {
+            return _buildFallback(context);
+          },
+        );
       },
     );
   }

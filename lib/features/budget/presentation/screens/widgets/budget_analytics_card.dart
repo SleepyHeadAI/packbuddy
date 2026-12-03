@@ -2315,7 +2315,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 constraints: BoxConstraints(
                   maxWidth: math.max(
                     120,
-                    MediaQuery.of(context).size.width - 64,
+                    MediaQuery.sizeOf(context).width - 64,
                   ),
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -2366,7 +2366,7 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
             borderRadius: BorderRadius.circular(10),
             child: Container(
               constraints: BoxConstraints(
-                maxWidth: math.max(120, MediaQuery.of(context).size.width - 64),
+                maxWidth: math.max(120, MediaQuery.sizeOf(context).width - 64),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(

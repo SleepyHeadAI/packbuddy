@@ -1,11 +1,30 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/features/profile/domain/animal_avatar.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/animal_avatar_widget.dart';
+
+/// Decoded data-URI avatars (≤ 600 KB each), most recently used last. Reusing the same bytes
+/// skips a base64 decode on every build and lets the image cache hit ([MemoryImage] keys on the
+/// bytes instance), instead of decoding the photo again on each rebuild.
+final _decodedDataUris = <String, Uint8List>{};
+
+Uint8List _dataUriBytes(String dataUri) {
+  final cached = _decodedDataUris.remove(dataUri);
+  if (cached != null) return _decodedDataUris[dataUri] = cached;
+  final commaIndex = dataUri.indexOf(',');
+  final bytes = base64Decode(
+    commaIndex != -1 ? dataUri.substring(commaIndex + 1) : dataUri,
+  );
+  if (_decodedDataUris.length >= 8) {
+    _decodedDataUris.remove(_decodedDataUris.keys.first);
+  }
+  return _decodedDataUris[dataUri] = bytes;
+}
 
 /// Universal Serene Voyage User Avatar Widget
 /// Seamlessly renders:
@@ -73,12 +92,9 @@ class UserAvatar extends StatelessWidget {
       if (raw.startsWith('data:image')) {
         // 2. Base64 Data URI
         try {
-          final commaIndex = raw.indexOf(',');
-          final b64 = commaIndex != -1 ? raw.substring(commaIndex + 1) : raw;
-          final bytes = base64Decode(b64);
           avatarCore = ClipOval(
             child: Image.memory(
-              bytes,
+              _dataUriBytes(raw),
               width: size,
               height: size,
               fit: BoxFit.cover,

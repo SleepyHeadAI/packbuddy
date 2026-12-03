@@ -411,243 +411,99 @@ class _InteractiveWorldMapState extends State<InteractiveWorldMap> {
         ? const Color(0xFF0B0F17)
         : const Color(0xFFEEF3F8);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: oceanColor,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
-          width: 0.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+    // One shared backdrop read for the three frosted chips instead of one each.
+    return BackdropGroup(
+      child: Container(
+        decoration: BoxDecoration(
+          color: oceanColor,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(
+            color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+            width: 0.5,
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (_) => _setInteracting(true),
-          onPointerUp: (_) => _setInteracting(false),
-          onPointerCancel: (_) => _setInteracting(false),
-          child: Stack(
-            children: [
-              // Active Map View: 3D Globe or 2D Interactive Map
-              if (_is3DMode)
-                Globe3DViewer(
-                  countries: widget.countries,
-                  onCountryTap: (country) =>
-                      _handleCountryTap(country.code, country.nameEn),
-                  onInteracting: _setInteracting,
-                  isDark: isDark,
-                )
-              else
-                SizedBox(
-                  width: double.infinity,
-                  height: 300,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return InteractiveViewer(
-                        transformationController: _transformController,
-                        minScale: 1.0,
-                        maxScale: 30.0,
-                        panAxis: PanAxis.free,
-                        boundaryMargin: const EdgeInsets.symmetric(
-                          horizontal: 160,
-                          vertical: 100,
-                        ),
-                        onInteractionStart: (_) => _setInteracting(true),
-                        onInteractionEnd: (_) => _setInteracting(false),
-                        child: RepaintBoundary(
-                          child: SizedBox(
-                            width: constraints.maxWidth,
-                            height: 300,
-                            child: SimpleMap(
-                              instructions: WorldMapInstructions.instructions,
-                              defaultColor: unvisitedLandColor,
-                              colors: colorMap,
-                              countryBorder: CountryBorder(
-                                color: borderColor,
-                                width: 0.65,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) => _setInteracting(true),
+            onPointerUp: (_) => _setInteracting(false),
+            onPointerCancel: (_) => _setInteracting(false),
+            child: Stack(
+              children: [
+                // Active Map View: 3D Globe or 2D Interactive Map
+                if (_is3DMode)
+                  Globe3DViewer(
+                    countries: widget.countries,
+                    onCountryTap: (country) =>
+                        _handleCountryTap(country.code, country.nameEn),
+                    onInteracting: _setInteracting,
+                    isDark: isDark,
+                  )
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    height: 300,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return InteractiveViewer(
+                          transformationController: _transformController,
+                          minScale: 1.0,
+                          maxScale: 30.0,
+                          panAxis: PanAxis.free,
+                          boundaryMargin: const EdgeInsets.symmetric(
+                            horizontal: 160,
+                            vertical: 100,
+                          ),
+                          onInteractionStart: (_) => _setInteracting(true),
+                          onInteractionEnd: (_) => _setInteracting(false),
+                          child: RepaintBoundary(
+                            child: SizedBox(
+                              width: constraints.maxWidth,
+                              height: 300,
+                              child: SimpleMap(
+                                instructions: WorldMapInstructions.instructions,
+                                defaultColor: unvisitedLandColor,
+                                colors: colorMap,
+                                countryBorder: CountryBorder(
+                                  color: borderColor,
+                                  width: 0.65,
+                                ),
+                                fit: BoxFit.contain,
+                                callback: (id, name, tapDetails) {
+                                  _handleCountryTap(id, name);
+                                },
                               ),
-                              fit: BoxFit.contain,
-                              callback: (id, name, tapDetails) {
-                                _handleCountryTap(id, name);
-                              },
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-              // Top-Left: 2D / 3D Mode Toggle Switcher (Frosted Glass)
-              Positioned(
-                top: 12,
-                left: 12,
-                child: AnimatedOpacity(
-                  opacity: _isInteracting ? 0.08 : 0.95,
-                  duration: const Duration(milliseconds: 180),
-                  child: IgnorePointer(
-                    ignoring: _isInteracting,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color:
-                                (isDark
-                                        ? const Color(0xFF0F172A)
-                                        : Colors.white)
-                                    .withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(AppRadius.full),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.outlineDark
-                                  : AppColors.outlineLight,
-                              width: 0.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(
-                                  alpha: isDark ? 0.25 : 0.08,
-                                ),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              GestureDetector(
-                                onTap: () {
-                                  AppHaptics.selectionClick();
-                                  _set3DMode(false);
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: !_is3DMode
-                                        ? AppColors.brandAccent
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadius.full,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        AppIcons.map,
-                                        size: 13,
-                                        color: !_is3DMode
-                                            ? const Color(0xFF101010)
-                                            : (isDark
-                                                  ? Colors.white70
-                                                  : Colors.black87),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        '2D',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: !_is3DMode
-                                              ? const Color(0xFF101010)
-                                              : (isDark
-                                                    ? Colors.white70
-                                                    : Colors.black87),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              GestureDetector(
-                                onTap: () {
-                                  AppHaptics.selectionClick();
-                                  _set3DMode(true);
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: _is3DMode
-                                        ? AppColors.brandAccent
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadius.full,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        AppIcons.globe,
-                                        size: 13,
-                                        color: _is3DMode
-                                            ? const Color(0xFF101010)
-                                            : (isDark
-                                                  ? Colors.white70
-                                                  : Colors.black87),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        l10n?.globe3D ?? '3D Küre',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: _is3DMode
-                                              ? const Color(0xFF101010)
-                                              : (isDark
-                                                    ? Colors.white70
-                                                    : Colors.black87),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ),
-                ),
-              ),
 
-              // Top-Right: Zoom Controls (Frosted Glass - Only in 2D mode)
-              if (!_is3DMode)
+                // Top-Left: 2D / 3D Mode Toggle Switcher (Frosted Glass)
                 Positioned(
                   top: 12,
-                  right: 12,
+                  left: 12,
                   child: AnimatedOpacity(
-                    opacity: _isInteracting ? 0.08 : 0.90,
+                    opacity: _isInteracting ? 0.08 : 0.95,
                     duration: const Duration(milliseconds: 180),
                     child: IgnorePointer(
                       ignoring: _isInteracting,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.full),
-                        child: BackdropFilter(
+                        child: BackdropFilter.grouped(
+                          enabled: !_isInteracting,
                           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                           child: Container(
+                            padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
                               color:
                                   (isDark
@@ -673,70 +529,107 @@ class _InteractiveWorldMapState extends State<InteractiveWorldMap> {
                                 ),
                               ],
                             ),
-                            child: Builder(
-                              builder: (ctx) {
-                                final l10n = AppLocalizations.of(ctx);
-                                final zoomInTooltip = l10n?.zoomIn ?? 'Zoom In';
-                                final zoomOutTooltip =
-                                    l10n?.zoomOut ?? 'Zoom Out';
-                                final resetTooltip = l10n?.resetZoom ?? 'Reset';
-
-                                return Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(AppIcons.add, size: 16),
-                                      padding: const EdgeInsets.all(8),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 38,
-                                        minHeight: 38,
-                                      ),
-                                      tooltip: zoomInTooltip,
-                                      onPressed: _zoomIn,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    AppHaptics.selectionClick();
+                                    _set3DMode(false);
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 6,
                                     ),
-                                    Divider(
-                                      height: 1,
-                                      thickness: 0.5,
-                                      color: isDark
-                                          ? Colors.white10
-                                          : Colors.black12,
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        AppIcons.remove,
-                                        size: 16,
+                                    decoration: BoxDecoration(
+                                      color: !_is3DMode
+                                          ? AppColors.brandAccent
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.full,
                                       ),
-                                      padding: const EdgeInsets.all(8),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 38,
-                                        minHeight: 38,
-                                      ),
-                                      tooltip: zoomOutTooltip,
-                                      onPressed: _zoomOut,
                                     ),
-                                    Divider(
-                                      height: 1,
-                                      thickness: 0.5,
-                                      color: isDark
-                                          ? Colors.white10
-                                          : Colors.black12,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          AppIcons.map,
+                                          size: 13,
+                                          color: !_is3DMode
+                                              ? const Color(0xFF101010)
+                                              : (isDark
+                                                    ? Colors.white70
+                                                    : Colors.black87),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          '2D',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: !_is3DMode
+                                                ? const Color(0xFF101010)
+                                                : (isDark
+                                                      ? Colors.white70
+                                                      : Colors.black87),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        AppIcons.refresh,
-                                        size: 15,
-                                      ),
-                                      padding: const EdgeInsets.all(8),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 38,
-                                        minHeight: 38,
-                                      ),
-                                      tooltip: resetTooltip,
-                                      onPressed: _resetZoom,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                GestureDetector(
+                                  onTap: () {
+                                    AppHaptics.selectionClick();
+                                    _set3DMode(true);
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 6,
                                     ),
-                                  ],
-                                );
-                              },
+                                    decoration: BoxDecoration(
+                                      color: _is3DMode
+                                          ? AppColors.brandAccent
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.full,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          AppIcons.globe,
+                                          size: 13,
+                                          color: _is3DMode
+                                              ? const Color(0xFF101010)
+                                              : (isDark
+                                                    ? Colors.white70
+                                                    : Colors.black87),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          l10n?.globe3D ?? '3D Küre',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: _is3DMode
+                                                ? const Color(0xFF101010)
+                                                : (isDark
+                                                      ? Colors.white70
+                                                      : Colors.black87),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -745,101 +638,226 @@ class _InteractiveWorldMapState extends State<InteractiveWorldMap> {
                   ),
                 ),
 
-              // Bottom Center: Floating Pill & Color Legend (Frosted Glass)
-              Positioned(
-                bottom: 10,
-                left: 12,
-                right: 12,
-                child: AnimatedOpacity(
-                  opacity: _isInteracting ? 0.08 : 0.90,
-                  duration: const Duration(milliseconds: 180),
-                  child: IgnorePointer(
-                    ignoring: _isInteracting,
-                    child: Center(
-                      child: Builder(
-                        builder: (ctx) {
-                          final l10n = AppLocalizations.of(ctx);
-                          final legendLived = l10n?.mapLegendLived ?? 'Lived';
-                          final legendVisited =
-                              l10n?.mapLegendBeen ?? 'Visited';
-                          final legendWishlist =
-                              l10n?.mapLegendWant ?? 'Wishlist';
-                          final legendOther =
-                              l10n?.mapLegendUnvisited ?? 'Unvisited';
+                // Top-Right: Zoom Controls (Frosted Glass - Only in 2D mode)
+                if (!_is3DMode)
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: AnimatedOpacity(
+                      opacity: _isInteracting ? 0.08 : 0.90,
+                      duration: const Duration(milliseconds: 180),
+                      child: IgnorePointer(
+                        ignoring: _isInteracting,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                          child: BackdropFilter.grouped(
+                            enabled: !_isInteracting,
+                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color:
+                                    (isDark
+                                            ? const Color(0xFF0F172A)
+                                            : Colors.white)
+                                        .withValues(alpha: 0.85),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.full,
+                                ),
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppColors.outlineDark
+                                      : AppColors.outlineLight,
+                                  width: 0.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                      alpha: isDark ? 0.25 : 0.08,
+                                    ),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Builder(
+                                builder: (ctx) {
+                                  final l10n = AppLocalizations.of(ctx);
+                                  final zoomInTooltip =
+                                      l10n?.zoomIn ?? 'Zoom In';
+                                  final zoomOutTooltip =
+                                      l10n?.zoomOut ?? 'Zoom Out';
+                                  final resetTooltip =
+                                      l10n?.resetZoom ?? 'Reset';
 
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(AppRadius.full),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      (isDark
-                                              ? const Color(0xFF0F172A)
-                                              : Colors.white)
-                                          .withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.full,
-                                  ),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? AppColors.outlineDark
-                                        : AppColors.outlineLight,
-                                    width: 0.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: isDark ? 0.25 : 0.08,
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          AppIcons.add,
+                                          size: 16,
+                                        ),
+                                        padding: const EdgeInsets.all(8),
+                                        constraints: const BoxConstraints(
+                                          minWidth: 38,
+                                          minHeight: 38,
+                                        ),
+                                        tooltip: zoomInTooltip,
+                                        onPressed: _zoomIn,
                                       ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Wrap(
-                                  spacing: 10,
-                                  runSpacing: 4,
-                                  alignment: WrapAlignment.center,
-                                  children: [
-                                    _buildLegendDot(
-                                      color: const Color(0xFF10B981),
-                                      label: legendLived,
-                                      isDark: isDark,
-                                    ),
-                                    _buildLegendDot(
-                                      color: AppColors.brandAccent,
-                                      label: legendVisited,
-                                      isDark: isDark,
-                                    ),
-                                    _buildLegendDot(
-                                      color: const Color(0xFFEF4444),
-                                      label: legendWishlist,
-                                      isDark: isDark,
-                                    ),
-                                    _buildLegendDot(
-                                      color: isDark
-                                          ? const Color(0xFF475569)
-                                          : const Color(0xFFCBD5E1),
-                                      label: legendOther,
-                                      isDark: isDark,
-                                    ),
-                                  ],
-                                ),
+                                      Divider(
+                                        height: 1,
+                                        thickness: 0.5,
+                                        color: isDark
+                                            ? Colors.white10
+                                            : Colors.black12,
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                          AppIcons.remove,
+                                          size: 16,
+                                        ),
+                                        padding: const EdgeInsets.all(8),
+                                        constraints: const BoxConstraints(
+                                          minWidth: 38,
+                                          minHeight: 38,
+                                        ),
+                                        tooltip: zoomOutTooltip,
+                                        onPressed: _zoomOut,
+                                      ),
+                                      Divider(
+                                        height: 1,
+                                        thickness: 0.5,
+                                        color: isDark
+                                            ? Colors.white10
+                                            : Colors.black12,
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                          AppIcons.refresh,
+                                          size: 15,
+                                        ),
+                                        padding: const EdgeInsets.all(8),
+                                        constraints: const BoxConstraints(
+                                          minWidth: 38,
+                                          minHeight: 38,
+                                        ),
+                                        tooltip: resetTooltip,
+                                        onPressed: _resetZoom,
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
-                          );
-                        },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Bottom Center: Floating Pill & Color Legend (Frosted Glass)
+                Positioned(
+                  bottom: 10,
+                  left: 12,
+                  right: 12,
+                  child: AnimatedOpacity(
+                    opacity: _isInteracting ? 0.08 : 0.90,
+                    duration: const Duration(milliseconds: 180),
+                    child: IgnorePointer(
+                      ignoring: _isInteracting,
+                      child: Center(
+                        child: Builder(
+                          builder: (ctx) {
+                            final l10n = AppLocalizations.of(ctx);
+                            final legendLived = l10n?.mapLegendLived ?? 'Lived';
+                            final legendVisited =
+                                l10n?.mapLegendBeen ?? 'Visited';
+                            final legendWishlist =
+                                l10n?.mapLegendWant ?? 'Wishlist';
+                            final legendOther =
+                                l10n?.mapLegendUnvisited ?? 'Unvisited';
+
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.full,
+                              ),
+                              child: BackdropFilter.grouped(
+                                enabled: !_isInteracting,
+                                filter: ImageFilter.blur(
+                                  sigmaX: 10,
+                                  sigmaY: 10,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        (isDark
+                                                ? const Color(0xFF0F172A)
+                                                : Colors.white)
+                                            .withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.full,
+                                    ),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? AppColors.outlineDark
+                                          : AppColors.outlineLight,
+                                      width: 0.5,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: isDark ? 0.25 : 0.08,
+                                        ),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Wrap(
+                                    spacing: 10,
+                                    runSpacing: 4,
+                                    alignment: WrapAlignment.center,
+                                    children: [
+                                      _buildLegendDot(
+                                        color: const Color(0xFF10B981),
+                                        label: legendLived,
+                                        isDark: isDark,
+                                      ),
+                                      _buildLegendDot(
+                                        color: AppColors.brandAccent,
+                                        label: legendVisited,
+                                        isDark: isDark,
+                                      ),
+                                      _buildLegendDot(
+                                        color: const Color(0xFFEF4444),
+                                        label: legendWishlist,
+                                        isDark: isDark,
+                                      ),
+                                      _buildLegendDot(
+                                        color: isDark
+                                            ? const Color(0xFF475569)
+                                            : const Color(0xFFCBD5E1),
+                                        label: legendOther,
+                                        isDark: isDark,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
