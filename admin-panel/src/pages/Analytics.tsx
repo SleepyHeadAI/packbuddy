@@ -1,11 +1,13 @@
+import { ActiveLocations } from '../components/geo/ActiveLocations';
 import { ChartCard, KpiCard, RankedBars } from '../components/metrics';
 import { errorText, ErrorNotice, Icon, InfoTip, Seg } from '../components/ui';
 import { featuresIn, overviewCharts, overviewKpis, Section, SECTIONS } from '../config/featureRegistry';
 import { loadStats, Stats } from '../data/metrics';
-import { loadPosthog, posthogRows, refreshPosthog } from '../data/posthog';
+import { loadPosthog, posthogRows, posthogTtl, refreshPosthog } from '../data/posthog';
 import { eventLabel, screenLabel } from '../lib/eventLabels';
 import { exportRows } from '../lib/export';
 import { fmtDate, fmtNumber } from '../lib/format';
+import { countryName, flagEmoji } from '../lib/geo';
 import { PeriodKey, PERIODS, setPeriod, usePeriod } from '../lib/period';
 import { useAsync } from '../lib/reads';
 
@@ -72,7 +74,7 @@ function PosthogStatus({ replay }: { replay: boolean }) {
   else if (!data.configured) {
     text = <>API anahtarı henüz tanımlı değil. Yönetici bilgisayarında <code>firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY --project packbuddy-1</code> komutuyla PostHog kişisel API anahtarını (yalnızca okuma) girip <code>adminPaywallFunnel</code> fonksiyonunu yeniden yayınlayın.</>;
   } else {
-    text = <>Güncellendi: {fmtDate(data.generatedAt)} · {data.cached ? 'sunucu önbelleğinden (en fazla 5 dk eski)' : 'PostHog’dan taze çekildi'}</>;
+    text = <>Güncellendi: {fmtDate(data.generatedAt)} · {data.cached ? `sunucu önbelleğinden (en fazla ${posthogTtl(period) / 60_000} dk eski)` : 'PostHog’dan taze çekildi'}</>;
   }
   const failed = data?.configured && data.failed.length ? data : null;
   return (
@@ -100,6 +102,7 @@ function LiveBoard({ replay }: { replay: boolean }) {
   const { data, error, loading } = useAsync(() => loadPosthog('live_30m'), [posthogVersion]);
   const ph = data?.configured ? data : null;
   const cur = ph?.summary?.current;
+  const geo = ph?.geoStats;
   let body;
   if (error) body = <ErrorNotice error={error} />;
   else if (!data) body = <span className="skeleton" style={{ width: '100%', height: 160 }} />;
@@ -112,6 +115,17 @@ function LiveBoard({ replay }: { replay: boolean }) {
           <span className="label">Şu an aktif kullanıcı</span>
           <b className="num">{cur ? fmtNumber(cur.users) : '—'}</b>
           <span className="muted small num">son 30 dakikada tekil kişi{cur ? ` · ${fmtNumber(cur.sessions)} oturum` : ''}</span>
+          {geo && geo.countries.length > 0 && (
+            <div className="badges geo-now" aria-label="Şu an aktif konumlar">
+              {geo.countries.slice(0, 3).map((c) => (
+                <span key={c.code} className="badge" title={`${countryName(c.code, c.name)}: ${fmtNumber(c.users)} aktif kişi${c.topCities.length ? ` · ${c.topCities.join(', ')}` : ''}`}>
+                  <span aria-hidden="true">{flagEmoji(c.code)}</span>{countryName(c.code, c.name)} · {fmtNumber(c.users)}
+                </span>
+              ))}
+              {geo.countries.length > 3 && <span className="badge">+{fmtNumber(geo.countries.length - 3)} ülke</span>}
+              {geo.cities[0] && <span className="badge accent" title="Son 30 dakikada en çok aktif kişinin bağlandığı şehir">En aktif şehir: {geo.cities[0].city}</span>}
+            </div>
+          )}
           {ph.failed.length > 0 && <span className="small warning-text">Alınamayan: {ph.failed.map((p) => PART_NAMES[p] ?? p).join(', ')}</span>}
         </div>
         <div className="live-col">
@@ -200,7 +214,7 @@ export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
         <section key={f.id} className="feature" aria-labelledby={`f-${f.id}`}>
           <div className="feature-head"><h2 id={`f-${f.id}`}>{f.title}</h2></div>
           {f.kpis && <div className="kpis">{f.kpis.map((k) => <KpiCard key={k.id} kpi={k} />)}</div>}
-          {f.charts && <div className="charts">{f.charts.map((c) => <ChartCard key={c.id} chart={c} />)}</div>}
+          {f.charts && <div className="charts">{f.charts.map((c) => ('geo' in c.source ? <ActiveLocations key={c.id} chart={c} /> : <ChartCard key={c.id} chart={c} />))}</div>}
         </section>
       ))}
     </>

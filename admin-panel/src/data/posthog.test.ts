@@ -97,6 +97,12 @@ describe('PostHog cards (mocked adminPaywallFunnel)', () => {
     await loadPosthog('live_30m');
     expect(callAdmin).toHaveBeenLastCalledWith('adminPaywallFunnel', { period: 'live_30m', forceRefresh: false });
     expect(posthogTtl('live_30m')).toBe(45_000);
-    expect(posthogTtl('today_24h')).toBe(300_000);
+    expect(posthogTtl('today_24h')).toBe(120_000);
+    expect(posthogTtl('7d')).toBe(300_000);
+    expect(posthogTtl('30d')).toBe(300_000);
+    expect(posthogTtl('365d')).toBe(900_000);
+    expect(posthogTtl('all')).toBe(900_000);
+    await loadPosthog('all');
+    expect(callAdmin).toHaveBeenLastCalledWith('adminPaywallFunnel', { period: 'all', forceRefresh: false });
   });
 });

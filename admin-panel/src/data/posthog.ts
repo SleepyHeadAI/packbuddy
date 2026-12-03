@@ -11,8 +11,24 @@ export interface Ranked { name: string; total: number; persons: number }
 /** One bucket: `day` is the ISO day, or the ISO UTC start of the minute / hour in the live / today views. */
 export interface Bucket { day: string; users: number; sessions: number; avgSessionSeconds: number | null }
 export interface RecentEvent { event: string; at: string; screen: string | null }
-export type Posthog = { period: PeriodKey; days: number; configured: false; steps: [] } | {
-  period: PeriodKey;
+/** Shares: percent of the located people / sessions, one decimal; a traveller counts in every country. */
+export interface GeoCountry {
+  code: string; name: string; users: number; sessions: number; userSharePct: number; sessionSharePct: number;
+  lastSeenAt: string | null; topCities: string[];
+}
+export interface GeoCity { city: string; countryCode: string; users: number; sessions: number; sharePct: number }
+export interface GeoStats {
+  countries: GeoCountry[];
+  cities: GeoCity[];
+  totalLocatedUsers: number;
+  totalLocatedSessions: number;
+  unlocatedUsers: number;
+  unlocatedSessions: number;
+}
+/** The page periods plus the location-only `365d` / `all` (their answer carries just `geoStats`). */
+export type PosthogPeriod = PeriodKey | '365d' | 'all';
+export type Posthog = { period: PosthogPeriod; days: number; configured: false; steps: [] } | {
+  period: PosthogPeriod;
   unit: Unit;
   days: number;
   configured: true;
@@ -27,6 +43,8 @@ export type Posthog = { period: PeriodKey; days: number; configured: false; step
   retention: { cohort: number; returned: number } | null;
   /** Live view only, newest first. */
   recentEvents?: RecentEvent[] | null;
+  /** IP-based location of the period's active people; null when PostHog could not answer it. */
+  geoStats?: GeoStats | null;
   failed: string[];
   error?: string;
 };
@@ -34,13 +52,14 @@ export type Posthog = { period: PeriodKey; days: number; configured: false; step
 export type PosthogMetric = keyof PeriodStats | 'retention';
 export type PosthogSeries = 'users' | 'sessions' | 'avgSessionSeconds';
 
-/** Client cache = server cache: 45 s for the live view, 5 min for the rest. */
-export const posthogTtl = (period: PeriodKey) => (period === 'live_30m' ? 45_000 : 5 * 60_000);
+/** Client cache = server cache (functions/src/admin/funnel.ts PERIODS.cacheMs). */
+const TTL_MS: Partial<Record<PosthogPeriod, number>> = { live_30m: 45_000, today_24h: 2 * 60_000, '365d': 15 * 60_000, all: 15 * 60_000 };
+export const posthogTtl = (period: PosthogPeriod) => TTL_MS[period] ?? 5 * 60_000;
 
 let force = false;
 
 /** One callable round per period for every PostHog card. */
-export function loadPosthog(period: PeriodKey): Promise<Posthog> {
+export function loadPosthog(period: PosthogPeriod): Promise<Posthog> {
   return cached(`ph:${period}`, () => {
     const forceRefresh = force;
     force = false;

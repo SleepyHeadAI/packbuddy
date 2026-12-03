@@ -6,7 +6,8 @@ import { fail, requireAdmin, requireObject } from '../core/guard';
 /**
  * PostHog analytics for the web admin panel (the app sends events only after analytics consent):
  * period summary vs the previous period, a bucketed trend (minutes / hours / days), top events /
- * screens, retention, the paywall funnel and, in live mode, the latest events. Kept on this existing
+ * screens, retention, the paywall funnel, the IP-based location of active users (`geoStats`) and, in
+ * live mode, the latest events. The `365d` / `all` periods return only `geoStats`. Kept on this existing
  * callable on purpose: a new function would need its public Cloud Run invoker set up again (see the
  * 2026-12-02 403 incident).
  * Set up once:
@@ -24,19 +25,21 @@ export const FUNNEL_DAYS = [7, 30, 90] as const;
 /** SDK bookkeeping events, not user actions. */
 export const NOISE_EVENTS = ['$identify', '$set', '$set_once', '$groupidentify', '$feature_flag_called', '$create_alias', '$merge_dangerously', '$opt_in', '$snapshot'];
 const MINUTE_MS = 60_000;
-/** Independent HogQL queries per load (see loadAnalytics): retention, or the event stream in live mode, is the sixth. */
-const PARTS = 6;
-
 export type Unit = 'minute' | 'hour' | 'day';
 /** Whitelisted periods: N buckets of `unit` ending now, compared with the N buckets before them. */
 export const PERIODS = {
   live_30m: { unit: 'minute', n: 30, cacheMs: 45_000 },
-  today_24h: { unit: 'hour', n: 24, cacheMs: 5 * MINUTE_MS },
+  today_24h: { unit: 'hour', n: 24, cacheMs: 2 * MINUTE_MS },
   '7d': { unit: 'day', n: 7, cacheMs: 5 * MINUTE_MS },
   '30d': { unit: 'day', n: 30, cacheMs: 5 * MINUTE_MS },
   '90d': { unit: 'day', n: 90, cacheMs: 5 * MINUTE_MS },
-} as const satisfies Record<string, { unit: Unit; n: number; cacheMs: number }>;
+  // Location module only (no trend / comparison over a year); n = 0 means no lower time bound.
+  '365d': { unit: 'day', n: 365, cacheMs: 15 * MINUTE_MS, geoOnly: true },
+  all: { unit: 'day', n: 0, cacheMs: 15 * MINUTE_MS, geoOnly: true },
+} as const satisfies Record<string, { unit: Unit; n: number; cacheMs: number; geoOnly?: true }>;
 export type PeriodKey = keyof typeof PERIODS;
+/** Independent parts per load (see loadAnalytics): six HogQL parts plus `geo`; a location-only period has just `geo`. */
+export const partsOf = (period: PeriodKey) => ('geoOnly' in PERIODS[period] ? 1 : 7);
 export interface Spec { unit: Unit; n: number }
 const STEP_MS: Record<Unit, number> = { minute: MINUTE_MS, hour: 60 * MINUTE_MS, day: 24 * 60 * MINUTE_MS };
 
@@ -46,6 +49,22 @@ export interface PeriodStats { users: number; sessions: number; avgSessionSecond
 export interface DailyPoint { day: string; users: number; sessions: number; avgSessionSeconds: number | null }
 export interface Ranked { name: string; total: number; persons: number }
 export interface RecentEvent { event: string; at: string; screen: string | null }
+/** Shares are percent of the located people / sessions with one decimal; a traveller counts in every country. */
+export interface GeoCountry {
+  code: string; name: string; users: number; sessions: number; userSharePct: number; sessionSharePct: number;
+  lastSeenAt: string | null; topCities: string[];
+}
+export interface GeoCity { city: string; countryCode: string; users: number; sessions: number; sharePct: number }
+export interface GeoStats {
+  countries: GeoCountry[];
+  /** The 25 most active cities. */
+  cities: GeoCity[];
+  totalLocatedUsers: number;
+  totalLocatedSessions: number;
+  /** Activity without a resolved country, kept out of every share. */
+  unlocatedUsers: number;
+  unlocatedSessions: number;
+}
 export interface Analytics {
   period: PeriodKey;
   unit: Unit;
@@ -62,6 +81,8 @@ export interface Analytics {
   retention: { cohort: number; returned: number } | null;
   /** Live view only: the latest events, newest first (no person data). */
   recentEvents?: RecentEvent[] | null;
+  /** IP-based (PostHog GeoIP) location of the period's active people; null when it could not be loaded. */
+  geoStats: GeoStats | null;
   /** Parts that could not be loaded; the rest is still returned. */
   failed: string[];
   error?: string;
@@ -131,6 +152,33 @@ export function retentionQuery(s: Spec): string {
 export function recentQuery(): string {
   return `SELECT event, toUnixTimestamp(timestamp) AS at, properties.$screen_name AS screen FROM events ` +
     `WHERE timestamp >= now() - INTERVAL 30 MINUTE AND event NOT IN (${list(NOISE_EVENTS)}) ORDER BY timestamp DESC LIMIT 50`;
+}
+
+// Location: PostHog's GeoIP enrichment ($geoip_*) of the period's user events (same window as the
+// "Aktif kullanıcı" card); n = 0 (`all`) drops the time bound.
+const geoWhere = (s: Spec) => `${s.n > 0 ? `timestamp >= ${currentStart(s)} AND ` : ''}event NOT IN (${list(NOISE_EVENTS)})`;
+const COUNTRY = `ifNull(properties.$geoip_country_code, '')`;
+const CITY = `ifNull(properties.$geoip_city_name, '')`;
+const GEO_COUNTS = `count(DISTINCT person_id) AS users, count(DISTINCT properties.$session_id) AS sessions, countIf(event = 'Application Opened') AS opens`;
+
+/** Distinct located people / sessions: the denominator of every share. */
+export function geoTotalsQuery(s: Spec): string {
+  return `SELECT ${GEO_COUNTS} FROM events WHERE ${geoWhere(s)} AND ${COUNTRY} != ''`;
+}
+
+/** One row per country; the row with an empty code is the unlocated activity. */
+export function geoCountriesQuery(s: Spec): string {
+  return `SELECT ${COUNTRY} AS code, any(properties.$geoip_country_name) AS name, ${GEO_COUNTS}, toUnixTimestamp(max(timestamp)) AS last_seen ` +
+    `FROM events WHERE ${geoWhere(s)} GROUP BY code ORDER BY users DESC LIMIT 300`;
+}
+
+/**
+ * Cities by activity: the top 25 overall and each country's top 3 come from the same rows.
+ * shortcut: a country whose best city ranks past row 1000 shows no cities; raise the LIMIT if the panel ever shows that.
+ */
+export function geoCitiesQuery(s: Spec): string {
+  return `SELECT ${COUNTRY} AS code, ${CITY} AS city, ${GEO_COUNTS} FROM events ` +
+    `WHERE ${geoWhere(s)} AND ${COUNTRY} != '' AND ${CITY} != '' GROUP BY code, city ORDER BY users DESC, sessions DESC LIMIT 1000`;
 }
 
 // ---- parsing ------------------------------------------------------------------------------------
@@ -233,6 +281,55 @@ export const parseRecent = (rows: unknown[][]): RecentEvent[] =>
     screen: r[2] === null || r[2] === undefined || r[2] === '' ? null : String(r[2]),
   }));
 
+/** Percent with one decimal (1 of 3 → 33.3); 0 without a total. */
+export const pct1 = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+const ISO2 = /^[A-Z]{2}$/;
+const countryCode = (v: unknown) => String(v ?? '').trim().toUpperCase();
+/** Same fallback as the activity series: app opens stand in when events carry no `$session_id`. */
+const geoSessions = (r: unknown[] | undefined, at: number) => num(r?.[at]) || num(r?.[at + 1]);
+
+/** Rows of geoTotalsQuery / geoCountriesQuery / geoCitiesQuery → GeoStats. */
+export function parseGeo(totals: unknown[][], countryRows: unknown[][], cityRows: unknown[][]): GeoStats {
+  const [t] = totals;
+  const totalLocatedUsers = num(t?.[0]);
+  const totalLocatedSessions = geoSessions(t, 1);
+  const topCities = new Map<string, string[]>();
+  const cities: GeoCity[] = [];
+  for (const r of [...cityRows].sort((a, b) => num(b[2]) - num(a[2]))) {
+    const code = countryCode(r[0]);
+    const city = String(r[1] ?? '').trim();
+    if (!ISO2.test(code) || !city) continue;
+    const top = topCities.get(code) ?? [];
+    if (top.length < 3) topCities.set(code, [...top, city]);
+    if (cities.length < 25) cities.push({ city, countryCode: code, users: num(r[2]), sessions: geoSessions(r, 3), sharePct: pct1(num(r[2]), totalLocatedUsers) });
+  }
+  const countries: GeoCountry[] = [];
+  let unlocatedUsers = 0;
+  let unlocatedSessions = 0;
+  for (const r of countryRows) {
+    const code = countryCode(r[0]);
+    const users = num(r[2]);
+    const sessions = geoSessions(r, 3);
+    if (!ISO2.test(code)) {
+      unlocatedUsers += users;
+      unlocatedSessions += sessions;
+      continue;
+    }
+    countries.push({
+      code,
+      name: r[1] ? String(r[1]) : code,
+      users,
+      sessions,
+      userSharePct: pct1(users, totalLocatedUsers),
+      sessionSharePct: pct1(sessions, totalLocatedSessions),
+      lastSeenAt: num(r[5]) > 0 ? new Date(num(r[5]) * 1000).toISOString() : null,
+      topCities: topCities.get(code) ?? [],
+    });
+  }
+  countries.sort((a, b) => b.users - a.users || b.sessions - a.sessions);
+  return { countries, cities, totalLocatedUsers, totalLocatedSessions, unlocatedUsers, unlocatedSessions };
+}
+
 // ---- PostHog client -----------------------------------------------------------------------------
 /** Injection point; tests replace it. */
 export const funnelDeps = {
@@ -257,18 +354,24 @@ export function isConfigured(projectId: string, apiKey: string): boolean {
   return projectId.trim() !== '' && key !== '' && key !== 'unset';
 }
 
-/** Per-instance cache per period (live 45 s, the rest 5 min): the panel's cards and page switches share one PostHog round. */
+/** Per-instance cache per period (PERIODS.cacheMs): the panel's cards and page switches share one PostHog round. */
 export const analyticsCache = new Map<PeriodKey, { at: number; value: Analytics }>();
+
+async function loadGeo(s: Spec): Promise<GeoStats> {
+  const [totals, countries, cities] = await Promise.all([geoTotalsQuery(s), geoCountriesQuery(s), geoCitiesQuery(s)].map((q) => funnelDeps.hogql(q)));
+  return parseGeo(totals, countries, cities);
+}
 
 export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
   const spec = PERIODS[period];
   const live = period === 'live_30m';
+  const geoOnly = 'geoOnly' in spec;
   const failed: string[] = [];
   let error: string | undefined;
   // Each part fails on its own (PostHog queues anything past 3 concurrent queries).
-  const part = async (name: string, query: string): Promise<unknown[][] | null> => {
+  const guarded = async <T>(name: string, load: () => Promise<T>): Promise<T | null> => {
     try {
-      return await funnelDeps.hogql(query);
+      return await load();
     } catch (err) {
       failed.push(name);
       error ??= err instanceof Error ? err.message : String(err);
@@ -276,15 +379,18 @@ export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
       return null;
     }
   };
-  const [events, totals, durationRows, activityRows, screens, retention, recent] = await Promise.all([
+  const skip = Promise.resolve(null);
+  const part = (name: string, query: string) => (geoOnly ? skip : guarded(name, () => funnelDeps.hogql(query)));
+  const [events, totals, durationRows, activityRows, screens, retention, recent, geoStats] = await Promise.all([
     part('events', eventsQuery(spec)),
     part('summary', periodsQuery(spec)),
     part('duration', durationQuery(spec)),
     part('daily', seriesQuery(spec)),
     part('screens', screensQuery(spec)),
     // A 30-minute "came back" rate says nothing; the live view shows the event stream instead.
-    live ? Promise.resolve(null) : part('retention', retentionQuery(spec)),
-    live ? part('recent', recentQuery()) : Promise.resolve(null),
+    live ? skip : part('retention', retentionQuery(spec)),
+    live ? part('recent', recentQuery()) : skip,
+    guarded('geo', () => loadGeo(spec)),
   ]);
   const activity = activityRows ? parseActivity(activityRows, spec.unit) : null;
   const durations = durationRows ? parseDurations(durationRows, spec.unit) : null;
@@ -303,6 +409,7 @@ export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
     topScreens: screens ? parseRanked(screens) : null,
     retention: retention ? { cohort: num(r?.[0]), returned: num(r?.[1]) } : null,
     ...(live ? { recentEvents: recent ? parseRecent(recent) : null } : {}),
+    geoStats,
     failed,
     ...(error ? { error } : {}),
   };
@@ -319,6 +426,6 @@ export const adminPaywallFunnel = onCall({ secrets: [POSTHOG_API_KEY] }, async (
   if (data.forceRefresh !== true && hit && funnelDeps.now() - hit.at < spec.cacheMs) return { ...hit.value, cached: true };
   const value = await loadAnalytics(period);
   // A partial answer is cached too (one broken query must not disable the cache); a total failure is not.
-  if (value.failed.length < PARTS) analyticsCache.set(period, { at: funnelDeps.now(), value });
+  if (value.failed.length < partsOf(period)) analyticsCache.set(period, { at: funnelDeps.now(), value });
   return value;
 });

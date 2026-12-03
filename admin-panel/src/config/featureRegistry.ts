@@ -62,14 +62,16 @@ export type ChartSource =
   | { series: readonly SeriesKey[] }
   | { buckets: ReadonlyArray<{ label: string; value: LiveMetric }> }
   | { posthog: 'activity' | 'events' | 'screens' }
-  | { funnel: true };
+  | { funnel: true }
+  /** The active-location module (map / bars / list) from PostHog `geoStats`; it has its own period tabs. */
+  | { geo: true };
 
 export interface ChartDef {
   id: string;
   title: string;
   subtitle?: string;
   hint?: string;
-  kind: 'bar' | 'line' | 'area' | 'funnel';
+  kind: 'bar' | 'line' | 'area' | 'funnel' | 'map';
   source: ChartSource;
   /** Summary data the app writes only for users with analytics consent (the source note says so). */
   consentOnly?: boolean;
@@ -185,6 +187,16 @@ export const featureRegistry: readonly FeatureDef[] = [
     ],
   },
   {
+    id: 'location', section: 'growth', title: 'Konum',
+    charts: [
+      {
+        id: 'activeLocations', title: 'Aktif Konum İstatistikleri (Gerçek Bağlantı Konumu)', kind: 'map', source: { geo: true }, wide: true,
+        hint: 'Kullanıcıların profilinde seçtiği ülke yerine, uygulamaya bağlandıkları andaki gerçek IP tabanlı şehir ve ülke konumunu gösterir. Kaynak: PostHog (Analitik onayı veren kullanıcılar).',
+      },
+      { id: 'homeCountry', title: 'Ülke (profil)', hint: 'Kullanıcının profilinde seçtiği ülke.', kind: 'bar', source: { dist: 'homeCountry', labels: 'region', top: 15 } },
+    ],
+  },
+  {
     id: 'platform', section: 'growth', title: 'Platform & uygulama sürümü',
     kpis: [
       { id: 'belowMin', label: 'Zorunlu güncellemenin altında', value: { stat: 'rates.belowMinBuild' }, of: { stat: 'rates.knownBuild' }, hint: 'Uygulama sürümü, Uzaktan Ayarlar’daki zorunlu güncelleme eşiğinin altında kalan kullanıcılar; güncellemeden uygulamayı kullanamazlar. Oran, sürümü bilinen kullanıcılara göredir.' },
@@ -194,7 +206,6 @@ export const featureRegistry: readonly FeatureDef[] = [
       { id: 'platform', title: 'Platform dağılımı', hint: 'Kullanıcıların uygulamayı en son açtığı cihaz platformu.', kind: 'bar', source: { dist: 'platform', labels: { android: 'Android', ios: 'iOS', web: 'Web' } }, overview: true },
       { id: 'appVersion', title: 'Uygulama sürümleri', hint: 'Cihazlarda kurulu uygulama sürümü (en çok kullanılan 12).', kind: 'bar', source: { dist: 'appVersion', top: 12 } },
       { id: 'language', title: 'Uygulama dili', kind: 'bar', source: { dist: 'language', labels: 'language', top: 20 } },
-      { id: 'homeCountry', title: 'Ülke (profil)', hint: 'Kullanıcının profilinde seçtiği ülke.', kind: 'bar', source: { dist: 'homeCountry', labels: 'region', top: 15 } },
       { id: 'theme', title: 'Tema tercihi', kind: 'bar', source: { dist: 'theme', labels: { light: 'Açık', dark: 'Koyu', system: 'Sistem' } } },
     ],
   },

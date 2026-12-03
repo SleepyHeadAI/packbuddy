@@ -375,5 +375,40 @@ dialog::backdrop { background: rgba(9, 9, 11, 0.5); backdrop-filter: blur(2px); 
 .stream time { color: var(--ink-3); font-size: 12px; }
 .stream .ev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stream .scr { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: 12px; }
+.geo-now { margin-top: 10px; }
+.geo-now .badge { gap: 5px; }
+
+/* ---- active locations (map / bars / list) --------------------------------------------------- */
+.geo-controls { justify-content: space-between; margin-bottom: 16px; }
+.geo-controls .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.geo-views { display: flex; flex-direction: column; gap: 24px; }
+.geo-views h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.geo-summary { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; font-size: 13px; color: var(--ink-2); }
+.geo-summary b { color: var(--ink); font-weight: 600; }
+.geo-map { position: relative; touch-action: manipulation; }
+.geo-map svg { display: block; width: 100%; height: auto; }
+.geo-map path, .geo-map .dot { fill: var(--surface-3); stroke: var(--surface); stroke-width: 0.5; stroke-linejoin: round; }
+.geo-map .on { cursor: pointer; transition: fill 0.15s; }
+.geo-map .on:hover, .geo-map .on.active { stroke: var(--ink); stroke-width: 1; }
+.geo-map .ping { pointer-events: none; }
+.geo-map .ping-core, .geo-map .ping-ring { fill: var(--success); }
+.geo-map .ping-ring { transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
+.geo-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; }
+.geo-tip .tr { white-space: nowrap; }
+.geo-tip .tr b { margin-left: auto; }
+.geo-tip-cities { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); color: var(--ink-2); }
+.geo-legend { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 6px 10px 16px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--surface) 88%, transparent); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.geo-legend .ramp { position: relative; display: block; width: 120px; height: 8px; }
+.geo-legend .ramp i { position: absolute; inset: 0; border-radius: 999px; }
+.geo-legend .ramp em { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 10px; font-style: normal; color: var(--ink-3); }
+.geo-bars { display: flex; flex-direction: column; gap: 12px; }
+.geo-dist li { grid-template-columns: minmax(120px, min(30%, 240px)) minmax(0, 1fr) minmax(190px, auto); }
+.geo-dist .fill.alt { background: var(--series-3); }
+.geo-dist .val b.share { margin: 0 0 0 10px; display: inline-block; min-width: 52px; text-align: right; font-weight: 700; color: var(--ink); }
+.flag { font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.th-sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.th-sort:hover { color: var(--ink); }
+th[aria-sort] { color: var(--ink); }
+@media (max-width: 600px) { .geo-legend { position: static; margin-top: 8px; width: max-content; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

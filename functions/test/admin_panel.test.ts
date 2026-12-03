@@ -9,8 +9,8 @@ import { db } from '../src/core/app';
 import { deps, EmailMessage } from '../src/core/deps';
 import { adminNoticeEmail, ADMIN_EMAIL_LANGUAGES, inactivityWarningEmail } from '../src/admin/emails';
 import {
-  adminPaywallFunnel, Analytics, analyticsCache, bucketKey, buildSeries, eventsQuery, funnelDeps, isConfigured, parseActivity, parseDurations,
-  parseFunnel, PERIODS, periodsQuery, recentQuery, seriesQuery, timeline,
+  adminPaywallFunnel, Analytics, analyticsCache, bucketKey, buildSeries, eventsQuery, funnelDeps, geoCitiesQuery, geoCountriesQuery, geoTotalsQuery,
+  isConfigured, parseActivity, parseDurations, parseFunnel, parseGeo, pct1, PERIODS, periodsQuery, recentQuery, seriesQuery, timeline,
 } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
 import { computeAdminStats, runStatsRollup } from '../src/admin/stats';
@@ -250,6 +250,9 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     queries.push(q);
     if (fail?.test(q)) throw new Error('PostHog 500');
     const sec = Math.floor(Date.now() / 3_600_000) * 3600;
+    if (q.includes('AS last_seen')) return [['TR', 'Turkey', 3, 6, 0, sec], ['DE', 'Germany', 1, 0, 3, sec - 60], ['', null, 2, 2, 0, sec]];
+    if (q.includes('AS city')) return [['TR', 'Istanbul', 2, 4, 0], ['DE', 'Berlin', 1, 3, 0], ['TR', 'Ankara', 1, 1, 0]];
+    if (q.includes('$geoip_country_code')) return [[4, 10, 0]];
     if (q.includes('FROM sessions')) return q.includes('toDate(') ? [[dayAgo(0), 452.8, 2], [dayAgo(10), 180, 1]] : [[sec, 300, 2]];
     if (q.includes('AS period')) return [['current', 12, 30, 41], ['previous', 8, 0, 20]];
     if (q.includes('AS day')) return q.includes('toDate(') ? [[dayAgo(0), 5, 7, 9]] : [[sec, 3, 4, 0], [sec - 24 * 3600, 1, 1, 0]];
@@ -327,7 +330,8 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     assert.equal(res.daily!.length, 60);
     assert.equal(res.retention, null);
     assert.equal(queries.some((q) => q.includes('AS cohort')), false);
-    assert.equal(queries.length, 6);
+    assert.equal(queries.length, 9);
+    assert.deepEqual(res.geoStats!.countries.map((c) => [c.code, c.users, c.userSharePct]), [['TR', 3, 75], ['DE', 1, 25]]);
     const sec = Math.floor(Date.now() / 3_600_000) * 3600;
     assert.deepEqual(res.recentEvents, [
       { event: 'trip_created', at: new Date((sec + 30) * 1000).toISOString(), screen: 'TripScreen' },
@@ -338,7 +342,7 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     assert.equal((await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics).cached, true);
     t += 10_000;
     assert.equal((await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics).cached, undefined);
-    assert.equal(queries.length, 12);
+    assert.equal(queries.length, 18);
   });
 
   it('serves the 5-minute cache per period and bypasses it on forceRefresh', async () => {
@@ -359,6 +363,7 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     funnelDeps.hogql = posthog(/FROM sessions/);
     const res = await adminCall(adminPaywallFunnel, { days: 7 }) as unknown as Analytics;
     assert.deepEqual(res.failed, ['duration']);
+    assert.equal(res.geoStats!.totalLocatedUsers, 4);
     assert.equal(res.error, 'PostHog 500');
     assert.equal(res.summary!.current.users, 12);
     assert.equal(res.summary!.current.avgSessionSeconds, null);
@@ -368,11 +373,95 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     analyticsCache.clear();
     funnelDeps.hogql = posthog(/./);
     const down = await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics;
-    assert.equal(down.failed.length, 6);
+    assert.equal(down.failed.length, 7);
+    assert.equal(down.geoStats, null);
     assert.deepEqual(down.steps, []);
     assert.equal(down.summary, null);
     assert.equal(down.recentEvents, null);
     assert.equal(analyticsCache.size, 0);
+  });
+
+  it('computes location shares with one decimal, keeps unlocated activity apart and lists each country\'s top 3 cities', () => {
+    assert.equal(pct1(1, 3), 33.3);
+    assert.equal(pct1(2, 3), 66.7);
+    assert.equal(pct1(5, 0), 0);
+    const sec = 1_764_000_000;
+    const geo = parseGeo(
+      [[3, 0, 7]],
+      [['de', 'Germany', 1, 0, 2, sec], ['TR', 'Turkey', 3, 5, 0, sec + 60], ['', null, 4, 4, 0, sec], [null, null, 1, 1, 0, sec], ['XYZ', 'Bad', 9, 9, 0, sec]],
+      [
+        ['TR', 'Ankara', 1, 1, 0], ['TR', 'Istanbul', 3, 4, 0], ['TR', 'Izmir', 1, 1, 0], ['TR', 'Bursa', 1, 1, 0], ['DE', 'Berlin', 1, 0, 2],
+        ['TR', '', 5, 5, 0], [null, 'Nowhere', 5, 5, 0],
+        ...Array.from({ length: 30 }, (_, i) => ['FR', `Town ${i}`, 0, 1, 0]),
+      ],
+    );
+    assert.equal(geo.totalLocatedUsers, 3);
+    // No `$session_id` on the events: app opens stand in, as in the activity series.
+    assert.equal(geo.totalLocatedSessions, 7);
+    assert.deepEqual(geo.countries.map((c) => [c.code, c.users, c.sessions, c.userSharePct, c.sessionSharePct]), [
+      ['TR', 3, 5, 100, 71.4],
+      ['DE', 1, 2, 33.3, 28.6],
+    ]);
+    assert.equal(geo.countries[0].name, 'Turkey');
+    assert.equal(geo.countries[0].lastSeenAt, new Date((sec + 60) * 1000).toISOString());
+    assert.deepEqual(geo.countries[0].topCities, ['Istanbul', 'Ankara', 'Izmir']);
+    assert.deepEqual(geo.countries[1].topCities, ['Berlin']);
+    assert.equal(geo.unlocatedUsers, 14);
+    assert.equal(geo.unlocatedSessions, 14);
+    assert.equal(geo.cities.length, 25);
+    assert.deepEqual(geo.cities[0], { city: 'Istanbul', countryCode: 'TR', users: 3, sessions: 4, sharePct: 100 });
+    assert.deepEqual(parseGeo([], [], []), { countries: [], cities: [], totalLocatedUsers: 0, totalLocatedSessions: 0, unlocatedUsers: 0, unlocatedSessions: 0 });
+  });
+
+  it('serves the 1-year and all-time periods as location-only answers with a 15-minute cache', async () => {
+    assert.match(geoCountriesQuery(PERIODS['365d']), /timestamp >= toStartOfDay\(now\(\)\) - INTERVAL 364 DAY AND event NOT IN/);
+    assert.match(geoCitiesQuery(PERIODS.live_30m), /toStartOfMinute\(now\(\)\) - INTERVAL 29 MINUTE/);
+    for (const q of [geoTotalsQuery(PERIODS.all), geoCountriesQuery(PERIODS.all), geoCitiesQuery(PERIODS.all)]) {
+      assert.doesNotMatch(q, /timestamp >=/);
+      assert.match(q, /WHERE event NOT IN \('\$identify'/);
+    }
+
+    let t = Date.now();
+    funnelDeps.now = () => t;
+    funnelDeps.hogql = posthog();
+    const all = await adminCall(adminPaywallFunnel, { period: 'all' }) as unknown as Analytics;
+    assert.equal(all.period, 'all');
+    assert.equal(all.days, 0);
+    assert.equal(queries.length, 3);
+    assert.ok(queries.every((q) => q.includes('$geoip_country_code')));
+    assert.deepEqual([all.steps, all.summary, all.daily, all.topEvents, all.retention, all.failed], [[], null, null, null, null, []]);
+    assert.equal('recentEvents' in all, false);
+    assert.deepEqual(all.geoStats!.countries.map((c) => c.code), ['TR', 'DE']);
+    assert.deepEqual(all.geoStats!.countries[0].topCities, ['Istanbul', 'Ankara']);
+
+    const year = await adminCall(adminPaywallFunnel, { period: '365d' }) as unknown as Analytics;
+    assert.equal(year.days, 365);
+    assert.equal(queries.length, 6);
+    t += 14 * 60_000;
+    assert.equal((await adminCall(adminPaywallFunnel, { period: 'all' }) as unknown as Analytics).cached, true);
+    t += 2 * 60_000;
+    assert.equal((await adminCall(adminPaywallFunnel, { period: 'all' }) as unknown as Analytics).cached, undefined);
+    assert.equal(queries.length, 9);
+
+    // The 24-hour view now refreshes after 2 minutes.
+    await adminCall(adminPaywallFunnel, { period: 'today_24h' });
+    t += 100_000;
+    assert.equal((await adminCall(adminPaywallFunnel, { period: 'today_24h' }) as unknown as Analytics).cached, true);
+    t += 30_000;
+    assert.equal((await adminCall(adminPaywallFunnel, { period: 'today_24h' }) as unknown as Analytics).cached, undefined);
+  });
+
+  it('isolates a location failure from the rest, and never caches a failed location-only answer', async () => {
+    funnelDeps.hogql = posthog(/\$geoip_country_code/);
+    const res = await adminCall(adminPaywallFunnel, { period: '30d' }) as unknown as Analytics;
+    assert.deepEqual(res.failed, ['geo']);
+    assert.equal(res.geoStats, null);
+    assert.equal(res.summary!.current.users, 12);
+    assert.equal(analyticsCache.size, 1);
+
+    const all = await adminCall(adminPaywallFunnel, { period: 'all' }) as unknown as Analytics;
+    assert.deepEqual(all.failed, ['geo']);
+    assert.equal(analyticsCache.has('all'), false);
   });
 
   it('fills missing days with zeros for both periods and ends on the newest bucket PostHog returned', () => {
