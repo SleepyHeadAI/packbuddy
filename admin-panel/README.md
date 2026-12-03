@@ -23,8 +23,11 @@ Tek seferlik Firebase hazırlığı (proje sahibi):
 4. Admin yetkisi: `cd functions && npm run admin:claim -- grant <e-posta> --project packbuddy-1`
    (çıkış yapıp yeniden giriş gerekir).
 5. Kasa önizlemesi için Storage CORS: `gcloud storage buckets update gs://packbuddy-1.firebasestorage.app --cors-file=admin-panel/storage-cors.json`
-6. Huni için PostHog: `firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY` ve `functions/.env.packbuddy-1`
-   içine `POSTHOG_PROJECT_ID=<id>` (isteğe bağlı `POSTHOG_API_HOST`).
+6. PostHog analitiği (AB, proje 305038): `firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY --project packbuddy-1`
+   (kişisel anahtar, `query:read` yetkisi) ve ardından `adminPaywallFunnel` fonksiyonunu yeniden yayınlayın.
+   `POSTHOG_HOST` / `POSTHOG_PROJECT_ID` `functions/.env.packbuddy-1` içinde değiştirilebilir. Anahtar `unset` iken panel
+   “PostHog bağlı değil” gösterir. Tüm PostHog kartları tek callable'dan gelir (5 dk sunucu önbelleği,
+   “PostHog’dan taze veri çek” = `forceRefresh`); yeni fonksiyon eklenmez.
 7. Deploy: `firebase deploy --only firestore,functions,hosting:packbuddy-admin --project packbuddy-1`
    (indeksler + kurallar + fonksiyonlar + panel). İlk gece özetini Bakım → “Analitik özeti üret” ile hemen oluşturun.
 
@@ -55,6 +58,7 @@ Emülatörle yerel çalışma: `.env` içinde `VITE_USE_EMULATORS=true`, sonra k
 | Dağılımlar tek dokümandan | gece özeti `admin_stats/latest` (1 okuma) — `adminStatsNightly` 03:30 TR |
 | Tekrarlı okuma yok | oturum içi TTL önbellek (10 dk); üst çubuktaki **Yenile** önbelleği temizler |
 | Görünürlük | üst çubukta **Oturum okuma** sayacı (aggregation = 1 okuma / 1000 kayıt, min 1) |
+| Dönem seçici (7/30/90 gün) okuma eklemez | karşılaştırmalar gece özetinin `daily` serisinden, uygulama içi analitik PostHog'dan gelir |
 
 Gece özeti her gün users/trips/expenses/itinerary/documents dokümanı başına ~1 okuma yapar (`select()` ile).
 Koleksiyonlar ~1M dokümanı geçince `server_updated_at` delta’larına geçin (`functions/src/admin/stats.ts`).

@@ -26,7 +26,7 @@ export function rcValueError(valueType: RcParam['valueType'], value: string, bou
     return n < bounds.min || n > bounds.max ? `${bounds.min}–${bounds.max} aralığında olmalı` : null;
   }
   switch (valueType) {
-    case 'BOOLEAN': return value === 'true' || value === 'false' ? null : 'true / false olmalı';
+    case 'BOOLEAN': return value === 'true' || value === 'false' ? null : 'Açık (true) ya da kapalı (false) olmalı';
     case 'NUMBER': return value.trim() !== '' && Number.isFinite(Number(value)) ? null : 'Sayı olmalı';
     case 'JSON':
       try {

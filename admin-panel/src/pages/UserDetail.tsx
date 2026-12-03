@@ -2,7 +2,8 @@ import { collection, doc, DocumentData, orderBy, query, where } from 'firebase/f
 import { FormEvent, ReactNode, useState } from 'react';
 import { Avatar, Empty, ErrorNotice, Icon, Modal, Pager } from '../components/ui';
 import { VaultViewer } from '../components/VaultViewer';
-import { evalLive } from '../data/metrics';
+import { STATE_LABELS } from '../config/featureRegistry';
+import { evalLive, labelFor } from '../data/metrics';
 import {
   cancelDeletion, deleteVaultDocument, grantPro, moderate, Moderation, proStatus, purgeUser, removeFriendship, RESTRICTABLE,
   revokePro, sendNotice, UserRow,
@@ -12,9 +13,16 @@ import { fmtBytes, fmtDate, fmtNumber, str } from '../lib/format';
 import { getOne, invalidate, useAsync } from '../lib/reads';
 import { navigate } from '../lib/route';
 import { usePager } from '../lib/usePager';
-import { UserBadges } from './Users';
+import { PLATFORMS, UserBadges } from './Users';
 
 const yes = (v: unknown) => (v === true ? 'Evet' : v === false ? 'Hayır' : 'Yanıt yok');
+const PROVIDERS: Record<string, string> = { 'google.com': 'Google', password: 'E-posta ve şifre', 'apple.com': 'Apple' };
+const THEMES: Record<string, string> = { light: 'Açık', dark: 'Koyu', system: 'Sistem' };
+const PLANS: Record<string, string> = { packbuddy_pro_monthly: 'Pro aylık', packbuddy_pro_annual: 'Pro yıllık' };
+const BANS: Record<string, string> = { temporary: 'Geçici engel', permanent: 'Kalıcı engel' };
+const DELETION: Record<string, string> = { none: 'Yok', pending_deletion: 'Silme bekliyor' };
+const FRIEND: Record<string, string> = { accepted: 'Arkadaş', pending: 'İstek bekliyor', blocked: 'Engellendi' };
+const name = (map: Record<string, string>, v: unknown) => map[str(v)] ?? str(v);
 
 function Kv({ items }: { items: Array<[string, ReactNode]> }) {
   return <dl className="kv">{items.map(([k, v]) => <FragmentRow key={k} k={k} v={v} />)}</dl>;
@@ -59,7 +67,7 @@ function ProCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) 
         <button className="btn" disabled={act.busy || u.adminGrantedPro !== true && !['isPremium', 'is_premium', 'isPro', 'pro'].some((k) => u[k] === true)}
           onClick={() => act.run('Pro kaldırıldı', () => revokePro(u))}>Kaldır</button>
       </div>
-      <p className="small muted">Google Play aboneliği buradan değiştirilemez; yalnızca yönetici tanımı (adminGrantedPro + proExpiresAt).</p>
+      <p className="small muted">Google Play aboneliği buradan değiştirilemez; burada yalnızca yöneticinin tanımladığı Pro (ve bitiş tarihi) değişir.</p>
     </div>
   );
 }
@@ -80,7 +88,7 @@ function ModerationCard({ u, act }: { u: UserRow; act: ReturnType<typeof useActi
       <div className="row">
         {(['none', 'temporary', 'permanent'] as const).map((s) => (
           <label key={s} className="check"><input type="radio" name="ban" checked={m.banStatus === s} onChange={() => setM({ ...m, banStatus: s, banExpiresAt: s === 'temporary' ? m.banExpiresAt : null })} />
-            {{ none: 'Engel yok', temporary: 'Geçici ban', permanent: 'Kalıcı ban' }[s]}</label>
+            {{ none: 'Engel yok', temporary: 'Geçici engel', permanent: 'Kalıcı engel' }[s]}</label>
         ))}
       </div>
       {m.banStatus === 'temporary' && (
@@ -128,13 +136,13 @@ function NoticeCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> 
   return (
     <form className="card stack anchor" id="ud-notice" onSubmit={submit}>
       <h3>Kullanıcıya bildirim / uyarı</h3>
-      <p className="small muted">Hesap/hizmet bildirimi: pazarlama izni gerekmez. Uygulama içi + push ve/veya kullanıcının dilinde e-posta.</p>
+      <p className="small muted">Hesap/hizmet bildirimi: pazarlama izni gerekmez. Uygulama içi bildirim + anlık bildirim (push) ve/veya kullanıcının dilinde e-posta.</p>
       <div className="row">
         <select value={type} style={{ width: 200 }} aria-label="Tür" onChange={(e) => { setType(e.target.value); setTitle(PRESETS[e.target.value][0]); setMessage(PRESETS[e.target.value][1]); }}>
           <option value="general">Genel</option><option value="policy">Kural ihlali</option><option value="security">Güvenlik</option>
           <option value="inactivity">İnaktiflik</option><option value="billing">Abonelik</option>
         </select>
-        <label className="check"><input type="checkbox" checked={inApp} onChange={(e) => setInApp(e.target.checked)} />Uygulama içi + push</label>
+        <label className="check"><input type="checkbox" checked={inApp} onChange={(e) => setInApp(e.target.checked)} />Uygulama içi + anlık bildirim</label>
         <label className="check"><input type="checkbox" checked={email} disabled={!u.email} onChange={(e) => setEmail(e.target.checked)} />E-posta</label>
       </div>
       <label className="field">Başlık<input value={title} maxLength={120} required onChange={(e) => setTitle(e.target.value)} /></label>
@@ -165,7 +173,7 @@ function DangerCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> 
         </>
       }>
         <div className="notice danger">Bu işlem geri alınamaz: {u.email || u.id}</div>
-        <label className="field">Onay için kullanıcının UID değerini yazın<input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={u.id} /></label>
+        <label className="field">Onay için kullanıcı kimliğini (UID) yazın<input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={u.id} /></label>
         <label className="field">Gerekçe / destek no<input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></label>
         <ErrorNotice error={act.error} />
       </Modal>
@@ -199,7 +207,7 @@ function DataList({ u, tab, act, onView }: { u: UserRow; tab: DataTab; act: Retu
     vault: [['Başlık', (r) => <b>{str(r.title)}</b>], ['Kategori', (r) => str(r.category)], ['Tür', (r) => <span className="badge">{str(r.fileType ?? r.file_type)}</span>], ['Boyut', (r) => fmtBytes(Number(r.fileSize ?? r.file_size ?? 0))]],
     expenses: [['Başlık', (r) => <b>{str(r.title)}</b>], ['Tutar', (r) => <span className="num">{fmtNumber(Number(r.amount))} {str(r.currency)}</span>], ['Kategori', (r) => str(r.category)], ['Tarih', (r) => fmtDate(r.date)]],
     sessions: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Süre (sn)', (r) => <span className="num">{fmtNumber(Number(r.durationSeconds))}</span>]],
-    friends: [['Kullanıcı', (r) => <code>{(r.users as string[] ?? []).find((x) => x !== u.id) ?? ''}</code>], ['Durum', (r) => <span className="badge">{str(r.status)}</span>]],
+    friends: [['Kullanıcı', (r) => <code>{(r.users as string[] ?? []).find((x) => x !== u.id) ?? ''}</code>], ['Durum', (r) => <span className="badge">{name(FRIEND, r.status)}</span>]],
     notifications: [['Tarih', (r) => fmtDate(r.timestamp ?? r.createdAt)], ['Başlık', (r) => str(r.title)], ['Tür', (r) => <span className="badge">{str(r.type)}</span>], ['Okundu', (r) => (r.read ? <span className="badge success">Okundu</span> : '')]],
   };
   return (
@@ -280,7 +288,7 @@ export function UserDetailPage({ uid }: { uid: string }) {
             <p className="muted">{u.email || '—'}{u.username && ` · @${u.username}`}</p>
             <div className="row" style={{ gap: 6 }}>
               <code className="muted">{u.id}</code>
-              <button className="btn xs" onClick={copyUid} aria-label="UID kopyala"><Icon name="copy" />{copied ? 'Kopyalandı' : 'Kopyala'}</button>
+              <button className="btn xs" onClick={copyUid} aria-label="Kullanıcı kimliğini (UID) kopyala"><Icon name="copy" />{copied ? 'Kopyalandı' : 'Kopyala'}</button>
             </div>
           </div>
           <div className="row">
@@ -308,10 +316,11 @@ export function UserDetailPage({ uid }: { uid: string }) {
           <div className="card stack">
             <h3>Profil & cihaz</h3>
             <Kv items={[
-              ['E-posta doğrulandı', yes(u.emailVerified)], ['Giriş sağlayıcı', str(u.provider)], ['Kayıt', fmtDate(u.createdAt)],
+              ['E-posta doğrulandı', yes(u.emailVerified)], ['Giriş yöntemi', name(PROVIDERS, u.provider)], ['Kayıt', fmtDate(u.createdAt)],
               ['Son giriş', fmtDate(u.lastLoginAt)], ['Son aktiflik', fmtDate(u.lastActiveAt)],
-              ['Platform / sürüm', `${str(u.appPlatform) || '—'} · ${str(u.appVersion) || '—'} (${str(u.appBuild) || '—'})`],
-              ['Dil / tema', `${str(u.appLanguage)} · ${str(u.appThemeMode)}`], ['Ülke / şehir', `${str(u.countryCode)} ${str(u.homeCity)}`],
+              ['Platform / sürüm', `${name(PLATFORMS, u.appPlatform) || '—'} · ${str(u.appVersion) || '—'} (derleme ${str(u.appBuild) || '—'})`],
+              ['Dil / tema', `${u.appLanguage ? labelFor(str(u.appLanguage), 'language') : '—'} · ${name(THEMES, u.appThemeMode) || '—'}`],
+              ['Ülke / şehir', `${u.countryCode ? labelFor(str(u.countryCode).toUpperCase(), 'region') : '—'} ${str(u.homeCity)}`],
               ['Oturumlar', `${fmtNumber(Number(u.sessionCount ?? 0))} · toplam ${fmtNumber(Math.round(Number(u.totalSessionSeconds ?? 0) / 60))} dk`],
             ]} />
           </div>
@@ -321,18 +330,18 @@ export function UserDetailPage({ uid }: { uid: string }) {
               ['Analitik rızası', `${yes(u.legalAnalyticsConsent)} · sürüm ${str(u.legalConsentVersion) || '—'} · ${fmtDate(u.legalConsentDate ?? u.legalConsentUpdatedAt)}`],
               ['Pazarlama bildirimi', `${yes(u.marketingNotificationsOptIn)} · ${fmtDate(u.marketingConsentUpdatedAt)}`],
               ['IP konumu (rızalı)', u.legalAnalyticsConsent === true ? `${str(u.liveCity)} ${str(u.liveCountryCode)}` : (u.liveCity || u.liveCountryCode ? 'Rızasız kalıntı — Bakım sayfasından temizleyin' : '—')],
-              ['Push cihazı', Array.isArray(u.fcmTokens) ? `${u.fcmTokens.length} token` : u.fcmToken ? '1 token' : 'Yok'],
+              ['Bildirim alan cihaz', Array.isArray(u.fcmTokens) ? `${u.fcmTokens.length} kayıtlı cihaz` : u.fcmToken ? '1 kayıtlı cihaz' : 'Yok'],
             ]} />
           </div>
           <div className="card stack">
             <h3>Abonelik & kasa</h3>
             <Kv items={[
               ['Pro', `${pro.pro ? 'Evet' : 'Hayır'} · ${pro.source}`],
-              ['Play aboneliği', play ? `${str(play.state).replace('SUBSCRIPTION_STATE_', '')} · ${str(play.productId)} · bitiş ${fmtDate(play.expiresAt)}` : '—'],
+              ['Google Play aboneliği', play ? `${name(STATE_LABELS, str(play.state).replace('SUBSCRIPTION_STATE_', ''))} · ${name(PLANS, play.productId)} · bitiş ${fmtDate(play.expiresAt)}` : '—'],
               ['Yenileme / deneme', play ? `${play.autoRenewing ? 'Otomatik yenileme' : 'Yenileme kapalı'}${play.inTrial ? ' · deneme' : ''}` : '—'],
               ['Kasa kullanımı', u.vaultUsage ? `${fmtBytes(Number(u.vaultUsage.bytes ?? 0))} · ${fmtNumber(Number(u.vaultUsage.count ?? 0))} dosya` : fmtBytes(Number(u.totalVaultStorageBytes ?? 0))],
-              ['Ban', u.banStatus && u.banStatus !== 'none' ? `${u.banStatus} · ${str(u.banReason)} ${u.banExpiresAt ? `· bitiş ${fmtDate(u.banExpiresAt)}` : ''}` : 'Yok'],
-              ['Silme durumu', str(u.deletionStatus) || 'none'],
+              ['Engel', u.banStatus && u.banStatus !== 'none' ? `${name(BANS, u.banStatus)} · ${str(u.banReason)} ${u.banExpiresAt ? `· bitiş ${fmtDate(u.banExpiresAt)}` : ''}` : 'Yok'],
+              ['Silme durumu', name(DELETION, u.deletionStatus || 'none')],
             ]} />
           </div>
         </div>

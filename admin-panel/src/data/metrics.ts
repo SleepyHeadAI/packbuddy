@@ -1,11 +1,13 @@
 import { collection, doc, DocumentData, query, Query, Timestamp, where } from 'firebase/firestore';
-import type { ChartSource, Clause, Dyn, Labels, LiveMetric, SeriesKey, ValueSpec } from '../config/featureRegistry';
+import type { ChartSource, Clause, Dyn, FirestoreValue, KpiDef, Labels, LiveMetric, SeriesKey } from '../config/featureRegistry';
 import { db } from '../firebase';
 import { isoDaysAgo } from '../lib/format';
+import type { Days } from '../lib/period';
 import { aggregateOf, cached, countOf, getOne } from '../lib/reads';
-import { Bucket, Row, seriesRows } from '../lib/series';
+import { compareRows, KpiData, periodCompare, Row } from '../lib/series';
+import { loadPosthog, posthogKpi } from './posthog';
 
-export type { Bucket, Row };
+export type { Row };
 
 export type Stats = DocumentData & {
   totals?: Record<string, number>;
@@ -46,13 +48,29 @@ export function statAt(stats: Stats | undefined, path: string): number | null {
   return typeof cur === 'number' ? cur : cur === undefined && stats ? 0 : null;
 }
 
-export async function evalValue(spec: ValueSpec): Promise<number | null> {
+export async function evalValue(spec: FirestoreValue): Promise<number | null> {
   if ('live' in spec) return evalLive(spec);
   const stats = await loadStats();
   if (!stats) return null;
   if ('stat' in spec) return statAt(stats, spec.stat);
   const map = statMap(stats, spec.statSum);
   return Object.values(map).reduce((s, v) => s + v, 0);
+}
+
+/** A KPI card's number, share and period trend. Changing the period re-reads nothing from Firestore (all cached). */
+export async function loadKpi(kpi: KpiDef, days: Days): Promise<KpiData> {
+  const v = kpi.value;
+  if ('posthog' in v) return posthogKpi(v.posthog, await loadPosthog(days), days);
+  if ('period' in v) {
+    const trend = periodCompare((await loadStats())?.daily, v.period, days);
+    return { value: trend.current, of: null, trend };
+  }
+  const [value, of, stats] = await Promise.all([
+    evalValue(v),
+    kpi.of ? evalValue(kpi.of) : Promise.resolve(null),
+    kpi.trend ? loadStats() : Promise.resolve(undefined),
+  ]);
+  return { value, of, trend: kpi.trend && stats ? periodCompare(stats.daily, kpi.trend, days) : null };
 }
 
 function statMap(stats: Stats | undefined, path: string): Record<string, number> {
@@ -77,7 +95,8 @@ export function labelFor(key: string, labels?: Labels): string {
   return (labels && typeof labels === 'object' && labels[key]) || key;
 }
 
-export async function chartRows(source: ChartSource, bucket: Bucket = 'day'): Promise<Row[]> {
+/** Firestore chart rows; series follow the selected period (with the previous period as `prev_<key>`). */
+export async function chartRows(source: ChartSource, days: Days): Promise<Row[]> {
   if ('dist' in source) {
     const stats = await loadStats();
     const map = statMap(stats, `dist.${source.dist}`);
@@ -88,7 +107,7 @@ export async function chartRows(source: ChartSource, bucket: Bucket = 'day'): Pr
   }
   if ('series' in source) {
     const stats = await loadStats();
-    return seriesRows(stats?.daily, source.series, source.days ?? 90, bucket);
+    return compareRows(stats?.daily, source.series, days);
   }
   if ('buckets' in source) {
     const values = await Promise.all(source.buckets.map((b) => evalLive(b.value)));

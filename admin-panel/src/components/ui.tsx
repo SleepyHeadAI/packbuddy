@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { reasonOf } from '../firebase';
 
 const PATHS: Record<string, string> = {
@@ -66,12 +66,73 @@ export function Modal({ open, title, onClose, children, footer, wide }: {
   );
 }
 
+/** Server reason codes (functions `fail`), Firebase error codes and vault errors → Turkish. */
+const REASONS: Record<string, string> = {
+  admin_required: 'Bu işlem için yönetici yetkisi gerekiyor.',
+  auth_required: 'Oturumunuz sona erdi; yeniden giriş yapın.',
+  invalid_days: 'Geçersiz dönem seçildi.',
+  invalid_payload: 'İstek biçimi geçersiz.',
+  invalid_changes: 'Değişiklik listesi geçersiz.',
+  invalid_value: 'Girilen değerlerden biri geçersiz.',
+  value_type_required: 'Yeni parametre için değer türü gerekli.',
+  stale_template: 'Ayarlar siz incelerken başka biri tarafından değiştirildi. Sayfayı yenileyip yeniden deneyin.',
+  cannot_purge_self: 'Kendi hesabınızı buradan silemezsiniz.',
+  target_is_admin: 'Yönetici hesaplarına bu işlem uygulanamaz.',
+  confirmation_mismatch: 'Onay alanı kullanıcı kimliğiyle eşleşmiyor.',
+  empty_notice: 'Başlık ve mesaj boş olamaz.',
+  no_channel: 'En az bir gönderim kanalı seçin.',
+  user_not_found: 'Kullanıcı bulunamadı.',
+  purge_incomplete: 'Silme tamamlanamadı; işlemi yeniden çalıştırın.',
+  rate_limited: 'Çok sık denendi; biraz bekleyip yeniden deneyin.',
+  posthog_error: 'PostHog yanıt vermedi.',
+  no_escrow_key: 'Kullanıcının kurtarma anahtarı yok; belge açılamaz.',
+  wrong_key_or_tampered: 'Anahtar uyuşmuyor ya da dosya bozulmuş.',
+  no_matching_key: 'Belgeyi açabilen bir anahtar bulunamadı.',
+  'permission-denied': 'Yetki reddedildi (yönetici yetkisi veya güvenlik kuralları).',
+  'functions/permission-denied': 'Yetki reddedildi (yönetici yetkisi gerekiyor).',
+  'functions/unauthenticated': 'Oturumunuz sona erdi; yeniden giriş yapın.',
+  'functions/internal': 'Sunucu işlevinde beklenmeyen bir hata oluştu.',
+  'functions/unavailable': 'Sunucuya şu an ulaşılamıyor.',
+  'functions/deadline-exceeded': 'Sunucu zamanında yanıt vermedi.',
+  'functions/not-found': 'Sunucu işlevi bulunamadı (henüz yayınlanmamış olabilir).',
+  'failed-precondition': 'Bu sorgu için Firestore dizini gerekiyor (firestore.indexes.json yayınlayın).',
+  unavailable: 'Bağlantı yok ya da sunucu geçici olarak kullanılamıyor.',
+  'storage/object-not-found': 'Dosya depolamada bulunamadı.',
+  'storage/unauthorized': 'Dosyaya erişim yetkisi yok.',
+};
+
+export const errorText = (error: unknown) => {
+  const reason = reasonOf(error);
+  return { reason, text: REASONS[reason] ?? (/permission|insufficient/i.test(reason) ? REASONS['permission-denied'] : reason) };
+};
+
 export function ErrorNotice({ error }: { error: unknown }) {
   if (!error) return null;
-  const reason = reasonOf(error);
-  const hint = /permission|insufficient/i.test(reason) ? ' — yetki reddedildi (admin claim / kurallar)'
-    : /index/i.test(reason) ? ' — Firestore indeksi gerekiyor (firestore.indexes.json deploy edin)' : '';
-  return <div className="notice danger" role="alert">Hata: {reason}{hint}</div>;
+  const { reason, text } = errorText(error);
+  return <div className="notice danger" role="alert"><span>Hata: {text}{text !== reason && <code className="err-code"> ({reason})</code>}</span></div>;
+}
+
+/**
+ * (i) icon with a plain-language explanation: opens on hover, keyboard focus or tap; Escape closes.
+ * The text is always in the DOM (hidden) so screen readers get it as the button's description.
+ */
+export function InfoTip({ text, label }: { text: ReactNode; label: string }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [edge, setEdge] = useState('');
+  const show = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setEdge(r.left < 160 ? ' start' : window.innerWidth - r.right < 160 ? ' end' : '');
+    setOpen(true);
+  };
+  return (
+    <span className="infotip" onMouseEnter={(e) => show(e.currentTarget)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="infotip-btn" aria-label={`${label}: açıklama`} aria-describedby={id} aria-expanded={open}
+        onFocus={(e) => show(e.currentTarget)} onBlur={() => setOpen(false)} onClick={(e) => show(e.currentTarget)}
+        onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>i</button>
+      <span role="tooltip" id={id} className={`infotip-pop${edge}`} hidden={!open}>{text}</span>
+    </span>
+  );
 }
 
 export function Pager({ page, hasMore, onPrev, onNext, loading }: { page: number; hasMore: boolean; onPrev: () => void; onNext: () => void; loading?: boolean }) {

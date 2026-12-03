@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ErrorNotice, Modal } from '../components/ui';
-import { registryParams } from '../config/featureRegistry';
+import { ErrorNotice, InfoTip, Modal } from '../components/ui';
+import { registryParams, TERMS } from '../config/featureRegistry';
 import { callAdmin } from '../firebase';
 import { fmtDate } from '../lib/format';
 import { RcParam, rcDiff } from '../lib/rc';
@@ -8,6 +8,7 @@ import { useAsync } from '../lib/reads';
 
 const declared = registryParams();
 const meta = new Map(declared.map((d) => [d.key, d]));
+const TYPES: Record<RcParam['valueType'], string> = { NUMBER: 'Sayı', BOOLEAN: 'Açık / kapalı', STRING: 'Metin', JSON: 'JSON' };
 
 interface Template { etag: string; version: { number: string | null; updateTime: string | null; updateUser: string | null } | null; parameters: RcParam[] }
 
@@ -46,7 +47,7 @@ export function RemoteConfigPage() {
         etag: data.etag,
         changes: changes.map((c) => ({ key: c.key, value: c.after, ...(c.isNew ? { valueType: c.valueType, description: meta.get(c.key)?.description ?? '' } : {}) })),
       });
-      setDone(`Yayınlandı · sürüm ${res.versionNumber ?? '?'}. Uygulamalar bir sonraki Remote Config yenilemesinde alır.`);
+      setDone(`Yayınlandı · sürüm ${res.versionNumber ?? '?'}. Uygulamalar ayarları bir sonraki yenilemede alır.`);
       setEdits({});
       setReviewing(false);
       reload();
@@ -63,7 +64,7 @@ export function RemoteConfigPage() {
   return (
     <>
       <div className="section-head">
-        <div><h1>Remote Config</h1><p>Sürüm kontrolü, ücretsiz plan limitleri ve özellik bayrakları</p></div>
+        <div><h1>Uzaktan Ayarlar<InfoTip label="Uzaktan Ayarlar" text={TERMS.remoteConfig} /></h1><p>Zorunlu güncelleme eşikleri, ücretsiz plan limitleri ve özellik anahtarları</p></div>
         <div className="row">
           {data?.version && <span className="pill">Sürüm <b>{data.version.number}</b> · {fmtDate(data.version.updateTime)}{data.version.updateUser ? ` · ${data.version.updateUser}` : ''}</span>}
           <button className="btn primary" disabled={!changes.length} onClick={() => setReviewing(true)}>Değişiklikleri incele ({changes.length})</button>
@@ -86,11 +87,11 @@ export function RemoteConfigPage() {
                       <td>
                         <b>{m?.label ?? p.key}</b> <code className="muted">{p.key}</code>
                         <div className="row" style={{ gap: 4, marginTop: 6 }}>
-                          <span className="badge">{p.valueType}</span>
+                          <span className="badge">{TYPES[p.valueType] ?? p.valueType}</span>
                           {p.bounds && <span className="badge">{p.bounds.min}–{p.bounds.max}</span>}
                           {!present && <span className="badge warning">Şablonda yok · yayınlayınca eklenir</span>}
                           {p.conditions.length > 0 && <span className="badge warning" title={p.conditions.join(', ')}>Koşullu değerler var</span>}
-                          {p.group && <span className="badge">{p.group}</span>}
+                          {p.group && <span className="badge" title="Parametre grubu">{p.group}</span>}
                         </div>
                       </td>
                       <td style={{ width: 280 }}>
@@ -112,7 +113,7 @@ export function RemoteConfigPage() {
           </div>
         </div>
       )}
-      <Modal open={reviewing} title="Remote Config değişiklikleri" onClose={() => setReviewing(false)} footer={
+      <Modal open={reviewing} title="Uzaktan Ayarlar değişiklikleri" onClose={() => setReviewing(false)} footer={
         <><button className="btn" onClick={() => setReviewing(false)}>Vazgeç</button><button className="btn primary" disabled={invalid || busy || !changes.length} onClick={publish}>{busy ? 'Yayınlanıyor…' : 'Onayla ve yayınla'}</button></>
       }>
         <div className="table-wrap">
@@ -130,7 +131,7 @@ export function RemoteConfigPage() {
           </table>
         </div>
         {changes.some((c) => params.find((p) => p.key === c.key)?.conditions.length) && <div className="notice warning small">Koşullu değerleri olan parametrelerde yalnızca varsayılan değer değişir.</div>}
-        <p className="small muted">Yayın, incelediğiniz şablon sürümüne (ETag) bağlıdır; arada konsoldan değişiklik yapıldıysa reddedilir. İşlem denetim kaydına yazılır.</p>
+        <p className="small muted">Yayın, incelediğiniz ayar sürümüne bağlıdır; bu arada Firebase konsolundan değişiklik yapıldıysa reddedilir. İşlem denetim kaydına yazılır.</p>
         <ErrorNotice error={publishError} />
       </Modal>
     </>

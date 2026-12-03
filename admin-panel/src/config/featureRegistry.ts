@@ -9,6 +9,9 @@ import type { WhereFilterOp } from 'firebase/firestore';
  *  - { live }      server-side count() / sum() / average() over a filtered collection (cached, Yenile)
  *  - { stat }      a number in the nightly summary doc `admin_stats/latest` (1 read for all)
  *  - { statSum }   the sum of a summary distribution (e.g. every subscription state)
+ *  - { period }    a summary daily series over the selected period vs the period before (no extra read)
+ *  - { posthog }   app analytics from PostHog via the `adminPaywallFunnel` callable (no Firestore read)
+ * `hint` is the plain-Turkish meaning shown in the (i) tip next to a card title.
  */
 export type Section = 'growth' | 'revenue' | 'usage' | 'health';
 
@@ -19,15 +22,20 @@ export type Clause = readonly [field: string, op: WhereFilterOp, value: string |
 export interface LiveMetric { live: string; where?: readonly Clause[]; sum?: string; avg?: string }
 export interface StatValue { stat: string }
 export interface StatSum { statSum: string }
-export type ValueSpec = LiveMetric | StatValue | StatSum;
+export interface PeriodValue { period: SeriesKey }
+export interface PosthogValue { posthog: 'users' | 'sessions' | 'avgSessionSeconds' | 'avgDailyUsers' | 'retention' }
+export type FirestoreValue = LiveMetric | StatValue | StatSum;
+export type ValueSpec = FirestoreValue | PeriodValue | PosthogValue;
 
 export interface KpiDef {
   id: string;
   label: string;
   value: ValueSpec;
   /** Denominator: the card shows the share next to the number. */
-  of?: ValueSpec;
-  format?: 'number' | 'bytes' | 'decimal';
+  of?: FirestoreValue;
+  /** Summary series behind the change badge, comparison text and sparkline (selected period). */
+  trend?: SeriesKey;
+  format?: 'number' | 'bytes' | 'decimal' | 'duration' | 'percent';
   hint?: string;
   overview?: boolean;
 }
@@ -37,16 +45,20 @@ export type Labels = Record<string, string> | 'language' | 'region';
 
 export type ChartSource =
   | { dist: string; labels?: Labels; top?: number }
-  | { series: readonly SeriesKey[]; days?: number; bucketToggle?: boolean }
+  | { series: readonly SeriesKey[] }
   | { buckets: ReadonlyArray<{ label: string; value: LiveMetric }> }
+  | { posthog: 'activity' | 'events' | 'screens' }
   | { funnel: true };
 
 export interface ChartDef {
   id: string;
   title: string;
   subtitle?: string;
+  hint?: string;
   kind: 'bar' | 'line' | 'area' | 'funnel';
   source: ChartSource;
+  /** Summary data the app writes only for users with analytics consent (the source note says so). */
+  consentOnly?: boolean;
   overview?: boolean;
   wide?: boolean;
 }
@@ -70,23 +82,46 @@ export interface FeatureDef {
   params?: readonly ParamDef[];
 }
 
+/** Plain-Turkish meaning of the panel's terms, shown in (i) tips. */
+export const TERMS = {
+  dau: 'DAU (Günlük Aktif Kullanıcı): son 24 saatte uygulamayı açan tekil kişi sayısı.',
+  wau: 'WAU (Haftalık Aktif Kullanıcı): son 7 günde uygulamayı kullanan tekil kişi sayısı.',
+  mau: 'MAU (Aylık Aktif Kullanıcı): son 30 günde uygulamayı kullanan tekil kişi sayısı.',
+  paywall: 'Paywall (Pro Satın Alma Ekranı): kullanıcıların Pro üyelik teklifini gördüğü ve satın almaya geçtiği ekran.',
+  remoteConfig: 'Remote Config (Uzaktan Ayarlar): mağaza güncellemesi gerektirmeden uzaktan değiştirilen uygulama ayarları.',
+  sessionDuration: 'Oturum Süresi: kullanıcının uygulamayı açıp kapatana kadar geçirdiği ortalama süre (örn. 3 dk 46 sn).',
+  retention: 'Tutunma Oranı (Retention): kayıt olduktan sonra uygulamaya tekrar geri dönen kullanıcı oranı. Burada: önceki dönemde ilk kez görülen kişilerden bu dönem yeniden gelenlerin payı.',
+  session: 'Oturum: uygulamanın açılışından kapanışına kadar süren tek bir kullanım. Aynı kişi gün içinde birden çok oturum açabilir.',
+  activeUser: 'Aktif kullanıcı: seçili dönemde uygulamada en az bir işlem yapan tekil kişi.',
+} as const;
+
 export const SECTIONS: Record<Section, { title: string; description: string }> = {
-  growth: { title: 'Büyüme', description: 'Kullanıcılar, etkinlik, platform / sürüm ve kayıp' },
-  revenue: { title: 'Gelir & Pro', description: 'Abonelikler, plan kırılımı, deneme / iptal / iade ve paywall hunisi' },
-  usage: { title: 'Kullanım', description: 'Seyahat, bütçe, bavul, aktivite ve Kasa' },
+  growth: { title: 'Büyüme', description: 'Kullanıcılar, uygulama içi etkinlik, platform / sürüm ve kayıp' },
+  revenue: { title: 'Gelir & Pro', description: 'Abonelikler, plan kırılımı, deneme / iptal / iade ve Pro satın alma hunisi' },
+  usage: { title: 'Kullanım', description: 'En çok kullanılan özellikler ve ekranlar, seyahat, bütçe, bavul, aktivite ve Kasa' },
   health: { title: 'Sağlık & Uyum', description: 'Rıza oranları, moderasyon, teslimat ve sistem özeti' },
 };
 
 const USERS = { live: 'users' } as const;
-const STATE_LABELS = {
+export const STATE_LABELS: Record<string, string> = {
   ACTIVE: 'Aktif', CANCELED: 'İptal (dönem sonuna kadar)', IN_GRACE_PERIOD: 'Ödeme ek süresi', ON_HOLD: 'Askıda',
   PAUSED: 'Duraklatıldı', EXPIRED: 'Süresi doldu', VOIDED: 'İade / iptal edildi', PENDING: 'Beklemede', UNKNOWN: 'Bilinmiyor',
 };
+/** Raw category keys the app stores (lower-cased by the nightly summary) → Turkish. */
+const TRANSPORT = {
+  plane: 'Uçak', flight: 'Uçak', car: 'Araba', train: 'Tren', bus: 'Otobüs', ship: 'Gemi', ferry: 'Feribot', boat: 'Tekne',
+  walking: 'Yürüyüş', bike: 'Bisiklet', bicycle: 'Bisiklet', motorcycle: 'Motosiklet', mixed: 'Karma',
+};
+const ACTIVITY = { sightseeing: 'Gezi', food: 'Yeme-içme', transit: 'Ulaşım', activity: 'Etkinlik', lodging: 'Konaklama', shopping: 'Alışveriş' };
+const VAULT = {
+  passport: 'Pasaport', ticket: 'Bilet', tickets: 'Bilet', booking: 'Rezervasyon', accommodation: 'Konaklama', health: 'Sağlık',
+  insurance: 'Sigorta', privatephotos: 'Özel fotoğraflar', visa: 'Vize', id: 'Kimlik',
+};
 const RESTRICTIONS: Record<string, string> = {
-  ban_temporary: 'Geçici ban', ban_permanent: 'Kalıcı ban', restrict_trip_create: 'Kısıt: seyahat oluşturma',
-  restrict_expense_add: 'Kısıt: harcama', restrict_vault_upload: 'Kısıt: kasa yükleme', restrict_cloud_sync: 'Kısıt: bulut senkron',
+  ban_temporary: 'Geçici engel', ban_permanent: 'Kalıcı engel', restrict_trip_create: 'Kısıt: seyahat oluşturma',
+  restrict_expense_add: 'Kısıt: harcama', restrict_vault_upload: 'Kısıt: kasa yükleme', restrict_cloud_sync: 'Kısıt: bulut eşitleme',
   restrict_checklist_manage: 'Kısıt: bavul', restrict_travel_map_edit: 'Kısıt: harita', restrict_trip_share: 'Kısıt: paylaşım',
-  restrict_export_data: 'Kısıt: dışa aktarma', restrict_ai_features: 'Kısıt: AI',
+  restrict_export_data: 'Kısıt: dışa aktarma', restrict_ai_features: 'Kısıt: yapay zekâ',
 };
 
 export const featureRegistry: readonly FeatureDef[] = [
@@ -94,42 +129,56 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'users', section: 'growth', title: 'Kullanıcılar & etkinlik',
     kpis: [
-      { id: 'totalUsers', label: 'Toplam kullanıcı', value: USERS, overview: true },
-      { id: 'dau', label: 'DAU (24 saat)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 1 }]] }, of: USERS, overview: true },
-      { id: 'wau', label: 'WAU (7 gün)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 7 }]] }, of: USERS },
-      { id: 'mau', label: 'MAU (30 gün)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 30 }]] }, of: USERS, overview: true },
-      { id: 'signups7', label: 'Yeni kayıt (7 gün)', value: { live: 'users', where: [['createdAt', '>=', { isoDaysAgo: 7 }]] }, overview: true },
-      { id: 'signups30', label: 'Yeni kayıt (30 gün)', value: { live: 'users', where: [['createdAt', '>=', { isoDaysAgo: 30 }]] } },
-      { id: 'verified', label: 'E-postası doğrulanmış', value: { live: 'users', where: [['emailVerified', '==', true]] }, of: USERS },
-      { id: 'inactive150', label: '150+ gün inaktif', value: { live: 'users', where: [['lastActiveAt', '<', { isoDaysAgo: 150 }]] }, of: USERS, hint: 'İnaktiflik politikası: 150. günden itibaren haftalık uyarı, 180. günde silme.' },
+      { id: 'totalUsers', label: 'Toplam kullanıcı', value: USERS, overview: true, hint: 'Hesabı bulunan tüm kullanıcılar (silinen hesaplar hariç).' },
+      { id: 'dau', label: 'Günlük aktif kullanıcı (DAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 1 }]] }, of: USERS, trend: 'dau', overview: true, hint: `${TERMS.dau} Değişim rozeti, seçili dönemin günlük ortalamasını önceki dönemle karşılaştırır.` },
+      { id: 'wau', label: 'Haftalık aktif kullanıcı (WAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 7 }]] }, of: USERS, trend: 'wau', hint: TERMS.wau },
+      { id: 'mau', label: 'Aylık aktif kullanıcı (MAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 30 }]] }, of: USERS, trend: 'mau', overview: true, hint: TERMS.mau },
+      { id: 'signupsPeriod', label: 'Yeni kayıt · seçili dönem', value: { period: 'signups' }, overview: true, hint: 'Seçili dönemde (ör. son 7 gün) hesap açan kişi sayısı, önceki aynı uzunluktaki dönemle karşılaştırılır. Gece özetinden gelir; bugünün kayıtları gece 03:30 özetiyle eklenir.' },
+      { id: 'signups7', label: 'Yeni kayıt (son 7 gün)', value: { live: 'users', where: [['createdAt', '>=', { isoDaysAgo: 7 }]] }, hint: 'Şu andan geriye son 7 günde hesap açan kişi sayısı; canlı sayım.' },
+      { id: 'signups30', label: 'Yeni kayıt (son 30 gün)', value: { live: 'users', where: [['createdAt', '>=', { isoDaysAgo: 30 }]] }, hint: 'Şu andan geriye son 30 günde hesap açan kişi sayısı; canlı sayım.' },
+      { id: 'verified', label: 'E-postası doğrulanmış', value: { live: 'users', where: [['emailVerified', '==', true]] }, of: USERS, hint: 'E-posta adresini doğrulama bağlantısıyla onaylamış kullanıcılar.' },
+      { id: 'inactive150', label: '150+ gün inaktif', value: { live: 'users', where: [['lastActiveAt', '<', { isoDaysAgo: 150 }]] }, of: USERS, hint: '150 günden uzun süredir uygulamayı açmayan kullanıcılar. İnaktiflik politikası: 150. günden itibaren haftalık uyarı e-postası, 180. günde hesap silinir.' },
     ],
     charts: [
-      { id: 'signupsSeries', title: 'Yeni kayıtlar', kind: 'area', source: { series: ['signups'], days: 365, bucketToggle: true }, overview: true, wide: true },
-      { id: 'activitySeries', title: 'DAU / WAU / MAU', subtitle: 'Gece özetinden günlük anlık görüntüler', kind: 'line', source: { series: ['dau', 'wau', 'mau'], days: 90 }, overview: true, wide: true },
+      { id: 'signupsSeries', title: 'Yeni kayıtlar', hint: 'Gün gün yeni açılan hesaplar. Kesikli çizgi, önceki dönemin aynı günlerini gösterir.', kind: 'area', source: { series: ['signups'] }, overview: true, wide: true },
+      { id: 'activitySeries', title: 'Günlük / haftalık / aylık aktif kullanıcı', subtitle: 'Gece özetinden günlük anlık görüntüler', hint: `${TERMS.dau} ${TERMS.wau} ${TERMS.mau}`, kind: 'line', source: { series: ['dau', 'wau', 'mau'] }, overview: true, wide: true },
+    ],
+  },
+  {
+    id: 'appActivity', section: 'growth', title: 'Uygulama içi etkinlik (PostHog)',
+    kpis: [
+      { id: 'phUsers', label: 'Aktif kullanıcı', value: { posthog: 'users' }, overview: true, hint: TERMS.activeUser },
+      { id: 'phAvgDaily', label: 'Günlük ortalama aktif kullanıcı', value: { posthog: 'avgDailyUsers' }, format: 'decimal', hint: 'Seçili dönemdeki her günün tekil aktif kullanıcı sayısının ortalaması.' },
+      { id: 'phSessions', label: 'Oturum', value: { posthog: 'sessions' }, overview: true, hint: TERMS.session },
+      { id: 'phAvgSession', label: 'Ortalama oturum süresi', value: { posthog: 'avgSessionSeconds' }, format: 'duration', overview: true, hint: TERMS.sessionDuration },
+      { id: 'phRetention', label: 'Tutunma oranı', value: { posthog: 'retention' }, format: 'percent', overview: true, hint: TERMS.retention },
+    ],
+    charts: [
+      { id: 'phActivity', title: 'Aktif kullanıcı ve oturum (günlük)', hint: `${TERMS.activeUser} ${TERMS.session} Kesikli çizgiler önceki dönemdir.`, kind: 'line', source: { posthog: 'activity' }, overview: true, wide: true },
     ],
   },
   {
     id: 'platform', section: 'growth', title: 'Platform & uygulama sürümü',
     kpis: [
-      { id: 'belowMin', label: 'Zorunlu güncellemenin altında', value: { stat: 'rates.belowMinBuild' }, of: { stat: 'rates.knownBuild' }, hint: 'appBuild < update_min_build (sürümü bilinen kullanıcılar)' },
-      { id: 'belowRecommended', label: 'Önerilen sürümün altında', value: { stat: 'rates.belowRecommendedBuild' }, of: { stat: 'rates.knownBuild' } },
+      { id: 'belowMin', label: 'Zorunlu güncellemenin altında', value: { stat: 'rates.belowMinBuild' }, of: { stat: 'rates.knownBuild' }, hint: 'Uygulama sürümü, Uzaktan Ayarlar’daki zorunlu güncelleme eşiğinin altında kalan kullanıcılar; güncellemeden uygulamayı kullanamazlar. Oran, sürümü bilinen kullanıcılara göredir.' },
+      { id: 'belowRecommended', label: 'Önerilen sürümün altında', value: { stat: 'rates.belowRecommendedBuild' }, of: { stat: 'rates.knownBuild' }, hint: 'Önerilen güncelleme eşiğinin altında kalan kullanıcılar; uygulama güncellemeyi önerir ama zorlamaz.' },
     ],
     charts: [
-      { id: 'platform', title: 'Platform dağılımı', kind: 'bar', source: { dist: 'platform', labels: { android: 'Android', ios: 'iOS', web: 'Web' } }, overview: true },
-      { id: 'appVersion', title: 'Uygulama sürümleri', kind: 'bar', source: { dist: 'appVersion', top: 12 } },
+      { id: 'platform', title: 'Platform dağılımı', hint: 'Kullanıcıların uygulamayı en son açtığı cihaz platformu.', kind: 'bar', source: { dist: 'platform', labels: { android: 'Android', ios: 'iOS', web: 'Web' } }, overview: true },
+      { id: 'appVersion', title: 'Uygulama sürümleri', hint: 'Cihazlarda kurulu uygulama sürümü (en çok kullanılan 12).', kind: 'bar', source: { dist: 'appVersion', top: 12 } },
       { id: 'language', title: 'Uygulama dili', kind: 'bar', source: { dist: 'language', labels: 'language', top: 20 } },
-      { id: 'homeCountry', title: 'Ülke (profil)', kind: 'bar', source: { dist: 'homeCountry', labels: 'region', top: 15 } },
+      { id: 'homeCountry', title: 'Ülke (profil)', hint: 'Kullanıcının profilinde seçtiği ülke.', kind: 'bar', source: { dist: 'homeCountry', labels: 'region', top: 15 } },
       { id: 'theme', title: 'Tema tercihi', kind: 'bar', source: { dist: 'theme', labels: { light: 'Açık', dark: 'Koyu', system: 'Sistem' } } },
     ],
   },
   {
     id: 'churn', section: 'growth', title: 'Silinen hesaplar (anonim arşiv)',
     kpis: [
-      { id: 'deletedTotal', label: 'Silinen hesap', value: { live: 'deleted_accounts_archive' } },
-      { id: 'deleted30', label: 'Son 30 gün', value: { live: 'deleted_accounts_archive', where: [['deletedAt', '>=', { tsDaysAgo: 30 }]] } },
-      { id: 'deletedAvgTrips', label: 'Silmeden önce ort. seyahat', value: { live: 'deleted_accounts_archive', avg: 'tripCount' }, format: 'decimal' },
-      { id: 'deletedAvgAge', label: 'Ort. hesap yaşı (gün)', value: { live: 'deleted_accounts_archive', avg: 'accountAgeDays' }, format: 'decimal' },
-      { id: 'deletedPro', label: 'Silinenlerde Pro', value: { live: 'deleted_accounts_archive', where: [['isPro', '==', true]] }, of: { live: 'deleted_accounts_archive' } },
+      { id: 'deletedTotal', label: 'Silinen hesap', value: { live: 'deleted_accounts_archive' }, hint: 'Bugüne kadar silinen hesaplar. Arşivde kişisel veri yoktur, yalnızca anonim özet bilgiler kalır.' },
+      { id: 'deleted30', label: 'Son 30 günde silinen', value: { live: 'deleted_accounts_archive', where: [['deletedAt', '>=', { tsDaysAgo: 30 }]] } },
+      { id: 'deletedAvgTrips', label: 'Silmeden önce ort. seyahat', value: { live: 'deleted_accounts_archive', avg: 'tripCount' }, format: 'decimal', hint: 'Silinen hesapların silinmeden önce oluşturduğu ortalama seyahat sayısı.' },
+      { id: 'deletedAvgAge', label: 'Ort. hesap yaşı (gün)', value: { live: 'deleted_accounts_archive', avg: 'accountAgeDays' }, format: 'decimal', hint: 'Hesabın açılışından silinmesine kadar geçen ortalama gün.' },
+      { id: 'deletedPro', label: 'Silinenlerde Pro', value: { live: 'deleted_accounts_archive', where: [['isPro', '==', true]] }, of: { live: 'deleted_accounts_archive' }, hint: 'Silindiği anda Pro üyeliği olan hesaplar.' },
     ],
     charts: [
       { id: 'deletedLocale', title: 'Silinen hesapların dili', kind: 'bar', source: { dist: 'deletedLocale', labels: 'language' } },
@@ -140,48 +189,56 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'pro', section: 'revenue', title: 'Pro abonelikler',
     kpis: [
-      { id: 'pro', label: 'Pro kullanıcı', value: { stat: 'rates.pro' }, of: { stat: 'totals.users' }, overview: true, hint: 'Sunucu Pro tanımı: aktif Play aboneliği veya yönetici tanımı (gece özeti).' },
-      { id: 'playActive', label: 'Aktif Play abonesi', value: { live: 'users', where: [['playSubscription.active', '==', true]] }, overview: true },
-      { id: 'monthly', label: 'Aylık plan', value: { live: 'users', where: [['playSubscription.active', '==', true], ['playSubscription.productId', '==', 'packbuddy_pro_monthly']] }, overview: true },
-      { id: 'annual', label: 'Yıllık plan', value: { live: 'users', where: [['playSubscription.active', '==', true], ['playSubscription.productId', '==', 'packbuddy_pro_annual']] }, overview: true },
-      { id: 'adminGranted', label: 'Yönetici tanımlı Pro', value: { live: 'users', where: [['adminGrantedPro', '==', true]] } },
-      { id: 'trial', label: 'Deneme süresinde', value: { stat: 'rates.inTrial' }, of: { stat: 'rates.playActive' } },
-      { id: 'autoRenew', label: 'Otomatik yenileme açık', value: { stat: 'rates.autoRenewing' }, of: { stat: 'rates.playActive' } },
-      { id: 'canceled', label: 'İptal oranı', value: { stat: 'dist.subscriptionState.CANCELED' }, of: { statSum: 'dist.subscriptionState' } },
-      { id: 'refunded', label: 'İade oranı', value: { stat: 'dist.subscriptionState.VOIDED' }, of: { statSum: 'dist.subscriptionState' } },
-      { id: 'onHold', label: 'Askıda / ek süre', value: { stat: 'dist.subscriptionState.ON_HOLD' }, of: { statSum: 'dist.subscriptionState' } },
+      { id: 'pro', label: 'Pro kullanıcı', value: { stat: 'rates.pro' }, of: { stat: 'totals.users' }, trend: 'pro', overview: true, hint: 'Pro üyeliği olan kullanıcılar: aktif Google Play aboneliği veya yöneticinin tanımladığı Pro. Değişim rozeti, seçili dönemin günlük ortalamasını önceki dönemle karşılaştırır.' },
+      { id: 'playActive', label: 'Aktif Google Play abonesi', value: { live: 'users', where: [['playSubscription.active', '==', true]] }, overview: true, hint: 'Google Play üzerinden ücretli aboneliği şu an geçerli olan kullanıcılar.' },
+      { id: 'monthly', label: 'Aylık plan', value: { live: 'users', where: [['playSubscription.active', '==', true], ['playSubscription.productId', '==', 'packbuddy_pro_monthly']] }, overview: true, hint: 'Aktif aboneliği aylık Pro planı olanlar.' },
+      { id: 'annual', label: 'Yıllık plan', value: { live: 'users', where: [['playSubscription.active', '==', true], ['playSubscription.productId', '==', 'packbuddy_pro_annual']] }, overview: true, hint: 'Aktif aboneliği yıllık Pro planı olanlar.' },
+      { id: 'adminGranted', label: 'Yönetici tanımlı Pro', value: { live: 'users', where: [['adminGrantedPro', '==', true]] }, hint: 'Destek amacıyla bu panelden ücretsiz Pro verilen kullanıcılar.' },
+      { id: 'trial', label: 'Deneme süresinde', value: { stat: 'rates.inTrial' }, of: { stat: 'rates.playActive' }, hint: 'Ücretsiz deneme dönemindeki aboneler; oran aktif abonelere göredir.' },
+      { id: 'autoRenew', label: 'Otomatik yenileme açık', value: { stat: 'rates.autoRenewing' }, of: { stat: 'rates.playActive' }, hint: 'Dönem sonunda aboneliği kendiliğinden yenilenecek aboneler.' },
+      { id: 'canceled', label: 'İptal oranı', value: { stat: 'dist.subscriptionState.CANCELED' }, of: { statSum: 'dist.subscriptionState' }, hint: 'Aboneliğini iptal etmiş ama ödenmiş dönemi henüz bitmemiş kullanıcıların tüm abonelik kayıtlarına oranı.' },
+      { id: 'refunded', label: 'İade oranı', value: { stat: 'dist.subscriptionState.VOIDED' }, of: { statSum: 'dist.subscriptionState' }, hint: 'Ödemesi iade edilen veya geçersiz sayılan aboneliklerin oranı.' },
+      { id: 'onHold', label: 'Askıda / ek süre', value: { stat: 'dist.subscriptionState.ON_HOLD' }, of: { statSum: 'dist.subscriptionState' }, hint: 'Ödemesi alınamadığı için askıya alınan abonelikler.' },
     ],
     charts: [
-      { id: 'funnel', title: 'Paywall dönüşüm hunisi', subtitle: 'PostHog · yalnızca analitik rızası veren kullanıcılar', kind: 'funnel', source: { funnel: true }, overview: true, wide: true },
-      { id: 'plan', title: 'Ücretsiz / Pro plan kırılımı', kind: 'bar', source: { dist: 'plan', labels: { free: 'Ücretsiz', monthly: 'Pro aylık', annual: 'Pro yıllık', admin_granted: 'Pro (yönetici)' } }, overview: true },
-      { id: 'subscriptionState', title: 'Play abonelik durumları', kind: 'bar', source: { dist: 'subscriptionState', labels: STATE_LABELS } },
-      { id: 'proSeries', title: 'Pro kullanıcı sayısı', kind: 'line', source: { series: ['pro'], days: 180 } },
+      { id: 'funnel', title: 'Pro satın alma hunisi (paywall)', subtitle: 'Pro ekranını görenlerden satın almayı tamamlayanlara', hint: `${TERMS.paywall} Her adımdaki tekil kişi sayısı ve bir önceki adıma göre dönüşüm yüzdesi.`, kind: 'funnel', source: { funnel: true }, overview: true, wide: true },
+      { id: 'plan', title: 'Ücretsiz / Pro plan kırılımı', hint: 'Kullanıcıların şu anki planı.', kind: 'bar', source: { dist: 'plan', labels: { free: 'Ücretsiz', monthly: 'Pro aylık', annual: 'Pro yıllık', admin_granted: 'Pro (yönetici)' } }, overview: true },
+      { id: 'subscriptionState', title: 'Google Play abonelik durumları', hint: 'Google Play’in bildirdiği son abonelik durumu.', kind: 'bar', source: { dist: 'subscriptionState', labels: STATE_LABELS } },
+      { id: 'proSeries', title: 'Pro kullanıcı sayısı', hint: 'Her gece alınan Pro kullanıcı sayısı. Kesikli çizgi önceki dönemdir.', kind: 'line', source: { series: ['pro'] } },
     ],
   },
 
   // ---- Kullanım --------------------------------------------------------------------------------
   {
+    id: 'appFeatures', section: 'usage', title: 'Özellik ve ekran kullanımı (PostHog)',
+    charts: [
+      { id: 'phEvents', title: 'En çok kullanılan özellikler & olaylar', hint: 'Seçili dönemde uygulamada yapılan işlemler ve kaç kez yapıldıkları. Renk, işlemin ait olduğu özellik alanını gösterir; teknik adı görmek için satırın üzerine gelin. Sistem kayıtları ($identify, $set vb.) sayılmaz.', kind: 'bar', source: { posthog: 'events' }, overview: true },
+      { id: 'phScreens', title: 'En çok görüntülenen ekranlar', hint: 'Seçili dönemde en çok açılan uygulama ekranları ve görüntülenme sayıları.', kind: 'bar', source: { posthog: 'screens' }, overview: true },
+    ],
+  },
+  {
     id: 'trips', section: 'usage', title: 'Seyahatler',
     kpis: [
-      { id: 'trips', label: 'Toplam seyahat', value: { live: 'trips' } },
+      { id: 'tripsPeriod', label: 'Yeni seyahat · seçili dönem', value: { period: 'trips' }, hint: 'Seçili dönemde oluşturulan seyahatler, önceki aynı uzunluktaki dönemle karşılaştırılır (gece özeti).' },
+      { id: 'trips', label: 'Toplam seyahat', value: { live: 'trips' }, hint: 'Uygulamada oluşturulmuş tüm seyahatler.' },
       { id: 'trips30', label: 'Son 30 günde oluşturulan', value: { live: 'trips', where: [['createdAt', '>=', { isoDaysAgo: 30 }]] } },
-      { id: 'shared', label: 'Ortak seyahat', value: { live: 'trips', where: [['isShared', '==', true]] }, of: { live: 'trips' } },
-      { id: 'upcoming', label: 'Yaklaşan', value: { live: 'trips', where: [['startDate', '>', { nowIso: true }]] } },
-      { id: 'completed', label: 'Tamamlanan', value: { live: 'trips', where: [['endDate', '<', { nowIso: true }]] } },
+      { id: 'shared', label: 'Ortak seyahat', value: { live: 'trips', where: [['isShared', '==', true]] }, of: { live: 'trips' }, hint: 'Başka kullanıcılarla paylaşılan seyahatler.' },
+      { id: 'upcoming', label: 'Yaklaşan', value: { live: 'trips', where: [['startDate', '>', { nowIso: true }]] }, hint: 'Başlangıç tarihi henüz gelmemiş seyahatler.' },
+      { id: 'completed', label: 'Tamamlanan', value: { live: 'trips', where: [['endDate', '<', { nowIso: true }]] }, hint: 'Bitiş tarihi geçmiş seyahatler.' },
     ],
     charts: [
-      { id: 'tripsSeries', title: 'Oluşturulan seyahatler', kind: 'area', source: { series: ['trips'], days: 365, bucketToggle: true }, wide: true },
-      { id: 'destinationCountry', title: 'Popüler destinasyon ülkeleri', subtitle: 'Yalnızca analitik rızası olan kullanıcılar', kind: 'bar', source: { dist: 'destinationCountry', labels: 'region', top: 15 } },
-      { id: 'destinationCity', title: 'Popüler destinasyon şehirleri', subtitle: 'Yalnızca analitik rızası olan kullanıcılar', kind: 'bar', source: { dist: 'destinationCity', top: 15 } },
-      { id: 'liveCountry', title: 'Kullanıcıların bulunduğu ülke', subtitle: 'IP konumu · yalnızca analitik rızası', kind: 'bar', source: { dist: 'liveCountry', labels: 'region', top: 15 } },
-      { id: 'transportMode', title: 'Ulaşım tercihi', kind: 'bar', source: { dist: 'transportMode' } },
+      { id: 'tripsSeries', title: 'Oluşturulan seyahatler', hint: 'Gün gün oluşturulan seyahatler. Kesikli çizgi önceki dönemdir.', kind: 'area', source: { series: ['trips'] }, wide: true },
+      { id: 'destinationCountry', title: 'Popüler destinasyon ülkeleri', kind: 'bar', source: { dist: 'destinationCountry', labels: 'region', top: 15 }, consentOnly: true },
+      { id: 'destinationCity', title: 'Popüler destinasyon şehirleri', kind: 'bar', source: { dist: 'destinationCity', top: 15 }, consentOnly: true },
+      { id: 'liveCountry', title: 'Kullanıcıların bulunduğu ülke', subtitle: 'IP adresinden tahmini konum', kind: 'bar', source: { dist: 'liveCountry', labels: 'region', top: 15 }, consentOnly: true },
+      { id: 'transportMode', title: 'Ulaşım tercihi', kind: 'bar', source: { dist: 'transportMode', labels: TRANSPORT } },
     ],
   },
   {
     id: 'budget', section: 'usage', title: 'Bütçe & harcamalar',
     kpis: [
-      { id: 'expenses', label: 'Harcama kaydı', value: { live: 'expenses' } },
-      { id: 'settlements', label: 'Hesaplaşma (ödendi)', value: { live: 'settlements' } },
+      { id: 'expenses', label: 'Harcama kaydı', value: { live: 'expenses' }, hint: 'Seyahatlere girilen tüm harcama kayıtları.' },
+      { id: 'settlements', label: 'Hesaplaşma (ödendi)', value: { live: 'settlements' }, hint: 'Ortak seyahatlerde kişiler arası borçların ödendi olarak işaretlendiği kayıtlar.' },
     ],
     charts: [
       { id: 'expenseCurrency', title: 'Harcama para birimleri', kind: 'bar', source: { dist: 'expenseCurrency', top: 12 } },
@@ -191,32 +248,32 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'packing', section: 'usage', title: 'Bavul & aktiviteler',
     kpis: [
-      { id: 'checklist', label: 'Bavul öğesi', value: { live: 'checklist_items' } },
-      { id: 'packed', label: 'Bavul tamamlama', value: { live: 'checklist_items', where: [['isPacked', '==', true]] }, of: { live: 'checklist_items' } },
-      { id: 'itinerary', label: 'Aktivite', value: { live: 'itinerary_items' } },
+      { id: 'checklist', label: 'Bavul öğesi', value: { live: 'checklist_items' }, hint: 'Bavul listelerine eklenen tüm eşyalar.' },
+      { id: 'packed', label: 'Bavul tamamlama', value: { live: 'checklist_items', where: [['isPacked', '==', true]] }, of: { live: 'checklist_items' }, hint: '“Bavula kondu” olarak işaretlenen eşyaların tüm eşyalara oranı.' },
+      { id: 'itinerary', label: 'Aktivite', value: { live: 'itinerary_items' }, hint: 'Seyahat planlarına eklenen günlük aktiviteler.' },
     ],
     charts: [
-      { id: 'itineraryCategory', title: 'Aktivite kategorileri', kind: 'bar', source: { dist: 'itineraryCategory' } },
+      { id: 'itineraryCategory', title: 'Aktivite kategorileri', kind: 'bar', source: { dist: 'itineraryCategory', labels: ACTIVITY } },
     ],
   },
   {
-    id: 'vault', section: 'usage', title: 'Kasa (Vault)',
+    id: 'vault', section: 'usage', title: 'Kasa (şifreli belge deposu)',
     kpis: [
-      { id: 'documents', label: 'Kasa belgesi', value: { live: 'documents' } },
+      { id: 'documents', label: 'Kasa belgesi', value: { live: 'documents' }, hint: 'Kasa’ya (şifreli belge deposu) yüklenen belgeler.' },
       { id: 'pdf', label: 'PDF belge', value: { live: 'documents', where: [['fileType', '==', 'pdf']] }, of: { live: 'documents' } },
-      { id: 'storage', label: 'Toplam depolama', value: { live: 'users', sum: 'vaultUsage.bytes' }, format: 'bytes' },
+      { id: 'storage', label: 'Toplam depolama', value: { live: 'users', sum: 'vaultUsage.bytes' }, format: 'bytes', hint: 'Tüm kullanıcıların Kasa’da kapladığı bulut alanı.' },
     ],
     charts: [
-      { id: 'vaultFill', title: 'Kasa doluluk (kota yüzdesi)', kind: 'bar', source: { dist: 'vaultFill', labels: { '0-25': '%0–25', '25-50': '%25–50', '50-75': '%50–75', '75-90': '%75–90', '90+': '%90+' } } },
-      { id: 'vaultCategory', title: 'Belge kategorileri', kind: 'bar', source: { dist: 'vaultCategory' } },
+      { id: 'vaultFill', title: 'Kasa doluluk (kota yüzdesi)', hint: 'Kullanıcıların depolama kotasının ne kadarını kullandığı.', kind: 'bar', source: { dist: 'vaultFill', labels: { '0-25': '%0–25', '25-50': '%25–50', '50-75': '%50–75', '75-90': '%75–90', '90+': '%90+' } } },
+      { id: 'vaultCategory', title: 'Belge kategorileri', kind: 'bar', source: { dist: 'vaultCategory', labels: VAULT } },
     ],
   },
   {
     id: 'social', section: 'usage', title: 'Sosyal',
     kpis: [
-      { id: 'friends', label: 'Arkadaşlık', value: { live: 'friendships', where: [['status', '==', 'accepted']] } },
-      { id: 'friendRequests', label: 'Bekleyen istek', value: { live: 'friendships', where: [['status', '==', 'pending']] } },
-      { id: 'usernames', label: '@kullanıcı adı', value: { live: 'usernames' }, of: USERS },
+      { id: 'friends', label: 'Arkadaşlık', value: { live: 'friendships', where: [['status', '==', 'accepted']] }, hint: 'Kabul edilmiş arkadaşlık bağlantıları.' },
+      { id: 'friendRequests', label: 'Bekleyen istek', value: { live: 'friendships', where: [['status', '==', 'pending']] }, hint: 'Henüz yanıtlanmamış arkadaşlık istekleri.' },
+      { id: 'usernames', label: '@kullanıcı adı alan', value: { live: 'usernames' }, of: USERS, hint: 'Arkadaşlarının kendisini bulabilmesi için @kullanıcı adı belirlemiş kullanıcılar.' },
     ],
   },
 
@@ -224,8 +281,8 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'consent', section: 'health', title: 'Rıza (KVKK / GDPR)',
     kpis: [
-      { id: 'analyticsConsent', label: 'Analitik rızası', value: { live: 'users', where: [['legalAnalyticsConsent', '==', true]] }, of: USERS },
-      { id: 'marketingOptIn', label: 'Pazarlama bildirimi izni', value: { live: 'users', where: [['marketingNotificationsOptIn', '==', true]] }, of: USERS },
+      { id: 'analyticsConsent', label: 'Analitik rızası', value: { live: 'users', where: [['legalAnalyticsConsent', '==', true]] }, of: USERS, hint: 'Kullanım verilerinin (PostHog) toplanmasına izin veren kullanıcılar. PostHog kartları yalnızca bu kişileri kapsar.' },
+      { id: 'marketingOptIn', label: 'Pazarlama bildirimi izni', value: { live: 'users', where: [['marketingNotificationsOptIn', '==', true]] }, of: USERS, hint: 'Kampanya ve indirim bildirimlerine izin veren kullanıcılar (ETK / KVKK).' },
     ],
     charts: [
       { id: 'analyticsConsentDist', title: 'Analitik rızası', kind: 'bar', source: { dist: 'analyticsConsent', labels: { granted: 'Verdi', denied: 'Reddetti', unset: 'Yanıt yok' } } },
@@ -235,14 +292,14 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'moderation', section: 'health', title: 'Moderasyon & destek',
     kpis: [
-      { id: 'pendingDeletion', label: 'Silme bekleyen hesap', value: { live: 'users', where: [['deletionStatus', '==', 'pending_deletion']] } },
-      { id: 'tempBans', label: 'Geçici ban', value: { live: 'users', where: [['banStatus', '==', 'temporary']] } },
-      { id: 'permBans', label: 'Kalıcı ban', value: { live: 'users', where: [['banStatus', '==', 'permanent']] } },
-      { id: 'feedbackNew', label: 'Yeni geri bildirim', value: { live: 'user_feedback', where: [['status', '==', 'new']] } },
-      { id: 'audit30', label: 'Yönetici işlemi (30 gün)', value: { live: 'admin_audit_logs', where: [['createdAt', '>=', { tsDaysAgo: 30 }]] } },
+      { id: 'pendingDeletion', label: 'Silme bekleyen hesap', value: { live: 'users', where: [['deletionStatus', '==', 'pending_deletion']] }, hint: 'Hesap silme talebinde bulunmuş, bekleme süresi dolmamış kullanıcılar.' },
+      { id: 'tempBans', label: 'Geçici engel', value: { live: 'users', where: [['banStatus', '==', 'temporary']] }, hint: 'Belirli bir süre için uygulamaya erişimi engellenen kullanıcılar.' },
+      { id: 'permBans', label: 'Kalıcı engel', value: { live: 'users', where: [['banStatus', '==', 'permanent']] } },
+      { id: 'feedbackNew', label: 'Yeni geri bildirim', value: { live: 'user_feedback', where: [['status', '==', 'new']] }, hint: 'Henüz incelenmemiş kullanıcı mesajları.' },
+      { id: 'audit30', label: 'Yönetici işlemi (30 gün)', value: { live: 'admin_audit_logs', where: [['createdAt', '>=', { tsDaysAgo: 30 }]] }, hint: 'Son 30 günde yöneticilerin yaptığı ve denetim kaydına yazılan işlemler.' },
     ],
     charts: [
-      { id: 'moderationDist', title: 'Ban ve özellik kısıtları', kind: 'bar', source: { dist: 'moderation', labels: RESTRICTIONS } },
+      { id: 'moderationDist', title: 'Engel ve özellik kısıtları', kind: 'bar', source: { dist: 'moderation', labels: RESTRICTIONS } },
       {
         id: 'feedbackStatus', title: 'Geri bildirim durumları', kind: 'bar', source: {
           buckets: [
@@ -257,13 +314,13 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'delivery', section: 'health', title: 'Bildirim & e-posta teslimi',
     kpis: [
-      { id: 'pushOk', label: 'Toplu push başarılı', value: { live: 'broadcast_announcements', sum: 'push.successCount' } },
-      { id: 'pushFail', label: 'Toplu push başarısız', value: { live: 'broadcast_announcements', sum: 'push.failureCount' } },
-      { id: 'mailError', label: 'E-posta hatası', value: { live: 'mail', where: [['delivery.state', '==', 'ERROR']] }, of: { live: 'mail' } },
+      { id: 'pushOk', label: 'Toplu bildirim teslim edildi', value: { live: 'broadcast_announcements', sum: 'push.successCount' }, hint: 'Toplu duyurularla cihazlara başarıyla ulaşan anlık bildirimler (push).' },
+      { id: 'pushFail', label: 'Toplu bildirim başarısız', value: { live: 'broadcast_announcements', sum: 'push.failureCount' }, hint: 'Cihaza ulaşamayan anlık bildirimler (çoğunlukla uygulamayı silmiş cihazlar).' },
+      { id: 'mailError', label: 'E-posta hatası', value: { live: 'mail', where: [['delivery.state', '==', 'ERROR']] }, of: { live: 'mail' }, hint: 'Gönderilemeyen e-postaların kuyruktaki tüm e-postalara oranı.' },
     ],
     charts: [
       {
-        id: 'mailStates', title: 'E-posta kuyruğu (Trigger Email)', kind: 'bar', source: {
+        id: 'mailStates', title: 'E-posta kuyruğu', hint: 'Sistemin gönderdiği e-postaların (uyarı, inaktiflik bildirimi) teslim durumu.', kind: 'bar', source: {
           buckets: [
             { label: 'Gönderildi', value: { live: 'mail', where: [['delivery.state', '==', 'SUCCESS']] } },
             { label: 'Hata', value: { live: 'mail', where: [['delivery.state', '==', 'ERROR']] } },
@@ -275,12 +332,12 @@ export const featureRegistry: readonly FeatureDef[] = [
     ],
   },
 
-  // ---- Remote Config parametreleri (Remote Config sayfası) ---------------------------------------
+  // ---- Uzaktan Ayarlar parametreleri (Uzaktan Ayarlar sayfası) -------------------------------------
   {
     id: 'appUpdates', section: 'health', title: 'Uygulama güncelleme eşikleri',
     params: [
-      { key: 'update_min_build', label: 'Zorunlu güncelleme (min build)', valueType: 'NUMBER', defaultValue: '0', description: 'Bu Android versionCode altındaki sürümler engelleyici güncelleme ekranı görür (0 = kapalı).' },
-      { key: 'update_recommended_build', label: 'Önerilen güncelleme (build)', valueType: 'NUMBER', defaultValue: '0', description: 'Bu build altındakilere arka planda (Flexible) güncelleme önerilir.' },
+      { key: 'update_min_build', label: 'Zorunlu güncelleme (en düşük derleme no.)', valueType: 'NUMBER', defaultValue: '0', description: 'Bu Android derleme numarasının (versionCode) altındaki sürümler, güncellemeden geçilemeyen bir ekran görür (0 = kapalı).' },
+      { key: 'update_recommended_build', label: 'Önerilen güncelleme (derleme no.)', valueType: 'NUMBER', defaultValue: '0', description: 'Bu derleme numarasının altındakilere arka planda indirilen isteğe bağlı güncelleme önerilir.' },
     ],
   },
   {

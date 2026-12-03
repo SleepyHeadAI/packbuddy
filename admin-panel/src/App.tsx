@@ -1,6 +1,6 @@
 import { browserSessionPersistence, getIdTokenResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { ReactNode, useEffect, useState } from 'react';
-import { Avatar, Icon } from './components/ui';
+import { Avatar, errorText, Icon } from './components/ui';
 import { auth } from './firebase';
 import { fmtNumber } from './lib/format';
 import { refreshAll, useReadCount } from './lib/reads';
@@ -27,6 +27,21 @@ async function checkAdmin(user: User): Promise<string | null> {
   return null;
 }
 
+/** Firebase Auth popup errors in Turkish. */
+const AUTH_ERRORS: Record<string, string> = {
+  'auth/popup-closed-by-user': 'Giriş penceresi kapatıldı.',
+  'auth/cancelled-popup-request': 'Giriş penceresi kapatıldı.',
+  'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi; bu site için açılır pencerelere izin verin.',
+  'auth/network-request-failed': 'Ağ bağlantısı yok; internet bağlantınızı kontrol edin.',
+  'auth/unauthorized-domain': 'Bu alan adı Firebase girişine yetkili değil.',
+  'auth/user-disabled': 'Bu hesap devre dışı bırakılmış.',
+  'auth/too-many-requests': 'Çok fazla deneme yapıldı; biraz bekleyip yeniden deneyin.',
+};
+const authError = (err: unknown) => {
+  const code = (err as { code?: string })?.code ?? '';
+  return AUTH_ERRORS[code] ?? `Giriş yapılamadı (${code || errorText(err).text}).`;
+};
+
 function useAdminGate(): Gate {
   const [gate, setGate] = useState<Gate>({ state: 'loading' });
   useEffect(() => onAuthStateChanged(auth, async (user) => {
@@ -44,7 +59,7 @@ function useAdminGate(): Gate {
       }
     } catch (err) {
       await signOut(auth);
-      setGate({ state: 'signedOut', denied: `Yetki doğrulanamadı: ${String(err)}` });
+      setGate({ state: 'signedOut', denied: `Yetki doğrulanamadı: ${errorText(err).text}` });
     }
   }), []);
   return gate;
@@ -60,7 +75,7 @@ function Login({ denied }: { denied?: string }) {
       await auth.setPersistence(browserSessionPersistence); // session ends with the tab
       await signInWithPopup(auth, new GoogleAuthProvider().setCustomParameters({ prompt: 'select_account' }));
     } catch (err) {
-      setError(String((err as Error).message ?? err));
+      setError(authError(err));
     } finally {
       setBusy(false);
     }
@@ -70,7 +85,7 @@ function Login({ denied }: { denied?: string }) {
       <div className="card">
         <img src="/favicon.png" alt="" />
         <div className="stack" style={{ gap: 6 }}>
-          <h1>PackBuddy Admin</h1>
+          <h1>PackBuddy Yönetim Paneli</h1>
           <p className="muted small">Yönetim paneli · yalnızca yetkili hesaplar</p>
         </div>
         {denied && <div className="notice danger" role="alert">{denied} Oturum kapatıldı.</div>}
@@ -78,7 +93,7 @@ function Login({ denied }: { denied?: string }) {
         <button className="btn primary" onClick={signIn} disabled={busy}>
           {busy ? 'Bekleniyor…' : 'Google ile giriş yap'}
         </button>
-        <p className="muted small">Erişim, hesabınızdaki <code>admin</code> yetkisiyle sınırlıdır. Tüm işlemler denetim kaydına yazılır.</p>
+        <p className="muted small">Erişim, hesabınıza tanımlı yönetici yetkisiyle sınırlıdır. Tüm işlemler denetim kaydına yazılır.</p>
       </div>
     </main>
   );
@@ -97,7 +112,7 @@ const NAV: Array<{ group: string; items: Array<{ path: string; label: string; ic
     { path: '/comms', label: 'Duyurular', icon: 'comms' },
     { path: '/feedback', label: 'Geri Bildirim', icon: 'feedback' },
     { path: '/audit', label: 'Denetim', icon: 'audit' },
-    { path: '/config', label: 'Remote Config', icon: 'config' },
+    { path: '/config', label: 'Uzaktan Ayarlar', icon: 'config' },
     { path: '/maintenance', label: 'Bakım', icon: 'tools' },
   ] },
 ];
@@ -128,7 +143,7 @@ function Shell({ user, children, path }: { user: User; children: ReactNode; path
   return (
     <div className={`shell${open ? ' open' : ''}`}>
       <aside className="sidebar" aria-label="Gezinme">
-        <div className="brand"><img src="/favicon.png" alt="" /><div>PackBuddy<small>Admin</small></div></div>
+        <div className="brand"><img src="/favicon.png" alt="" /><div>PackBuddy<small>Yönetim Paneli</small></div></div>
         {NAV.map((g) => (
           <nav className="nav" key={g.group} aria-label={g.group}>
             <div className="nav-group">{g.group}</div>
@@ -150,10 +165,10 @@ function Shell({ user, children, path }: { user: User; children: ReactNode; path
               <b>{current?.label ?? 'Kullanıcı'}</b>
               {path.split('/')[2] && <><Icon name="chevron" /><b>Detay</b></>}
             </nav>
-            <span className="pill" title="Bu oturumda yapılan tahmini Firestore okuma sayısı (aggregation: 1 okuma / 1000 kayıt)">
+            <span className="pill" title="Bu oturumda yapılan tahmini Firestore okuma sayısı (sayım sorgularında her 1000 kayıt için 1 okuma)">
               <Icon name="db" /><span className="hide-sm">Oturum okuma</span><b>{fmtNumber(reads)}</b>
             </span>
-            <button className="btn" onClick={refreshAll} title="Önbelleği temizle ve yeniden yükle"><Icon name="refresh" /><span className="hide-sm">Yenile</span></button>
+            <button className="btn" onClick={refreshAll} title="Önbelleği temizle ve tüm verileri yeniden yükle"><Icon name="refresh" /><span className="hide-sm">Yenile</span></button>
             <span className="sep hide-sm" />
             <button className="btn ghost icon" onClick={toggleTheme} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'} data-tip={dark ? 'Açık tema' : 'Koyu tema'}>
               <Icon name={dark ? 'sun' : 'moon'} />

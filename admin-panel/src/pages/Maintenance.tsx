@@ -9,6 +9,11 @@ import { usePager } from '../lib/usePager';
 import { CONSENT_FIELDS, isResidue } from '../lib/consent';
 import { StatsStatus } from './Analytics';
 
+const RESULT_LABELS: Record<string, string> = {
+  scanned: 'taranan', warningsSent: 'gönderilen uyarı', purged: 'silinen', failures: 'hata', reads: 'okuma', durationMs: 'süre (ms)',
+};
+const triggerName = (t: unknown) => (t === 'schedule' ? 'zamanlanmış' : t ? `elle · ${String(t)}` : '—');
+
 async function deleteSessions(uid: string): Promise<number> {
   let deleted = 0;
   for (;;) {
@@ -61,7 +66,7 @@ function ResidueCleanup() {
       <div className="card-head">
         <div>
           <h3>Rızasız konum & oturum kalıntıları</h3>
-          <p>Faz 1 öncesi, analitik rızası olmadan yazılmış IP konumu (liveCity / liveCountry*) ve oturum telemetrisi. Rızası olan kullanıcılara dokunulmaz.</p>
+          <p>Eski uygulama sürümlerinin analitik rızası olmadan yazdığı IP konumu (şehir / ülke) ve oturum süresi kayıtları. Rızası olan kullanıcılara dokunulmaz.</p>
         </div>
         <Seg label="Tarama" value={mode} onChange={setMode} options={[['location', 'Konum alanları'], ['sessions', 'Oturum kayıtları']]} />
       </div>
@@ -126,9 +131,9 @@ function Job({ title, description, jobDoc, callable, confirmText, children }: {
       </div>
       {children}
       {last && (
-        <p className="muted small num">Son çalışma: {fmtDate(last.lastRunAt)} · {str(last.trigger)} · taranan {fmtNumber(last.scanned)} · uyarı {fmtNumber(last.warningsSent)} · silinen {fmtNumber(last.purged)} · hata {fmtNumber(last.failures)}</p>
+        <p className="muted small num">Son çalışma: {fmtDate(last.lastRunAt)} · {triggerName(last.trigger)} · taranan {fmtNumber(last.scanned)} · uyarı {fmtNumber(last.warningsSent)} · silinen {fmtNumber(last.purged)} · hata {fmtNumber(last.failures)}</p>
       )}
-      {result && <div className="notice success small">Tamamlandı: {Object.entries(result).map(([k, v]) => `${k}: ${String(v)}`).join(' · ')}</div>}
+      {result && <div className="notice success small">Tamamlandı: {Object.entries(result).map(([k, v]) => `${RESULT_LABELS[k] ?? k}: ${String(v)}`).join(' · ')}</div>}
       <ErrorNotice error={error} />
       <Modal open={open} title={title} onClose={() => setOpen(false)} footer={
         <><button className="btn" onClick={() => setOpen(false)}>Vazgeç</button><button className="btn primary" disabled={busy} onClick={run}>{busy ? 'Çalışıyor…' : 'Onayla'}</button></>
@@ -146,10 +151,10 @@ export function MaintenancePage() {
       <ResidueCleanup />
       <div className="grid-2">
         <Job title="İnaktiflik taraması" jobDoc="inactivity_scan" callable="adminRunInactivityScan"
-          description="150+ gün inaktif: haftalık uyarı e-postası · 180+ gün: kalıcı silme (Auth + veri + kasa). Her pazartesi 04:00 (TR) otomatik çalışır."
+          description="150+ gün inaktif: haftalık uyarı e-postası · 180+ gün: kalıcı silme (giriş hesabı + veriler + Kasa). Her pazartesi 04:00’te (TR) kendiliğinden çalışır."
           confirmText="Tarama şimdi çalışsın mı? 180 günü aşan hesaplar kalıcı olarak silinir ve kullanıcıya e-posta gider." />
         <Job title="Analitik özeti üret" callable="adminRunStatsRollup"
-          description="admin_stats/latest özetini yeniden hesaplar (her gece 03:30 TR otomatik). Koleksiyon büyüklüğü kadar okuma yapar; saatte en fazla 6 kez."
+          description="Analitik sayfalarının kullandığı gece özetini şimdi yeniden hesaplar (her gece 03:30’da kendiliğinden çalışır). Kayıt sayısı kadar Firestore okuması yapar; saatte en fazla 6 kez."
           confirmText="Özet şimdi yeniden hesaplansın mı? Toplam doküman sayısı kadar Firestore okuması yapılır.">
           <StatsStatus />
         </Job>

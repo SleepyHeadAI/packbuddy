@@ -12,7 +12,7 @@ export const USER_FILTERS = {
   all: 'Tümü',
   play: 'Play abonesi',
   adminPro: 'Yönetici Pro',
-  banned: 'Banlı',
+  banned: 'Engelli',
   restricted: 'Kısıtlı',
   deletion: 'Silme bekleyen',
 } as const;
@@ -21,7 +21,7 @@ export type UserFilter = keyof typeof USER_FILTERS;
 /** Feature keys the app checks (UserModerationState.isFeatureRestricted). */
 export const RESTRICTABLE: Record<string, string> = {
   trip_create: 'Seyahat oluşturma', trip_share: 'Seyahat paylaşma', expense_add: 'Harcama ekleme', checklist_manage: 'Bavul listesi',
-  vault_upload: 'Kasa yükleme', cloud_sync: 'Bulut senkron', travel_map_edit: 'Seyahat haritası', export_data: 'Dışa aktarma', ai_features: 'AI özellikleri',
+  vault_upload: 'Kasa yükleme', cloud_sync: 'Bulut eşitleme', travel_map_edit: 'Seyahat haritası', export_data: 'Dışa aktarma', ai_features: 'Yapay zekâ özellikleri',
 };
 
 const users = () => collection(db, 'users');
@@ -62,11 +62,11 @@ export async function searchUsers(term: string): Promise<UserRow[]> {
 export function proStatus(u: DocumentData, now = Date.now()): { pro: boolean; source: string; expiresAt: number } {
   const legacy = ['adminGrantedPro', 'isPremium', 'is_premium', 'isPro', 'pro'].some((k) => u[k] === true);
   const adminExpires = toMillis(u.proExpiresAt);
-  if (legacy && (!adminExpires || adminExpires > now)) return { pro: true, source: 'Yönetici / eski bayrak', expiresAt: adminExpires };
+  if (legacy && (!adminExpires || adminExpires > now)) return { pro: true, source: 'Yönetici tanımı / eski kayıt', expiresAt: adminExpires };
   const play = u.playSubscription;
   const playExpires = toMillis(play?.expiresAt);
   if (play?.active === true && playExpires > now) return { pro: true, source: `Google Play (${play.productId ?? ''})`, expiresAt: playExpires };
-  return { pro: false, source: legacy ? 'Yönetici tanımı süresi doldu' : '—', expiresAt: 0 };
+  return { pro: false, source: legacy ? 'Yönetici tanımının süresi doldu' : 'Yok', expiresAt: 0 };
 }
 
 const who = (u: UserRow) => ({ targetUid: u.id, targetUserEmail: u.email || undefined, targetUserName: u.displayName || undefined });

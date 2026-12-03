@@ -8,6 +8,25 @@ export const fmtNumber = (n: number | null | undefined) => (n === null || n === 
 
 export const fmtPercent = (part: number, whole: number) => (whole > 0 ? pf.format(part / whole) : '—');
 
+const deltaFmt = new Intl.NumberFormat('tr-TR', { style: 'percent', signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Period-over-period change as a signed Turkish percent: 0.25 → "+%25,0". */
+export const fmtDelta = (ratio: number) => deltaFmt.format(ratio);
+
+/** Seconds as "3 dk 46 sn" / "1 sa 5 dk". */
+export function fmtDuration(seconds: number): string {
+  const s = Math.round(seconds);
+  if (s < 60) return `${s} sn`;
+  if (s < 3600) return `${Math.floor(s / 60)} dk ${s % 60} sn`;
+  return `${Math.floor(s / 3600)} sa ${Math.floor((s % 3600) / 60)} dk`;
+}
+
+const dayFmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** ISO day "2026-12-02" → "2 Ara 2026". */
+export const fmtDay = (iso: string) => {
+  const ms = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(ms) ? iso : dayFmt.format(ms);
+};
+
 export function fmtBytes(bytes: number): string {
   if (!bytes) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];

@@ -12,9 +12,13 @@ import { usePager } from '../lib/usePager';
 export const isMarketing = (type: string, targetAction: string) => type !== 'announcement' || targetAction === 'paywall';
 
 const TYPES: Record<string, string> = { announcement: 'Hizmet duyurusu', feature: 'Yeni özellik', campaign: 'Kampanya', discount: 'İndirim' };
-const ACTIONS: Record<string, string> = { none: 'Yok', paywall: 'Paywall (Pro)', travel_map: 'Seyahat haritası', vault: 'Kasa', checklist: 'Bavul listesi' };
+const ACTIONS: Record<string, string> = { none: 'Yok', paywall: 'Pro satın alma ekranı (paywall)', travel_map: 'Seyahat haritası', vault: 'Kasa', checklist: 'Bavul listesi' };
 const AUDIENCES: Record<string, string> = { all: 'Herkes', free_only: 'Yalnızca ücretsiz', pro_only: 'Yalnızca Pro' };
 /** Trigger Email `delivery.state` → label and badge tone (no state yet = waiting for the extension). */
+const MAIL_TYPES: Record<string, string> = {
+  admin_custom_warning: 'Yönetici bildirimi', admin_warning: 'Yönetici uyarısı', inactivity_warning_5th_month: 'İnaktiflik uyarısı',
+  inactivity_purged_6_months: 'İnaktiflik nedeniyle silindi', vault_pin_reset_code: 'Kasa PIN sıfırlama kodu',
+};
 const DELIVERY: Record<string, [string, string]> = {
   SUCCESS: ['Gönderildi', 'success'], ERROR: ['Hata', 'danger'], PROCESSING: ['İşleniyor', 'info'], RETRY: ['Yeniden deneniyor', 'warning'], PENDING: ['Bekliyor', ''],
 };
@@ -47,7 +51,7 @@ function Composer({ onSent }: { onSent: () => void }) {
         details: { broadcastId: ref.id, type: f.type, targetAction: f.targetAction, targetAudience: f.targetAudience, marketing, discountPercent: discount },
       });
       await b.commit();
-      setSent(`Gönderildi (${ref.id}). Push istatistikleri birkaç saniye içinde geçmişte görünür.`);
+      setSent(`Gönderildi (${ref.id}). Bildirim istatistikleri birkaç saniye içinde geçmişte görünür.`);
       setConfirming(false);
       setF({ ...f, title: '', message: '' });
       onSent();
@@ -65,11 +69,11 @@ function Composer({ onSent }: { onSent: () => void }) {
 
   return (
     <form className="card stack" onSubmit={submit}>
-      <div className="card-head"><div><h3>Yeni duyuru / push</h3><p>Uygulama içi banner + FCM push (uygulama kapalıyken de)</p></div></div>
+      <div className="card-head"><div><h3>Yeni duyuru / anlık bildirim</h3><p>Uygulama içi duyuru şeridi + telefona anlık bildirim (push, uygulama kapalıyken de gelir)</p></div></div>
       <div className={`notice ${marketing ? 'warning' : 'success'}`}>
         {marketing
-          ? <span><b>Pazarlama iletisi</b> — yalnızca pazarlama bildirimine izin veren (marketingNotificationsOptIn) kullanıcılara push gider. Tahmini erişim: <b>{reach.data !== undefined ? fmtNumber(reach.data) : '…'}</b></span>
-          : <span><b>Hizmet duyurusu</b> — pazarlama izni gerekmez; paywall'a yönlendiremez. Tahmini erişim: <b>{reach.data !== undefined ? fmtNumber(reach.data) : '…'}</b> kullanıcı</span>}
+          ? <span><b>Pazarlama iletisi</b> — anlık bildirim yalnızca pazarlama bildirimine izin veren kullanıcılara gider (ETK / KVKK). Tahmini erişim: <b>{reach.data !== undefined ? fmtNumber(reach.data) : '…'}</b></span>
+          : <span><b>Hizmet duyurusu</b> — pazarlama izni gerekmez; Pro satın alma ekranına yönlendiremez. Tahmini erişim: <b>{reach.data !== undefined ? fmtNumber(reach.data) : '…'}</b> kullanıcı</span>}
       </div>
       <div className="form-grid">
         <label className="field">Tür<select value={f.type} onChange={set('type')}>{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -112,12 +116,12 @@ function History({ version }: { version: number }) {
   };
   return (
     <div className="card">
-      <div className="card-head"><div><h3>Duyuru geçmişi</h3><p>Push istatistikleri gönderimden birkaç saniye sonra görünür</p></div></div>
+      <div className="card-head"><div><h3>Duyuru geçmişi</h3><p>Anlık bildirim istatistikleri gönderimden birkaç saniye sonra görünür</p></div></div>
       <ErrorNotice error={pager.error ?? error} />
       {!pager.docs.length && !pager.loading ? <Empty>Henüz duyuru yok.</Empty> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Tarih</th><th>Başlık</th><th>Sınıf</th><th className="num">Alıcı</th><th className="num">Push ✓ / ✗</th><th>Durum</th><th><span className="hide-sm">İşlem</span></th></tr></thead>
+            <thead><tr><th>Tarih</th><th>Başlık</th><th>Sınıf</th><th className="num">Alıcı</th><th className="num" title="Anlık bildirim: teslim edilen / başarısız">Bildirim ✓ / ✗</th><th>Durum</th><th><span className="hide-sm">İşlem</span></th></tr></thead>
             <tbody>
               {pager.docs.map((d) => {
                 const b = d.data();
@@ -166,7 +170,7 @@ function MailQueue() {
   return (
     <div className="card">
       <div className="card-head">
-        <div><h3>E-posta kuyruğu</h3><p>Trigger Email (mail koleksiyonu) · kullanıcı uyarıları ve inaktiflik e-postaları</p></div>
+        <div><h3>E-posta kuyruğu</h3><p>Sistemin gönderdiği e-postalar (kullanıcı uyarıları, inaktiflik bildirimleri) ve teslim durumları</p></div>
         <select value={state} onChange={(e) => setState(e.target.value)} style={{ width: 200 }} aria-label="Teslim durumu">
           {MAIL_STATES.map((s) => <option key={s} value={s}>{s ? DELIVERY[s][0] : 'Tümü (yeni → eski)'}</option>)}
         </select>
@@ -185,7 +189,7 @@ function MailQueue() {
                   <tr key={d.id}>
                     <td className="date">{fmtDate(m.createdAt)}</td>
                     <td>{Array.isArray(m.to) ? m.to.join(', ') : str(m.to)}{m.targetUid && <div className="sub-line"><a href={`#/users/${m.targetUid}`}>Profil</a></div>}</td>
-                    <td><span className="badge">{str(m.type)}</span><div className="sub-line">{str(m.message?.subject)}</div></td>
+                    <td><span className="badge" title={`Kod: ${str(m.type)}`}>{MAIL_TYPES[str(m.type)] ?? str(m.type)}</span><div className="sub-line">{str(m.message?.subject)}</div></td>
                     <td><span className={`badge dot ${tone}`} title={delivery?.error}>{label}</span></td>
                   </tr>
                 );
@@ -203,7 +207,7 @@ export function CommsPage() {
   const [version, setVersion] = useState(0);
   return (
     <>
-      <div className="section-head"><div><h1>Duyuru, Push & E-posta</h1><p>Kullanıcıya özel uyarılar kullanıcı detay sayfasından gönderilir.</p></div></div>
+      <div className="section-head"><div><h1>Duyuru, Anlık Bildirim & E-posta</h1><p>Kullanıcıya özel uyarılar kullanıcı detay sayfasından gönderilir.</p></div></div>
       <div className="split">
         <Composer onSent={() => setVersion((v) => v + 1)} />
         <History version={version} />

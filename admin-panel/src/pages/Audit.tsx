@@ -6,11 +6,17 @@ import { exportRows } from '../lib/export';
 import { fmtDate, str, toMillis } from '../lib/format';
 import { usePager } from '../lib/usePager';
 
-const ACTIONS = [
-  'view_vault_document', 'delete_document', 'pro_grant', 'pro_revoke', 'ban_user', 'unban_user', 'restrict_feature', 'send_warning',
-  'cancel_deletion', 'purge_user', 'remove_friendship', 'broadcast_sent', 'broadcast_toggle', 'broadcast_delete', 'feedback_status',
-  'feedback_delete', 'remote_config_publish', 'inactivity_scan', 'consent_residue_cleanup',
-];
+/** Stored action codes (stay English in the log) → Turkish names; the code shows on hover. */
+const ACTIONS: Record<string, string> = {
+  view_vault_document: 'Kasa belgesi görüntüleme', delete_document: 'Belge silme', pro_grant: 'Pro tanımlama', pro_revoke: 'Pro kaldırma',
+  ban_user: 'Kullanıcı engelleme', unban_user: 'Engel kaldırma', restrict_feature: 'Özellik kısıtlama', send_warning: 'Uyarı / bildirim gönderme',
+  cancel_deletion: 'Silme talebini iptal', purge_user: 'Hesabı kalıcı silme', remove_friendship: 'Arkadaşlık kaldırma',
+  broadcast_sent: 'Toplu duyuru gönderme', broadcast_toggle: 'Duyuru açma / kapatma', broadcast_delete: 'Duyuru silme',
+  feedback_status: 'Geri bildirim durumu', feedback_delete: 'Geri bildirim silme', remote_config_publish: 'Uzaktan Ayarlar yayını',
+  inactivity_scan: 'İnaktiflik taraması', consent_residue_cleanup: 'Rızasız veri temizliği',
+};
+const actionName = (a: string) => ACTIONS[a] ?? a;
+const SOURCES: Record<string, string> = { web: 'Web yönetim paneli', functions: 'Sunucu', mobile: 'Mobil uygulama (eski)' };
 
 /** Badge tone per audit action: destructive red, restoring green, vault access amber. */
 function tone(action: string): string {
@@ -48,16 +54,16 @@ export function AuditPage() {
 
   return (
     <>
-      <div className="section-head"><div><h1>Denetim kayıtları</h1><p>admin_audit_logs · ekleme-yalnızca, sunucu zaman damgalı</p></div></div>
+      <div className="section-head"><div><h1>Denetim kayıtları</h1><p>Yöneticilerin yaptığı her işlemin değiştirilemez kaydı · zaman sunucuda damgalanır</p></div></div>
       <form className="card toolbar" onSubmit={apply}>
         <label className="field" style={{ width: 170 }}>Filtre
           <select value={draft.field} onChange={(e) => setDraft({ ...draft, field: e.target.value as Filters['field'], value: '' })}>
-            <option value="">Yok</option><option value="action">İşlem</option><option value="adminEmail">Yönetici e-postası</option><option value="targetUid">Hedef UID</option>
+            <option value="">Yok</option><option value="action">İşlem</option><option value="adminEmail">Yönetici e-postası</option><option value="targetUid">Hedef kullanıcı kimliği (UID)</option>
           </select>
         </label>
         {draft.field === 'action' ? (
           <label className="field" style={{ width: 230 }}>İşlem<select value={draft.value} onChange={(e) => setDraft({ ...draft, value: e.target.value })}>
-            <option value="" />{ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}</select></label>
+            <option value="" />{Object.entries(ACTIONS).map(([a, name]) => <option key={a} value={a}>{name}</option>)}</select></label>
         ) : draft.field ? (
           <label className="field grow" style={{ maxWidth: 300 }}>Değer<input value={draft.value} onChange={(e) => setDraft({ ...draft, value: e.target.value })} /></label>
         ) : null}
@@ -83,7 +89,7 @@ export function AuditPage() {
                 {rows.map((r) => (
                   <tr key={r.id} className="clickable" tabIndex={0} onClick={() => setDetail(r)} onKeyDown={(e) => e.key === 'Enter' && setDetail(r)}>
                     <td className="date">{fmtDate(r.createdAt ?? r.timestamp)}</td>
-                    <td><span className={`badge ${tone(str(r.action))}`}>{str(r.action)}</span><div className="sub-line">{str(r.actionTitle)}</div></td>
+                    <td><span className={`badge ${tone(str(r.action))}`} title={`Kod: ${str(r.action)}`}>{actionName(str(r.action))}</span><div className="sub-line">{str(r.actionTitle)}</div></td>
                     <td className="hide-sm muted">{str(r.adminEmail)}</td>
                     <td>{str(r.targetUserEmail) || <code>{str(r.targetUid)}</code>}</td>
                   </tr>
@@ -99,11 +105,12 @@ export function AuditPage() {
           <>
             <dl className="kv">
               <dt>Zaman</dt><dd>{fmtDate(detail.createdAt ?? detail.timestamp)}</dd>
-              <dt>İşlem</dt><dd>{str(detail.action)}</dd>
+              <dt>İşlem</dt><dd>{actionName(str(detail.action))} <code className="muted">{str(detail.action)}</code></dd>
               <dt>Yönetici</dt><dd>{str(detail.adminEmail)}</dd>
               <dt>Hedef</dt><dd>{str(detail.targetUid)} {str(detail.targetUserEmail)} {typeof detail.targetUid === 'string' && !detail.targetUid.includes('_') && <a href={`#/users/${detail.targetUid}`}>profil</a>}</dd>
-              <dt>Kaynak</dt><dd>{str(detail.source) || 'mobil (eski)'}</dd>
+              <dt>Kaynak</dt><dd>{SOURCES[str(detail.source) || 'mobile'] ?? str(detail.source)}</dd>
             </dl>
+            <p className="small muted">Ayrıntılar (ham kayıt):</p>
             <pre className="mono code-block">{JSON.stringify(detail.details ?? {}, null, 2)}</pre>
           </>
         )}

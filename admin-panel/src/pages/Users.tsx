@@ -7,13 +7,15 @@ import { useAsync } from '../lib/reads';
 import { navigate } from '../lib/route';
 import { usePager } from '../lib/usePager';
 
+export const PLATFORMS: Record<string, string> = { android: 'Android', ios: 'iOS', web: 'Web' };
+
 export function UserBadges({ u }: { u: UserRow }) {
   const pro = proStatus(u);
   const banned = u.banStatus === 'temporary' || u.banStatus === 'permanent';
   const deleting = u.deletionStatus === 'pending_deletion';
   return (
     <span className="badges">
-      {banned && <span className="badge danger dot">{u.banStatus === 'permanent' ? 'Kalıcı ban' : 'Geçici ban'}</span>}
+      {banned && <span className="badge danger dot">{u.banStatus === 'permanent' ? 'Kalıcı engel' : 'Geçici engel'}</span>}
       {deleting && <span className="badge warning dot">Silme bekliyor</span>}
       {!banned && !deleting && <span className="badge success dot">Aktif</span>}
       {pro.pro && <span className="badge accent">Pro</span>}
@@ -41,7 +43,7 @@ function UserTable({ rows }: { rows: UserRow[] }) {
                   </div>
                 </div>
               </td>
-              <td className="hide-sm">{u.appPlatform ?? '—'}{u.appVersion && <div className="sub-line">{u.appVersion} ({u.appBuild})</div>}</td>
+              <td className="hide-sm">{PLATFORMS[u.appPlatform] ?? u.appPlatform ?? '—'}{u.appVersion && <div className="sub-line">{u.appVersion} (derleme {u.appBuild})</div>}</td>
               <td><UserBadges u={u} /></td>
               <td className="hide-sm date">{fmtDate(u.lastActiveAt ?? u.lastLoginAt)}</td>
             </tr>
@@ -67,12 +69,12 @@ export function UsersPage() {
 
   return (
     <>
-      <div className="section-head"><div><h1>Kullanıcılar</h1><p>E-posta, UID veya @kullanıcıadı ile arama · sayfalı liste</p></div></div>
+      <div className="section-head"><div><h1>Kullanıcılar</h1><p>E-posta, kullanıcı kimliği (UID) veya @kullanıcıadı ile arama · sayfa başına 25 kayıt</p></div></div>
       <div className="card stack">
         <form className="toolbar" onSubmit={submit} role="search">
           <div className="search">
             <Icon name="search" />
-            <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="ornek@mail.com, @kullanici veya UID" aria-label="Kullanıcı ara" />
+            <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="ornek@mail.com, @kullanici veya kullanıcı kimliği" aria-label="Kullanıcı ara" />
           </div>
           <button className="btn primary" type="submit">Ara</button>
           {search && <button className="btn" type="button" onClick={() => { setSearch(''); setTerm(''); }}>Temizle</button>}
