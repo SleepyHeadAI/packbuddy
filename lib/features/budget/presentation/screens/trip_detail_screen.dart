@@ -40,6 +40,7 @@ import 'package:packbuddy/features/itinerary/presentation/screens/itinerary_scre
 import 'package:packbuddy/features/itinerary/presentation/controllers/itinerary_controller.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/core/l10n/l10n_formatters.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Modern, intuitive Trip Management Hub & Budget Screen
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -408,7 +409,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       padding: const EdgeInsets.all(16),
       onTap: () {
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => ItineraryScreen(trip: currentTrip)),
+          MaterialPageRoute(
+            settings: const RouteSettings(name: AppScreens.itinerary),
+            builder: (_) => ItineraryScreen(trip: currentTrip),
+          ),
         );
       },
       child: Row(
@@ -1858,6 +1862,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
+                    settings: const RouteSettings(name: AppScreens.itinerary),
                     builder: (_) => ItineraryScreen(trip: currentTrip),
                   ),
                 );

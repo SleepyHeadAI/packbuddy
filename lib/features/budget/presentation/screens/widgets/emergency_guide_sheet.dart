@@ -8,6 +8,7 @@ import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/core/widgets/legal_disclaimer_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 class EmergencyGuideSheet extends StatefulWidget {
   final Trip trip;
@@ -17,6 +18,7 @@ class EmergencyGuideSheet extends StatefulWidget {
   static Future<void> show(BuildContext context, Trip trip) {
     return showModalBottomSheet(
       context: context,
+      routeSettings: const RouteSettings(name: AppScreens.emergencyGuide),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -44,7 +46,11 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
     );
   }
 
-  String _getCountryDisplayName(EmergencyGuide guide, BuildContext context, AppLocalizations l10n) {
+  String _getCountryDisplayName(
+    EmergencyGuide guide,
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
     final c = Country.findByCode(guide.countryCode);
     if (c != null) {
       final lang = Localizations.localeOf(context).languageCode;
@@ -82,7 +88,9 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final allGuides = EmergencyGuide.forTrip(widget.trip);
-    final selectedIndex = _selectedCountryIndex < allGuides.length ? _selectedCountryIndex : 0;
+    final selectedIndex = _selectedCountryIndex < allGuides.length
+        ? _selectedCountryIndex
+        : 0;
     final guide = allGuides[selectedIndex];
 
     return Container(
@@ -120,7 +128,11 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                     color: AppColors.errorPastel.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.sos_rounded, color: AppColors.errorPastel, size: 24),
+                  child: const Icon(
+                    Icons.sos_rounded,
+                    color: AppColors.errorPastel,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -172,15 +184,25 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                       '$name (${g.countryCode})',
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                        color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w600,
+                        color: isSelected
+                            ? Colors.white
+                            : theme.colorScheme.onSurface,
                       ),
                     ),
                     selected: isSelected,
                     selectedColor: AppColors.errorPastel,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     onSelected: (val) {
                       if (val) setState(() => _selectedCountryIndex = idx);
                     },
@@ -266,10 +288,14 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    ),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.3,
+                      ),
                     ),
                   ),
                   child: Row(
@@ -277,10 +303,16 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.12,
+                          ),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(Icons.power_rounded, color: theme.colorScheme.primary, size: 22),
+                        child: Icon(
+                          Icons.power_rounded,
+                          color: theme.colorScheme.primary,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -313,7 +345,11 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                 // Essential Phrases Section
                 Row(
                   children: [
-                    Icon(Icons.record_voice_over_rounded, size: 18, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.record_voice_over_rounded,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -334,10 +370,13 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.25,
+                        ),
                       ),
                     ),
                     child: Row(
@@ -379,7 +418,11 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                         IconButton(
                           icon: const Icon(Icons.copy_rounded, size: 18),
                           tooltip: l10n.emergencyCopyTooltip,
-                          onPressed: () => _copyToClipboard(context, phrase.phrase, _getPhraseLabel(phrase.key, l10n)),
+                          onPressed: () => _copyToClipboard(
+                            context,
+                            phrase.phrase,
+                            _getPhraseLabel(phrase.key, l10n),
+                          ),
                         ),
                       ],
                     ),
@@ -389,10 +432,15 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                   const SizedBox(height: 24),
                   Row(
                     children: [
-                      Icon(Icons.public_rounded, size: 18, color: theme.colorScheme.primary),
+                      Icon(
+                        Icons.public_rounded,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
                       const SizedBox(width: 8),
                       Text(
-                        appL10nFor(l10n.localeName).budgetAllTripDestinations(allGuides.length),
+                        appL10nFor(l10n.localeName)
+                            .budgetAllTripDestinations(allGuides.length),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -418,12 +466,15 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                         decoration: BoxDecoration(
                           color: isCurrent
                               ? AppColors.errorPastel.withValues(alpha: 0.12)
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isCurrent
                                 ? AppColors.errorPastel.withValues(alpha: 0.5)
-                                : theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+                                : theme.colorScheme.outlineVariant.withValues(
+                                    alpha: 0.3,
+                                  ),
                             width: isCurrent ? 1.5 : 1.0,
                           ),
                         ),
@@ -432,7 +483,10 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                           children: [
                             Row(
                               children: [
-                                Text(flag, style: const TextStyle(fontSize: 18)),
+                                Text(
+                                  flag,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -440,20 +494,29 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13.5,
-                                      color: isCurrent ? AppColors.errorPastel : theme.colorScheme.onSurface,
+                                      color: isCurrent
+                                          ? AppColors.errorPastel
+                                          : theme.colorScheme.onSurface,
                                     ),
                                   ),
                                 ),
                                 if (isCurrent)
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: AppColors.errorPastel,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
                                       l10n.activeStatus,
-                                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                               ],
@@ -463,10 +526,30 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                               spacing: 8,
                               runSpacing: 6,
                               children: [
-                                _buildQuickSosChip(context, l10n.emergencyGeneralSos, g.generalSos, AppColors.errorPastel),
-                                _buildQuickSosChip(context, l10n.emergencyPolice, g.police, const Color(0xFF1976D2)),
-                                _buildQuickSosChip(context, l10n.emergencyAmbulance, g.ambulance, const Color(0xFF388E3C)),
-                                _buildQuickSosChip(context, l10n.emergencyFire, g.fire, const Color(0xFFF57C00)),
+                                _buildQuickSosChip(
+                                  context,
+                                  l10n.emergencyGeneralSos,
+                                  g.generalSos,
+                                  AppColors.errorPastel,
+                                ),
+                                _buildQuickSosChip(
+                                  context,
+                                  l10n.emergencyPolice,
+                                  g.police,
+                                  const Color(0xFF1976D2),
+                                ),
+                                _buildQuickSosChip(
+                                  context,
+                                  l10n.emergencyAmbulance,
+                                  g.ambulance,
+                                  const Color(0xFF388E3C),
+                                ),
+                                _buildQuickSosChip(
+                                  context,
+                                  l10n.emergencyFire,
+                                  g.fire,
+                                  const Color(0xFFF57C00),
+                                ),
                               ],
                             ),
                           ],
@@ -483,7 +566,12 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
     );
   }
 
-  Widget _buildQuickSosChip(BuildContext context, String label, String number, Color color) {
+  Widget _buildQuickSosChip(
+    BuildContext context,
+    String label,
+    String number,
+    Color color,
+  ) {
     return InkWell(
       onTap: () => _copyToClipboard(context, number, label),
       borderRadius: BorderRadius.circular(8),
@@ -499,11 +587,19 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
           children: [
             Text(
               '$label: ',
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: color),
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w500,
+                color: color,
+              ),
             ),
             Text(
               number,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ],
         ),
@@ -549,7 +645,11 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(Icons.copy_rounded, size: 14, color: color.withValues(alpha: 0.7)),
+                Icon(
+                  Icons.copy_rounded,
+                  size: 14,
+                  color: color.withValues(alpha: 0.7),
+                ),
               ],
             ),
             const SizedBox(height: 8),

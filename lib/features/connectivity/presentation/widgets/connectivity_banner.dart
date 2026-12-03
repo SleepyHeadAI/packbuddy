@@ -4,6 +4,7 @@ import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/features/connectivity/presentation/controllers/connectivity_controller.dart';
 import 'package:packbuddy/features/connectivity/presentation/screens/sync_status_screen.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Serene Voyage persistent connectivity & sync banner displaying network status,
 /// active synchronizations, and quick access to diagnostic sync logs.
@@ -21,8 +22,8 @@ class ConnectivityBanner extends ConsumerWidget {
 
     // Silent & Clean mode: Do NOT show top banner during regular syncing.
     // Banner only shows when truly offline (no internet) or if sync failed.
-    final bool isVisible = status == SyncStatus.noInternet ||
-        status == SyncStatus.failed;
+    final bool isVisible =
+        status == SyncStatus.noInternet || status == SyncStatus.failed;
 
     if (!isVisible) {
       return const SizedBox.shrink();
@@ -49,7 +50,9 @@ class ConnectivityBanner extends ConsumerWidget {
         message = appL10nFor(langCode).connSyncFailedBanner;
         trailingAction = InkWell(
           onTap: () {
-            ref.read(connectivityControllerProvider.notifier).triggerManualSync();
+            ref
+                .read(connectivityControllerProvider.notifier)
+                .triggerManualSync();
           },
           borderRadius: BorderRadius.circular(8),
           child: Container(
@@ -82,7 +85,10 @@ class ConnectivityBanner extends ConsumerWidget {
         child: InkWell(
           onTap: () {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SyncStatusScreen()),
+              MaterialPageRoute(
+                settings: const RouteSettings(name: AppScreens.syncStatus),
+                builder: (_) => const SyncStatusScreen(),
+              ),
             );
           },
           child: Container(

@@ -37,6 +37,8 @@ import 'package:packbuddy/features/profile/presentation/screens/profile_screen.d
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/replay_privacy_guard.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Complete Settings screen organized into modern Inset-Grouped cards.
 /// Replaces boxy balloon piles with cohesive Apple-grade grouped preference cards.
@@ -128,6 +130,9 @@ class SettingsScreen extends ConsumerWidget {
                       AppHaptics.selectionClick();
                       Navigator.of(context).push(
                         MaterialPageRoute(
+                          settings: const RouteSettings(
+                            name: AppScreens.profile,
+                          ),
                           builder: (_) => const ProfileScreen(
                             avatarHeroTag: 'settings-profile-avatar',
                           ),
@@ -484,6 +489,9 @@ class SettingsScreen extends ConsumerWidget {
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
+                            settings: const RouteSettings(
+                              name: AppScreens.syncStatus,
+                            ),
                             builder: (_) => const SyncStatusScreen(),
                           ),
                         );
@@ -688,6 +696,9 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
+                          settings: const RouteSettings(
+                            name: AppScreens.onboardingReplay,
+                          ),
                           builder: (_) =>
                               const OnboardingScreen(isReplay: true),
                         ),
@@ -725,7 +736,10 @@ class SettingsScreen extends ConsumerWidget {
                     ).helpSubtitle,
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const HelpScreen()),
+                        MaterialPageRoute(
+                          settings: const RouteSettings(name: AppScreens.help),
+                          builder: (_) => const HelpScreen(),
+                        ),
                       );
                     },
                   ),
@@ -745,6 +759,9 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
+                          settings: const RouteSettings(
+                            name: AppScreens.legalConsent,
+                          ),
                           builder: (_) => const LegalConsentScreen(
                             isMandatoryGate: false,
                             isReviewMode: true,
@@ -812,76 +829,81 @@ class SettingsScreen extends ConsumerWidget {
     final pinController = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        backgroundColor: isDark
-            ? AppColors.surfaceRaisedDark
-            : AppColors.surfaceRaisedLight,
-        title: Text(
-          hasPin ? l10n.changeOrRemovePin : l10n.setVaultPin,
-          style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w800),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              hasPin ? l10n.changePinDescription : l10n.setPinDescription,
-              style: AppTypography.bodyMedium.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+      // Vault PIN entry: no session replay while the dialog is open.
+      builder: (ctx) => ReplayPrivacyGuard(
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+          backgroundColor: isDark
+              ? AppColors.surfaceRaisedDark
+              : AppColors.surfaceRaisedLight,
+          title: Text(
+            hasPin ? l10n.changeOrRemovePin : l10n.setVaultPin,
+            style: AppTypography.titleLarge.copyWith(
+              fontWeight: FontWeight.w800,
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: pinController,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              obscureText: true,
-              autofocus: true,
-              style: AppTypography.mono(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                tabularFigures: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.fourDigitPin,
-                prefixIcon: const Icon(Icons.pin_rounded),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                hasPin ? l10n.changePinDescription : l10n.setPinDescription,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: pinController,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                obscureText: true,
+                autofocus: true,
+                style: AppTypography.mono(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  tabularFigures: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.fourDigitPin,
+                  prefixIcon: const Icon(Icons.pin_rounded),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            if (hasPin)
+              AppButton.destructive(
+                size: AppButtonSize.medium,
+                onPressed: () {
+                  ref.read(vaultControllerProvider.notifier).removePin();
+                  Navigator.of(ctx).pop();
+                },
+                label: l10n.removePin,
+              ),
+            AppButton.outline(
+              size: AppButtonSize.medium,
+              onPressed: () => Navigator.of(ctx).pop(),
+              label: l10n.cancel,
+            ),
+            AppButton.primary(
+              size: AppButtonSize.medium,
+              onPressed: () {
+                final pin = pinController.text.trim();
+                if (pin.length == 4) {
+                  ref.read(vaultControllerProvider.notifier).setPin(pin);
+                  Navigator.of(ctx).pop();
+                }
+              },
+              label: l10n.save,
             ),
           ],
         ),
-        actions: [
-          if (hasPin)
-            AppButton.destructive(
-              size: AppButtonSize.medium,
-              onPressed: () {
-                ref.read(vaultControllerProvider.notifier).removePin();
-                Navigator.of(ctx).pop();
-              },
-              label: l10n.removePin,
-            ),
-          AppButton.outline(
-            size: AppButtonSize.medium,
-            onPressed: () => Navigator.of(ctx).pop(),
-            label: l10n.cancel,
-          ),
-          AppButton.primary(
-            size: AppButtonSize.medium,
-            onPressed: () {
-              final pin = pinController.text.trim();
-              if (pin.length == 4) {
-                ref.read(vaultControllerProvider.notifier).setPin(pin);
-                Navigator.of(ctx).pop();
-              }
-            },
-            label: l10n.save,
-          ),
-        ],
       ),
     );
   }

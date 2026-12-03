@@ -48,10 +48,22 @@ const PART_NAMES: Record<string, string> = {
   retention: 'tutunma oranı', recent: 'olay akışı',
 };
 
+const REPLAY_URL = 'https://eu.posthog.com/project/305038/replay/recent';
+
+/** Opens the mobile app's PostHog session replays (recorded per screen) in a new tab. */
+function ReplayLink() {
+  return (
+    <span className="row" style={{ gap: 4 }}>
+      <a className="btn sm" href={REPLAY_URL} target="_blank" rel="noopener noreferrer"><Icon name="external" />Oturum Kayıtlarını İzle (PostHog)</a>
+      <InfoTip label="Oturum kayıtları" text="Mobil uygulamada analitik onayı veren kullanıcıların sayfa bazlı oturum kayıtları (hangi ekranda ne yapıldığı) PostHog’da buradan izlenir. Kasa, belge ve PIN ekranları hiç kaydedilmez; tüm metinler ve görseller maskelenir." />
+    </span>
+  );
+}
+
 const timeFmt = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /** PostHog connection state and the "skip both caches" button. */
-function PosthogStatus() {
+function PosthogStatus({ replay }: { replay: boolean }) {
   const { period, posthogVersion } = usePeriod();
   const { data, error, loading } = useAsync(() => loadPosthog(period), [period, posthogVersion]);
   let text;
@@ -70,7 +82,10 @@ function PosthogStatus() {
         <p className="muted small num">{text}</p>
         {failed && <p className="small warning-text">Alınamayan bölümler: {failed.failed.map((p) => PART_NAMES[p] ?? p).join(', ')}{failed.error ? ` (${failed.error})` : ''}</p>}
       </div>
-      <button className="btn sm" onClick={refreshPosthog} disabled={loading}><Icon name="refresh" />PostHog’dan taze veri çek</button>
+      <div className="row">
+        {replay && <ReplayLink />}
+        <button className="btn sm" onClick={refreshPosthog} disabled={loading}><Icon name="refresh" />PostHog’dan taze veri çek</button>
+      </div>
     </div>
   );
 }
@@ -80,7 +95,7 @@ function PosthogStatus() {
  * (Turkish names, raw name on hover). One click re-asks PostHog past both caches; no polling, so an
  * open tab never runs up PostHog's query limit.
  */
-function LiveBoard() {
+function LiveBoard({ replay }: { replay: boolean }) {
   const { posthogVersion } = usePeriod();
   const { data, error, loading } = useAsync(() => loadPosthog('live_30m'), [posthogVersion]);
   const ph = data?.configured ? data : null;
@@ -129,7 +144,10 @@ function LiveBoard() {
             {ph ? <>Güncellendi: {timeFmt.format(Date.parse(ph.generatedAt))} · {ph.cached ? 'sunucu önbelleğinden (en fazla 45 sn eski)' : 'PostHog’dan taze çekildi'}</> : 'PostHog · analitik onayı veren kullanıcılar'}
           </p>
         </div>
-        <button className="btn sm" onClick={refreshPosthog} disabled={loading}><Icon name="refresh" />{loading ? 'Yenileniyor…' : 'Yenile'}</button>
+        <div className="row">
+          {replay && <ReplayLink />}
+          <button className="btn sm" onClick={refreshPosthog} disabled={loading}><Icon name="refresh" />{loading ? 'Yenileniyor…' : 'Yenile'}</button>
+        </div>
       </div>
       {body}
     </section>
@@ -148,10 +166,10 @@ function PeriodBar() {
   );
 }
 
-/** Live view: the live board; otherwise the PostHog connection strip. */
-function PosthogHead() {
+/** Live view: the live board; otherwise the PostHog connection strip. `replay` adds the session replay link. */
+function PosthogHead({ replay = false }: { replay?: boolean }) {
   const { period } = usePeriod();
-  return period === 'live_30m' ? <LiveBoard /> : <PosthogStatus />;
+  return period === 'live_30m' ? <LiveBoard replay={replay} /> : <PosthogStatus replay={replay} />;
 }
 
 export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
@@ -162,7 +180,7 @@ export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
           <div><h1>Genel Bakış</h1><p>Büyüme, uygulama kullanımı ve gelir · Firestore sayıları canlı, grafikler gece özetinden, uygulama içi analitik PostHog’dan</p></div>
           <PeriodBar />
         </div>
-        <PosthogHead />
+        <PosthogHead replay />
         <div className="kpis">{overviewKpis().map((k) => <KpiCard key={k.id} kpi={k} />)}</div>
         <div className="charts">{overviewCharts().map((c) => <ChartCard key={c.id} chart={c} />)}</div>
         <StatsStatus />
@@ -176,7 +194,7 @@ export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
         <div><h1>{SECTIONS[section].title}</h1><p>{SECTIONS[section].description}</p></div>
         {periodic && <PeriodBar />}
       </div>
-      {periodic && <PosthogHead />}
+      {periodic && <PosthogHead replay={section === 'usage'} />}
       {section === 'health' && <StatsStatus />}
       {featuresIn(section).map((f) => (
         <section key={f.id} className="feature" aria-labelledby={`f-${f.id}`}>

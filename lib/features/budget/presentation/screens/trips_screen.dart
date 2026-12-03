@@ -27,6 +27,7 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/collabor
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Modern, intuitive Trips Overview Screen listing upcoming, active, and past trips
 class TripsScreen extends ConsumerStatefulWidget {
@@ -360,7 +361,10 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
               tooltip: l10n.tripMap,
               onPressed: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const TravelMapScreen()),
+                  MaterialPageRoute(
+                    settings: const RouteSettings(name: AppScreens.map),
+                    builder: (_) => const TravelMapScreen(),
+                  ),
                 );
               },
             ),
@@ -370,6 +374,9 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
+                    settings: const RouteSettings(
+                      name: AppScreens.tripComparison,
+                    ),
                     builder: (_) => const TripComparisonScreen(),
                   ),
                 );
@@ -566,6 +573,9 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                     onTap: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
+                                          settings: const RouteSettings(
+                                            name: AppScreens.tripDetail,
+                                          ),
                                           builder: (_) =>
                                               TripDetailScreen(trip: trip),
                                         ),

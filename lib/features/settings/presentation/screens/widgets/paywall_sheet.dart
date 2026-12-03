@@ -36,6 +36,7 @@ class PaywallSheet extends ConsumerWidget {
     );
     return showModalBottomSheet(
       context: context,
+      routeSettings: const RouteSettings(name: AppScreens.paywall),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,

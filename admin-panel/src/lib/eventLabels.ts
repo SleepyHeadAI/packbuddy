@@ -32,11 +32,41 @@ const EVENTS: Record<string, [label: string, group: EventGroup]> = {
   onboarding_step_viewed: ['Tanıtım Adımı Görüntülendi', 'Hesap & ayarlar'],
   onboarding_completed: ['Tanıtım Tamamlandı', 'Hesap & ayarlar'],
   preference_changed: ['Ayar Değiştirildi', 'Hesap & ayarlar'],
+  admin_action: ['Yönetici İşlemi', 'Uygulama'],
+  'Admin Action': ['Yönetici İşlemi', 'Uygulama'],
 };
 
-/** Screen names come from the Flutter route observer (`/` = first route) and the Android SDK (activity names). */
+/**
+ * Screen keys the app sends (`AppScreens` in lib/core/services/telemetry_service.dart) and the
+ * Android SDK's activity names. Before named routes every tab was reported as the root route.
+ */
+const LEGACY_ROOT = 'Ana Kök Ekran (Eski Sürüm)';
 const SCREENS: Record<string, string> = {
-  '/': 'Ana Ekran',
+  home: 'Ana Sayfa',
+  trips: 'Seyahatlerim',
+  trip_detail: 'Seyahat Detayı',
+  packing_list: 'Bavul Listesi',
+  budget: 'Bütçe & Harcamalar',
+  vault: 'Kasa (Belgeler)',
+  map: 'Seyahat Haritası',
+  travel_buddy: 'Seyahat Arkadaşı',
+  emergency_guide: 'Acil Durum Rehberi',
+  paywall: 'Pro Satın Alma Ekranı',
+  settings: 'Ayarlar',
+  trip_comparison: 'Seyahat Karşılaştırma',
+  itinerary: 'Gezi Programı',
+  document_viewer: 'Belge Görüntüleyici (Kasa)',
+  global_search: 'Genel Arama',
+  sync_status: 'Senkronizasyon Durumu',
+  profile: 'Profil',
+  friend_profile: 'Arkadaş Profili',
+  buddy_qr_scanner: 'Arkadaş QR Tarayıcı',
+  help: 'Yardım',
+  legal_consent: 'Yasal Onay & Gizlilik',
+  onboarding_replay: 'Tanıtım Turu (Tekrar)',
+  '/': LEGACY_ROOT,
+  root: LEGACY_ROOT,
+  "root ('/')": LEGACY_ROOT,
   MainActivity: 'Uygulama Penceresi (Android)',
 };
 

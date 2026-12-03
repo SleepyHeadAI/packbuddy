@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/features/profile/domain/buddy_link.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Builds the camera area. Tests replace the camera with their own widget.
 typedef BuddyQrPreviewBuilder = Widget Function(
@@ -21,7 +22,11 @@ class BuddyQrScannerScreen extends StatefulWidget {
 
   static Future<String?> open(BuildContext context) {
     return Navigator.of(context).push<String>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => const BuddyQrScannerScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: AppScreens.buddyQrScanner),
+        fullscreenDialog: true,
+        builder: (_) => const BuddyQrScannerScreen(),
+      ),
     );
   }
 
@@ -86,16 +91,24 @@ class _BuddyQrScannerScreenState extends State<BuddyQrScannerScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                denied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
+                denied
+                    ? Icons.no_photography_outlined
+                    : Icons.videocam_off_outlined,
                 color: Colors.white70,
                 size: 48,
               ),
               const SizedBox(height: 16),
               Text(
-                denied ? l10n.buddyQrCameraDenied : l10n.buddyQrCameraUnavailable,
+                denied
+                    ? l10n.buddyQrCameraDenied
+                    : l10n.buddyQrCameraUnavailable,
                 key: const Key('buddy_qr_scanner_error'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
               OutlinedButton(
@@ -155,7 +168,8 @@ class _BuddyQrScannerScreenState extends State<BuddyQrScannerScreen> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
-      body: widget.previewBuilder?.call(context, _onRawValue, _errorView) ??
+      body:
+          widget.previewBuilder?.call(context, _onRawValue, _errorView) ??
           MobileScanner(
             controller: _controller,
             onDetect: (capture) {

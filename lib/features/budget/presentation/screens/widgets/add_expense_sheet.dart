@@ -24,6 +24,7 @@ import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'currency_picker_sheet.dart';
 
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Modal bottom sheet to add or edit an expense with multi-currency, payment method, dynamic category, and notes
 class AddExpenseSheet extends ConsumerStatefulWidget {
@@ -73,6 +74,7 @@ class AddExpenseSheet extends ConsumerStatefulWidget {
     if (blockIfReadOnlyTrip(context, tripId)) return Future.value();
     return showModalBottomSheet(
       context: context,
+      routeSettings: const RouteSettings(name: AppScreens.budget),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,

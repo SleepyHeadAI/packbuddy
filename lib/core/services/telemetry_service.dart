@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show RouteSettings;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -19,6 +20,38 @@ class TelemetryEventRecord {
 
   @override
   String toString() => 'TelemetryEventRecord($name, $properties, $timestamp)';
+}
+
+/// Standard PostHog screen names. The web admin panel shows them in Turkish
+/// (`admin-panel/src/lib/eventLabels.ts`), so add new keys there too.
+abstract final class AppScreens {
+  static const home = 'home';
+  static const trips = 'trips';
+  static const tripDetail = 'trip_detail';
+  static const packingList = 'packing_list';
+  static const budget = 'budget';
+  static const vault = 'vault';
+  static const map = 'map';
+  static const travelBuddy = 'travel_buddy';
+  static const emergencyGuide = 'emergency_guide';
+  static const paywall = 'paywall';
+  static const settings = 'settings';
+
+  // Secondary screens.
+  static const tripComparison = 'trip_comparison';
+  static const itinerary = 'itinerary';
+  static const documentViewer = 'document_viewer';
+  static const globalSearch = 'global_search';
+  static const syncStatus = 'sync_status';
+  static const profile = 'profile';
+  static const friendProfile = 'friend_profile';
+  static const buddyQrScanner = 'buddy_qr_scanner';
+  static const help = 'help';
+  static const legalConsent = 'legal_consent';
+  static const onboardingReplay = 'onboarding_replay';
+
+  /// Bottom navigation tabs of `MainShellScaffold`, in index order.
+  static const tabs = [home, map, packingList, vault, settings];
 }
 
 /// Centralized, resilient Telemetry & Analytics Service wrapping PostHog (EU Cloud).
@@ -68,9 +101,10 @@ class TelemetryService {
       final config = PostHogConfig(effectiveApiKey);
       config.host = posthogHost;
       config.captureApplicationLifecycleEvents = true;
-      // F3: privacy by default — no session replay / touch capture, and nothing is sent
-      // until the user explicitly grants analytics consent (see applyConsent).
-      config.sessionReplay = false;
+      // F3: nothing is sent until the user explicitly grants analytics consent; session
+      // replay then runs only with consent and outside sensitive screens (see _syncReplay).
+      // All text and images stay masked, touches are not captured.
+      config.sessionReplay = true;
       config.sessionReplayConfig.maskAllTexts = true;
       config.sessionReplayConfig.maskAllImages = true;
       config.sessionReplayConfig.captureTouches = false;
@@ -104,6 +138,66 @@ class TelemetryService {
     } catch (e) {
       debugPrint('[TelemetryService] applyConsent notice: $e');
     }
+    // optIn may restart replay by itself (even on a vault screen): re-assert our state.
+    _syncReplay(force: true);
+  }
+
+  /// Number of mounted sensitive screens (vault, documents, PIN entry).
+  int _sensitiveScreens = 0;
+  bool _replayRunning = false;
+
+  /// Whether session replay should be recording right now.
+  bool get isReplayAllowed => _consentGranted && _sensitiveScreens == 0;
+
+  /// Stops session replay while a sensitive screen is visible (see ReplayPrivacyGuard).
+  void pauseReplay() {
+    _sensitiveScreens++;
+    _syncReplay();
+  }
+
+  /// Resumes session replay once the last sensitive screen is gone.
+  void resumeReplay() {
+    if (_sensitiveScreens > 0) _sensitiveScreens--;
+    _syncReplay();
+  }
+
+  /// Fire-and-forget platform call: never awaited on the UI path.
+  void _syncReplay({bool force = false}) {
+    final allowed = isReplayAllowed;
+    if (!force && allowed == _replayRunning) return;
+    _replayRunning = allowed;
+    unawaited(
+      (allowed
+              ? Posthog().startSessionRecording()
+              : Posthog().stopSessionRecording())
+          .catchError(
+            (Object e) => debugPrint('[TelemetryService] replay: $e'),
+          ),
+    );
+  }
+
+  /// Tab open in the bottom navigation; reported for the root route ('/') so PostHog
+  /// no longer lumps every tab under "root ('/')". Null while the shell is not mounted.
+  String? currentTab;
+  String? _lastScreen;
+
+  /// [PosthogObserver] name extractor: the root route reports the open tab. Returns
+  /// null (nothing is sent) without analytics consent or when the screen is unchanged.
+  String? routeScreenName(RouteSettings settings) {
+    final name = settings.name == '/' ? currentTab : settings.name;
+    return _claimScreen(name) ? name : null;
+  }
+
+  /// Reports a bottom-tab switch; re-selecting the open tab sends nothing.
+  void logTab(String tab) {
+    currentTab = tab;
+    if (_claimScreen(tab)) unawaited(logScreen(tab));
+  }
+
+  bool _claimScreen(String? name) {
+    if (!_consentGranted || name == null || name == _lastScreen) return false;
+    _lastScreen = name;
+    return true;
   }
 
   void _record(String name, Map<String, Object>? properties) {

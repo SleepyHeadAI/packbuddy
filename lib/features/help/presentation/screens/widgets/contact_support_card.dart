@@ -5,6 +5,7 @@ import 'package:packbuddy/core/services/email_dispatch_service.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Support and walkthrough action card shown at the bottom of the Help screen
 class ContactSupportCard extends StatelessWidget {
@@ -120,6 +121,9 @@ class ContactSupportCard extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
+                        settings: const RouteSettings(
+                          name: AppScreens.onboardingReplay,
+                        ),
                         builder: (_) => const OnboardingScreen(isReplay: true),
                       ),
                     );

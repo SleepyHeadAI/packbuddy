@@ -26,7 +26,8 @@ class _Fs extends Fake implements FirebaseFirestore {
   _Fs(this.store);
 
   @override
-  CollectionReference<Map<String, dynamic>> collection(String path) => _Coll(store, path);
+  CollectionReference<Map<String, dynamic>> collection(String path) =>
+      _Coll(store, path);
 
   @override
   WriteBatch batch() => _Batch();
@@ -72,11 +73,13 @@ class _Query extends Fake implements Query<Map<String, dynamic>> {
   }
 }
 
-class _Coll extends _Query implements CollectionReference<Map<String, dynamic>> {
+class _Coll extends _Query
+    implements CollectionReference<Map<String, dynamic>> {
   _Coll(_Store store, String path) : super(store, path, (_) => true);
 
   @override
-  DocumentReference<Map<String, dynamic>> doc([String? id]) => _Doc(store, '$path/$id');
+  DocumentReference<Map<String, dynamic>> doc([String? id]) =>
+      _Doc(store, '$path/$id');
 }
 
 class _Doc extends Fake implements DocumentReference<Map<String, dynamic>> {
@@ -89,7 +92,8 @@ class _Doc extends Fake implements DocumentReference<Map<String, dynamic>> {
   String get id => path.split('/').last;
 
   @override
-  CollectionReference<Map<String, dynamic>> collection(String sub) => _Coll(store, '$path/$sub');
+  CollectionReference<Map<String, dynamic>> collection(String sub) =>
+      _Coll(store, '$path/$sub');
 
   @override
   Future<void> delete() async {
@@ -100,7 +104,8 @@ class _Doc extends Fake implements DocumentReference<Map<String, dynamic>> {
   }
 }
 
-class _QDoc extends Fake implements QueryDocumentSnapshot<Map<String, dynamic>> {
+class _QDoc extends Fake
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {
   @override
   final DocumentReference<Map<String, dynamic>> reference;
   final Map<String, dynamic> _data;
@@ -163,8 +168,12 @@ void main() {
       d['vault_keys/$uid'] = {'key': 'k'};
       d['usernames/traveler'] = {'uid': uid};
       d['usernames/other'] = {'uid': 'someone_else'};
-      d['friendships/f1'] = {'users': [uid, 'friend']};
-      d['friendships/f2'] = {'users': ['a', 'b']};
+      d['friendships/f1'] = {
+        'users': [uid, 'friend'],
+      };
+      d['friendships/f2'] = {
+        'users': ['a', 'b'],
+      };
       d['users/$uid/notifications/n1'] = {'title': 'x'};
       d['users/$uid/sessions/s1'] = {'durationSeconds': 10};
       d['user_feedback/fb1'] = {'user_id': uid};
@@ -172,46 +181,78 @@ void main() {
       d['users/$uid'] = {'name': 'Profile'};
     });
 
-    test('deletes every owned record incl. documents/{id}/chunks, keeps others', () async {
-      final failures = <String>[];
-      await FirebaseAuthService.purgeUserFirestoreData(_Fs(store), uid, failures);
+    test(
+      'deletes every owned record incl. documents/{id}/chunks, keeps others',
+      () async {
+        final failures = <String>[];
+        await FirebaseAuthService.purgeUserFirestoreData(
+          _Fs(store),
+          uid,
+          failures,
+        );
 
-      expect(failures, isEmpty);
-      final remaining = store.docs.keys.toSet();
-      expect(remaining, {
-        'trips/other',
-        'documents/foreign',
-        'documents/foreign/chunks/chunk_0',
-        'usernames/other',
-        'friendships/f2',
-        'user_feedback/fb2',
-        // The profile is deleted separately AFTER the purge succeeded.
-        'users/$uid',
-      });
-    });
+        expect(failures, isEmpty);
+        final remaining = store.docs.keys.toSet();
+        expect(remaining, {
+          'trips/other',
+          'documents/foreign',
+          'documents/foreign/chunks/chunk_0',
+          'usernames/other',
+          'friendships/f2',
+          'user_feedback/fb2',
+          // The profile is deleted separately AFTER the purge succeeded.
+          'users/$uid',
+        });
+      },
+    );
 
-    test('a failing deletion is reported (caller keeps the Auth user for retry)', () async {
-      store.failDeletesUnder.add('documents/doc1/chunks');
-      final failures = <String>[];
-      await FirebaseAuthService.purgeUserFirestoreData(_Fs(store), uid, failures);
+    test(
+      'a failing deletion is reported (caller keeps the Auth user for retry)',
+      () async {
+        store.failDeletesUnder.add('documents/doc1/chunks');
+        final failures = <String>[];
+        await FirebaseAuthService.purgeUserFirestoreData(
+          _Fs(store),
+          uid,
+          failures,
+        );
 
-      expect(failures, isNotEmpty);
-      expect(failures.first, startsWith('documents'));
-      // Parent doc is not deleted before its chunks, so nothing is orphaned unreadably.
-      expect(store.docs.containsKey('documents/doc1'), isTrue);
-    });
+        expect(failures, isNotEmpty);
+        expect(failures.first, startsWith('documents'));
+        // Parent doc is not deleted before its chunks, so nothing is orphaned unreadably.
+        expect(store.docs.containsKey('documents/doc1'), isTrue);
+      },
+    );
 
-    test('owned collection list covers both spellings and all user collections', () {
-      expect(FirebaseAuthService.ownedCollections, containsAll([
-        'trips', 'expenses', 'documents', 'checklist_items', 'itinerary_items', 'travel_map',
-      ]));
-      final src = File('lib/features/auth/auth_service.dart').readAsStringSync();
-      expect(src, contains("for (final field in const ['user_id', 'userId'])"));
-    });
+    test(
+      'owned collection list covers both spellings and all user collections',
+      () {
+        expect(
+          FirebaseAuthService.ownedCollections,
+          containsAll([
+            'trips',
+            'expenses',
+            'documents',
+            'checklist_items',
+            'itinerary_items',
+            'travel_map',
+          ]),
+        );
+        final src = File('lib/features/auth/auth_service.dart')
+            .readAsStringSync();
+        expect(
+          src,
+          contains("for (final field in const ['user_id', 'userId'])"),
+        );
+      },
+    );
 
     test('order: re-authentication first, Auth user deletion last', () {
-      final src = File('lib/features/auth/auth_service.dart').readAsStringSync();
-      final body = src.substring(src.indexOf('Future<void> deleteAccountPermanently('));
+      final src = File('lib/features/auth/auth_service.dart')
+          .readAsStringSync();
+      final body = src.substring(
+        src.indexOf('Future<void> deleteAccountPermanently('),
+      );
       final reauth = body.indexOf('_reauthenticateForDeletion(user');
       final purge = body.indexOf('purgeUserFirestoreData(firestore');
       final profile = body.indexOf("collection('users').doc(uid).delete()");
@@ -220,15 +261,25 @@ void main() {
       expect(reauth, lessThan(purge));
       expect(purge, lessThan(profile));
       expect(profile, lessThan(authDelete));
-      expect(body, contains('reauthenticateWithProvider(GoogleAuthProvider())'));
+      expect(
+        body,
+        contains('reauthenticateWithProvider(GoogleAuthProvider())'),
+      );
     });
   });
 
   group('F2 / F1 - Android release configuration', () {
     test('F2: broad media permissions are removed', () {
-      final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-      expect(manifest, contains('android.permission.READ_MEDIA_IMAGES" tools:node="remove"'));
-      expect(manifest, contains('android.permission.READ_MEDIA_VIDEO" tools:node="remove"'));
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      expect(
+        manifest,
+        contains('android.permission.READ_MEDIA_IMAGES" tools:node="remove"'),
+      );
+      expect(
+        manifest,
+        contains('android.permission.READ_MEDIA_VIDEO" tools:node="remove"'),
+      );
       expect(
         RegExp(r'READ_MEDIA_(IMAGES|VIDEO)"\s*/>').hasMatch(manifest),
         isFalse,
@@ -236,18 +287,25 @@ void main() {
       );
     });
 
-    test('F3: PostHog native auto-init is disabled (consent-gated setup in Dart)', () {
-      final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-      expect(manifest, contains('com.posthog.posthog.AUTO_INIT'));
-      expect(manifest, contains('android:value="false"'));
-    });
+    test(
+      'F3: PostHog native auto-init is disabled (consent-gated setup in Dart)',
+      () {
+        final manifest = File('android/app/src/main/AndroidManifest.xml')
+            .readAsStringSync();
+        expect(manifest, contains('com.posthog.posthog.AUTO_INIT'));
+        expect(manifest, contains('android:value="false"'));
+      },
+    );
 
-    test('F1: release signing comes from key.properties, never the debug key', () {
-      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-      expect(gradle, contains('rootProject.file("key.properties")'));
-      expect(gradle, isNot(contains('signingConfigs.getByName("debug")')));
-      expect(gradle, contains('Release signing is not configured'));
-    });
+    test(
+      'F1: release signing comes from key.properties, never the debug key',
+      () {
+        final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+        expect(gradle, contains('rootProject.file("key.properties")'));
+        expect(gradle, isNot(contains('signingConfigs.getByName("debug")')));
+        expect(gradle, contains('Release signing is not configured'));
+      },
+    );
   });
 
   group('F3 - telemetry privacy', () {
@@ -270,10 +328,16 @@ void main() {
       expect(record.properties!.containsKey('name'), isFalse);
     });
 
-    test('session replay and touch capture are off; SDK starts opted out', () {
-      final src = File('lib/core/services/telemetry_service.dart').readAsStringSync();
-      expect(src, contains('config.sessionReplay = false;'));
-      expect(src, contains('config.sessionReplayConfig.captureTouches = false;'));
+    // Replay itself is gated by consent and sensitive screens (screen_tracking_and_replay_test).
+    test('session replay masks text and images, no touch capture; SDK starts opted out', () {
+      final src = File('lib/core/services/telemetry_service.dart')
+          .readAsStringSync();
+      expect(src, contains('config.sessionReplayConfig.maskAllTexts = true;'));
+      expect(src, contains('config.sessionReplayConfig.maskAllImages = true;'));
+      expect(
+        src,
+        contains('config.sessionReplayConfig.captureTouches = false;'),
+      );
       expect(src, contains('config.optOut = true;'));
     });
 

@@ -9,6 +9,7 @@ import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/screens/travel_map_screen.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Serene Voyage World Travel Map profile card showing live vector map visualization,
 /// precise coverage statistics (percentage of the world explored vs. total painted),
@@ -48,7 +49,10 @@ class WorldMapProfileCard extends StatelessWidget {
     } else if (raw is List) {
       for (final item in raw) {
         if (item is Map) {
-          final code = (item['code'] ?? item['id'])?.toString().toUpperCase().trim();
+          final code = (item['code'] ?? item['id'])
+              ?.toString()
+              .toUpperCase()
+              .trim();
           if (code != null && code.isNotEmpty) {
             mapped[code] = Map<String, dynamic>.from(item);
           }
@@ -80,25 +84,42 @@ class WorldMapProfileCard extends StatelessWidget {
     final friendLabel = friendName ?? l10n.worldMapFriendFallbackName;
 
     // 1. Calculate statistics
-    final effectiveCountries = countries.isNotEmpty ? countries : WorldCountriesData.allCountries;
-    final totalCountries = effectiveCountries.isNotEmpty ? effectiveCountries.length : 197;
+    final effectiveCountries = countries.isNotEmpty
+        ? countries
+        : WorldCountriesData.allCountries;
+    final totalCountries = effectiveCountries.isNotEmpty
+        ? effectiveCountries.length
+        : 197;
 
     final livedCountries = effectiveCountries.where((c) => c.isLived).toList();
-    final visitedOnlyCountries = effectiveCountries.where((c) => c.isVisited).toList();
-    final wishlistCountries = effectiveCountries.where((c) => c.isWishlist).toList();
+    final visitedOnlyCountries = effectiveCountries
+        .where((c) => c.isVisited)
+        .toList();
+    final wishlistCountries = effectiveCountries
+        .where((c) => c.isWishlist)
+        .toList();
 
     final livedCount = livedCountries.length;
     final visitedOnlyCount = visitedOnlyCountries.length;
     final visitedAndLivedCount = livedCount + visitedOnlyCount;
     final wishlistCount = wishlistCountries.length;
     final totalPaintedCount = visitedAndLivedCount + wishlistCount;
-    final remainingCount = (totalCountries - totalPaintedCount).clamp(0, totalCountries);
+    final remainingCount = (totalCountries - totalPaintedCount).clamp(
+      0,
+      totalCountries,
+    );
 
-    final exploredPct = totalCountries > 0 ? (visitedAndLivedCount / totalCountries) * 100 : 0.0;
+    final exploredPct = totalCountries > 0
+        ? (visitedAndLivedCount / totalCountries) * 100
+        : 0.0;
 
     const allContinents = ['Europe', 'Asia', 'Americas', 'Africa', 'Oceania'];
-    final visitedOrLived = effectiveCountries.where((c) => c.isVisited || c.isLived);
-    final continentsExplored = allContinents.where((cont) => visitedOrLived.any((c) => c.isInContinent(cont))).length;
+    final visitedOrLived = effectiveCountries.where(
+      (c) => c.isVisited || c.isLived,
+    );
+    final continentsExplored = allContinents
+        .where((cont) => visitedOrLived.any((c) => c.isInContinent(cont)))
+        .length;
 
     // 2. Build map polygon colors
     final colorMap = <String, Color>{};
@@ -125,9 +146,15 @@ class WorldMapProfileCard extends StatelessWidget {
       }
     }
 
-    final unvisitedLandColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFD6DEE7);
-    final oceanColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFEEF3F8);
+    final unvisitedLandColor = isDark
+        ? const Color(0xFF1E293B)
+        : const Color(0xFFFFFFFF);
+    final borderColor = isDark
+        ? const Color(0xFF334155)
+        : const Color(0xFFD6DEE7);
+    final oceanColor = isDark
+        ? const Color(0xFF0F172A)
+        : const Color(0xFFEEF3F8);
 
     void handleCardTap() {
       if (isOwnProfile) {
@@ -135,11 +162,21 @@ class WorldMapProfileCard extends StatelessWidget {
           onOpenMap!();
         } else {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const TravelMapScreen()),
+            MaterialPageRoute(
+              settings: const RouteSettings(name: AppScreens.map),
+              builder: (_) => const TravelMapScreen(),
+            ),
           );
         }
       } else {
-        _showZoomableMapDialog(context, effectiveCountries, colorMap, isDark, l10n, friendLabel);
+        _showZoomableMapDialog(
+          context,
+          effectiveCountries,
+          colorMap,
+          isDark,
+          l10n,
+          friendLabel,
+        );
       }
     }
 
@@ -156,7 +193,9 @@ class WorldMapProfileCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryAmber.withValues(alpha: isDark ? 0.2 : 0.12),
+                  color: AppColors.primaryAmber.withValues(
+                    alpha: isDark ? 0.2 : 0.12,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -199,7 +238,10 @@ class WorldMapProfileCard extends StatelessWidget {
                 onTap: handleCardTap,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
@@ -233,7 +275,9 @@ class WorldMapProfileCard extends StatelessWidget {
                 color: oceanColor,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
                   width: 1,
                 ),
                 boxShadow: [
@@ -248,26 +292,32 @@ class WorldMapProfileCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: Stack(
                   children: [
-                    RepaintBoundary(child: AspectRatio(
-                      aspectRatio: 2000 / 857,
-                      child: SimpleMap(
-                        instructions: WorldMapInstructions.instructions,
-                        defaultColor: unvisitedLandColor,
-                        colors: colorMap,
-                        countryBorder: CountryBorder(
-                          color: borderColor,
-                          width: 0.45,
+                    RepaintBoundary(
+                      child: AspectRatio(
+                        aspectRatio: 2000 / 857,
+                        child: SimpleMap(
+                          instructions: WorldMapInstructions.instructions,
+                          defaultColor: unvisitedLandColor,
+                          colors: colorMap,
+                          countryBorder: CountryBorder(
+                            color: borderColor,
+                            width: 0.45,
+                          ),
+                          fit: BoxFit.contain,
                         ),
-                        fit: BoxFit.contain,
                       ),
-                    )),
+                    ),
                     Positioned(
                       bottom: 8,
                       right: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.8),
+                          color: (isDark ? Colors.black : Colors.white)
+                              .withValues(alpha: 0.8),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isDark ? Colors.white12 : Colors.black12,
@@ -278,7 +328,9 @@ class WorldMapProfileCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              isOwnProfile ? Icons.touch_app_rounded : Icons.zoom_in_rounded,
+                              isOwnProfile
+                                  ? Icons.touch_app_rounded
+                                  : Icons.zoom_in_rounded,
                               size: 12,
                               color: theme.colorScheme.primary,
                             ),
@@ -308,10 +360,14 @@ class WorldMapProfileCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.primaryAmber.withValues(alpha: isDark ? 0.15 : 0.08),
+              color: AppColors.primaryAmber.withValues(
+                alpha: isDark ? 0.15 : 0.08,
+              ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: AppColors.primaryAmber.withValues(alpha: isDark ? 0.35 : 0.22),
+                color: AppColors.primaryAmber.withValues(
+                  alpha: isDark ? 0.35 : 0.22,
+                ),
               ),
             ),
             child: Row(
@@ -324,7 +380,11 @@ class WorldMapProfileCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.explore_rounded, size: 16, color: AppColors.primaryAmber),
+                          const Icon(
+                            Icons.explore_rounded,
+                            size: 16,
+                            color: AppColors.primaryAmber,
+                          ),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
@@ -342,7 +402,10 @@ class WorldMapProfileCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        l10n.worldMapVisitedOfTotal(visitedAndLivedCount, totalCountries),
+                        l10n.worldMapVisitedOfTotal(
+                          visitedAndLivedCount,
+                          totalCountries,
+                        ),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -395,7 +458,9 @@ class WorldMapProfileCard extends StatelessWidget {
                     Expanded(
                       flex: remainingCount,
                       child: Container(
-                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                        color: isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFE2E8F0),
                       ),
                     ),
                 ],
@@ -456,7 +521,9 @@ class WorldMapProfileCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.35,
+                ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: theme.colorScheme.primary.withValues(alpha: 0.2),
@@ -468,7 +535,10 @@ class WorldMapProfileCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      l10n.worldMapMutualCountries(mutualVisitedCodes.length, _formatMutualCodes(mutualVisitedCodes)),
+                      l10n.worldMapMutualCountries(
+                        mutualVisitedCodes.length,
+                        _formatMutualCodes(mutualVisitedCodes),
+                      ),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -488,13 +558,17 @@ class WorldMapProfileCard extends StatelessWidget {
   }
 
   static String _formatMutualCodes(List<String> codes) {
-    return codes.take(6).map((c) {
-      final country = Country.findByCode(c);
-      if (country != null) {
-        return '${country.flag} $c';
-      }
-      return c;
-    }).join(' • ') + (codes.length > 6 ? ' (+${codes.length - 6})' : '');
+    return codes
+            .take(6)
+            .map((c) {
+              final country = Country.findByCode(c);
+              if (country != null) {
+                return '${country.flag} $c';
+              }
+              return c;
+            })
+            .join(' • ') +
+        (codes.length > 6 ? ' (+${codes.length - 6})' : '');
   }
 
   Widget _buildMetricChip({
@@ -563,17 +637,28 @@ class WorldMapProfileCard extends StatelessWidget {
     AppLocalizations l10n,
     String friendLabel,
   ) {
-    final unvisitedLandColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFD6DEE7);
-    final oceanColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFEEF3F8);
+    final unvisitedLandColor = isDark
+        ? const Color(0xFF1E293B)
+        : const Color(0xFFFFFFFF);
+    final borderColor = isDark
+        ? const Color(0xFF334155)
+        : const Color(0xFFD6DEE7);
+    final oceanColor = isDark
+        ? const Color(0xFF0F172A)
+        : const Color(0xFFEEF3F8);
 
     showDialog(
       context: context,
       builder: (ctx) {
         return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
@@ -590,7 +675,10 @@ class WorldMapProfileCard extends StatelessWidget {
                         children: [
                           Text(
                             l10n.worldMapFriendWorldMap(friendLabel),
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
@@ -620,7 +708,9 @@ class WorldMapProfileCard extends StatelessWidget {
                     color: oceanColor,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFE2E8F0),
                     ),
                   ),
                   child: ClipRRect(
@@ -630,16 +720,18 @@ class WorldMapProfileCard extends StatelessWidget {
                       maxScale: 25.0,
                       boundaryMargin: const EdgeInsets.all(80),
                       child: Center(
-                        child: RepaintBoundary(child: SimpleMap(
-                          instructions: WorldMapInstructions.instructions,
-                          defaultColor: unvisitedLandColor,
-                          colors: colorMap,
-                          countryBorder: CountryBorder(
-                            color: borderColor,
-                            width: 0.5,
+                        child: RepaintBoundary(
+                          child: SimpleMap(
+                            instructions: WorldMapInstructions.instructions,
+                            defaultColor: unvisitedLandColor,
+                            colors: colorMap,
+                            countryBorder: CountryBorder(
+                              color: borderColor,
+                              width: 0.5,
+                            ),
+                            fit: BoxFit.contain,
                           ),
-                          fit: BoxFit.contain,
-                        )),
+                        ),
                       ),
                     ),
                   ),
@@ -650,11 +742,25 @@ class WorldMapProfileCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _buildLegendItem(const Color(0xFF10B981), l10n.worldMapChipLived, isDark),
-                    _buildLegendItem(AppColors.primaryAmber, l10n.mapLegendBeen, isDark),
-                    _buildLegendItem(const Color(0xFFEF4444), l10n.mapLegendWant, isDark),
                     _buildLegendItem(
-                      isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                      const Color(0xFF10B981),
+                      l10n.worldMapChipLived,
+                      isDark,
+                    ),
+                    _buildLegendItem(
+                      AppColors.primaryAmber,
+                      l10n.mapLegendBeen,
+                      isDark,
+                    ),
+                    _buildLegendItem(
+                      const Color(0xFFEF4444),
+                      l10n.mapLegendWant,
+                      isDark,
+                    ),
+                    _buildLegendItem(
+                      isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFE2E8F0),
                       l10n.mapLegendUnvisited,
                       isDark,
                     ),

@@ -14,6 +14,7 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/my_buddy
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/l10n/l10n_formatters.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Serene Voyage primary Travel Buddies screen with friends list,
 /// pending requests management, and instant handle discovery
@@ -24,7 +25,8 @@ class FriendsScreen extends ConsumerStatefulWidget {
   ConsumerState<FriendsScreen> createState() => _FriendsScreenState();
 }
 
-class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTickerProviderStateMixin {
+class _FriendsScreenState extends ConsumerState<FriendsScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
   @override
@@ -43,19 +45,11 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
   }
 
   void _openAddSheet(UserProfile profile, String lang) {
-    AddFriendSheet.show(
-      context,
-      currentProfile: profile,
-      languageCode: lang,
-    );
+    AddFriendSheet.show(context, currentProfile: profile, languageCode: lang);
   }
 
   void _openQrSheet(UserProfile profile, String lang) {
-    MyBuddyQrSheet.show(
-      context,
-      profile: profile,
-      languageCode: lang,
-    );
+    MyBuddyQrSheet.show(context, profile: profile, languageCode: lang);
   }
 
   @override
@@ -66,7 +60,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     final profileState = ref.watch(profileControllerProvider);
     final authUser = ref.watch(authUserProvider);
 
-    final effectiveProfile = profileState.profile ??
+    final effectiveProfile =
+        profileState.profile ??
         UserProfile(
           uid: authUser?.uid ?? '',
           displayName: authUser?.displayName,
@@ -91,7 +86,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               padding: const EdgeInsets.all(6),
               margin: const EdgeInsetsDirectional.only(end: 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.6,
+                ),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -103,8 +100,11 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             Flexible(
               child: Text(
                 appL10nFor(lang).friendFriends,
-                style: theme.appBarTheme.titleTextStyle ??
-                    theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                style:
+                    theme.appBarTheme.titleTextStyle ??
+                    theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -141,14 +141,23 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   if (friendsCount > 0) ...[
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.15,
+                        ),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '$friendsCount',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: theme.colorScheme.primary),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ],
@@ -170,14 +179,21 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                   if (incomingCount > 0) ...[
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFEF4444).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '$incomingCount',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFEF4444)),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFFEF4444),
+                        ),
                       ),
                     ),
                   ],
@@ -188,7 +204,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(friendsControllerProvider.notifier).loadData(),
+        onRefresh: () =>
+            ref.read(friendsControllerProvider.notifier).loadData(),
         child: TabBarView(
           controller: _tabController,
           children: [
@@ -226,7 +243,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 child: Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+                    color: theme.colorScheme.primaryContainer.withValues(
+                      alpha: 0.4,
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -280,6 +299,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
+                settings: const RouteSettings(name: AppScreens.friendProfile),
                 builder: (_) => FriendProfileScreen(
                   friendUid: friend.uid,
                   fallbackSummary: friend,
@@ -295,14 +315,16 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     );
   }
 
-  void _confirmRemoveFriend(BuildContext context, FriendUserSummary friend, String lang) {
+  void _confirmRemoveFriend(
+    BuildContext context,
+    FriendUserSummary friend,
+    String lang,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(appL10nFor(lang).friendRemoveFriend),
-        content: Text(
-          appL10nFor(lang).removeFriendConfirm(friend.displayName),
-        ),
+        content: Text(appL10nFor(lang).removeFriendConfirm(friend.displayName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -312,7 +334,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
               Navigator.of(ctx).pop();
-              ref.read(friendsControllerProvider.notifier).removeFriend(friend.uid);
+              ref
+                  .read(friendsControllerProvider.notifier)
+                  .removeFriend(friend.uid);
             },
             child: Text(appL10nFor(lang).friendRemoveFriend),
           ),
@@ -321,7 +345,11 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
     );
   }
 
-  Widget _buildRequestsTab(BuildContext context, FriendsState state, String lang) {
+  Widget _buildRequestsTab(
+    BuildContext context,
+    FriendsState state,
+    String lang,
+  ) {
     final theme = Theme.of(context);
 
     if (state.incomingRequests.isEmpty && state.outgoingRequests.isEmpty) {
@@ -337,13 +365,17 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.6,
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.mark_email_read_rounded,
                     size: 40,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.7,
+                    ),
                   ),
                 ),
               ),
@@ -422,9 +454,13 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: 0.35,
+        ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
+        ),
       ),
       child: Row(
         children: [
@@ -439,12 +475,18 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  req.user.displayName?.isNotEmpty == true ? req.user.displayName! : 'Traveler',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  req.user.displayName?.isNotEmpty == true
+                      ? req.user.displayName!
+                      : 'Traveler',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (req.user.username != null && req.user.username!.isNotEmpty) ...[
+                if (req.user.username != null &&
+                    req.user.username!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     '@${req.user.username!}',
@@ -461,34 +503,53 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> with SingleTicker
           const SizedBox(width: 8),
           if (isIncoming) ...[
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: Colors.red, size: 20),
+              icon: const Icon(
+                Icons.close_rounded,
+                color: Colors.red,
+                size: 20,
+              ),
               tooltip: appL10nFor(lang).friendDecline,
               onPressed: () {
-                ref.read(friendsControllerProvider.notifier).declineOrCancelRequest(req.friendshipId);
+                ref
+                    .read(friendsControllerProvider.notifier)
+                    .declineOrCancelRequest(req.friendshipId);
               },
             ),
             FilledButton.tonal(
               onPressed: () {
-                ref.read(friendsControllerProvider.notifier).acceptRequest(req.friendshipId);
+                ref
+                    .read(friendsControllerProvider.notifier)
+                    .acceptRequest(req.friendshipId);
               },
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
               child: Text(appL10nFor(lang).friendAccept),
             ),
           ] else ...[
             OutlinedButton(
               onPressed: () {
-                ref.read(friendsControllerProvider.notifier).declineOrCancelRequest(req.friendshipId);
+                ref
+                    .read(friendsControllerProvider.notifier)
+                    .declineOrCancelRequest(req.friendshipId);
               },
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
               ),
               child: Text(
                 appL10nFor(lang).friendCancelRequest,
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

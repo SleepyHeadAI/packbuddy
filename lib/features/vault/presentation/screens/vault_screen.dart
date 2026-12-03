@@ -41,8 +41,10 @@ import 'package:packbuddy/core/services/vault_pin_service.dart';
 import '../../../../core/services/security_service.dart';
 
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
+import 'package:packbuddy/shared/widgets/replay_privacy_guard.dart';
 import 'package:packbuddy/shared/widgets/floating_action_button_location.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Redesigned Document Vault screen with pinned passport hero slot, trip filters, and format-specific windows
 class VaultScreen extends ConsumerStatefulWidget {
@@ -373,6 +375,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
       if (context.mounted) {
         Navigator.of(context).push(
           MaterialPageRoute(
+            settings: const RouteSettings(name: AppScreens.documentViewer),
             builder: (_) => DocumentViewerScreen(document: doc),
           ),
         );
@@ -397,6 +400,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
       if (context.mounted) {
         Navigator.of(context).push(
           MaterialPageRoute(
+            settings: const RouteSettings(name: AppScreens.documentViewer),
             builder: (_) => DocumentViewerScreen(document: doc),
           ),
         );
@@ -637,6 +641,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                     Navigator.of(ctx).pop();
                     Navigator.of(context).push(
                       MaterialPageRoute(
+                        settings: const RouteSettings(
+                          name: AppScreens.documentViewer,
+                        ),
                         builder: (_) =>
                             DocumentViewerScreen(document: passportDoc),
                       ),
@@ -1063,7 +1070,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
       return const Scaffold(body: SizedBox.shrink());
     }
 
-    return PopScope(
+    final vaultView = PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
@@ -2695,6 +2702,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                                       DismissDirection.endToStart) {
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
+                                        settings: const RouteSettings(
+                                          name: AppScreens.documentViewer,
+                                        ),
                                         builder: (_) =>
                                             DocumentViewerScreen(document: doc),
                                       ),
@@ -2716,6 +2726,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                                   onTap: () {
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
+                                        settings: const RouteSettings(
+                                          name: AppScreens.documentViewer,
+                                        ),
                                         builder: (_) =>
                                             DocumentViewerScreen(document: doc),
                                       ),
@@ -3064,6 +3077,8 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
         ),
       ),
     );
+    // Session replay stays off while vault content or PIN entry is on screen.
+    return ReplayPrivacyGuard(child: vaultView);
   }
 }
 

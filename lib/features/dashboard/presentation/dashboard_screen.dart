@@ -53,6 +53,7 @@ import '../../profile/presentation/screens/widgets/collaborator_avatar_stack.dar
 import 'package:packbuddy/features/search/presentation/screens/global_search_screen.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/l10n/l10n_formatters.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Customizable, clean, and elegant Dashboard for PackBuddy with live Riverpod state integration.
 ///
@@ -191,8 +192,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  static Route<T> _createSmoothRoute<T>(Widget page) {
+  static Route<T> _createSmoothRoute<T>(String screenName, Widget page) {
     return PageRouteBuilder<T>(
+      settings: RouteSettings(name: screenName),
       pageBuilder: (context, animation, secondaryAnimation) => page,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         final curvedAnimation = CurvedAnimation(
@@ -564,6 +566,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               onProfileTap: () {
                 Navigator.of(context).push(
                   _createSmoothRoute(
+                    AppScreens.profile,
                     const ProfileScreen(
                       avatarHeroTag: 'dashboard-profile-avatar',
                     ),
@@ -572,7 +575,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               },
               onSearchTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
+                  MaterialPageRoute(
+                    settings: const RouteSettings(
+                      name: AppScreens.globalSearch,
+                    ),
+                    builder: (_) => const GlobalSearchScreen(),
+                  ),
                 );
               },
               syncLabel: syncLabel,
@@ -860,6 +868,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
+                settings: const RouteSettings(name: AppScreens.tripDetail),
                 builder: (_) => TripDetailScreen(trip: upcomingTrip),
               ),
             );
@@ -874,9 +883,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           isDark: isDark,
           l10n: l10n,
           onTap: () {
-            Navigator.of(
-              context,
-            ).push(_createSmoothRoute(const ChecklistScreen(isTabMode: false)));
+            Navigator.of(context).push(
+              _createSmoothRoute(
+                AppScreens.packingList,
+                const ChecklistScreen(isTabMode: false),
+              ),
+            );
           },
         );
 
@@ -890,9 +902,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           worldPercentage: travelMapState.worldPercentage,
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(
-              context,
-            ).push(_createSmoothRoute(const TravelMapScreen(isTabMode: false)));
+            Navigator.of(context).push(
+              _createSmoothRoute(
+                AppScreens.map,
+                const TravelMapScreen(isTabMode: false),
+              ),
+            );
           },
         );
 
@@ -901,8 +916,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           docCount: docCount,
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context)
-                .push(_createSmoothRoute(const VaultScreen(isTabMode: false)));
+            Navigator.of(context).push(
+              _createSmoothRoute(
+                AppScreens.vault,
+                const VaultScreen(isTabMode: false),
+              ),
+            );
           },
         );
 
@@ -911,7 +930,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           tripCount: tripCount,
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context).push(_createSmoothRoute(const TripsScreen()));
+            Navigator.of(
+              context,
+            ).push(_createSmoothRoute(AppScreens.trips, const TripsScreen()));
           },
         );
 
@@ -919,8 +940,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         return DashboardMiniTripComparison(
           isFullWidth: !isMini,
           onTap: () {
-            Navigator.of(context)
-                .push(_createSmoothRoute(const TripComparisonScreen()));
+            Navigator.of(context).push(
+              _createSmoothRoute(
+                AppScreens.tripComparison,
+                const TripComparisonScreen(),
+              ),
+            );
           },
         );
 
@@ -1547,6 +1572,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                           AppHaptics.light();
                           Navigator.of(context).push(
                             MaterialPageRoute(
+                              settings: const RouteSettings(
+                                name: AppScreens.trips,
+                              ),
                               builder: (_) => const TripsScreen(),
                             ),
                           );
@@ -1761,6 +1789,9 @@ class _UpcomingTripHighlightCard extends StatelessWidget {
                           AppHaptics.light();
                           Navigator.of(context).push(
                             MaterialPageRoute(
+                              settings: const RouteSettings(
+                                name: AppScreens.tripDetail,
+                              ),
                               builder: (_) => TripDetailScreen(trip: t),
                             ),
                           );

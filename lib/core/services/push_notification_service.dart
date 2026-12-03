@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -14,6 +15,7 @@ import 'package:packbuddy/core/services/app_widget_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/features/dashboard/presentation/widgets/notifications_center_sheet.dart';
 import 'package:packbuddy/features/vault/presentation/screens/vault_screen.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Top-level background message handler executed by the OS when the app is
 /// suspended in background or completely terminated / killed.
@@ -29,16 +31,21 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     final data = message.data;
     final notification = message.notification;
-    final String notifId = data['id']?.toString() ??
+    final String notifId =
+        data['id']?.toString() ??
         message.messageId ??
         'bg_${DateTime.now().millisecondsSinceEpoch}';
 
     final prefs = await SharedPreferences.getInstance();
-    final deliveredList = prefs.getStringList(PreferencesService.keyDeliveredNotificationIds) ?? [];
+    final deliveredList =
+        prefs.getStringList(PreferencesService.keyDeliveredNotificationIds) ??
+        [];
 
     // Deduplication check: Do not re-notify if this ID was already delivered to device
     if (deliveredList.contains(notifId)) {
-      debugPrint('[PushNotificationService] Background message $notifId already delivered. Skipping.');
+      debugPrint(
+        '[PushNotificationService] Background message $notifId already delivered. Skipping.',
+      );
       return;
     }
 
@@ -47,15 +54,25 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     if (deliveredList.length > 200) {
       deliveredList.removeRange(0, deliveredList.length - 200);
     }
-    await prefs.setStringList(PreferencesService.keyDeliveredNotificationIds, deliveredList);
+    await prefs.setStringList(
+      PreferencesService.keyDeliveredNotificationIds,
+      deliveredList,
+    );
 
-    final title = notification?.title ?? data['title']?.toString() ?? 'PackBuddy';
-    final body = notification?.body ?? data['body']?.toString() ?? data['message']?.toString() ?? '';
+    final title =
+        notification?.title ?? data['title']?.toString() ?? 'PackBuddy';
+    final body =
+        notification?.body ??
+        data['body']?.toString() ??
+        data['message']?.toString() ??
+        '';
     final type = data['type']?.toString() ?? 'admin_broadcast';
     final targetAction = data['targetAction']?.toString() ?? '';
 
     // Record into notification history
-    final historyList = prefs.getStringList(PreferencesService.keyNotificationHistoryList) ?? [];
+    final historyList =
+        prefs.getStringList(PreferencesService.keyNotificationHistoryList) ??
+        [];
     final recordJson = jsonEncode({
       'id': notifId,
       'title': title,
@@ -66,7 +83,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     });
     historyList.insert(0, recordJson);
     if (historyList.length > 60) historyList.removeLast();
-    await prefs.setStringList(PreferencesService.keyNotificationHistoryList, historyList);
+    await prefs.setStringList(
+      PreferencesService.keyNotificationHistoryList,
+      historyList,
+    );
 
     // If message is a data-only payload, display high-priority system notification directly
     if (notification == null && (title.isNotEmpty || body.isNotEmpty)) {
@@ -74,7 +94,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       const androidDetails = AndroidNotificationDetails(
         LocalNotificationService.urgentAlertChannelId,
         LocalNotificationService.urgentAlertChannelName,
-        channelDescription: LocalNotificationService.urgentAlertChannelDescription,
+        channelDescription:
+            LocalNotificationService.urgentAlertChannelDescription,
         importance: Importance.max,
         priority: Priority.max,
         playSound: true,
@@ -101,7 +122,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       );
     }
   } catch (e) {
-    debugPrint('[PushNotificationService] Error in background message handler: $e');
+    debugPrint(
+      '[PushNotificationService] Error in background message handler: $e',
+    );
   }
 }
 
@@ -125,7 +148,8 @@ class PushNotificationService {
   @visibleForTesting
   String? Function()? currentUidOverride;
 
-  FirebaseMessaging get _messaging => messagingOverride ?? FirebaseMessaging.instance;
+  FirebaseMessaging get _messaging =>
+      messagingOverride ?? FirebaseMessaging.instance;
 
   FirebaseFirestore? get _firestore {
     if (firestoreOverride != null) return firestoreOverride;
@@ -139,7 +163,9 @@ class PushNotificationService {
   String? _currentUid() {
     if (currentUidOverride != null) return currentUidOverride!();
     try {
-      return Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser?.uid;
+      return Firebase.apps.isEmpty
+          ? null
+          : FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
       return null;
     }
@@ -154,7 +180,9 @@ class PushNotificationService {
 
       // Ensure Firebase is initialized
       if (Firebase.apps.isEmpty) {
-        debugPrint('[PushNotificationService] Firebase not initialized yet, skipping FCM warmup.');
+        debugPrint(
+          '[PushNotificationService] Firebase not initialized yet, skipping FCM warmup.',
+        );
         return;
       }
 
@@ -170,7 +198,9 @@ class PushNotificationService {
         provisional: false,
         sound: true,
       );
-      debugPrint('[PushNotificationService] User granted permission: ${settings.authorizationStatus}');
+      debugPrint(
+        '[PushNotificationService] User granted permission: ${settings.authorizationStatus}',
+      );
 
       // 2. Set presentation options for foreground notifications
       await messaging.setForegroundNotificationPresentationOptions(
@@ -188,7 +218,9 @@ class PushNotificationService {
       // 5. Fetch device FCM Token
       try {
         _fcmToken = await messaging.getToken();
-        debugPrint('[PushNotificationService] FCM Token resolved: ${_fcmToken?.substring(0, _fcmToken!.length > 10 ? 10 : _fcmToken!.length)}...');
+        debugPrint(
+          '[PushNotificationService] FCM Token resolved: ${_fcmToken?.substring(0, _fcmToken!.length > 10 ? 10 : _fcmToken!.length)}...',
+        );
       } catch (e) {
         debugPrint('[PushNotificationService] getToken notice: $e');
       }
@@ -205,15 +237,23 @@ class PushNotificationService {
 
       // 8. Handle notification tap when app opened from background
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        debugPrint('[PushNotificationService] Notification opened from background: ${message.data}');
-        final payload = message.data['payload'] ?? message.data['route'] ?? 'broadcast:${message.data['targetAction'] ?? ''}:${message.data['id'] ?? ''}';
+        debugPrint(
+          '[PushNotificationService] Notification opened from background: ${message.data}',
+        );
+        final payload =
+            message.data['payload'] ??
+            message.data['route'] ??
+            'broadcast:${message.data['targetAction'] ?? ''}:${message.data['id'] ?? ''}';
         handlePayloadRoute(payload.toString());
       });
 
       // 9. Check if app was cold-started from a notification tap
       final initialMessage = await messaging.getInitialMessage();
       if (initialMessage != null) {
-        final payload = initialMessage.data['payload'] ?? initialMessage.data['route'] ?? 'broadcast:${initialMessage.data['targetAction'] ?? ''}:${initialMessage.data['id'] ?? ''}';
+        final payload =
+            initialMessage.data['payload'] ??
+            initialMessage.data['route'] ??
+            'broadcast:${initialMessage.data['targetAction'] ?? ''}:${initialMessage.data['id'] ?? ''}';
         WidgetsBinding.instance.addPostFrameCallback((_) {
           handlePayloadRoute(payload.toString());
         });
@@ -221,7 +261,9 @@ class PushNotificationService {
 
       _initialized = true;
     } catch (e) {
-      debugPrint('[PushNotificationService] Initialization error (continuing gracefully): $e');
+      debugPrint(
+        '[PushNotificationService] Initialization error (continuing gracefully): $e',
+      );
     }
   }
 
@@ -290,7 +332,9 @@ class PushNotificationService {
         'marketingConsentUpdatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
-      debugPrint('[PushNotificationService] Marketing consent record notice: $e');
+      debugPrint(
+        '[PushNotificationService] Marketing consent record notice: $e',
+      );
     }
   }
 
@@ -298,18 +342,30 @@ class PushNotificationService {
   Future<void> _handleIncomingForegroundMessage(RemoteMessage message) async {
     final data = message.data;
     final notification = message.notification;
-    final notifId = data['id']?.toString() ?? message.messageId ?? '${DateTime.now().millisecondsSinceEpoch}';
+    final notifId =
+        data['id']?.toString() ??
+        message.messageId ??
+        '${DateTime.now().millisecondsSinceEpoch}';
 
     // Anti-repeat deduplication
     if (PreferencesService.instance.hasDeliveredNotification(notifId)) {
-      debugPrint('[PushNotificationService] Foreground message $notifId already delivered. Suppressing.');
+      debugPrint(
+        '[PushNotificationService] Foreground message $notifId already delivered. Suppressing.',
+      );
       return;
     }
 
     await PreferencesService.instance.markNotificationDelivered(notifId);
 
-    final title = notification?.title ?? data['title']?.toString() ?? appL10nFor().notificationDefaultTitle;
-    final body = notification?.body ?? data['body']?.toString() ?? data['message']?.toString() ?? '';
+    final title =
+        notification?.title ??
+        data['title']?.toString() ??
+        appL10nFor().notificationDefaultTitle;
+    final body =
+        notification?.body ??
+        data['body']?.toString() ??
+        data['message']?.toString() ??
+        '';
     final targetAction = data['targetAction']?.toString() ?? '';
     final type = data['type']?.toString() ?? 'admin_broadcast';
 
@@ -333,7 +389,9 @@ class PushNotificationService {
         payload: 'broadcast:$targetAction:$notifId',
       );
     } catch (e) {
-      debugPrint('[PushNotificationService] Foreground alert dispatch error: $e');
+      debugPrint(
+        '[PushNotificationService] Foreground alert dispatch error: $e',
+      );
     }
   }
 
@@ -345,13 +403,16 @@ class PushNotificationService {
 
     try {
       // 1. Paywall / Pro Discount Promotion
-      if (payload.contains('paywall') || payload.contains('discount') || payload.contains('pro')) {
+      if (payload.contains('paywall') ||
+          payload.contains('discount') ||
+          payload.contains('pro')) {
         PaywallSheet.show(ctx);
         return;
       }
 
       // 2. Admin Warning or Notification Center
-      if (payload.startsWith('admin_warning') || payload.contains('notifications_center')) {
+      if (payload.startsWith('admin_warning') ||
+          payload.contains('notifications_center')) {
         NotificationsCenterSheet.show(ctx);
         return;
       }
@@ -359,7 +420,10 @@ class PushNotificationService {
       // 3. Vault Documents
       if (payload.contains('vault')) {
         Navigator.of(ctx).push(
-          MaterialPageRoute(builder: (_) => const VaultScreen()),
+          MaterialPageRoute(
+            settings: const RouteSettings(name: AppScreens.vault),
+            builder: (_) => const VaultScreen(),
+          ),
         );
         return;
       }

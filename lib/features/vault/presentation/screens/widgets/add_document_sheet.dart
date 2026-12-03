@@ -13,6 +13,8 @@ import 'package:packbuddy/features/vault/presentation/controllers/vault_controll
 
 import 'document_expiry_widgets.dart';
 
+import 'package:packbuddy/shared/widgets/replay_privacy_guard.dart';
+
 /// Modal bottom sheet to choose source (camera/gallery/PDF file) and add a document with category hierarchy
 class AddDocumentSheet extends ConsumerStatefulWidget {
   final String? initialTripId;
@@ -91,13 +93,16 @@ class AddDocumentSheet extends ConsumerStatefulWidget {
         reverseDuration: Duration(milliseconds: 200),
         reverseCurve: Curves.easeInCubic,
       ),
-      builder: (context) => RepaintBoundary(
-        child: AddDocumentSheet(
-          initialTripId: initialTripId,
-          initialCategory: initialCategory,
-          initialSubCategory: initialSubCategory,
-          isCategoryLocked: isCategoryLocked,
-          oldDocumentIdToReplace: oldDocumentIdToReplace,
+      // Passport / ID scans: no session replay while this sheet is open.
+      builder: (context) => ReplayPrivacyGuard(
+        child: RepaintBoundary(
+          child: AddDocumentSheet(
+            initialTripId: initialTripId,
+            initialCategory: initialCategory,
+            initialSubCategory: initialSubCategory,
+            isCategoryLocked: isCategoryLocked,
+            oldDocumentIdToReplace: oldDocumentIdToReplace,
+          ),
         ),
       ),
     );

@@ -253,25 +253,35 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
     final activeLocale = ref.watch(localeProvider);
     final activeThemeMode = ref.watch(themeModeProvider);
 
-    return MaterialApp(
-      navigatorKey: AppWidgetService.navigatorKey,
-      title: 'PackBuddy',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: activeThemeMode,
-      locale: activeLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      navigatorObservers: [PosthogObserver()],
-      // App-wide system bar styling: status bar icons + Android navigation bar
-      // follow the active theme. Screens with an AppBar still override the
-      // status bar region via AppBarTheme.systemOverlayStyle (same values).
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppTheme.systemOverlayStyleFor(Theme.of(context).brightness),
-        child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
+    // Session replay root; it records only while TelemetryService allows it.
+    return PostHogWidget(
+      child: MaterialApp(
+        navigatorKey: AppWidgetService.navigatorKey,
+        title: 'PackBuddy',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: activeThemeMode,
+        locale: activeLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        navigatorObservers: [
+          PosthogObserver(
+            nameExtractor: TelemetryService.instance.routeScreenName,
+            // Named sheets (paywall, emergency guide, budget) count as screens too.
+            routeFilter: (route) =>
+                route is PageRoute || route?.settings.name != null,
+          ),
+        ],
+        // App-wide system bar styling: status bar icons + Android navigation bar
+        // follow the active theme. Screens with an AppBar still override the
+        // status bar region via AppBarTheme.systemOverlayStyle (same values).
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.systemOverlayStyleFor(Theme.of(context).brightness),
+          child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
+        ),
+        home: const AuthWallGate(),
       ),
-      home: const AuthWallGate(),
     );
   }
 }

@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/services/telemetry_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -50,16 +53,30 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
       VaultScreen(isTabMode: true),
       SettingsScreen(),
     ];
-    // Buddy deep links wait here until the user is signed in and past every gate.
-    ref.listenManual<String?>(
-      pendingBuddyHandleProvider,
-      (_, handle) {
-        if (handle != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _openBuddyLink(handle));
-        }
-      },
+    // Every tab lives in the root route, so tab switches are reported as screens here
+    // (from any source: nav bar, back gesture, dashboard shortcuts).
+    ref.listenManual<int>(
+      mainNavigationIndexProvider,
+      (_, index) => TelemetryService.instance.logTab(
+        AppScreens.tabs[index.clamp(0, AppScreens.tabs.length - 1)],
+      ),
       fireImmediately: true,
     );
+    // Buddy deep links wait here until the user is signed in and past every gate.
+    ref.listenManual<String?>(pendingBuddyHandleProvider, (_, handle) {
+      if (handle != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _openBuddyLink(handle),
+        );
+      }
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    // Signed out: the root route shows auth screens again, not a tab.
+    TelemetryService.instance.currentTab = null;
+    super.dispose();
   }
 
   void _openBuddyLink(String handle) {
@@ -68,7 +85,8 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
     final user = ref.read(authUserProvider);
     AddFriendSheet.show(
       context,
-      currentProfile: ref.read(profileControllerProvider).profile ??
+      currentProfile:
+          ref.read(profileControllerProvider).profile ??
           UserProfile(
             uid: user?.uid ?? '',
             displayName: user?.displayName,
@@ -100,7 +118,10 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
     final isKeyboardVisible = mediaQuery.viewInsets.bottom > 0;
     // Calculate generous floating clearance above physical bottom system insets
     final bottomInset = mediaQuery.padding.bottom;
-    final floatingBottomMargin = math.max(kFloatingBarMinBottomMargin, bottomInset + 8.0);
+    final floatingBottomMargin = math.max(
+      kFloatingBarMinBottomMargin,
+      bottomInset + 8.0,
+    );
     final screenWidth = mediaQuery.size.width;
     final horizontalMargin = screenWidth > 600 ? 32.0 : 20.0;
 
@@ -147,7 +168,9 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalMargin,
+                      ),
                       child: _FloatingGlassNavigationBar(
                         selectedIndex: selectedIndex.clamp(0, 4),
                         isDark: isDark,
@@ -156,9 +179,14 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
                             // If transitioning away from or into Vault tab (index 3),
                             // immediately lock the vault to enforce security verification
                             if (selectedIndex == 3 || index == 3) {
-                              ref.read(vaultControllerProvider.notifier).lockVault();
+                              ref
+                                  .read(vaultControllerProvider.notifier)
+                                  .lockVault();
                             }
-                            ref.read(mainNavigationIndexProvider.notifier).state = index;
+                            ref
+                                    .read(mainNavigationIndexProvider.notifier)
+                                    .state =
+                                index;
                           }
                         },
                         items: [
@@ -342,9 +370,15 @@ class _FloatingNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = isDark ? AppColors.brandAccentDark : AppColors.brandAccent;
-    final activeTextColor = isDark ? AppColors.brandAccentDark : AppColors.brandAccentTextLight;
-    final inactiveColor = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final activeColor = isDark
+        ? AppColors.brandAccentDark
+        : AppColors.brandAccent;
+    final activeTextColor = isDark
+        ? AppColors.brandAccentDark
+        : AppColors.brandAccentTextLight;
+    final inactiveColor = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
     final borderRadius = BorderRadius.circular(16.0);
 
     return Semantics(
@@ -362,8 +396,8 @@ class _FloatingNavItem extends StatelessWidget {
             decoration: BoxDecoration(
               color: isSelected
                   ? (isDark
-                      ? AppColors.brandAccent.withValues(alpha: 0.16)
-                      : AppColors.brandAccent.withValues(alpha: 0.10))
+                        ? AppColors.brandAccent.withValues(alpha: 0.16)
+                        : AppColors.brandAccent.withValues(alpha: 0.10))
                   : Colors.transparent,
               borderRadius: borderRadius,
             ),
@@ -394,7 +428,9 @@ class _FloatingNavItem extends StatelessWidget {
                         softWrap: false,
                         style: AppTypography.caption.copyWith(
                           fontSize: 10.5,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected ? activeTextColor : inactiveColor,
                           letterSpacing: -0.2,
                         ),
@@ -464,11 +500,7 @@ class _FadeIndexedStackState extends State<FadeIndexedStack>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _animation,
-      child: IndexedStack(
-        index: widget.index,
-        children: widget.children,
-      ),
+      child: IndexedStack(index: widget.index, children: widget.children),
     );
   }
 }
-

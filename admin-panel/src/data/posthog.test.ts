@@ -69,7 +69,7 @@ describe('PostHog cards (mocked adminPaywallFunnel)', () => {
       { label: 'Uygulama Açıldı', raw: 'Application Opened', group: 'Uygulama', value: 41, persons: 12 },
       { label: 'Custom Thing', raw: 'custom_thing', group: '', value: 2, persons: 1 },
     ]);
-    expect(posthogRows('screens', ph)[0]).toMatchObject({ label: 'Ana Ekran', raw: '/', value: 40 });
+    expect(posthogRows('screens', ph)[0]).toMatchObject({ label: 'Ana Kök Ekran (Eski Sürüm)', raw: '/', value: 40 });
   });
 
   it('turns the summary into KPI values, a real series and the detail headline', () => {

@@ -156,7 +156,15 @@ describe('Turkish formatting and labels', () => {
     expect(humanize('$app-crash.native')).toBe('App Crash Native');
     expect(humanize('item_added')).toBe('Item Added'); // not "İtem"
     expect(humanize('___')).toBe('___');
-    expect(screenLabel('/')).toBe('Ana Ekran');
+    expect(eventLabel('admin_action').label).toBe('Yönetici İşlemi');
+    expect(eventLabel('Admin Action').label).toBe('Yönetici İşlemi');
+    expect(screenLabel('home')).toBe('Ana Sayfa');
+    expect(screenLabel('vault')).toBe('Kasa (Belgeler)');
+    expect(screenLabel('paywall')).toBe('Pro Satın Alma Ekranı');
+    // Root-route records from app versions before named screens.
+    expect(screenLabel('/')).toBe('Ana Kök Ekran (Eski Sürüm)');
+    expect(screenLabel("root ('/')")).toBe('Ana Kök Ekran (Eski Sürüm)');
+    expect(screenLabel('root')).toBe('Ana Kök Ekran (Eski Sürüm)');
     expect(screenLabel('TripScreen')).toBe('TripScreen');
     // Colour slots are fixed per group; 8 validated slots exist.
     expect(EVENT_GROUPS.length).toBeLessThanOrEqual(8);

@@ -16,6 +16,7 @@ import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart
 import 'package:packbuddy/features/travel_map/presentation/controllers/travel_map_controller.dart';
 import 'package:packbuddy/features/travel_map/presentation/screens/travel_map_screen.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Serene Voyage primary Profile screen with editable traveler details,
 /// live travel analytics, and account metadata.
@@ -42,11 +43,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _openEditSheet(UserProfile profile, String lang) {
-    EditProfileSheet.show(
-      context,
-      profile: profile,
-      languageCode: lang,
-    );
+    EditProfileSheet.show(context, profile: profile, languageCode: lang);
   }
 
   @override
@@ -57,7 +54,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final theme = Theme.of(context);
     final langCode = Localizations.localeOf(context).languageCode;
 
-    final effectiveProfile = profileState.profile ??
+    final effectiveProfile =
+        profileState.profile ??
         UserProfile(
           uid: authUser?.uid ?? '',
           displayName: authUser?.displayName,
@@ -68,12 +66,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     String memberSinceStr;
     try {
-      memberSinceStr = DateFormat.yMMMMd(langCode).format(effectiveProfile.createdAt);
+      memberSinceStr = DateFormat.yMMMMd(langCode)
+          .format(effectiveProfile.createdAt);
     } catch (_) {
       try {
         memberSinceStr = DateFormat.yMMMMd().format(effectiveProfile.createdAt);
       } catch (_) {
-        memberSinceStr = '${effectiveProfile.createdAt.year}-${effectiveProfile.createdAt.month.toString().padLeft(2, '0')}-${effectiveProfile.createdAt.day.toString().padLeft(2, '0')}';
+        memberSinceStr =
+            '${effectiveProfile.createdAt.year}-${effectiveProfile.createdAt.month.toString().padLeft(2, '0')}-${effectiveProfile.createdAt.day.toString().padLeft(2, '0')}';
       }
     }
     final isEmailVerified = authUser?.emailVerified ?? false;
@@ -104,8 +104,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Flexible(
               child: Text(
                 appL10nFor(langCode).profileTitle,
-                style: theme.appBarTheme.titleTextStyle ??
-                    theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                style:
+                    theme.appBarTheme.titleTextStyle ??
+                    theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -116,7 +119,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             icon: const Icon(Icons.people_outline_rounded),
             tooltip: appL10nFor(langCode).friendFriends,
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FriendsScreen()),
+              MaterialPageRoute(
+                settings: const RouteSettings(name: AppScreens.travelBuddy),
+                builder: (_) => const FriendsScreen(),
+              ),
             ),
           ),
           IconButton(
@@ -129,7 +135,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           if (authUser != null) {
-            await ref.read(profileControllerProvider.notifier).loadProfile(authUser.uid);
+            await ref
+                .read(profileControllerProvider.notifier)
+                .loadProfile(authUser.uid);
           }
           await ref.read(travelMapControllerProvider.notifier).loadCountries();
         },
@@ -143,7 +151,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               avatarHeroTag: widget.avatarHeroTag,
               onEditTap: () => _openEditSheet(effectiveProfile, langCode),
               onFriendsTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const FriendsScreen()),
+                MaterialPageRoute(
+                  settings: const RouteSettings(name: AppScreens.travelBuddy),
+                  builder: (_) => const FriendsScreen(),
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -153,7 +164,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               countries: travelMapState.countries,
               isOwnProfile: true,
               onOpenMap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TravelMapScreen()),
+                MaterialPageRoute(
+                  settings: const RouteSettings(name: AppScreens.map),
+                  builder: (_) => const TravelMapScreen(),
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -185,7 +199,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 appL10nFor(langCode).profileAccountSecurity,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14.5,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -202,8 +219,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const Divider(height: 20),
                   _buildAccountRow(
-                    icon: isEmailVerified ? Icons.mark_email_read_rounded : Icons.mark_email_unread_rounded,
-                    iconColor: isEmailVerified ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                    icon: isEmailVerified
+                        ? Icons.mark_email_read_rounded
+                        : Icons.mark_email_unread_rounded,
+                    iconColor: isEmailVerified
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFF59E0B),
                     label: appL10nFor(langCode).profileEmailStatus,
                     value: isEmailVerified
                         ? appL10nFor(langCode).profileVerified
@@ -214,8 +235,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _buildAccountRow(
                     icon: Icons.lock_outline_rounded,
                     label: appL10nFor(langCode).profileSignInMethod,
-                    value: authUser?.providerData.isNotEmpty == true &&
-                            authUser!.providerData.any((p) => p.providerId.contains('google'))
+                    value:
+                        authUser?.providerData.isNotEmpty == true &&
+                            authUser!.providerData.any(
+                              (p) => p.providerId.contains('google'),
+                            )
                         ? 'Google'
                         : appL10nFor(langCode).profileEmailAndPassword,
                     theme: theme,

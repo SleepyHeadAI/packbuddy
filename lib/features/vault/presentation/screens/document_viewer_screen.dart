@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
@@ -17,10 +18,13 @@ import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/services/security_service.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
+
 import '../controllers/vault_controller.dart';
 import 'widgets/add_document_sheet.dart';
 import 'widgets/document_expiry_widgets.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/replay_privacy_guard.dart';
 
 /// Fullscreen zoomable document viewer screen supporting images and full in-app PDF viewing with FLAG_SECURE protection
 class DocumentViewerScreen extends ConsumerStatefulWidget {
@@ -29,7 +33,8 @@ class DocumentViewerScreen extends ConsumerStatefulWidget {
   const DocumentViewerScreen({super.key, required this.document});
 
   @override
-  ConsumerState<DocumentViewerScreen> createState() => _DocumentViewerScreenState();
+  ConsumerState<DocumentViewerScreen> createState() =>
+      _DocumentViewerScreenState();
 }
 
 class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
@@ -67,7 +72,10 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         if (await file.exists()) {
           final rawBytes = await file.readAsBytes();
           if (rawBytes.isNotEmpty) {
-            final decrypted = await SecurityService.instance.decryptBytes(rawBytes, userId: targetUid);
+            final decrypted = await SecurityService.instance.decryptBytes(
+              rawBytes,
+              userId: targetUid,
+            );
             if (!SecurityService.instance.isEncrypted(decrypted)) {
               resolvedBytes = decrypted;
             }
@@ -77,13 +85,17 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
 
       // 2. Direct cloudBase64 payload fallback
       if (resolvedBytes == null || resolvedBytes.isEmpty) {
-        if (widget.document.cloudDataBase64 != null && widget.document.cloudDataBase64!.isNotEmpty) {
+        if (widget.document.cloudDataBase64 != null &&
+            widget.document.cloudDataBase64!.isNotEmpty) {
           try {
             var cleanB64 = widget.document.cloudDataBase64!.trim();
             if (cleanB64.contains(',')) cleanB64 = cleanB64.split(',').last;
             final decoded = base64Decode(cleanB64);
             if (decoded.isNotEmpty) {
-              final decrypted = await SecurityService.instance.decryptBytes(decoded, userId: targetUid);
+              final decrypted = await SecurityService.instance.decryptBytes(
+                decoded,
+                userId: targetUid,
+              );
               if (!SecurityService.instance.isEncrypted(decrypted)) {
                 resolvedBytes = decrypted;
               } else {
@@ -91,7 +103,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               }
             }
           } catch (e) {
-            debugPrint('[DocumentViewerScreen] cloudDataBase64 decode notice: $e');
+            debugPrint(
+              '[DocumentViewerScreen] cloudDataBase64 decode notice: $e',
+            );
           }
         }
       }
@@ -108,7 +122,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 .orderBy('index')
                 .get();
           } catch (e) {
-            debugPrint('[DocumentViewerScreen] ordered chunks query notice, trying unindexed get: $e');
+            debugPrint(
+              '[DocumentViewerScreen] ordered chunks query notice, trying unindexed get: $e',
+            );
             chunksSnap = await FirebaseFirestore.instance
                 .collection('documents')
                 .doc(widget.document.id)
@@ -131,13 +147,19 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             final chunkedStr = buffer.toString().trim();
             if (chunkedStr.isNotEmpty) {
               var cleanChunked = chunkedStr;
-              if (cleanChunked.contains(',')) cleanChunked = cleanChunked.split(',').last;
+              if (cleanChunked.contains(',')) {
+                cleanChunked = cleanChunked.split(',').last;
+              }
               final decoded = base64Decode(cleanChunked);
               if (decoded.isNotEmpty) {
-                if (SecurityService.isImageBytes(decoded) || SecurityService.isPdfBytes(decoded)) {
+                if (SecurityService.isImageBytes(decoded) ||
+                    SecurityService.isPdfBytes(decoded)) {
                   resolvedBytes = decoded;
                 } else {
-                  final decrypted = await SecurityService.instance.decryptBytes(decoded, userId: targetUid);
+                  final decrypted = await SecurityService.instance.decryptBytes(
+                    decoded,
+                    userId: targetUid,
+                  );
                   if (!SecurityService.instance.isEncrypted(decrypted) ||
                       SecurityService.isImageBytes(decrypted) ||
                       SecurityService.isPdfBytes(decrypted)) {
@@ -155,17 +177,23 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       }
 
       // Auto-repair local file for offline access if bytes were resolved from cloud
-      if (resolvedBytes != null && !SecurityService.instance.isEncrypted(resolvedBytes)) {
+      if (resolvedBytes != null &&
+          !SecurityService.instance.isEncrypted(resolvedBytes)) {
         try {
           final appDir = await getApplicationDocumentsDirectory();
           final vaultDir = Directory('${appDir.path}/vault');
           if (!await vaultDir.exists()) await vaultDir.create(recursive: true);
-          final ext = widget.document.fileExtension ?? (widget.document.isPdf ? 'pdf' : 'jpg');
+          final ext =
+              widget.document.fileExtension ??
+              (widget.document.isPdf ? 'pdf' : 'jpg');
           final targetPath = widget.document.localImagePath.isNotEmpty
               ? widget.document.localImagePath
               : '${vaultDir.path}/${widget.document.id}.$ext';
           final f = File(targetPath);
-          final reEncrypted = await SecurityService.instance.encryptBytes(resolvedBytes, userId: targetUid);
+          final reEncrypted = await SecurityService.instance.encryptBytes(
+            resolvedBytes,
+            userId: targetUid,
+          );
           await f.writeAsBytes(reEncrypted);
         } catch (_) {}
       }
@@ -178,7 +206,8 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       });
 
       if (resolvedBytes != null) {
-        final isPdf = SecurityService.isPdfBytes(resolvedBytes) || widget.document.isPdf;
+        final isPdf =
+            SecurityService.isPdfBytes(resolvedBytes) || widget.document.isPdf;
         if (isPdf) {
           try {
             _pdfController?.dispose();
@@ -220,8 +249,12 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-        backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        backgroundColor: isDark
+            ? AppColors.surfaceRaisedDark
+            : AppColors.surfaceRaisedLight,
         title: Row(
           children: [
             Container(
@@ -230,13 +263,19 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 color: AppColors.errorPastel.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.delete_outline_rounded, color: AppColors.errorPastel, size: 20),
+              child: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.errorPastel,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 l10n.deleteDocument,
-                style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w800),
+                style: AppTypography.titleLarge.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -259,7 +298,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             leadingIcon: Icons.delete_sweep_rounded,
             size: AppButtonSize.medium,
             onPressed: () {
-              ref.read(vaultControllerProvider.notifier).deleteDocument(widget.document.id);
+              ref
+                  .read(vaultControllerProvider.notifier)
+                  .deleteDocument(widget.document.id);
               Navigator.of(ctx).pop(); // close dialog
               Navigator.of(context).pop(); // close viewer
             },
@@ -290,11 +331,17 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           scrollable: true, // fits 320x568 with the keyboard open
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-          backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+          backgroundColor: isDark
+              ? AppColors.surfaceRaisedDark
+              : AppColors.surfaceRaisedLight,
           title: Text(
             l10n.edit,
-            style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w800),
+            style: AppTypography.titleLarge.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -305,24 +352,38 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 decoration: InputDecoration(
                   labelText: l10n.documentName,
                   prefixIcon: const Icon(Icons.title_rounded),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 l10n.mainCategory,
-                style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.bold),
+                style: AppTypography.titleSmall.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                initialValue: categories.any((c) => c['key']?.toLowerCase() == selectedCat.toLowerCase())
-                    ? categories.firstWhere((c) => c['key']?.toLowerCase() == selectedCat.toLowerCase())['key']
+                initialValue:
+                    categories.any(
+                      (c) =>
+                          c['key']?.toLowerCase() == selectedCat.toLowerCase(),
+                    )
+                    ? categories.firstWhere(
+                        (c) =>
+                            c['key']?.toLowerCase() ==
+                            selectedCat.toLowerCase(),
+                      )['key']
                     : 'Passport',
                 items: categories
-                    .map((c) => DropdownMenuItem(
-                          value: c['key'],
-                          child: Text(c['label']!),
-                        ))
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c['key'],
+                        child: Text(c['label']!),
+                      ),
+                    )
                     .toList(),
                 onChanged: (val) {
                   if (val != null) {
@@ -330,8 +391,13 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                   }
                 },
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -361,7 +427,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                     expiryDate: expiry,
                     clearExpiryDate: expiry == null,
                   );
-                  await ref.read(vaultControllerProvider.notifier).updateDocument(updatedDoc);
+                  await ref
+                      .read(vaultControllerProvider.notifier)
+                      .updateDocument(updatedDoc);
                   if (mounted) {
                     setState(() {
                       _currentDoc = updatedDoc;
@@ -420,15 +488,17 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         final file = File(widget.document.localImagePath);
         if (await file.exists()) {
           final raw = await file.readAsBytes();
-          bytesToOpen = await SecurityService.instance.decryptBytes(raw, userId: widget.document.userId);
+          bytesToOpen = await SecurityService.instance.decryptBytes(
+            raw,
+            userId: widget.document.userId,
+          );
         }
       }
 
       if (bytesToOpen == null || bytesToOpen.isEmpty) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.fileNotFoundLocally)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.fileNotFoundLocally)));
         }
         return;
       }
@@ -444,11 +514,14 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           ext = 'bin';
         }
       }
-      final tempFile = File('${tempDir.path}/pb_vault_preview_${widget.document.id}.$ext');
+      final tempFile = File(
+        '${tempDir.path}/pb_vault_preview_${widget.document.id}.$ext',
+      );
       await tempFile.writeAsBytes(bytesToOpen);
       await OpenFilex.open(tempFile.path);
     } catch (e) {
-      if (widget.document.localImagePath.isNotEmpty && File(widget.document.localImagePath).existsSync()) {
+      if (widget.document.localImagePath.isNotEmpty &&
+          File(widget.document.localImagePath).existsSync()) {
         await OpenFilex.open(widget.document.localImagePath);
       }
     }
@@ -461,9 +534,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(lang);
     final hasDecrypted = _decryptedBytes != null && _decryptedBytes!.isNotEmpty;
-    final bool isPdf = (hasDecrypted && SecurityService.isPdfBytes(_decryptedBytes!)) || widget.document.isPdf;
+    final bool isPdf =
+        (hasDecrypted && SecurityService.isPdfBytes(_decryptedBytes!)) ||
+        widget.document.isPdf;
 
-    return Scaffold(
+    final viewer = Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
@@ -504,7 +579,10 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           if (_currentDoc.category.toLowerCase().contains('pasaport') ||
               _currentDoc.category.toLowerCase().contains('passport'))
             IconButton(
-              icon: const Icon(Icons.published_with_changes_rounded, color: Colors.white),
+              icon: const Icon(
+                Icons.published_with_changes_rounded,
+                color: Colors.white,
+              ),
               tooltip: '${l10n.passport} ${l10n.change}',
               onPressed: () {
                 AddDocumentSheet.show(
@@ -526,7 +604,10 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             onPressed: () => _openFileExternally(context),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.errorPastel),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: AppColors.errorPastel,
+            ),
             tooltip: l10n.deleteDocument,
             onPressed: () => _showDeleteDialog(context, ref),
           ),
@@ -537,7 +618,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 preferredSize: const Size.fromHeight(30),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Center(child: DocumentExpiryBadge(document: _currentDoc)),
+                  child: Center(
+                    child: DocumentExpiryBadge(document: _currentDoc),
+                  ),
                 ),
               ),
       ),
@@ -545,105 +628,122 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         child: _isLoading
             ? const CircularProgressIndicator(color: Colors.white)
             : _decryptedBytes == null
-                ? Container(
-                    padding: const EdgeInsets.all(32),
+            ? Container(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer.withValues(
+                          alpha: 0.2,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.cloud_off_rounded,
+                        size: 48,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      widget.document.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.fileNotFoundLocally,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white38),
+                      ),
+                      onPressed: () => _loadFileBytes(forceCloud: true),
+                      icon: const Icon(Icons.cloud_download_rounded, size: 16),
+                      label: Text(appL10nFor(lang).vaultReloadFromCloud),
+                    ),
+                  ],
+                ),
+              )
+            : isPdf
+            ? _buildPdfViewer(context, l10n)
+            : InteractiveViewer(
+                panEnabled: true,
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: Image.memory(
+                  _decryptedBytes!,
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  frameBuilder: appImageFadeInFrameBuilder,
+                  errorBuilder: (ctx, err, stack) => Container(
+                    padding: const EdgeInsets.all(24),
+                    alignment: Alignment.center,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.cloud_off_rounded,
-                            size: 48,
-                            color: theme.colorScheme.primary,
-                          ),
+                        const Icon(
+                          Icons.broken_image_rounded,
+                          size: 48,
+                          color: Colors.white54,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         Text(
-                          widget.document.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
+                          appL10nFor(lang).vaultImageLoadFailed,
+                          style: const TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l10n.fileNotFoundLocally,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.6),
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white38),
-                          ),
-                          onPressed: () => _loadFileBytes(forceCloud: true),
-                          icon: const Icon(Icons.cloud_download_rounded, size: 16),
-                          label: Text(appL10nFor(lang).vaultReloadFromCloud),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white38),
+                              ),
+                              onPressed: () => _loadFileBytes(forceCloud: true),
+                              icon: const Icon(
+                                Icons.cloud_download_rounded,
+                                size: 16,
+                              ),
+                              label: Text(appL10nFor(lang).vaultReloadCloud),
+                            ),
+                            FilledButton.icon(
+                              onPressed: () => _openFileExternally(context),
+                              icon: const Icon(
+                                Icons.open_in_new_rounded,
+                                size: 16,
+                              ),
+                              label: Text(l10n.openInExternalApp),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  )
-                : isPdf
-                    ? _buildPdfViewer(context, l10n)
-                    : InteractiveViewer(
-                        panEnabled: true,
-                        minScale: 0.8,
-                        maxScale: 4.0,
-                        child: Image.memory(
-                          _decryptedBytes!,
-                          fit: BoxFit.contain,
-                          gaplessPlayback: true,
-                          frameBuilder: appImageFadeInFrameBuilder,
-                          errorBuilder: (ctx, err, stack) => Container(
-                            padding: const EdgeInsets.all(24),
-                            alignment: Alignment.center,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.broken_image_rounded, size: 48, color: Colors.white54),
-                                const SizedBox(height: 12),
-                                Text(
-                                  appL10nFor(lang).vaultImageLoadFailed,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 16),
-                                Wrap(
-                                  spacing: 12,
-                                  runSpacing: 12,
-                                  alignment: WrapAlignment.center,
-                                  children: [
-                                    OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: Colors.white,
-                                        side: const BorderSide(color: Colors.white38),
-                                      ),
-                                      onPressed: () => _loadFileBytes(forceCloud: true),
-                                      icon: const Icon(Icons.cloud_download_rounded, size: 16),
-                                      label: Text(appL10nFor(lang).vaultReloadCloud),
-                                    ),
-                                    FilledButton.icon(
-                                      onPressed: () => _openFileExternally(context),
-                                      icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                                      label: Text(l10n.openInExternalApp),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                  ),
+                ),
+              ),
       ),
     );
+    // Decrypted documents are never recorded by session replay.
+    return ReplayPrivacyGuard(child: viewer);
   }
 
   Widget _buildPdfViewer(BuildContext context, AppLocalizations l10n) {
@@ -659,23 +759,36 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 color: const Color(0xFFE53935).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.error_outline_rounded, size: 54, color: Color(0xFFE53935)),
+              child: const Icon(
+                Icons.error_outline_rounded,
+                size: 54,
+                color: Color(0xFFE53935),
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               widget.document.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               _pdfErrorMessage ?? l10n.fileNotFoundLocally,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE53935)),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFE53935),
+              ),
               onPressed: () => _openFileExternally(context),
               icon: const Icon(Icons.open_in_browser_rounded),
               label: Text(l10n.openInExternalApp),
@@ -716,7 +829,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.broken_image_rounded, color: Color(0xFFE53935), size: 48),
+                    const Icon(
+                      Icons.broken_image_rounded,
+                      color: Color(0xFFE53935),
+                      size: 48,
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       '${l10n.pdfError}: $error',
@@ -742,11 +859,16 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.5),
@@ -762,13 +884,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                       InkWell(
                         onTap: _pdfCurrentPage > 1
                             ? () => _pdfController?.previousPage(
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOut,
-                                )
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeOut,
+                              )
                             : null,
                         child: Icon(
                           Icons.chevron_left_rounded,
-                          color: _pdfCurrentPage > 1 ? Colors.white : Colors.white38,
+                          color: _pdfCurrentPage > 1
+                              ? Colors.white
+                              : Colors.white38,
                           size: 22,
                         ),
                       ),
@@ -787,13 +911,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                       InkWell(
                         onTap: _pdfCurrentPage < _pdfPagesCount
                             ? () => _pdfController?.nextPage(
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOut,
-                                )
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeOut,
+                              )
                             : null,
                         child: Icon(
                           Icons.chevron_right_rounded,
-                          color: _pdfCurrentPage < _pdfPagesCount ? Colors.white : Colors.white38,
+                          color: _pdfCurrentPage < _pdfPagesCount
+                              ? Colors.white
+                              : Colors.white38,
                           size: 22,
                         ),
                       ),

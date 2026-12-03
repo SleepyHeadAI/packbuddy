@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
@@ -14,13 +15,12 @@ import '../../shared/widgets/app_logo.dart';
 import 'auth_controller.dart';
 import 'legal_consent_provider.dart';
 import 'presentation/screens/legal_consent_screen.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Authentication Screen Mode (Sign In vs Sign Up)
-enum AuthMode {
-  signIn,
-  signUp,
-}
+enum AuthMode { signIn, signUp }
 
 /// Editorial, card-less Authentication Wall screen with an instant
 /// 20-language selector in the top bar.
@@ -80,9 +80,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _openLegalConsentScreen() async {
     final accepted = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => const LegalConsentScreen(
-          isMandatoryGate: false,
-        ),
+        settings: const RouteSettings(name: AppScreens.legalConsent),
+        builder: (_) => const LegalConsentScreen(isMandatoryGate: false),
       ),
     );
     if (accepted == true && mounted) {
@@ -114,7 +113,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (_mode == AuthMode.signIn) {
       await controller.signInWithEmail(email: email, password: password);
     } else {
-      final success = await controller.signUpWithEmail(email: email, password: password);
+      final success = await controller.signUpWithEmail(
+        email: email,
+        password: password,
+      );
       if (success) {
         await ref.read(legalConsentProvider.notifier).acceptConsent();
       }
@@ -133,83 +135,97 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l10n.authResetPasswordTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.authResetPasswordDescription,
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: l10n.authEmail,
-                prefixIcon: const Icon(Icons.alternate_email_rounded),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: Text(l10n.authResetPasswordTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.authResetPasswordDescription,
+                style: const TextStyle(fontSize: 13),
               ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: l10n.authEmail,
+                  prefixIcon: const Icon(Icons.alternate_email_rounded),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryLight,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: () async {
+                final email = emailCtrl.text.trim();
+                if (email.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      backgroundColor: AppColors.errorPastel,
+                      content: Text(l10n.authErrorInvalidEmail),
+                    ),
+                  );
+                  return;
+                }
+                Navigator.of(ctx).pop();
+                final success = await ref
+                    .read(authControllerProvider.notifier)
+                    .sendPasswordResetEmail(email);
+                if (context.mounted) {
+                  if (success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        backgroundColor: AppColors.successPastel,
+                        content: Text(l10n.authResetLinkSent),
+                      ),
+                    );
+                  } else {
+                    final err =
+                        ref.read(authControllerProvider).errorMessage ??
+                        l10n.authErrorUserNotFound;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        backgroundColor: AppColors.errorPastel,
+                        content: Text(err),
+                      ),
+                    );
+                  }
+                }
+              },
+              child: Text(l10n.authSendLink),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryLight,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () async {
-              final email = emailCtrl.text.trim();
-              if (email.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    backgroundColor: AppColors.errorPastel,
-                    content: Text(l10n.authErrorInvalidEmail),
-                  ),
-                );
-                return;
-              }
-              Navigator.of(ctx).pop();
-              final success = await ref
-                  .read(authControllerProvider.notifier)
-                  .sendPasswordResetEmail(email);
-              if (context.mounted) {
-                if (success) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      backgroundColor: AppColors.successPastel,
-                      content: Text(l10n.authResetLinkSent),
-                    ),
-                  );
-                } else {
-                  final err = ref.read(authControllerProvider).errorMessage ?? l10n.authErrorUserNotFound;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      backgroundColor: AppColors.errorPastel,
-                      content: Text(err),
-                    ),
-                  );
-                }
-              }
-            },
-            child: Text(l10n.authSendLink),
-          ),
-        ],
-      ),
-    );
+      );
     } finally {
       emailCtrl.dispose();
     }
@@ -248,12 +264,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   // --- Palette helpers (light / dark) ---
-  Color _ink(bool isDark) => isDark ? AppColors.onSurfaceDark : AppColors.onSurfaceLight;
+  Color _ink(bool isDark) =>
+      isDark ? AppColors.onSurfaceDark : AppColors.onSurfaceLight;
   Color _muted(bool isDark) =>
       isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight;
-  Color _hairline(bool isDark) => isDark ? AppColors.outlineDark : AppColors.outlineLight;
-  Color _accent(bool isDark) => isDark ? AppColors.primaryDark : AppColors.primaryLight;
-  Color _fieldFill(bool isDark) => isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
+  Color _hairline(bool isDark) =>
+      isDark ? AppColors.outlineDark : AppColors.outlineLight;
+  Color _accent(bool isDark) =>
+      isDark ? AppColors.primaryDark : AppColors.primaryLight;
+  Color _fieldFill(bool isDark) =>
+      isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +285,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final lang = locale.languageCode;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+      backgroundColor: isDark
+          ? AppColors.backgroundDark
+          : AppColors.backgroundLight,
       body: SafeArea(
         child: Column(
           children: [
@@ -279,8 +301,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   final gutter = constraints.maxWidth < 360 ? 20.0 : 24.0;
                   return SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsetsDirectional.fromSTEB(gutter, 24, gutter, 24),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      gutter,
+                      24,
+                      gutter,
+                      24,
+                    ),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 440),
@@ -299,7 +327,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
                               // 4. Error Banner (if error exists)
                               if (authState.errorMessage != null) ...[
-                                _buildErrorBanner(authState.errorMessage!, isDark, l10n),
+                                _buildErrorBanner(
+                                  authState.errorMessage!,
+                                  isDark,
+                                  l10n,
+                                ),
                                 const SizedBox(height: 16),
                               ],
 
@@ -314,7 +346,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ],
 
                               // 6. Primary Submit Button
-                              _buildSubmitButton(authState.isLoading, isDark, l10n),
+                              _buildSubmitButton(
+                                authState.isLoading,
+                                isDark,
+                                l10n,
+                              ),
                               const SizedBox(height: 20),
 
                               // 7. Divider
@@ -322,7 +358,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               const SizedBox(height: 20),
 
                               // 8. Google Sign-In
-                              _buildGoogleButton(authState.isLoading, isDark, l10n),
+                              _buildGoogleButton(
+                                authState.isLoading,
+                                isDark,
+                                l10n,
+                              ),
                               const SizedBox(height: 28),
 
                               // 9. Terms & Privacy Notice
@@ -406,7 +446,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   color: _ink(isDark),
                 ),
               ),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: _muted(isDark)),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: _muted(isDark),
+              ),
             ],
           ),
         ),
@@ -587,7 +631,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Widget _buildVisibilityToggle(bool isDark, bool obscured, VoidCallback onPressed) {
+  Widget _buildVisibilityToggle(
+    bool isDark,
+    bool obscured,
+    VoidCallback onPressed,
+  ) {
     return IconButton(
       icon: Icon(
         obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
@@ -658,7 +706,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 )
               : null,
@@ -693,7 +744,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               return l10n.authPasswordRequired;
             }
             if (_mode == AuthMode.signUp) {
-              final strictRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$');
+              final strictRegex = RegExp(
+                r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$',
+              );
               if (!strictRegex.hasMatch(value)) {
                 return l10n.authPasswordRulesInvalid;
               }
@@ -728,11 +781,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       decoration: _inputDecoration(
                         isDark: isDark,
                         hintText: l10n.authPasswordHint,
-                        suffixIcon: _buildVisibilityToggle(isDark, _obscureConfirmPassword, () {
-                          setState(() {
-                            _obscureConfirmPassword = !_obscureConfirmPassword;
-                          });
-                        }),
+                        suffixIcon: _buildVisibilityToggle(
+                          isDark,
+                          _obscureConfirmPassword,
+                          () {
+                            setState(() {
+                              _obscureConfirmPassword =
+                                  !_obscureConfirmPassword;
+                            });
+                          },
+                        ),
                       ),
                       validator: (value) {
                         if (_mode == AuthMode.signUp) {
@@ -813,8 +871,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             color: isMet
                                 ? const Color(0xFF10B981)
                                 : (isDark
-                                    ? Colors.white.withValues(alpha: 0.25)
-                                    : Colors.black.withValues(alpha: 0.22)),
+                                      ? Colors.white.withValues(alpha: 0.25)
+                                      : Colors.black.withValues(alpha: 0.22)),
                             width: 1.5,
                           ),
                         ),
@@ -835,9 +893,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           textAlign: TextAlign.start,
                           style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: isMet ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: isMet
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                             color: isMet
-                                ? (isDark ? const Color(0xFF34D399) : const Color(0xFF059669))
+                                ? (isDark
+                                      ? const Color(0xFF34D399)
+                                      : const Color(0xFF059669))
                                 : _muted(isDark),
                           ),
                         ),
@@ -860,9 +922,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     Widget? suffixIcon,
   }) {
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-          borderRadius: AppRadius.mdRadius,
-          borderSide: BorderSide(color: color, width: width),
-        );
+      borderRadius: AppRadius.mdRadius,
+      borderSide: BorderSide(color: color, width: width),
+    );
 
     return InputDecoration(
       errorMaxLines: 2,
@@ -878,16 +940,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: border(_hairline(isDark), 1),
       enabledBorder: border(_hairline(isDark), 1),
-      focusedBorder: border(isDark ? AppColors.primaryDark : AppColors.terracottaCedar, 1.5),
+      focusedBorder: border(
+        isDark ? AppColors.primaryDark : AppColors.terracottaCedar,
+        1.5,
+      ),
       errorBorder: border(AppColors.errorPastel, 1),
       focusedErrorBorder: border(AppColors.errorPastel, 1.5),
     );
   }
 
   /// Solid, gradient-free primary CTA (obsidian on light, linen on dark).
-  Widget _buildSubmitButton(bool isLoading, bool isDark, AppLocalizations l10n) {
-    final background = isDark ? AppColors.alabasterLinen : AppColors.deepObsidian;
-    final foreground = isDark ? AppColors.deepObsidian : AppColors.alabasterLinen;
+  Widget _buildSubmitButton(
+    bool isLoading,
+    bool isDark,
+    AppLocalizations l10n,
+  ) {
+    final background = isDark
+        ? AppColors.alabasterLinen
+        : AppColors.deepObsidian;
+    final foreground = isDark
+        ? AppColors.deepObsidian
+        : AppColors.alabasterLinen;
     return BouncyPressable(
       onTap: isLoading
           ? null
@@ -954,7 +1027,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   /// Continue with Google: flat surface, hairline border, 4-color "G" mark.
-  Widget _buildGoogleButton(bool isLoading, bool isDark, AppLocalizations l10n) {
+  Widget _buildGoogleButton(
+    bool isLoading,
+    bool isDark,
+    AppLocalizations l10n,
+  ) {
     return BouncyPressable(
       onTap: isLoading
           ? null
@@ -1033,10 +1110,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       }
                     });
                   },
-                  activeColor: isDark ? AppColors.alabasterLinen : AppColors.deepObsidian,
-                  checkColor: isDark ? AppColors.deepObsidian : AppColors.alabasterLinen,
+                  activeColor: isDark
+                      ? AppColors.alabasterLinen
+                      : AppColors.deepObsidian,
+                  checkColor: isDark
+                      ? AppColors.deepObsidian
+                      : AppColors.alabasterLinen,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5)),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
                   side: BorderSide(
                     color: _showConsentValidationError
                         ? const Color(0xFFE11D48)
@@ -1087,7 +1169,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 appL10nFor(lang).legalReviewButtonLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -1109,8 +1194,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   /// Calm, start-aligned legal footer + mode switch shortcut.
-  Widget _buildFooterTerms(
-      bool isDark, AppLocalizations l10n, String lang) {
+  Widget _buildFooterTerms(bool isDark, AppLocalizations l10n, String lang) {
     final calm = _muted(isDark);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1158,10 +1242,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           child: Text.rich(
             textAlign: TextAlign.start,
             TextSpan(
-              style: TextStyle(
-                fontSize: 13,
-                color: calm,
-              ),
+              style: TextStyle(fontSize: 13, color: calm),
               children: [
                 TextSpan(
                   text: _mode == AuthMode.signIn

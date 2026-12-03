@@ -15,6 +15,7 @@ import 'package:packbuddy/features/vault/presentation/screens/document_viewer_sc
 import 'package:packbuddy/features/vault/presentation/screens/vault_screen.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/telemetry_service.dart';
 
 /// Serene Voyage Global Search Screen providing instant local SQLite search across
 /// Trips, Luggage Items, Encrypted Documents, and Travel Expenses.
@@ -49,7 +50,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         final trip = trips.where((t) => t.id == result.id).firstOrNull;
         if (trip != null) {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
+            MaterialPageRoute(
+              settings: const RouteSettings(name: AppScreens.tripDetail),
+              builder: (_) => TripDetailScreen(trip: trip),
+            ),
           );
         } else {
           _showTripNotFoundMessage();
@@ -62,7 +66,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           final trip = trips.where((t) => t.id == result.tripId).firstOrNull;
           if (trip != null) {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
+              MaterialPageRoute(
+                settings: const RouteSettings(name: AppScreens.tripDetail),
+                builder: (_) => TripDetailScreen(trip: trip),
+              ),
             );
             return;
           }
@@ -78,12 +85,14 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         if (doc != null) {
           Navigator.of(context).push(
             MaterialPageRoute(
+              settings: const RouteSettings(name: AppScreens.documentViewer),
               builder: (_) => DocumentViewerScreen(document: doc),
             ),
           );
         } else {
           Navigator.of(context).push(
             MaterialPageRoute(
+              settings: const RouteSettings(name: AppScreens.vault),
               builder: (_) => VaultScreen(initialTripId: result.tripId),
             ),
           );
@@ -96,7 +105,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           final trip = trips.where((t) => t.id == result.tripId).firstOrNull;
           if (trip != null) {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
+              MaterialPageRoute(
+                settings: const RouteSettings(name: AppScreens.tripDetail),
+                builder: (_) => TripDetailScreen(trip: trip),
+              ),
             );
             return;
           }
@@ -116,6 +128,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         }
         Navigator.of(context).push(
           MaterialPageRoute(
+            settings: const RouteSettings(name: AppScreens.itinerary),
             builder: (_) =>
                 ItineraryScreen(trip: trip, initialDay: result.dayNumber),
           ),
