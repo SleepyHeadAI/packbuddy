@@ -8,7 +8,10 @@ import { entitlementFrom } from '../src/billing/purchases';
 import { db } from '../src/core/app';
 import { deps, EmailMessage } from '../src/core/deps';
 import { adminNoticeEmail, ADMIN_EMAIL_LANGUAGES, inactivityWarningEmail } from '../src/admin/emails';
-import { adminPaywallFunnel, analyticsCache, eventsQuery, funnelDeps, isConfigured, parseDaily, parseFunnel } from '../src/admin/funnel';
+import {
+  adminPaywallFunnel, Analytics, analyticsCache, bucketKey, buildSeries, eventsQuery, funnelDeps, isConfigured, parseActivity, parseDurations,
+  parseFunnel, PERIODS, periodsQuery, recentQuery, seriesQuery, timeline,
+} from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
 import { computeAdminStats, runStatsRollup } from '../src/admin/stats';
 import { adminPurgeUser, adminSendUserNotice, inactivityExempt, runInactivityScan } from '../src/admin/users';
@@ -241,12 +244,16 @@ describe('Remote Config editor', () => {
 describe('paywall funnel and app analytics (PostHog)', () => {
   /** Answers each HogQL query by what it selects; counts the round trips. */
   let queries: string[];
+  const realNow = funnelDeps.now;
+  const dayAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
   const posthog = (fail?: RegExp) => async (q: string): Promise<unknown[][]> => {
     queries.push(q);
     if (fail?.test(q)) throw new Error('PostHog 500');
-    if (q.includes('FROM sessions')) return [['current', 226.4], ['previous', 180]];
+    const sec = Math.floor(Date.now() / 3_600_000) * 3600;
+    if (q.includes('FROM sessions')) return q.includes('toDate(') ? [[dayAgo(0), 452.8, 2], [dayAgo(10), 180, 1]] : [[sec, 300, 2]];
     if (q.includes('AS period')) return [['current', 12, 30, 41], ['previous', 8, 0, 20]];
-    if (q.includes('AS day')) return [[new Date().toISOString().slice(0, 10), 5, 7, 9]];
+    if (q.includes('AS day')) return q.includes('toDate(') ? [[dayAgo(0), 5, 7, 9]] : [[sec, 3, 4, 0], [sec - 24 * 3600, 1, 1, 0]];
+    if (q.includes('AS at')) return [['trip_created', sec + 30, 'TripScreen'], ['$screen', sec, null], [null, sec, null]];
     if (q.includes('$screen_name')) return [['/', 40, 9], [null, 3, 1]];
     if (q.includes('AS cohort')) return [[10, 4]];
     return [['Application Opened', 41, 12], ['paywall_viewed', 10, 8], ['purchase_started', 4, 4], ['purchase_completed', 1, 1]];
@@ -255,67 +262,132 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     queries = [];
     analyticsCache.clear();
     funnelDeps.configured = () => true;
+    funnelDeps.now = realNow;
   });
 
   it('builds whitelisted HogQL and orders the funnel steps', async () => {
-    assert.match(eventsQuery(30), /INTERVAL 29 DAY/);
-    assert.match(eventsQuery(30), /NOT IN \('\$identify', '\$set', '\$set_once', '\$groupidentify', '\$feature_flag_called'/);
+    assert.match(eventsQuery(PERIODS['30d']), /toStartOfDay\(now\(\)\) - INTERVAL 29 DAY/);
+    assert.match(eventsQuery(PERIODS['30d']), /NOT IN \('\$identify', '\$set', '\$set_once', '\$groupidentify', '\$feature_flag_called'/);
     assert.deepEqual(parseFunnel([['purchase_completed', 2, 2], ['paywall_viewed', 50, 40]]).map((s) => s.total), [50, 0, 2]);
 
     funnelDeps.hogql = posthog();
     const res = await adminCall(adminPaywallFunnel, { days: 7 }) as Record<string, unknown> & { steps: Array<{ persons: number }> };
+    assert.equal(res.period, '7d');
+    assert.equal(res.unit, 'day');
     assert.deepEqual(res.steps.map((s) => s.persons), [8, 4, 1]);
     assert.deepEqual(res.summary, {
       current: { users: 12, sessions: 30, avgSessionSeconds: 226.4, avgDailyUsers: 5 / 7 },
       previous: { users: 8, sessions: 20, avgSessionSeconds: 180, avgDailyUsers: 0 },
     });
-    assert.equal((res.daily as unknown[]).length, 14);
+    const daily = res.daily as Array<{ day: string; users: number; avgSessionSeconds: number | null }>;
+    assert.equal(daily.length, 14);
+    assert.deepEqual(daily.at(-1), { day: dayAgo(0), users: 5, sessions: 7, avgSessionSeconds: 226.4 });
+    assert.equal(daily[0].avgSessionSeconds, null);
     assert.deepEqual((res.topEvents as Array<{ name: string }>).map((e) => e.name)[0], 'Application Opened');
     assert.deepEqual(res.topScreens, [{ name: '/', total: 40, persons: 9 }]);
     assert.deepEqual(res.retention, { cohort: 10, returned: 4 });
+    assert.equal('recentEvents' in res, false);
     assert.deepEqual(res.failed, []);
+    assert.equal(((await adminCall(adminPaywallFunnel, { period: '90d' })) as { days: number }).days, 90);
     await rejectsWith(adminCall(adminPaywallFunnel, { days: 3 }), 'invalid-argument', 'invalid_days');
+    await rejectsWith(adminCall(adminPaywallFunnel, { period: '1y' }), 'invalid-argument', 'invalid_period');
+    await rejectsWith(adminCall(adminPaywallFunnel, { period: 'constructor' }), 'invalid-argument', 'invalid_period');
+  });
+
+  it('breaks today into 24 hourly buckets compared with the same hours of yesterday', async () => {
+    const q = seriesQuery(PERIODS.today_24h);
+    assert.match(q, /toUnixTimestamp\(toStartOfHour\(timestamp\)\) AS day/);
+    assert.match(q, /toStartOfHour\(now\(\)\) - INTERVAL 47 HOUR/);
+    assert.match(periodsQuery(PERIODS.today_24h), /toStartOfHour\(now\(\)\) - INTERVAL 23 HOUR, 'current'/);
+
+    funnelDeps.hogql = posthog();
+    const res = await adminCall(adminPaywallFunnel, { period: 'today_24h' }) as unknown as Analytics;
+    assert.equal(res.unit, 'hour');
+    assert.equal(res.days, 0);
+    const points = res.daily!;
+    assert.equal(points.length, 48);
+    const hour = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
+    assert.deepEqual(points.at(-1), { day: hour, users: 3, sessions: 4, avgSessionSeconds: 150 });
+    // The same hour yesterday sits exactly one period (24 buckets) earlier.
+    assert.deepEqual(points.at(-25), { day: new Date(Date.parse(hour) - DAY).toISOString(), users: 1, sessions: 1, avgSessionSeconds: null });
+    assert.equal(res.summary!.current.avgSessionSeconds, 150);
+    assert.equal(res.summary!.current.avgDailyUsers, null);
+    assert.deepEqual(res.retention, { cohort: 10, returned: 4 });
+  });
+
+  it('serves the live view: 30 minute buckets, the event stream, no retention, a 45 s cache', async () => {
+    assert.match(seriesQuery(PERIODS.live_30m), /toStartOfMinute\(now\(\)\) - INTERVAL 59 MINUTE/);
+    assert.match(recentQuery(), /now\(\) - INTERVAL 30 MINUTE .* ORDER BY timestamp DESC LIMIT 50/);
+
+    let t = Date.now();
+    funnelDeps.now = () => t;
+    funnelDeps.hogql = posthog();
+    const res = await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics;
+    assert.equal(res.unit, 'minute');
+    assert.equal(res.daily!.length, 60);
+    assert.equal(res.retention, null);
+    assert.equal(queries.some((q) => q.includes('AS cohort')), false);
+    assert.equal(queries.length, 6);
+    const sec = Math.floor(Date.now() / 3_600_000) * 3600;
+    assert.deepEqual(res.recentEvents, [
+      { event: 'trip_created', at: new Date((sec + 30) * 1000).toISOString(), screen: 'TripScreen' },
+      { event: '$screen', at: new Date(sec * 1000).toISOString(), screen: null },
+    ]);
+
+    t += 40_000;
+    assert.equal((await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics).cached, true);
+    t += 10_000;
+    assert.equal((await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics).cached, undefined);
+    assert.equal(queries.length, 12);
   });
 
   it('serves the 5-minute cache per period and bypasses it on forceRefresh', async () => {
     funnelDeps.hogql = posthog();
     await adminCall(adminPaywallFunnel, { days: 30 });
     const rounds = queries.length;
-    const again = await adminCall(adminPaywallFunnel, { days: 30 }) as { cached?: boolean };
+    const again = await adminCall(adminPaywallFunnel, { period: '30d' }) as { cached?: boolean };
     assert.equal(again.cached, true);
     assert.equal(queries.length, rounds);
     await adminCall(adminPaywallFunnel, { days: 90 });
     assert.equal(queries.length, 2 * rounds);
-    const fresh = await adminCall(adminPaywallFunnel, { days: 30, forceRefresh: true }) as { cached?: boolean };
+    const fresh = await adminCall(adminPaywallFunnel, { period: '30d', forceRefresh: true }) as { cached?: boolean };
     assert.equal(fresh.cached, undefined);
     assert.equal(queries.length, 3 * rounds);
   });
 
   it('keeps the other parts when one query fails; caches that, but never a total failure', async () => {
     funnelDeps.hogql = posthog(/FROM sessions/);
-    const res = await adminCall(adminPaywallFunnel, { days: 7 }) as { failed: string[]; error?: string; summary: { current: { users: number; avgSessionSeconds: number | null } } };
+    const res = await adminCall(adminPaywallFunnel, { days: 7 }) as unknown as Analytics;
     assert.deepEqual(res.failed, ['duration']);
     assert.equal(res.error, 'PostHog 500');
-    assert.equal(res.summary.current.users, 12);
-    assert.equal(res.summary.current.avgSessionSeconds, null);
+    assert.equal(res.summary!.current.users, 12);
+    assert.equal(res.summary!.current.avgSessionSeconds, null);
+    assert.equal(res.daily!.at(-1)!.avgSessionSeconds, null);
     assert.equal(analyticsCache.size, 1);
 
     analyticsCache.clear();
     funnelDeps.hogql = posthog(/./);
-    const down = await adminCall(adminPaywallFunnel, { days: 7 }) as { failed: string[]; steps: unknown[]; summary: unknown };
+    const down = await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics;
     assert.equal(down.failed.length, 6);
     assert.deepEqual(down.steps, []);
     assert.equal(down.summary, null);
+    assert.equal(down.recentEvents, null);
     assert.equal(analyticsCache.size, 0);
   });
 
-  it('fills missing days with zeros for both periods', () => {
-    const now = Date.parse('2026-12-03T10:00:00Z');
-    const points = parseDaily([['2026-12-01', 3, 0, 2], ['2026-11-27', 1, 1, 1]], 7, now);
+  it('fills missing days with zeros for both periods and ends on the newest bucket PostHog returned', () => {
+    const now = Date.parse('2026-12-03T22:00:00Z');
+    const activity = parseActivity([['2026-12-01', 3, 0, 2], ['2026-11-27', 1, 1, 1], ['garbage', 9, 9, 9]], 'day');
+    const keys = timeline(PERIODS['7d'], activity.keys(), now);
+    const points = buildSeries(keys, activity, parseDurations([['2026-12-01', 90, 3], ['2026-11-27', 5, 0]], 'day'));
     assert.equal(points.length, 14);
     assert.equal(points[0].day, '2026-11-20');
-    assert.deepEqual(points.at(-1), { day: '2026-12-03', users: 0, sessions: 0 });
-    assert.deepEqual(points.find((p) => p.day === '2026-12-01'), { day: '2026-12-01', users: 3, sessions: 2 });
+    assert.deepEqual(points.at(-1), { day: '2026-12-03', users: 0, sessions: 0, avgSessionSeconds: null });
+    assert.deepEqual(points.find((p) => p.day === '2026-12-01'), { day: '2026-12-01', users: 3, sessions: 2, avgSessionSeconds: 30 });
+    // Project time zone already on 4 December (UTC+3 at 22:00 UTC).
+    assert.equal(timeline(PERIODS['7d'], ['2026-12-04'], now).at(-1), '2026-12-04');
+    assert.equal(bucketKey(1764799200, 'hour'), '2025-12-03T22:00:00.000Z');
+    assert.equal(bucketKey('x', 'minute'), null);
   });
 
   it('reports an unconfigured PostHog instead of failing', async () => {
@@ -326,7 +398,8 @@ describe('paywall funnel and app analytics (PostHog)', () => {
 
     funnelDeps.configured = () => false;
     funnelDeps.hogql = async () => assert.fail('PostHog must not be queried when unconfigured');
-    assert.deepEqual(await adminCall(adminPaywallFunnel, { days: 30 }), { days: 30, configured: false, steps: [] });
+    assert.deepEqual(await adminCall(adminPaywallFunnel, { days: 30 }), { period: '30d', days: 30, configured: false, steps: [] });
+    assert.deepEqual(await adminCall(adminPaywallFunnel, { period: 'live_30m' }), { period: 'live_30m', days: 0, configured: false, steps: [] });
   });
 });
 

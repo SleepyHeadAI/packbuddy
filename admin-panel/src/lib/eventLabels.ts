@@ -2,33 +2,36 @@
  * Raw PostHog event / screen names → Turkish titles for the panel. The raw name stays available as
  * a hover hint. Groups colour the "most used" bars by what an event is about (EVENT_GROUPS order =
  * categorical colour slot), so a colour always means the same feature area.
+ * A new app event shows up readable before it is added here (see `humanize`); add it to EVENTS to
+ * give it a Turkish title and a group.
  */
 export const EVENT_GROUPS = ['Seyahat', 'Bütçe', 'Bavul', 'Kasa', 'Pro & satın alma', 'Uygulama', 'Hesap & ayarlar'] as const;
 export type EventGroup = (typeof EVENT_GROUPS)[number];
 
 /** Events of the app's TelemetryService and the PostHog SDK's lifecycle events. */
 const EVENTS: Record<string, [label: string, group: EventGroup]> = {
-  'Application Opened': ['Uygulama Açılışı', 'Uygulama'],
+  'Application Opened': ['Uygulama Açıldı', 'Uygulama'],
   'Application Backgrounded': ['Arka Plana Alındı', 'Uygulama'],
   'Application Installed': ['Uygulama Yüklendi', 'Uygulama'],
   'Application Updated': ['Uygulama Güncellendi', 'Uygulama'],
   'Deep Link Opened': ['Bağlantıyla Açıldı', 'Uygulama'],
-  $screen: ['Ekran Görüntüleme', 'Uygulama'],
+  $screen: ['Ekran Görüntülendi', 'Uygulama'],
   $exception: ['Uygulama Hatası', 'Uygulama'],
-  trip_created: ['Seyahat Oluşturma', 'Seyahat'],
-  expense_logged: ['Harcama Kaydı', 'Bütçe'],
-  checklist_action: ['Bavul Öğesi', 'Bavul'],
-  document_uploaded: ['Kasa İşlemi', 'Kasa'],
-  paywall_viewed: ['Pro Ekranı Görüntüleme', 'Pro & satın alma'],
-  pro_gate_hit: ['Pro Özelliğine Takılma', 'Pro & satın alma'],
-  purchase_started: ['Satın Alma Başlatma', 'Pro & satın alma'],
-  purchase_completed: ['Satın Alma Tamamlama', 'Pro & satın alma'],
-  purchase_restored: ['Satın Alımı Geri Yükleme', 'Pro & satın alma'],
-  pro_status_changed: ['Pro Durumu Değişikliği', 'Pro & satın alma'],
-  onboarding_started: ['Tanıtım Başlangıcı', 'Hesap & ayarlar'],
-  onboarding_step_viewed: ['Tanıtım Adımı', 'Hesap & ayarlar'],
-  onboarding_completed: ['Tanıtım Tamamlama', 'Hesap & ayarlar'],
-  preference_changed: ['Ayar Değişikliği', 'Hesap & ayarlar'],
+  trip_created: ['Seyahat Oluşturuldu', 'Seyahat'],
+  expense_logged: ['Harcama Kaydedildi', 'Bütçe'],
+  // add / pack / unpack / bulk add / template import (property `action`)
+  checklist_action: ['Bavul Öğesi Eklendi / İşaretlendi', 'Bavul'],
+  document_uploaded: ['Kasa Belgesi Yüklendi', 'Kasa'],
+  paywall_viewed: ['Pro Ekranı Görüntülendi', 'Pro & satın alma'],
+  pro_gate_hit: ['Pro Özelliğine Takıldı', 'Pro & satın alma'],
+  purchase_started: ['Satın Alma Başlatıldı', 'Pro & satın alma'],
+  purchase_completed: ['Satın Alma Tamamlandı', 'Pro & satın alma'],
+  purchase_restored: ['Satın Alım Geri Yüklendi', 'Pro & satın alma'],
+  pro_status_changed: ['Pro Durumu Değişti', 'Pro & satın alma'],
+  onboarding_started: ['Tanıtım Başladı', 'Hesap & ayarlar'],
+  onboarding_step_viewed: ['Tanıtım Adımı Görüntülendi', 'Hesap & ayarlar'],
+  onboarding_completed: ['Tanıtım Tamamlandı', 'Hesap & ayarlar'],
+  preference_changed: ['Ayar Değiştirildi', 'Hesap & ayarlar'],
 };
 
 /** Screen names come from the Flutter route observer (`/` = first route) and the Android SDK (activity names). */
@@ -37,9 +40,19 @@ const SCREENS: Record<string, string> = {
   MainActivity: 'Uygulama Penceresi (Android)',
 };
 
+/**
+ * Fallback for names not in EVENTS: `vault_item_shared` / `vaultItemShared` / `$app_crash` →
+ * "Vault Item Shared" / "App Crash". Letters are upper-cased without the Turkish locale on purpose:
+ * code names are English ("item" must not become "İtem").
+ */
+export function humanize(raw: string): string {
+  const words = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[\s_\-.:/$]+/).filter(Boolean);
+  return words.length ? words.map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') : raw;
+}
+
 export function eventLabel(raw: string): { label: string; group: EventGroup | null } {
   const known = EVENTS[raw];
-  return known ? { label: known[0], group: known[1] } : { label: raw, group: null };
+  return known ? { label: known[0], group: known[1] } : { label: humanize(raw), group: null };
 }
 
 export const screenLabel = (raw: string) => SCREENS[raw] ?? raw;

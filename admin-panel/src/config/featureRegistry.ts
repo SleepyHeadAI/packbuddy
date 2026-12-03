@@ -6,12 +6,15 @@ import type { WhereFilterOp } from 'firebase/firestore';
  * See admin-panel/README.md → "Yeni özellik / metrik ekleme".
  *
  * Value sources (Blaze-safe by construction):
- *  - { live }      server-side count() / sum() / average() over a filtered collection (cached, Yenile)
+ *  - { live }      server-side count() / sum() / average() over a filtered collection (cached, Yenile);
+ *                  `anyOf` = OR of single-field filters, `less` = another count subtracted (still no scan)
  *  - { stat }      a number in the nightly summary doc `admin_stats/latest` (1 read for all)
  *  - { statSum }   the sum of a summary distribution (e.g. every subscription state)
  *  - { period }    a summary daily series over the selected period vs the period before (no extra read)
  *  - { posthog }   app analytics from PostHog via the `adminPaywallFunnel` callable (no Firestore read)
  * `hint` is the plain-Turkish meaning shown in the (i) tip next to a card title.
+ * A KPI card draws a sparkline (and opens the detail chart) only from a real time series: PostHog
+ * values, `period` flows, or `history`. Nightly stock snapshots (`trend`) feed the change badge only.
  */
 export type Section = 'growth' | 'revenue' | 'usage' | 'health';
 
@@ -19,7 +22,16 @@ export type Section = 'growth' | 'revenue' | 'usage' | 'health';
 export type Dyn = { isoDaysAgo: number } | { tsDaysAgo: number } | { nowIso: true };
 export type Clause = readonly [field: string, op: WhereFilterOp, value: string | number | boolean | Dyn];
 
-export interface LiveMetric { live: string; where?: readonly Clause[]; sum?: string; avg?: string }
+export interface LiveMetric {
+  live: string;
+  where?: readonly Clause[];
+  /** OR of single-field filters: each needs only its automatic single-field index. */
+  anyOf?: readonly Clause[];
+  /** Count subtracted from this one (e.g. expired grants). */
+  less?: LiveMetric;
+  sum?: string;
+  avg?: string;
+}
 export interface StatValue { stat: string }
 export interface StatSum { statSum: string }
 export interface PeriodValue { period: SeriesKey }
@@ -33,8 +45,10 @@ export interface KpiDef {
   value: ValueSpec;
   /** Denominator: the card shows the share next to the number. */
   of?: FirestoreValue;
-  /** Summary series behind the change badge, comparison text and sparkline (selected period). */
+  /** Nightly summary series behind the change badge and comparison text (day periods only). */
   trend?: SeriesKey;
+  /** PostHog series behind the sparkline and the detail chart of a Firestore number. */
+  history?: { posthog: 'users' | 'sessions' | 'avgSessionSeconds' };
   format?: 'number' | 'bytes' | 'decimal' | 'duration' | 'percent';
   hint?: string;
   overview?: boolean;
@@ -103,6 +117,19 @@ export const SECTIONS: Record<Section, { title: string; description: string }> =
 };
 
 const USERS = { live: 'users' } as const;
+/**
+ * Pro right now, as one live count (no nightly summary): an admin grant or an active Play subscription
+ * (one OR query, each matching user once), minus time-limited grants that ran out — the panel's
+ * revoke sets `proExpiresAt` to null, so a past date means an expired grant still flagged.
+ * shortcut: misses users with only a legacy flag (isPremium/isPro/pro without adminGrantedPro) and
+ * subtracts an expired grant whose owner later bought Play; both are 0 today (the panel writes all
+ * flags together). Upgrade to a composite-index query if either shows up in the nightly `rates.pro`.
+ */
+const PRO_NOW: LiveMetric = {
+  live: 'users',
+  anyOf: [['adminGrantedPro', '==', true], ['playSubscription.active', '==', true]],
+  less: { live: 'users', where: [['proExpiresAt', '<', { tsDaysAgo: 0 }]] },
+};
 export const STATE_LABELS: Record<string, string> = {
   ACTIVE: 'Aktif', CANCELED: 'İptal (dönem sonuna kadar)', IN_GRACE_PERIOD: 'Ödeme ek süresi', ON_HOLD: 'Askıda',
   PAUSED: 'Duraklatıldı', EXPIRED: 'Süresi doldu', VOIDED: 'İade / iptal edildi', PENDING: 'Beklemede', UNKNOWN: 'Bilinmiyor',
@@ -130,7 +157,7 @@ export const featureRegistry: readonly FeatureDef[] = [
     id: 'users', section: 'growth', title: 'Kullanıcılar & etkinlik',
     kpis: [
       { id: 'totalUsers', label: 'Toplam kullanıcı', value: USERS, overview: true, hint: 'Hesabı bulunan tüm kullanıcılar (silinen hesaplar hariç).' },
-      { id: 'dau', label: 'Günlük aktif kullanıcı (DAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 1 }]] }, of: USERS, trend: 'dau', overview: true, hint: `${TERMS.dau} Değişim rozeti, seçili dönemin günlük ortalamasını önceki dönemle karşılaştırır.` },
+      { id: 'dau', label: 'Günlük aktif kullanıcı (DAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 1 }]] }, of: USERS, trend: 'dau', history: { posthog: 'users' }, overview: true, hint: `${TERMS.dau} Sayı Firestore’dan canlı; değişim rozeti gece özetinin günlük ortalamasını önceki dönemle karşılaştırır; grafik PostHog’un gün/saat bazlı aktif kullanıcı serisidir.` },
       { id: 'wau', label: 'Haftalık aktif kullanıcı (WAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 7 }]] }, of: USERS, trend: 'wau', hint: TERMS.wau },
       { id: 'mau', label: 'Aylık aktif kullanıcı (MAU)', value: { live: 'users', where: [['lastActiveAt', '>=', { isoDaysAgo: 30 }]] }, of: USERS, trend: 'mau', overview: true, hint: TERMS.mau },
       { id: 'signupsPeriod', label: 'Yeni kayıt · seçili dönem', value: { period: 'signups' }, overview: true, hint: 'Seçili dönemde (ör. son 7 gün) hesap açan kişi sayısı, önceki aynı uzunluktaki dönemle karşılaştırılır. Gece özetinden gelir; bugünün kayıtları gece 03:30 özetiyle eklenir.' },
@@ -154,7 +181,7 @@ export const featureRegistry: readonly FeatureDef[] = [
       { id: 'phRetention', label: 'Tutunma oranı', value: { posthog: 'retention' }, format: 'percent', overview: true, hint: TERMS.retention },
     ],
     charts: [
-      { id: 'phActivity', title: 'Aktif kullanıcı ve oturum (günlük)', hint: `${TERMS.activeUser} ${TERMS.session} Kesikli çizgiler önceki dönemdir.`, kind: 'line', source: { posthog: 'activity' }, overview: true, wide: true },
+      { id: 'phActivity', title: 'Aktif kullanıcı ve oturum', hint: `${TERMS.activeUser} ${TERMS.session} Kesikli çizgiler önceki dönemdir.`, kind: 'line', source: { posthog: 'activity' }, overview: true, wide: true },
     ],
   },
   {
@@ -189,7 +216,7 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'pro', section: 'revenue', title: 'Pro abonelikler',
     kpis: [
-      { id: 'pro', label: 'Pro kullanıcı', value: { stat: 'rates.pro' }, of: { stat: 'totals.users' }, trend: 'pro', overview: true, hint: 'Pro üyeliği olan kullanıcılar: aktif Google Play aboneliği veya yöneticinin tanımladığı Pro. Değişim rozeti, seçili dönemin günlük ortalamasını önceki dönemle karşılaştırır.' },
+      { id: 'pro', label: 'Pro kullanıcı', value: PRO_NOW, of: USERS, trend: 'pro', overview: true, hint: 'Pro üyeliği olan kullanıcılar: aktif Google Play aboneliği veya yöneticinin tanımladığı (süresi dolmamış) Pro. Firestore’dan anlık sayılır; panelden Pro verildiğinde hemen güncellenir. Değişim rozeti, gece özetindeki günlük ortalamayı önceki dönemle karşılaştırır.' },
       { id: 'playActive', label: 'Aktif Google Play abonesi', value: { live: 'users', where: [['playSubscription.active', '==', true]] }, overview: true, hint: 'Google Play üzerinden ücretli aboneliği şu an geçerli olan kullanıcılar.' },
       { id: 'monthly', label: 'Aylık plan', value: { live: 'users', where: [['playSubscription.active', '==', true], ['playSubscription.productId', '==', 'packbuddy_pro_monthly']] }, overview: true, hint: 'Aktif aboneliği aylık Pro planı olanlar.' },
       { id: 'annual', label: 'Yıllık plan', value: { live: 'users', where: [['playSubscription.active', '==', true], ['playSubscription.productId', '==', 'packbuddy_pro_annual']] }, overview: true, hint: 'Aktif aboneliği yıllık Pro planı olanlar.' },

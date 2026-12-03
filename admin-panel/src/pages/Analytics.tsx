@@ -1,11 +1,12 @@
-import { ChartCard, KpiCard } from '../components/metrics';
+import { ChartCard, KpiCard, RankedBars } from '../components/metrics';
 import { errorText, ErrorNotice, Icon, InfoTip, Seg } from '../components/ui';
 import { featuresIn, overviewCharts, overviewKpis, Section, SECTIONS } from '../config/featureRegistry';
 import { loadStats, Stats } from '../data/metrics';
-import { loadPosthog, refreshPosthog } from '../data/posthog';
+import { loadPosthog, posthogRows, refreshPosthog } from '../data/posthog';
+import { eventLabel, screenLabel } from '../lib/eventLabels';
 import { exportRows } from '../lib/export';
 import { fmtDate, fmtNumber } from '../lib/format';
-import { Days, setPeriod, usePeriod } from '../lib/period';
+import { PeriodKey, PERIODS, setPeriod, usePeriod } from '../lib/period';
 import { useAsync } from '../lib/reads';
 
 /** Flattens the summary document into rows for the CSV/JSON report. */
@@ -43,13 +44,16 @@ export function StatsStatus() {
 }
 
 const PART_NAMES: Record<string, string> = {
-  events: 'özellik listesi ve huni', summary: 'dönem özeti', duration: 'oturum süresi', daily: 'günlük seri', screens: 'ekranlar', retention: 'tutunma oranı',
+  events: 'özellik listesi ve huni', summary: 'dönem özeti', duration: 'oturum süresi', daily: 'zaman serisi', screens: 'ekranlar',
+  retention: 'tutunma oranı', recent: 'olay akışı',
 };
+
+const timeFmt = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /** PostHog connection state and the "skip both caches" button. */
 function PosthogStatus() {
-  const { days, posthogVersion } = usePeriod();
-  const { data, error, loading } = useAsync(() => loadPosthog(days), [days, posthogVersion]);
+  const { period, posthogVersion } = usePeriod();
+  const { data, error, loading } = useAsync(() => loadPosthog(period), [period, posthogVersion]);
   let text;
   if (error) text = <>Bağlantı hatası: {errorText(error).text}</>;
   else if (!data) text = 'Yükleniyor…';
@@ -71,16 +75,83 @@ function PosthogStatus() {
   );
 }
 
+/**
+ * "Canlı · Son 30 dakika": people active right now, the most viewed screens and the latest events
+ * (Turkish names, raw name on hover). One click re-asks PostHog past both caches; no polling, so an
+ * open tab never runs up PostHog's query limit.
+ */
+function LiveBoard() {
+  const { posthogVersion } = usePeriod();
+  const { data, error, loading } = useAsync(() => loadPosthog('live_30m'), [posthogVersion]);
+  const ph = data?.configured ? data : null;
+  const cur = ph?.summary?.current;
+  let body;
+  if (error) body = <ErrorNotice error={error} />;
+  else if (!data) body = <span className="skeleton" style={{ width: '100%', height: 160 }} />;
+  else if (!ph) body = <p className="empty">PostHog bağlı değil. <code>POSTHOG_PERSONAL_API_KEY</code> tanımlanıp <code>adminPaywallFunnel</code> yeniden yayınlanınca canlı görünüm açılır.</p>;
+  else {
+    const screens = posthogRows('screens', ph);
+    body = (
+      <div className="live-grid">
+        <div className="live-stat">
+          <span className="label">Şu an aktif kullanıcı</span>
+          <b className="num">{cur ? fmtNumber(cur.users) : '—'}</b>
+          <span className="muted small num">son 30 dakikada tekil kişi{cur ? ` · ${fmtNumber(cur.sessions)} oturum` : ''}</span>
+          {ph.failed.length > 0 && <span className="small warning-text">Alınamayan: {ph.failed.map((p) => PART_NAMES[p] ?? p).join(', ')}</span>}
+        </div>
+        <div className="live-col">
+          <h4>En çok görüntülenen ekranlar</h4>
+          {screens.length ? <RankedBars rows={screens} grouped={false} /> : <p className="empty">Son 30 dakikada ekran görüntüleme yok.</p>}
+        </div>
+        <div className="live-col">
+          <h4>Son olaylar</h4>
+          {ph.recentEvents?.length ? (
+            <ol className="stream">
+              {ph.recentEvents.map((e, i) => (
+                <li key={`${e.at}-${i}`}>
+                  <time dateTime={e.at} className="num">{timeFmt.format(Date.parse(e.at))}</time>
+                  <span className="ev" title={`Teknik ad: ${e.event}`}>{eventLabel(e.event).label}</span>
+                  {e.screen && <span className="scr" title={`Teknik ad: ${e.screen}`}>{screenLabel(e.screen)}</span>}
+                </li>
+              ))}
+            </ol>
+          ) : <p className="empty">{ph.recentEvents === null ? 'Olay akışı alınamadı.' : 'Son 30 dakikada olay yok.'}</p>}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <section className="card live" aria-label="Canlı görünüm">
+      <div className="card-head">
+        <div>
+          <h3><span className="pulse" aria-hidden="true" />Canlı · Son 30 dakika</h3>
+          <p className="num">
+            {ph ? <>Güncellendi: {timeFmt.format(Date.parse(ph.generatedAt))} · {ph.cached ? 'sunucu önbelleğinden (en fazla 45 sn eski)' : 'PostHog’dan taze çekildi'}</> : 'PostHog · analitik onayı veren kullanıcılar'}
+          </p>
+        </div>
+        <button className="btn sm" onClick={refreshPosthog} disabled={loading}><Icon name="refresh" />{loading ? 'Yenileniyor…' : 'Yenile'}</button>
+      </div>
+      {body}
+    </section>
+  );
+}
+
 /** Period selector shared by every analytics page; KPI badges, charts and PostHog cards follow it. */
 function PeriodBar() {
-  const { days, compare } = usePeriod();
+  const { period, compare } = usePeriod();
   return (
     <div className="row period-bar">
-      <Seg label="Dönem" value={String(days) as '7' | '30' | '90'} onChange={(v) => setPeriod({ days: Number(v) as Days })}
-        options={[['7', 'Son 7 gün'], ['30', 'Son 30 gün'], ['90', 'Son 90 gün']]} />
+      <Seg<PeriodKey> label="Dönem" value={period} onChange={(v) => setPeriod({ period: v })}
+        options={(Object.keys(PERIODS) as PeriodKey[]).map((k) => [k, k === 'live_30m' ? <><span className="pulse sm" aria-hidden="true" />{PERIODS[k].label}</> : PERIODS[k].label])} />
       <label className="switch"><input type="checkbox" checked={compare} onChange={(e) => setPeriod({ compare: e.target.checked })} />Önceki dönemle karşılaştır</label>
     </div>
   );
+}
+
+/** Live view: the live board; otherwise the PostHog connection strip. */
+function PosthogHead() {
+  const { period } = usePeriod();
+  return period === 'live_30m' ? <LiveBoard /> : <PosthogStatus />;
 }
 
 export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
@@ -91,7 +162,7 @@ export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
           <div><h1>Genel Bakış</h1><p>Büyüme, uygulama kullanımı ve gelir · Firestore sayıları canlı, grafikler gece özetinden, uygulama içi analitik PostHog’dan</p></div>
           <PeriodBar />
         </div>
-        <PosthogStatus />
+        <PosthogHead />
         <div className="kpis">{overviewKpis().map((k) => <KpiCard key={k.id} kpi={k} />)}</div>
         <div className="charts">{overviewCharts().map((c) => <ChartCard key={c.id} chart={c} />)}</div>
         <StatsStatus />
@@ -105,7 +176,7 @@ export function AnalyticsPage({ section }: { section: Section | 'overview' }) {
         <div><h1>{SECTIONS[section].title}</h1><p>{SECTIONS[section].description}</p></div>
         {periodic && <PeriodBar />}
       </div>
-      {periodic && <PosthogStatus />}
+      {periodic && <PosthogHead />}
       {section === 'health' && <StatsStatus />}
       {featuresIn(section).map((f) => (
         <section key={f.id} className="feature" aria-labelledby={`f-${f.id}`}>

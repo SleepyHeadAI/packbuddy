@@ -26,8 +26,9 @@ Tek seferlik Firebase hazırlığı (proje sahibi):
 6. PostHog analitiği (AB, proje 305038): `firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY --project packbuddy-1`
    (kişisel anahtar, `query:read` yetkisi) ve ardından `adminPaywallFunnel` fonksiyonunu yeniden yayınlayın.
    `POSTHOG_HOST` / `POSTHOG_PROJECT_ID` `functions/.env.packbuddy-1` içinde değiştirilebilir. Anahtar `unset` iken panel
-   “PostHog bağlı değil” gösterir. Tüm PostHog kartları tek callable'dan gelir (5 dk sunucu önbelleği,
-   “PostHog’dan taze veri çek” = `forceRefresh`); yeni fonksiyon eklenmez.
+   “PostHog bağlı değil” gösterir. Tüm PostHog kartları tek callable'dan gelir: `period`
+   `live_30m | today_24h | 7d | 30d | 90d` (eski `days: 7|30|90` da kabul edilir); sunucu önbelleği canlı için 45 sn,
+   diğerleri için 5 dk; “PostHog’dan taze veri çek” / canlı “Yenile” = `forceRefresh`. Yeni fonksiyon eklenmez.
 7. Deploy: `firebase deploy --only firestore,functions,hosting:packbuddy-admin --project packbuddy-1`
    (indeksler + kurallar + fonksiyonlar + panel). İlk gece özetini Bakım → “Analitik özeti üret” ile hemen oluşturun.
 
@@ -58,7 +59,8 @@ Emülatörle yerel çalışma: `.env` içinde `VITE_USE_EMULATORS=true`, sonra k
 | Dağılımlar tek dokümandan | gece özeti `admin_stats/latest` (1 okuma) — `adminStatsNightly` 03:30 TR |
 | Tekrarlı okuma yok | oturum içi TTL önbellek (10 dk); üst çubuktaki **Yenile** önbelleği temizler |
 | Görünürlük | üst çubukta **Oturum okuma** sayacı (aggregation = 1 okuma / 1000 kayıt, min 1) |
-| Dönem seçici (7/30/90 gün) okuma eklemez | karşılaştırmalar gece özetinin `daily` serisinden, uygulama içi analitik PostHog'dan gelir |
+| Dönem seçici (Canlı 30 dk / Bugün 24 sa / 7 / 30 / 90 gün) okuma eklemez | karşılaştırmalar gece özetinin `daily` serisinden (yalnızca gün bazlı dönemler), uygulama içi analitik ve saatlik / dakikalık seriler PostHog'dan gelir |
+| Pro sayısı anlık | tek `count()` (OR: `adminGrantedPro` / `playSubscription.active`) − süresi dolmuş tanımlar; yalnızca tek alanlı otomatik indeksler |
 
 Gece özeti her gün users/trips/expenses/itinerary/documents dokümanı başına ~1 okuma yapar (`select()` ile).
 Koleksiyonlar ~1M dokümanı geçince `server_updated_at` delta’larına geçin (`functions/src/admin/stats.ts`).
@@ -88,7 +90,14 @@ Remote Config kontrollerini otomatik üretir.
 ```
 
 - `overview: true` → KPI / grafik Genel Bakış’ta da görünür.
-- Değer kaynakları: `{ live }` canlı aggregation, `{ stat: 'rates.x' }` gece özetinden sayı, `{ statSum: 'dist.x' }` dağılım toplamı.
+- Kart altı mini grafik (ve tıklayınca açılan detay penceresi) yalnızca gerçek zaman serisi olan kartlarda çıkar:
+  PostHog değerleri, `{ period }` akışları ya da `history: { posthog: 'users' }`. Tekil sayaçlarda grafik yoktur.
+- Grafik bileşenleri `src/components/charts/` altında (harici grafik kütüphanesi yok): `InteractiveSparkline`,
+  `InteractiveTrendChart`, `MetricDetailModal`; satırlar `{ label, value, prev_value, prevLabel }` biçimindedir.
+- Yeni uygulama olayları panelde ham ad yerine okunur başlıkla görünür (`humanize`); Türkçe adı ve grubu için
+  `src/lib/eventLabels.ts` → `EVENTS` sözlüğüne bir satır ekleyin.
+- Değer kaynakları: `{ live }` canlı aggregation (`anyOf` = tek alanlı filtrelerin OR’u, `less` = çıkarılacak sayım),
+  `{ stat: 'rates.x' }` gece özetinden sayı, `{ statSum: 'dist.x' }` dağılım toplamı.
 - Yeni bir **dağılım** için `functions/src/admin/stats.ts` içinde ilgili `scan(...)` bloğuna tek satır
   `count(c('noteLanguage'), ...)` ekleyin; panel `dist.noteLanguage` olarak okur.
 - Yeni bir **koleksiyon** için `src/lib/lib.test.ts` içindeki izinli koleksiyon listesini güncelleyin ve

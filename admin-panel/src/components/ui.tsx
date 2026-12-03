@@ -29,6 +29,7 @@ const PATHS: Record<string, string> = {
   back: 'M15 18l-6-6 6-6',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   file: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6',
+  expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
 };
 
 export function Icon({ name, title }: { name: keyof typeof PATHS | string; title?: string }) {
@@ -40,8 +41,9 @@ export function Icon({ name, title }: { name: keyof typeof PATHS | string; title
   );
 }
 
-export function Modal({ open, title, onClose, children, footer, wide }: {
-  open: boolean; title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean;
+/** `dismissable`: a click on the backdrop closes it too (read-only views only; forms keep their input). */
+export function Modal({ open, title, onClose, children, footer, wide, dismissable }: {
+  open: boolean; title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; dismissable?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -51,7 +53,8 @@ export function Modal({ open, title, onClose, children, footer, wide }: {
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className={wide ? 'wide' : undefined} onCancel={(e) => { e.preventDefault(); onClose(); }}>
+    <dialog ref={ref} className={wide ? 'wide' : undefined} onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={dismissable ? (e) => e.target === e.currentTarget && onClose() : undefined}>
       {open && (
         <>
           <div className="dialog-head">
@@ -71,6 +74,7 @@ const REASONS: Record<string, string> = {
   admin_required: 'Bu işlem için yönetici yetkisi gerekiyor.',
   auth_required: 'Oturumunuz sona erdi; yeniden giriş yapın.',
   invalid_days: 'Geçersiz dönem seçildi.',
+  invalid_period: 'Geçersiz dönem seçildi.',
   invalid_payload: 'İstek biçimi geçersiz.',
   invalid_changes: 'Değişiklik listesi geçersiz.',
   invalid_value: 'Girilen değerlerden biri geçersiz.',
@@ -147,7 +151,7 @@ export function Pager({ page, hasMore, onPrev, onNext, loading }: { page: number
   );
 }
 
-export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<[T, string]>; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<[T, ReactNode]>; onChange: (v: T) => void; label: string }) {
   return (
     <div className="seg" role="group" aria-label={label}>
       {options.map(([v, text]) => (

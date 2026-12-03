@@ -6,7 +6,7 @@ import { isResidue } from './consent';
 import { toCsv } from './export';
 import { rcDiff, rcValueError, RcParam } from './rc';
 import { aggregationReads, cached, invalidate, queryReads } from './reads';
-import { eventLabel, EVENT_GROUPS, screenLabel } from './eventLabels';
+import { eventLabel, EVENT_GROUPS, humanize, screenLabel } from './eventLabels';
 import { fmtDay, fmtDelta, fmtDuration } from './format';
 import { compareRows, pctChange, periodCompare } from './series';
 import { base64ToBytes, decryptVault, legacySeedStrings, sniffMime, vaultFormat } from './vaultCrypto';
@@ -109,9 +109,16 @@ describe('period comparison (nightly summary series)', () => {
     ]);
   });
 
-  it('sums flows, averages stocks over the days that have a value', () => {
-    expect(periodCompare(daily, 'signups', 2, now)).toEqual({ current: 8, previous: 3, spark: [3, 5], average: false });
-    expect(periodCompare(daily, 'dau', 2, now)).toEqual({ current: 20, previous: 7, spark: [20], average: true });
+  it('sums flows with their real day series; averages stocks without inventing a line', () => {
+    expect(periodCompare(daily, 'signups', 2, now)).toEqual({
+      current: 8, previous: 3, average: false,
+      series: [
+        { label: '2026-12-02', prevLabel: '2026-11-30', value: 3, prev_value: 1 },
+        { label: '2026-12-03', prevLabel: '2026-12-01', value: 5, prev_value: 2 },
+      ],
+    });
+    // Stock snapshots (dau / wau / mau / pro) only feed the badge: no sparkline between rollup nights.
+    expect(periodCompare(daily, 'dau', 2, now)).toEqual({ current: 20, previous: 7, average: true });
     expect(periodCompare(undefined, 'dau', 7, now).current).toBeNull();
   });
 
@@ -133,15 +140,22 @@ describe('Turkish formatting and labels', () => {
     expect(fmtDay('2026-12-02')).toBe('2 Ara 2026');
   });
 
-  it('names PostHog events and screens in Turkish and keeps unknown raw names', () => {
-    expect(eventLabel('Application Opened')).toEqual({ label: 'Uygulama Açılışı', group: 'Uygulama' });
+  it('names PostHog events and screens in Turkish; unknown events still read as a title', () => {
+    expect(eventLabel('Application Opened')).toEqual({ label: 'Uygulama Açıldı', group: 'Uygulama' });
     expect(eventLabel('Application Backgrounded').label).toBe('Arka Plana Alındı');
-    expect(eventLabel('$screen').label).toBe('Ekran Görüntüleme');
-    expect(eventLabel('preference_changed').label).toBe('Ayar Değişikliği');
-    expect(eventLabel('checklist_action').label).toBe('Bavul Öğesi');
-    expect(eventLabel('expense_logged').label).toBe('Harcama Kaydı');
-    expect(eventLabel('document_uploaded').label).toBe('Kasa İşlemi');
-    expect(eventLabel('brand_new_event')).toEqual({ label: 'brand_new_event', group: null });
+    expect(eventLabel('$screen').label).toBe('Ekran Görüntülendi');
+    expect(eventLabel('preference_changed').label).toBe('Ayar Değiştirildi');
+    expect(eventLabel('checklist_action').label).toBe('Bavul Öğesi Eklendi / İşaretlendi');
+    expect(eventLabel('expense_logged')).toEqual({ label: 'Harcama Kaydedildi', group: 'Bütçe' });
+    expect(eventLabel('document_uploaded').label).toBe('Kasa Belgesi Yüklendi');
+    expect(eventLabel('trip_created').label).toBe('Seyahat Oluşturuldu');
+    // A new app event before it gets a Turkish name: readable, no group colour, raw name kept by the caller.
+    expect(eventLabel('brand_new_event')).toEqual({ label: 'Brand New Event', group: null });
+    expect(humanize('vault_item_shared')).toBe('Vault Item Shared');
+    expect(humanize('tripShareOpened')).toBe('Trip Share Opened');
+    expect(humanize('$app-crash.native')).toBe('App Crash Native');
+    expect(humanize('item_added')).toBe('Item Added'); // not "İtem"
+    expect(humanize('___')).toBe('___');
     expect(screenLabel('/')).toBe('Ana Ekran');
     expect(screenLabel('TripScreen')).toBe('TripScreen');
     // Colour slots are fixed per group; 8 validated slots exist.
@@ -158,7 +172,26 @@ describe('maintenance: consent residue', () => {
   });
 });
 
+/** Every live count of the registry, `less` sub-counts included. */
+function liveMetrics(): LiveMetric[] {
+  const flat = (m: LiveMetric): LiveMetric[] => [m, ...(m.less ? flat(m.less) : [])];
+  return featureRegistry.flatMap((f) => [
+    ...(f.kpis ?? []).flatMap((k) => [k.value, ...(k.of ? [k.of] : [])]),
+    ...(f.charts ?? []).flatMap((c) => ('buckets' in c.source ? c.source.buckets.map((b) => b.value) : [])),
+  ]).filter((s): s is LiveMetric => 'live' in s).flatMap(flat);
+}
+
 describe('feature registry', () => {
+  it('counts Pro live (no nightly summary) with index-free filters only', () => {
+    const pro = featureRegistry.flatMap((f) => f.kpis ?? []).find((k) => k.id === 'pro')!;
+    expect('live' in pro.value).toBe(true);
+    const m = pro.value as LiveMetric;
+    expect(m.anyOf?.map((c) => c[0])).toEqual(['adminGrantedPro', 'playSubscription.active']);
+    // OR disjuncts and the subtracted count each touch one field: served by automatic single-field indexes.
+    expect(m.where ?? []).toEqual([]);
+    expect(new Set(m.less!.where!.map((c) => c[0])).size).toBe(1);
+  });
+
   it('has unique ids and valid Remote Config keys', () => {
     const ids = featureRegistry.flatMap((f) => [f.id, ...(f.kpis ?? []).map((k) => `kpi:${k.id}`), ...(f.charts ?? []).map((c) => `chart:${c.id}`)]);
     expect(new Set(ids).size).toBe(ids.length);
@@ -170,24 +203,16 @@ describe('feature registry', () => {
   it('only counts real collections (no typo can trigger a scan elsewhere)', () => {
     const allowed = new Set(['users', 'trips', 'expenses', 'checklist_items', 'itinerary_items', 'documents', 'settlements', 'friendships',
       'usernames', 'user_feedback', 'admin_audit_logs', 'deleted_accounts_archive', 'broadcast_announcements', 'mail']);
-    const specs = featureRegistry.flatMap((f) => [
-      ...(f.kpis ?? []).flatMap((k) => [k.value, ...(k.of ? [k.of] : [])]),
-      ...(f.charts ?? []).flatMap((c) => ('buckets' in c.source ? c.source.buckets.map((b) => b.value) : [])),
-    ]);
-    for (const s of specs) if ('live' in s) expect(allowed).toContain(s.live);
+    for (const m of liveMetrics()) expect(allowed).toContain(m.live);
   });
 
   it('queries only fields the mobile app or the server writes (schema-contract.json)', () => {
     const fields = contract as unknown as Record<string, string[]>;
-    const metrics: LiveMetric[] = featureRegistry.flatMap((f) => [
-      ...(f.kpis ?? []).flatMap((k) => [k.value, ...(k.of ? [k.of] : [])]),
-      ...(f.charts ?? []).flatMap((c) => ('buckets' in c.source ? c.source.buckets.map((b) => b.value) : [])),
-    ]).filter((s): s is LiveMetric => 'live' in s);
     const unknown: string[] = [];
-    for (const m of metrics) {
+    for (const m of liveMetrics()) {
       const known = [...(fields[m.live] ?? []), ...(fields[`${m.live}:server`] ?? [])];
       if (!fields[m.live]) continue; // collections written by functions / the panel itself
-      for (const field of [...(m.where ?? []).map((c) => c[0]), ...(m.sum ? [m.sum] : []), ...(m.avg ? [m.avg] : [])]) {
+      for (const field of [...(m.where ?? []), ...(m.anyOf ?? [])].map((c) => c[0]).concat(m.sum ? [m.sum] : [], m.avg ? [m.avg] : [])) {
         if (!known.includes(field.split('.')[0])) unknown.push(`${m.live}.${field}`);
       }
     }

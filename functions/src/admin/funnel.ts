@@ -5,9 +5,10 @@ import { fail, requireAdmin, requireObject } from '../core/guard';
 
 /**
  * PostHog analytics for the web admin panel (the app sends events only after analytics consent):
- * period summary vs the previous period, daily trend, top events / screens, retention and the
- * paywall funnel. Kept on this existing callable on purpose: a new function would need its public
- * Cloud Run invoker set up again (see the 2026-12-02 403 incident).
+ * period summary vs the previous period, a bucketed trend (minutes / hours / days), top events /
+ * screens, retention, the paywall funnel and, in live mode, the latest events. Kept on this existing
+ * callable on purpose: a new function would need its public Cloud Run invoker set up again (see the
+ * 2026-12-02 403 incident).
  * Set up once:
  *   firebase functions:secrets:set POSTHOG_PERSONAL_API_KEY   # personal key, scope query:read
  *   POSTHOG_HOST / POSTHOG_PROJECT_ID (optional) in functions/.env.<project>; EU project 305038 by default.
@@ -18,75 +19,118 @@ const posthogProjectId = () => process.env.POSTHOG_PROJECT_ID || '305038';
 
 /** Same event names as TelemetryService in the app. */
 export const FUNNEL_EVENTS = ['paywall_viewed', 'purchase_started', 'purchase_completed'] as const;
+/** Legacy request field `days` (panel before the period selector). */
 export const FUNNEL_DAYS = [7, 30, 90] as const;
 /** SDK bookkeeping events, not user actions. */
 export const NOISE_EVENTS = ['$identify', '$set', '$set_once', '$groupidentify', '$feature_flag_called', '$create_alias', '$merge_dangerously', '$opt_in', '$snapshot'];
-const CACHE_MS = 5 * 60_000;
-/** Independent HogQL queries per load (see loadAnalytics). */
+const MINUTE_MS = 60_000;
+/** Independent HogQL queries per load (see loadAnalytics): retention, or the event stream in live mode, is the sixth. */
 const PARTS = 6;
-const DAY_MS = 86_400_000;
+
+export type Unit = 'minute' | 'hour' | 'day';
+/** Whitelisted periods: N buckets of `unit` ending now, compared with the N buckets before them. */
+export const PERIODS = {
+  live_30m: { unit: 'minute', n: 30, cacheMs: 45_000 },
+  today_24h: { unit: 'hour', n: 24, cacheMs: 5 * MINUTE_MS },
+  '7d': { unit: 'day', n: 7, cacheMs: 5 * MINUTE_MS },
+  '30d': { unit: 'day', n: 30, cacheMs: 5 * MINUTE_MS },
+  '90d': { unit: 'day', n: 90, cacheMs: 5 * MINUTE_MS },
+} as const satisfies Record<string, { unit: Unit; n: number; cacheMs: number }>;
+export type PeriodKey = keyof typeof PERIODS;
+export interface Spec { unit: Unit; n: number }
+const STEP_MS: Record<Unit, number> = { minute: MINUTE_MS, hour: 60 * MINUTE_MS, day: 24 * 60 * MINUTE_MS };
 
 export interface FunnelStep { event: string; total: number; persons: number }
 export interface PeriodStats { users: number; sessions: number; avgSessionSeconds: number | null; avgDailyUsers: number | null }
-export interface DailyPoint { day: string; users: number; sessions: number }
+/** One bucket: `day` is the ISO day (day periods) or the ISO UTC start of the minute / hour. */
+export interface DailyPoint { day: string; users: number; sessions: number; avgSessionSeconds: number | null }
 export interface Ranked { name: string; total: number; persons: number }
+export interface RecentEvent { event: string; at: string; screen: string | null }
 export interface Analytics {
+  period: PeriodKey;
+  unit: Unit;
+  /** Legacy: length of a day period, 0 for the live / today views. */
   days: number;
   configured: true;
   generatedAt: string;
   steps: FunnelStep[];
   summary: { current: PeriodStats; previous: PeriodStats } | null;
-  /** 2 × days points, oldest first: the previous period, then the current one. */
+  /** 2 × n buckets, oldest first: the previous period, then the current one. */
   daily: DailyPoint[] | null;
   topEvents: Ranked[] | null;
   topScreens: Ranked[] | null;
   retention: { cohort: number; returned: number } | null;
+  /** Live view only: the latest events, newest first (no person data). */
+  recentEvents?: RecentEvent[] | null;
   /** Parts that could not be loaded; the rest is still returned. */
   failed: string[];
   error?: string;
   cached?: boolean;
 }
 
+/** `period` wins; the legacy `days` (7 | 30 | 90) maps to the matching day period. */
+export function periodOf(data: Record<string, unknown>): PeriodKey {
+  if (data.period !== undefined) {
+    if (typeof data.period === 'string' && Object.keys(PERIODS).includes(data.period)) return data.period as PeriodKey;
+    fail('invalid-argument', 'invalid_period');
+  }
+  const days = Number(data.days ?? 30);
+  if (!(FUNNEL_DAYS as readonly number[]).includes(days)) fail('invalid-argument', 'invalid_days');
+  return `${days}d` as PeriodKey;
+}
+
 // ---- HogQL --------------------------------------------------------------------------------------
-// Calendar days in the project time zone: the current period is today and the N-1 days before it,
-// the previous period the N days before that. `days` is whitelisted (FUNNEL_DAYS) before it gets here.
-const currentStart = (days: number) => `toStartOfDay(now()) - INTERVAL ${Math.trunc(days) - 1} DAY`;
-const previousStart = (days: number) => `toStartOfDay(now()) - INTERVAL ${2 * Math.trunc(days) - 1} DAY`;
+// Buckets in the project time zone: the current period is the running bucket and the n-1 before it,
+// the previous period the n buckets before that. Specs come only from the PERIODS whitelist.
+const SQL_UNIT: Record<Unit, string> = { minute: 'MINUTE', hour: 'HOUR', day: 'DAY' };
+const START_OF: Record<Unit, string> = { minute: 'toStartOfMinute', hour: 'toStartOfHour', day: 'toStartOfDay' };
+const back = (s: Spec, buckets: number) => `${START_OF[s.unit]}(now()) - INTERVAL ${Math.trunc(buckets)} ${SQL_UNIT[s.unit]}`;
+const currentStart = (s: Spec) => back(s, s.n - 1);
+const previousStart = (s: Spec) => back(s, 2 * s.n - 1);
+/** Days stay calendar dates; minute / hour buckets come back as epoch seconds (no time-zone guessing). */
+const bucket = (s: Spec, column: string) => (s.unit === 'day' ? `toDate(${column})` : `toUnixTimestamp(${START_OF[s.unit]}(${column}))`);
 const list = (names: readonly string[]) => names.map((e) => `'${e}'`).join(', ');
 
 /** Every non-noise event of the current period; the funnel steps are taken from the same rows. */
-export function eventsQuery(days: number): string {
+export function eventsQuery(s: Spec): string {
   return `SELECT event, count() AS total, count(DISTINCT person_id) AS persons FROM events ` +
-    `WHERE timestamp >= ${currentStart(days)} AND event NOT IN (${list(NOISE_EVENTS)}) GROUP BY event ORDER BY total DESC`;
+    `WHERE timestamp >= ${currentStart(s)} AND event NOT IN (${list(NOISE_EVENTS)}) GROUP BY event ORDER BY total DESC`;
 }
 
-export function periodsQuery(days: number): string {
-  return `SELECT if(timestamp >= ${currentStart(days)}, 'current', 'previous') AS period, count(DISTINCT person_id) AS users, ` +
+export function periodsQuery(s: Spec): string {
+  return `SELECT if(timestamp >= ${currentStart(s)}, 'current', 'previous') AS period, count(DISTINCT person_id) AS users, ` +
     `count(DISTINCT properties.$session_id) AS sessions, countIf(event = 'Application Opened') AS opens FROM events ` +
-    `WHERE timestamp >= ${previousStart(days)} GROUP BY period`;
+    `WHERE timestamp >= ${previousStart(s)} GROUP BY period`;
 }
 
-export function durationQuery(days: number): string {
-  return `SELECT if($start_timestamp >= ${currentStart(days)}, 'current', 'previous') AS period, avg($session_duration) AS seconds ` +
-    `FROM sessions WHERE $start_timestamp >= ${previousStart(days)} GROUP BY period`;
+/** Session length per bucket as sum + count, so period averages stay exact (not an average of averages). */
+export function durationQuery(s: Spec): string {
+  return `SELECT ${bucket(s, '$start_timestamp')} AS bucket, sum($session_duration) AS total, count() AS n ` +
+    `FROM sessions WHERE $start_timestamp >= ${previousStart(s)} GROUP BY bucket`;
 }
 
-export function dailyQuery(days: number): string {
-  return `SELECT toDate(timestamp) AS day, count(DISTINCT person_id) AS users, count(DISTINCT properties.$session_id) AS sessions, ` +
-    `countIf(event = 'Application Opened') AS opens FROM events WHERE timestamp >= ${previousStart(days)} GROUP BY day ORDER BY day`;
+export function seriesQuery(s: Spec): string {
+  return `SELECT ${bucket(s, 'timestamp')} AS day, count(DISTINCT person_id) AS users, count(DISTINCT properties.$session_id) AS sessions, ` +
+    `countIf(event = 'Application Opened') AS opens FROM events WHERE timestamp >= ${previousStart(s)} GROUP BY day ORDER BY day`;
 }
 
-export function screensQuery(days: number): string {
+export function screensQuery(s: Spec): string {
   return `SELECT properties.$screen_name AS screen, count() AS total, count(DISTINCT person_id) AS persons FROM events ` +
-    `WHERE event = '$screen' AND timestamp >= ${currentStart(days)} AND isNotNull(properties.$screen_name) ` +
+    `WHERE event = '$screen' AND timestamp >= ${currentStart(s)} AND isNotNull(properties.$screen_name) ` +
     `GROUP BY screen ORDER BY total DESC LIMIT 50`;
 }
 
 /** People first seen in the previous period (person created then) who came back in the current one. */
-export function retentionQuery(days: number): string {
-  return `SELECT count() AS cohort, countIf(returned) AS returned FROM (SELECT person_id, max(timestamp >= ${currentStart(days)}) AS returned ` +
-    `FROM events WHERE timestamp >= ${previousStart(days)} AND person.created_at >= ${previousStart(days)} ` +
-    `AND person.created_at < ${currentStart(days)} GROUP BY person_id)`;
+export function retentionQuery(s: Spec): string {
+  return `SELECT count() AS cohort, countIf(returned) AS returned FROM (SELECT person_id, max(timestamp >= ${currentStart(s)}) AS returned ` +
+    `FROM events WHERE timestamp >= ${previousStart(s)} AND person.created_at >= ${previousStart(s)} ` +
+    `AND person.created_at < ${currentStart(s)} GROUP BY person_id)`;
+}
+
+/** Live view: the latest 50 user events of the last 30 minutes, without any person data. */
+export function recentQuery(): string {
+  return `SELECT event, toUnixTimestamp(timestamp) AS at, properties.$screen_name AS screen FROM events ` +
+    `WHERE timestamp >= now() - INTERVAL 30 MINUTE AND event NOT IN (${list(NOISE_EVENTS)}) ORDER BY timestamp DESC LIMIT 50`;
 }
 
 // ---- parsing ------------------------------------------------------------------------------------
@@ -103,40 +147,91 @@ export function parseFunnel(rows: unknown[][]): FunnelStep[] {
 export const parseRanked = (rows: unknown[][]): Ranked[] =>
   rows.filter((r) => r[0] !== null && r[0] !== undefined && String(r[0]) !== '').map((r) => ({ name: String(r[0]), total: num(r[1]), persons: num(r[2]) }));
 
-/** Days without events become zero points, so both periods always have [days] points. */
-export function parseDaily(rows: unknown[][], days: number, now: number): DailyPoint[] {
-  const byDay = new Map<string, DailyPoint>();
-  for (const r of rows) {
-    const day = String(r[0]).slice(0, 10);
-    // Sessions need `$session_id` on the events; without it the app-open count stands in.
-    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) byDay.set(day, { day, users: num(r[1]), sessions: num(r[2]) || num(r[3]) });
+/** A bucket value from PostHog → its key (ISO day, or ISO UTC instant for minutes / hours). */
+export function bucketKey(v: unknown, unit: Unit): string | null {
+  if (unit === 'day') {
+    const day = String(v).slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
   }
-  // The project time zone may already be on the next calendar day: end on the newest day PostHog returned.
-  const today = new Date(now).toISOString().slice(0, 10);
-  const last = [today, ...byDay.keys()].sort().pop() as string;
-  const end = Date.parse(`${last}T00:00:00Z`);
-  return Array.from({ length: 2 * days }, (_, i) => {
-    const day = new Date(end - (2 * days - 1 - i) * DAY_MS).toISOString().slice(0, 10);
-    return byDay.get(day) ?? { day, users: 0, sessions: 0 };
-  });
+  const seconds = Number(v);
+  return Number.isFinite(seconds) && seconds > 0 ? new Date(seconds * 1000).toISOString() : null;
 }
 
-export function parsePeriods(totals: unknown[][], durations: Record<string, number> | null, daily: DailyPoint[] | null, days: number) {
+/**
+ * The 2 × n bucket keys, oldest first. The project time zone may already be on the next calendar
+ * day (or the server clock a little behind): the timeline ends on the newest bucket PostHog returned.
+ */
+export function timeline(s: Spec, seen: Iterable<string>, now: number): string[] {
+  const step = STEP_MS[s.unit];
+  const key = (ms: number) => (s.unit === 'day' ? new Date(ms).toISOString().slice(0, 10) : new Date(ms).toISOString());
+  const last = [key(Math.floor(now / step) * step), ...seen].sort().pop() as string;
+  const end = Date.parse(s.unit === 'day' ? `${last}T00:00:00Z` : last);
+  return Array.from({ length: 2 * s.n }, (_, i) => key(end - (2 * s.n - 1 - i) * step));
+}
+
+type Activity = Map<string, { users: number; sessions: number }>;
+type Durations = Map<string, { total: number; n: number }>;
+
+export function parseActivity(rows: unknown[][], unit: Unit): Activity {
+  const out: Activity = new Map();
+  for (const r of rows) {
+    const k = bucketKey(r[0], unit);
+    // Sessions need `$session_id` on the events; without it the app-open count stands in.
+    if (k) out.set(k, { users: num(r[1]), sessions: num(r[2]) || num(r[3]) });
+  }
+  return out;
+}
+
+export function parseDurations(rows: unknown[][], unit: Unit): Durations {
+  const out: Durations = new Map();
+  for (const r of rows) {
+    const k = bucketKey(r[0], unit);
+    if (k && num(r[2]) > 0) out.set(k, { total: num(r[1]), n: num(r[2]) });
+  }
+  return out;
+}
+
+const avgOf = (keys: string[], d: Durations) => {
+  let total = 0;
+  let n = 0;
+  for (const k of keys) {
+    total += d.get(k)?.total ?? 0;
+    n += d.get(k)?.n ?? 0;
+  }
+  return n ? total / n : null;
+};
+
+/** Buckets without events become zero points, so both periods always have n points. */
+export function buildSeries(keys: string[], activity: Activity, durations: Durations | null): DailyPoint[] {
+  return keys.map((day) => ({
+    day,
+    users: activity.get(day)?.users ?? 0,
+    sessions: activity.get(day)?.sessions ?? 0,
+    avgSessionSeconds: durations ? avgOf([day], durations) : null,
+  }));
+}
+
+export function parsePeriods(totals: unknown[][], keys: string[], s: Spec, activity: Activity | null, durations: Durations | null) {
   const pick = (period: 'current' | 'previous'): PeriodStats => {
     const r = totals.find((row) => row[0] === period);
-    const points = daily ? (period === 'current' ? daily.slice(days) : daily.slice(0, days)) : null;
+    const span = period === 'current' ? keys.slice(s.n) : keys.slice(0, s.n);
     return {
       users: num(r?.[1]),
       sessions: num(r?.[2]) || num(r?.[3]),
-      avgSessionSeconds: durations?.[period] ?? null,
-      avgDailyUsers: points ? points.reduce((s, p) => s + p.users, 0) / days : null,
+      avgSessionSeconds: durations ? avgOf(span, durations) : null,
+      // A daily average only means something for day periods.
+      avgDailyUsers: activity && s.unit === 'day' ? span.reduce((sum, k) => sum + (activity.get(k)?.users ?? 0), 0) / s.n : null,
     };
   };
   return { current: pick('current'), previous: pick('previous') };
 }
 
-const parseDurations = (rows: unknown[][]): Record<string, number> =>
-  Object.fromEntries(rows.filter((r) => r[1] !== null && Number.isFinite(Number(r[1]))).map((r) => [String(r[0]), Number(r[1])]));
+export const parseRecent = (rows: unknown[][]): RecentEvent[] =>
+  rows.filter((r) => r[0] !== null && r[0] !== undefined && num(r[1]) > 0).map((r) => ({
+    event: String(r[0]),
+    at: new Date(num(r[1]) * 1000).toISOString(),
+    screen: r[2] === null || r[2] === undefined || r[2] === '' ? null : String(r[2]),
+  }));
 
 // ---- PostHog client -----------------------------------------------------------------------------
 /** Injection point; tests replace it. */
@@ -162,16 +257,18 @@ export function isConfigured(projectId: string, apiKey: string): boolean {
   return projectId.trim() !== '' && key !== '' && key !== 'unset';
 }
 
-/** Per-instance cache (5 min) per period: the panel's cards and page switches share one PostHog round. */
-export const analyticsCache = new Map<number, { at: number; value: Analytics }>();
+/** Per-instance cache per period (live 45 s, the rest 5 min): the panel's cards and page switches share one PostHog round. */
+export const analyticsCache = new Map<PeriodKey, { at: number; value: Analytics }>();
 
-export async function loadAnalytics(days: number): Promise<Analytics> {
+export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
+  const spec = PERIODS[period];
+  const live = period === 'live_30m';
   const failed: string[] = [];
   let error: string | undefined;
   // Each part fails on its own (PostHog queues anything past 3 concurrent queries).
-  const part = async <T>(name: string, run: () => Promise<T>): Promise<T | null> => {
+  const part = async (name: string, query: string): Promise<unknown[][] | null> => {
     try {
-      return await run();
+      return await funnelDeps.hogql(query);
     } catch (err) {
       failed.push(name);
       error ??= err instanceof Error ? err.message : String(err);
@@ -179,28 +276,33 @@ export async function loadAnalytics(days: number): Promise<Analytics> {
       return null;
     }
   };
-  const q = funnelDeps.hogql;
-  const [events, totals, durations, daily, topScreens, retention] = await Promise.all([
-    part('events', async () => q(eventsQuery(days))),
-    part('summary', async () => q(periodsQuery(days))),
-    part('duration', async () => parseDurations(await q(durationQuery(days)))),
-    part('daily', async () => parseDaily(await q(dailyQuery(days)), days, funnelDeps.now())),
-    part('screens', async () => parseRanked(await q(screensQuery(days)))),
-    part('retention', async () => {
-      const [r] = await q(retentionQuery(days));
-      return { cohort: num(r?.[0]), returned: num(r?.[1]) };
-    }),
+  const [events, totals, durationRows, activityRows, screens, retention, recent] = await Promise.all([
+    part('events', eventsQuery(spec)),
+    part('summary', periodsQuery(spec)),
+    part('duration', durationQuery(spec)),
+    part('daily', seriesQuery(spec)),
+    part('screens', screensQuery(spec)),
+    // A 30-minute "came back" rate says nothing; the live view shows the event stream instead.
+    live ? Promise.resolve(null) : part('retention', retentionQuery(spec)),
+    live ? part('recent', recentQuery()) : Promise.resolve(null),
   ]);
+  const activity = activityRows ? parseActivity(activityRows, spec.unit) : null;
+  const durations = durationRows ? parseDurations(durationRows, spec.unit) : null;
+  const keys = timeline(spec, [...(activity?.keys() ?? []), ...(durations?.keys() ?? [])], funnelDeps.now());
+  const [r] = retention ?? [];
   return {
-    days,
+    period,
+    unit: spec.unit,
+    days: spec.unit === 'day' ? spec.n : 0,
     configured: true,
     generatedAt: new Date(funnelDeps.now()).toISOString(),
     steps: events ? parseFunnel(events) : [],
-    summary: totals ? parsePeriods(totals, durations, daily, days) : null,
-    daily,
+    summary: totals ? parsePeriods(totals, keys, spec, activity, durations) : null,
+    daily: activity ? buildSeries(keys, activity, durations) : null,
     topEvents: events ? parseRanked(events) : null,
-    topScreens,
-    retention,
+    topScreens: screens ? parseRanked(screens) : null,
+    retention: retention ? { cohort: num(r?.[0]), returned: num(r?.[1]) } : null,
+    ...(live ? { recentEvents: recent ? parseRecent(recent) : null } : {}),
     failed,
     ...(error ? { error } : {}),
   };
@@ -209,13 +311,14 @@ export async function loadAnalytics(days: number): Promise<Analytics> {
 export const adminPaywallFunnel = onCall({ secrets: [POSTHOG_API_KEY] }, async (req) => {
   requireAdmin(req);
   const data = requireObject(req.data);
-  const days = Number(data.days ?? 30);
-  if (!(FUNNEL_DAYS as readonly number[]).includes(days)) fail('invalid-argument', 'invalid_days');
-  if (!funnelDeps.configured()) return { days, configured: false, steps: [] };
-  const hit = analyticsCache.get(days);
-  if (data.forceRefresh !== true && hit && funnelDeps.now() - hit.at < CACHE_MS) return { ...hit.value, cached: true };
-  const value = await loadAnalytics(days);
+  const period = periodOf(data);
+  const spec = PERIODS[period];
+  const days = spec.unit === 'day' ? spec.n : 0;
+  if (!funnelDeps.configured()) return { period, days, configured: false, steps: [] };
+  const hit = analyticsCache.get(period);
+  if (data.forceRefresh !== true && hit && funnelDeps.now() - hit.at < spec.cacheMs) return { ...hit.value, cached: true };
+  const value = await loadAnalytics(period);
   // A partial answer is cached too (one broken query must not disable the cache); a total failure is not.
-  if (value.failed.length < PARTS) analyticsCache.set(days, { at: funnelDeps.now(), value });
+  if (value.failed.length < PARTS) analyticsCache.set(period, { at: funnelDeps.now(), value });
   return value;
 });

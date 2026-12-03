@@ -1,24 +1,24 @@
-import { Fragment, useState } from 'react';
-import { Area, AreaChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { MouseEvent, useState } from 'react';
 import type { ChartDef, ChartSource, KpiDef } from '../config/featureRegistry';
 import { chartRows, loadKpi, Row } from '../data/metrics';
 import { loadPosthog, Posthog, posthogRows } from '../data/posthog';
 import { EVENT_GROUPS } from '../lib/eventLabels';
 import { exportRows } from '../lib/export';
-import { fmtBytes, fmtDay, fmtDelta, fmtDuration, fmtNumber, fmtPercent } from '../lib/format';
-import { Days, usePeriod } from '../lib/period';
+import { fmtBytes, fmtDelta, fmtDuration, fmtNumber, fmtPercent } from '../lib/format';
+import { PeriodKey, periodDays, PERIODS, usePeriod } from '../lib/period';
 import { useAsync } from '../lib/reads';
 import { pctChange } from '../lib/series';
+import { fmtBucket, SERIES_COLORS, valueAt } from './charts/chartMath';
+import { InteractiveSparkline } from './charts/InteractiveSparkline';
+import { InteractiveTrendChart } from './charts/InteractiveTrendChart';
+import { MetricDetailModal } from './charts/MetricDetailModal';
 import { ErrorNotice, Icon, InfoTip } from './ui';
 
-/** Categorical slots in fixed order (dataviz reference palette, validated light + dark in styles.css). */
-const SERIES_COLORS = Array.from({ length: 8 }, (_, i) => `var(--series-${i + 1})`);
 const OTHER_COLOR = 'var(--ink-3)';
 const SERIES_NAMES: Record<string, string> = {
   signups: 'Yeni kayıt', trips: 'Seyahat', dau: 'Günlük aktif (DAU)', wau: 'Haftalık aktif (WAU)', mau: 'Aylık aktif (MAU)', pro: 'Pro',
   users: 'Aktif kullanıcı', sessions: 'Oturum', value: 'Adet', persons: 'Kişi',
 };
-const MAX_TICKS = 7;
 const MAX_RANKED = 12;
 
 export const SOURCE = {
@@ -41,43 +41,37 @@ function formatValue(v: number, format: Format = 'number') {
 }
 
 const kpiSource = (kpi: KpiDef) =>
-  'posthog' in kpi.value ? SOURCE.posthog : 'live' in kpi.value ? SOURCE.live : SOURCE.summary;
+  'posthog' in kpi.value ? SOURCE.posthog : 'live' in kpi.value ? `${SOURCE.live}${kpi.history ? ' · grafik: PostHog' : ''}` : SOURCE.summary;
 
-/** Smooth trend line along the card's bottom edge. */
-function Spark({ id, values }: { id: string; values: number[] }) {
-  if (values.length < 2) return null;
-  return (
-    <div className="spark" aria-hidden="true">
-      <ResponsiveContainer width="100%" height={40}>
-        <AreaChart data={values.map((v, i) => ({ i, v }))} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id={`spark-${id}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" style={{ stopColor: 'var(--series-1)', stopOpacity: 0.22 }} />
-              <stop offset="100%" style={{ stopColor: 'var(--series-1)', stopOpacity: 0 }} />
-            </linearGradient>
-          </defs>
-          <YAxis hide domain={['dataMin', 'dataMax']} />
-          <Area type="monotone" dataKey="v" stroke="var(--series-1)" strokeWidth={1.5} fill={`url(#spark-${id})`} dot={false} isAnimationActive={false} />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
+/**
+ * Headline number with the change vs the previous period. Cards with a real time series (≥ 2 points)
+ * get a hoverable sparkline and open the detail chart on click; plain counters stay plain.
+ */
 export function KpiCard({ kpi }: { kpi: KpiDef }) {
-  const { days, compare, posthogVersion } = usePeriod();
-  const { data, error, loading } = useAsync(() => loadKpi(kpi, days), [kpi.id, days, posthogVersion]);
+  const { period, compare, posthogVersion } = usePeriod();
+  const p = PERIODS[period];
+  const { data, error, loading } = useAsync(() => loadKpi(kpi, period), [kpi.id, period, posthogVersion]);
+  const [open, setOpen] = useState(false);
   const t = data?.trend;
   const change = t ? pctChange(t.current, t.previous) : null;
   const trendFormat: Format = kpi.format ?? (t?.average ? 'decimal' : 'number');
+  const fmt = (v: number) => formatValue(v, kpi.format);
   const share = data && kpi.of && data.value !== null && data.of ? `Oran: ${fmtPercent(data.value, data.of)} (toplam ${fmtNumber(data.of)})` : '';
   const explain = t && t.current !== null && t.previous !== null
-    ? `Son ${days} gün: ${formatValue(t.current, trendFormat)} · önceki ${days} gün: ${formatValue(t.previous, trendFormat)} (${t.average ? 'günlük ortalama' : 'toplam'})`
+    ? `${p.span}: ${formatValue(t.current, trendFormat)} · ${p.prev}: ${formatValue(t.previous, trendFormat)} (${t.average ? 'ortalama' : 'toplam'})`
     : undefined;
+  const series = data?.series && data.series.filter((r) => valueAt(r, 'value') !== null).length >= 2 ? data.series : null;
+  // The whole card opens the detail chart; its own buttons (i, expand) and the open window do not.
+  const onCard = (e: MouseEvent) => !(e.target as Element).closest('button, .infotip, dialog') && setOpen(true);
   return (
-    <div className="card kpi">
+    <div className={`card kpi${series ? ' clickable' : ''}`} onClick={series ? onCard : undefined}>
       <div className="kpi-top">
         <span className="label">{kpi.label}{kpi.hint && <InfoTip text={kpi.hint} label={kpi.label} />}</span>
+        {series && (
+          <button className="btn ghost xs icon expand" onClick={() => setOpen(true)} aria-label={`${kpi.label}: ayrıntılı grafiği aç`} data-tip="Ayrıntılı grafik">
+            <Icon name="expand" />
+          </button>
+        )}
       </div>
       <div className="kpi-main">
         <span className="value">
@@ -89,82 +83,19 @@ export function KpiCard({ kpi }: { kpi: KpiDef }) {
       </div>
       <div className="sub" title={explain}>
         {error ? 'Okunamadı' : compare && t && t.previous !== null
-          ? `Önceki ${days} güne göre${t.average ? ' (ort.)' : ''}: ${formatValue(t.previous, trendFormat)}`
+          ? `Önceki dönem${t.average ? ' (ort.)' : ''}: ${formatValue(t.previous, trendFormat)}`
           : data?.sub ?? share}
       </div>
       {compare && t && t.previous !== null && (data?.sub || share) && <div className="sub">{data?.sub ?? share}</div>}
       <div className="src">{kpiSource(kpi)}</div>
-      {t && <Spark id={kpi.id} values={t.spark} />}
+      {series && <InteractiveSparkline rows={series} format={fmt} noun={data?.noun} />}
+      {series && (
+        <MetricDetailModal onClose={() => setOpen(false)} detail={open ? {
+          title: kpi.label, rows: series, period, compare, format: fmt, integer: (kpi.format ?? 'number') === 'number', total: data?.total,
+          source: 'posthog' in kpi.value || kpi.history ? SOURCE.posthog : SOURCE.summary, file: `packbuddy-${kpi.id}-${period}`,
+        } : null} />
+      )}
     </div>
-  );
-}
-
-// ---- time series ---------------------------------------------------------------------------
-const shortFmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const compact = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 });
-const shortDay = (iso: string) => {
-  const ms = Date.parse(`${iso}T00:00:00Z`);
-  return Number.isNaN(ms) ? iso : shortFmt.format(ms);
-};
-
-/** At most MAX_TICKS evenly spaced x labels, first and last included. */
-function pickTicks(rows: Row[]): string[] {
-  if (rows.length <= MAX_TICKS) return rows.map((r) => r.label);
-  const step = (rows.length - 1) / (MAX_TICKS - 1);
-  return Array.from({ length: MAX_TICKS }, (_, i) => rows[Math.round(i * step)].label);
-}
-
-/** Hover: every series on that day and, when comparing, the same day of the previous period. */
-function Tip({ active, payload, keys, compare }: { active?: boolean; payload?: ReadonlyArray<{ payload?: Row }>; keys: string[]; compare: boolean }) {
-  const row = payload?.[0]?.payload;
-  if (!active || !row) return null;
-  return (
-    <div className="chart-tip">
-      <div className="tl">{fmtDay(row.label)}</div>
-      {keys.map((k, i) => (
-        <Fragment key={k}>
-          <div className="tr"><span className="swatch" style={{ background: SERIES_COLORS[i] }} />{SERIES_NAMES[k] ?? k}<b>{fmtNumber(Number(row[k]))}</b></div>
-          {compare && (
-            <div className="tr prev">
-              <span className="swatch dashed" style={{ borderColor: SERIES_COLORS[i] }} />Önceki · {fmtDay(String(row.prevLabel))}<b>{fmtNumber(Number(row[`prev_${k}`]))}</b>
-            </div>
-          )}
-        </Fragment>
-      ))}
-    </div>
-  );
-}
-
-const axis = { stroke: 'var(--axis)', tick: { fill: 'var(--chart-ink)', fontSize: 12 }, tickLine: false };
-
-function TimeSeries({ id, rows, keys, compare }: { id: string; rows: Row[]; keys: string[]; compare: boolean }) {
-  const dots = rows.length <= 31;
-  return (
-    <ResponsiveContainer width="100%" height={280}>
-      <ComposedChart data={rows} margin={{ left: 0, right: 20, top: 8, bottom: 0 }}>
-        <defs>
-          {keys.map((k, i) => (
-            <linearGradient key={k} id={`grad-${id}-${k}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" style={{ stopColor: SERIES_COLORS[i], stopOpacity: keys.length > 1 ? 0.12 : 0.26 }} />
-              <stop offset="100%" style={{ stopColor: SERIES_COLORS[i], stopOpacity: 0 }} />
-            </linearGradient>
-          ))}
-        </defs>
-        <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis dataKey="label" {...axis} ticks={pickTicks(rows)} interval={0} tickFormatter={shortDay} tickMargin={8} />
-        <YAxis {...axis} axisLine={false} width={48} allowDecimals={false} tickFormatter={(v: number) => (v >= 10_000 ? compact.format(v) : fmtNumber(v))} />
-        <Tooltip content={<Tip keys={keys} compare={compare} />} cursor={{ stroke: 'var(--axis)', strokeDasharray: '4 4' }} />
-        {compare && keys.map((k, i) => (
-          <Line key={`prev_${k}`} type="monotone" dataKey={`prev_${k}`} stroke={SERIES_COLORS[i]} strokeOpacity={0.5} strokeWidth={1.5}
-            strokeDasharray="5 4" dot={false} activeDot={false} isAnimationActive={false} />
-        ))}
-        {keys.map((k, i) => (
-          <Area key={k} type="monotone" dataKey={k} stroke={SERIES_COLORS[i]} strokeWidth={2.5} fill={`url(#grad-${id}-${k})`}
-            dot={dots ? { r: 2.5, strokeWidth: 0, fill: SERIES_COLORS[i] } : false}
-            activeDot={{ r: 4.5, strokeWidth: 2, stroke: 'var(--surface)', fill: SERIES_COLORS[i] }} isAnimationActive={false} />
-        ))}
-      </ComposedChart>
-    </ResponsiveContainer>
   );
 }
 
@@ -194,7 +125,7 @@ const groupColor = (group: unknown) => {
 };
 
 /** PostHog-style "most used" list: Turkish name, bar coloured by feature area, exact count and share. */
-function RankedBars({ rows, grouped }: { rows: Row[]; grouped: boolean }) {
+export function RankedBars({ rows, grouped }: { rows: Row[]; grouped: boolean }) {
   const shown = rows.slice(0, MAX_RANKED);
   const total = rows.reduce((s, r) => s + Number(r.value), 0);
   const max = Math.max(1, ...shown.map((r) => Number(r.value)));
@@ -225,6 +156,10 @@ function RankedBars({ rows, grouped }: { rows: Row[]; grouped: boolean }) {
 }
 
 function DataTable({ rows, keys, dates, compare }: { rows: Row[]; keys: string[]; dates: boolean; compare: boolean }) {
+  const cell = (r: Row, k: string) => {
+    const v = valueAt(r, k);
+    return v === null ? '—' : fmtNumber(v);
+  };
   const cols = dates && compare ? keys.flatMap((k) => [k, `prev_${k}`]) : keys;
   const name = (k: string) => (k.startsWith('prev_') ? `${SERIES_NAMES[k.slice(5)] ?? k} (önceki dönem)` : SERIES_NAMES[k] ?? 'Değer');
   return (
@@ -234,8 +169,8 @@ function DataTable({ rows, keys, dates, compare }: { rows: Row[]; keys: string[]
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${r.label}-${i}`}>
-              <td title={r.raw ? `Teknik ad: ${r.raw}` : undefined}>{dates ? fmtDay(r.label) : r.label}</td>
-              {cols.map((k) => <td key={k} className="num">{fmtNumber(Number(r[k]))}</td>)}
+              <td title={r.raw ? `Teknik ad: ${r.raw}` : undefined}>{dates ? fmtBucket(r.label, true) : r.label}</td>
+              {cols.map((k) => <td key={k} className="num">{cell(r, k)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -271,12 +206,12 @@ function Funnel({ steps }: { steps: Array<{ event: string; persons: number }> })
 // ---- chart card --------------------------------------------------------------------------------
 interface ChartData { rows: Row[]; ph?: Posthog }
 
-async function loadChart(source: ChartSource, days: Days): Promise<ChartData> {
+async function loadChart(source: ChartSource, period: PeriodKey): Promise<ChartData> {
   if ('posthog' in source || 'funnel' in source) {
-    const ph = await loadPosthog(days);
-    return { ph, rows: 'posthog' in source ? posthogRows(source.posthog, ph, days) : [] };
+    const ph = await loadPosthog(period);
+    return { ph, rows: 'posthog' in source ? posthogRows(source.posthog, ph) : [] };
   }
-  return { rows: await chartRows(source, days) };
+  return { rows: await chartRows(source, periodDays(period)) };
 }
 
 function chartSource(chart: ChartDef) {
@@ -290,11 +225,13 @@ function chartSource(chart: ChartDef) {
 const PH_PART: Record<string, string> = { activity: 'daily', events: 'events', screens: 'screens', funnel: 'events' };
 
 export function ChartCard({ chart }: { chart: ChartDef }) {
-  const { days, compare, posthogVersion } = usePeriod();
+  const { period, compare, posthogVersion } = usePeriod();
+  const p = PERIODS[period];
   const [asTable, setAsTable] = useState(false);
   const src = chart.source;
   const isPh = 'posthog' in src || 'funnel' in src;
-  const { data, error, loading } = useAsync(() => loadChart(src, days), [chart.id, days, isPh ? posthogVersion : 0]);
+  const { data, error, loading } = useAsync(() => loadChart(src, period), [chart.id, period, isPh ? posthogVersion : 0]);
+  const dayOnly = 'series' in src && periodDays(period) === null;
   const rows = data?.rows ?? [];
   const timeline = 'series' in src || ('posthog' in src && src.posthog === 'activity');
   const ranked = 'posthog' in src && src.posthog !== 'activity';
@@ -309,33 +246,34 @@ export function ChartCard({ chart }: { chart: ChartDef }) {
   if (error) body = <ErrorNotice error={error} />;
   else if (loading && !data) body = <span className="skeleton" style={{ width: '100%', height: timeline ? 280 : 144 }} />;
   else if (ph && !ph.configured) body = <p className="empty">PostHog bağlı değil. Kurulum adımı sayfanın üstündeki PostHog kutusunda.</p>;
+  else if (dayOnly) body = <p className="empty">Bu grafik gece özetinin gün bazlı verisinden gelir; saatlik / dakikalık kırılımı yok. Son 7, 30 veya 90 günü seçin.</p>;
   else if (ph?.failed.includes(part)) body = <p className="empty">Bu veri PostHog’dan alınamadı. “PostHog’dan taze veri çek” ile yeniden deneyin.</p>;
   else if ('funnel' in src) body = ph?.steps.length ? <Funnel steps={ph.steps} /> : <p className="empty">Huni verisi yok.</p>;
-  else if (empty) body = <p className="empty">{isPh ? `Son ${days} günde PostHog’a bu türde veri gelmemiş.` : 'Henüz veri yok. Özet her gece 03:30’da (TR) yenilenir; Bakım → “Analitik özeti üret”.'}</p>;
+  else if (empty) body = <p className="empty">{isPh ? `${p.span} içinde PostHog’a bu türde veri gelmemiş.` : 'Henüz veri yok. Özet her gece 03:30’da (TR) yenilenir; Bakım → “Analitik özeti üret”.'}</p>;
   else if (asTable) body = <DataTable rows={rows} keys={keys} dates={timeline} compare={compare} />;
   else if (ranked) body = <RankedBars rows={rows} grouped={src.posthog === 'events'} />;
   else if (!timeline) body = <Distribution rows={rows} />;
-  else body = <TimeSeries id={chart.id} rows={rows} keys={keys} compare={compare} />;
+  else body = <InteractiveTrendChart rows={rows} keys={keys} names={SERIES_NAMES} compare={compare} label={chart.title} />;
 
   return (
     <section className={`card chart${chart.wide ? ' wide' : ''}`} aria-label={chart.title}>
       <div className="card-head">
         <div>
           <h3>{chart.title}{chart.hint && <InfoTip text={chart.hint} label={chart.title} />}</h3>
-          {(chart.subtitle || timeline) && <p>{[chart.subtitle, timeline ? `Son ${days} gün` : ''].filter(Boolean).join(' · ')}</p>}
+          {(chart.subtitle || timeline) && <p>{[chart.subtitle, timeline && !dayOnly ? p.span : ''].filter(Boolean).join(' · ')}</p>}
         </div>
-        {tableable && (
+        {tableable && !dayOnly && (
           <div className="row">
             <button className="btn sm" aria-pressed={asTable} onClick={() => setAsTable(!asTable)}><Icon name="table" />Tablo</button>
-            <button className="btn sm" onClick={() => exportRows(chart.id, rows, 'csv')} disabled={!rows.length}><Icon name="download" />CSV</button>
-            <button className="btn sm" onClick={() => exportRows(chart.id, rows, 'json')} disabled={!rows.length}><Icon name="download" />JSON</button>
+            <button className="btn sm" onClick={() => exportRows(`${chart.id}-${period}`, rows, 'csv')} disabled={!rows.length}><Icon name="download" />CSV</button>
+            <button className="btn sm" onClick={() => exportRows(`${chart.id}-${period}`, rows, 'json')} disabled={!rows.length}><Icon name="download" />JSON</button>
           </div>
         )}
       </div>
-      {timeline && !asTable && (keys.length > 1 || compare) && (
+      {timeline && !asTable && !dayOnly && (keys.length > 1 || compare) && (
         <div className="legend">
           {keys.map((k, i) => <span key={k}><i className="swatch" style={{ background: SERIES_COLORS[i] }} />{SERIES_NAMES[k] ?? k}</span>)}
-          {compare && <span><i className="swatch dashed" />Önceki {days} gün (kesikli)</span>}
+          {compare && <span><i className="swatch dashed" />Önceki dönem ({p.prev}, kesikli)</span>}
         </div>
       )}
       {body}
