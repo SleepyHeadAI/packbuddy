@@ -389,7 +389,6 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                 TextButton(
                   onPressed: () => notifier.clearRecentSearches(),
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
                     foregroundColor: theme.colorScheme.error,
                   ),
                   child: Text(
@@ -411,7 +410,6 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   label: Text(item, style: const TextStyle(fontSize: 12.5)),
                   deleteIcon: const Icon(Icons.close_rounded, size: 14),
                   onDeleted: () => notifier.removeRecentSearch(item),
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest
                       .withValues(alpha: 0.35),
                   shape: RoundedRectangleBorder(

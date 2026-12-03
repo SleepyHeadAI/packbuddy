@@ -295,7 +295,6 @@ class _AddPackingItemSheetState extends State<AddPackingItemSheet> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 20),
-                      visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -384,7 +383,6 @@ class _AddPackingItemSheetState extends State<AddPackingItemSheet> {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.remove, size: 16),
-                            visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
                               minWidth: 32,
@@ -427,7 +425,6 @@ class _AddPackingItemSheetState extends State<AddPackingItemSheet> {
                               size: 16,
                               color: theme.colorScheme.primary,
                             ),
-                            visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
                               minWidth: 32,

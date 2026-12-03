@@ -15,6 +15,8 @@ import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
+import 'package:packbuddy/shared/widgets/app_button.dart';
+import 'package:packbuddy/shared/widgets/app_empty_state.dart';
 
 /// Serene Voyage primary Travel Buddies screen with friends list,
 /// pending requests management, and instant handle discovery
@@ -226,8 +228,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
     UserProfile profile,
     String lang,
   ) {
-    final theme = Theme.of(context);
-
     if (state.isLoading) {
       return const AppSkeletonList(showHeader: false, itemCount: 5);
     }
@@ -236,50 +236,15 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AppFloatingIllustration(
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer.withValues(
-                      alpha: 0.4,
-                    ),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.group_add_rounded,
-                    size: 48,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                appL10nFor(lang).friendNoFriendsTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                appL10nFor(lang).friendNoFriendsSubtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
+          child: AppEmptyState(
+            icon: Icons.group_add_rounded,
+            title: appL10nFor(lang).friendNoFriendsTitle,
+            message: appL10nFor(lang).friendNoFriendsSubtitle,
+            actions: [
+              AppButton.primary(
+                label: appL10nFor(lang).friendAddFriend,
+                leadingIcon: Icons.person_add_rounded,
                 onPressed: () => _openAddSheet(profile, lang),
-                icon: const Icon(Icons.person_add_rounded, size: 18),
-                label: Text(
-                  appL10nFor(lang).friendAddFriend,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
               ),
             ],
           ),
@@ -522,7 +487,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                     .acceptRequest(req.friendshipId);
               },
               style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
@@ -538,7 +502,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                     .declineOrCancelRequest(req.friendshipId);
               },
               style: OutlinedButton.styleFrom(
-                visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 6,

@@ -38,6 +38,7 @@ import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_expense_style.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_expense_items.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_overview_hero_card.dart';
+import 'package:packbuddy/shared/widgets/app_empty_state.dart';
 
 /// Modern, intuitive Trip Management Hub & Budget Screen
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -1053,38 +1054,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer
-                                  .withValues(alpha: 0.5),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.receipt_long_rounded,
-                              size: 40,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.noExpensesYet,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.noExpensesSubtitle,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
+                      child: AppEmptyState(
+                        icon: Icons.receipt_long_rounded,
+                        title: l10n.noExpensesYet,
+                        message: l10n.noExpensesSubtitle,
+                        actions: [
                           if (canEdit)
                             AppButton.primary(
                               label: l10n.addExpense,
@@ -1131,11 +1105,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(32),
                       child: Center(
-                        child: Text(
-                          l10n.noExpensesYet,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                        child: AppEmptyState(
+                          compact: true,
+                          icon: Icons.receipt_long_rounded,
+                          title: l10n.noExpensesYet,
                         ),
                       ),
                     ),
@@ -1178,11 +1151,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Center(
-                      child: Text(
-                        l10n.noExpensesYet,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      child: AppEmptyState(
+                        compact: true,
+                        icon: Icons.receipt_long_rounded,
+                        title: l10n.noExpensesYet,
                       ),
                     ),
                   ),

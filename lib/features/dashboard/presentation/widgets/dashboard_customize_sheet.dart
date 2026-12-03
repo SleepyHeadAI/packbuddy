@@ -226,7 +226,6 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                 ),
               ),
               style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
                 foregroundColor: theme.colorScheme.primary,
               ),
             ),

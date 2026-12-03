@@ -28,6 +28,7 @@ import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
+import 'package:packbuddy/shared/widgets/app_empty_state.dart';
 
 /// Modern, intuitive Trips Overview Screen listing upcoming, active, and past trips
 class TripsScreen extends ConsumerStatefulWidget {
@@ -413,43 +414,11 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AppFloatingIllustration(
-                          floatDistance: 7.0,
-                          duration: const Duration(milliseconds: 2800),
-                          child: Container(
-                            padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer
-                                  .withValues(alpha: 0.5),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.flight_takeoff_rounded,
-                              size: 44,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.noTripsYet,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.noTripsSubtitle,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                    child: AppEmptyState(
+                      icon: Icons.flight_takeoff_rounded,
+                      title: l10n.noTripsYet,
+                      message: l10n.noTripsSubtitle,
+                      actions: [
                         AppButton.primary(
                           label: l10n.addTrip,
                           leadingIcon: Icons.add_rounded,
@@ -1074,7 +1043,6 @@ class _ModernTripCard extends ConsumerWidget {
                         IconButton(
                           icon: const Icon(Icons.share_rounded, size: 17),
                           tooltip: l10n.shareTrip,
-                          visualDensity: VisualDensity.compact,
                           padding: const EdgeInsets.all(4),
                           constraints: const BoxConstraints(
                             minWidth: 32,

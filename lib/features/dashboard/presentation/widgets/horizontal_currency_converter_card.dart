@@ -235,7 +235,6 @@ class _HorizontalCurrencyConverterCardState
               ),
               const SizedBox(width: 4),
               IconButton(
-                visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
                 icon: _isRefreshing
@@ -353,7 +352,6 @@ class _HorizontalCurrencyConverterCardState
                       foregroundColor: theme.colorScheme.primary,
                       padding: const EdgeInsets.all(4),
                       minimumSize: const Size(28, 28),
-                      visualDensity: VisualDensity.compact,
                     ),
                   ),
                 ),

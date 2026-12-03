@@ -488,7 +488,6 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                     .acceptRequest(req.friendshipId);
               },
               style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
@@ -525,7 +524,6 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 ),
               ),
               style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,

@@ -486,7 +486,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
               ],
             ),
-            visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             tooltip: l10n.notifications,

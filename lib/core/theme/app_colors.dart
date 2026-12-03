@@ -120,8 +120,8 @@ class AppColors {
   ); // 9.8:1 contrast on #101010 (WCAG AAA)
 
   static const Color textTertiaryLight = Color(
-    0xFF8C857B,
-  ); // Captions, placeholders (>3.8:1)
+    0xFF726D64,
+  ); // Captions, placeholders (>=4.5:1 on every light surface)
   static const Color textTertiaryDark = Color(0xFF8F8C87); // (>4.5:1 contrast)
 
   // ===========================================================================
@@ -153,7 +153,9 @@ class AppColors {
   static const Color surfaceVariantLight = Color(0xFFF3F1EC);
   static const Color onSurfaceLight = Color(0xFF101010);
   static const Color onSurfaceVariantLight = Color(0xFF5C5652);
-  static const Color textMutedLight = Color(0xFF8C857B);
+  static const Color textMutedLight = Color(
+    0xFF726D64,
+  ); // >=4.5:1 on light surfaces
 
   static const Color outlineLight = Color(0xFFE5E3DF);
   static const Color outlineVariantLight = Color(0xFFF3F1EC);

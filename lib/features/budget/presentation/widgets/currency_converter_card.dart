@@ -415,8 +415,6 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                       _persistConverterState();
                     }
                   },
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -455,7 +453,6 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                   ),
                   IconButton(
                     icon: const Icon(Icons.copy_rounded, size: 16),
-                    visualDensity: VisualDensity.compact,
                     onPressed: () {
                       final formatted = CurrencyFormatter.format(
                         converted,

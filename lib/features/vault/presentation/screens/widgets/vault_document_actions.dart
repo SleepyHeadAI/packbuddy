@@ -256,7 +256,6 @@ void showPassportSlotOptions(
                   ),
                   IconButton(
                     icon: const Icon(AppIcons.close, size: 20),
-                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
                 ],

@@ -502,7 +502,6 @@ class QuickActionsSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
-                visualDensity: VisualDensity.compact,
                 icon: Icon(
                   AppIcons.close,
                   size: 20,

@@ -234,8 +234,6 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                       horizontal: 8,
                       vertical: 4,
                     ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   onPressed: () {
                     ref

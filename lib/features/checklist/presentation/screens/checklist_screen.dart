@@ -24,6 +24,7 @@ import 'package:packbuddy/features/checklist/domain/canonical_packing_catalog.da
 import 'package:packbuddy/core/services/share_service.dart';
 import 'package:packbuddy/shared/widgets/floating_action_button_location.dart';
 import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
+import 'package:packbuddy/shared/widgets/app_empty_state.dart';
 
 /// Principal Flutter UI/UX Checklist & Item Completion Tracking Screen
 class ChecklistScreen extends ConsumerStatefulWidget {
@@ -1336,123 +1337,35 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                           vertical: 32,
                         ),
                         child: checklistState.searchQuery.isNotEmpty
-                            ? Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.primaryContainer
-                                          .withValues(alpha: 0.5),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.search_off_rounded,
-                                      size: 32,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Text(
-                                    l10n.noMatchingItems,
-                                    style: AppTypography.titleMedium,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    l10n.tryDifferentKeyword,
-                                    style: AppTypography.bodySmall.copyWith(
-                                      color: isDark
-                                          ? AppColors.textMutedDark
-                                          : AppColors.textMutedLight,
-                                    ),
-                                  ),
-                                ],
+                            ? AppEmptyState(
+                                compact: true,
+                                icon: Icons.search_off_rounded,
+                                title: l10n.noMatchingItems,
+                                message: l10n.tryDifferentKeyword,
                               )
-                            : Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Clean Layered Travel Suitcase Illustration with Ambient Floating Motion
-                                  AppFloatingIllustration(
-                                    floatDistance: 6.0,
-                                    duration: const Duration(
-                                      milliseconds: 2600,
-                                    ),
-                                    child: Container(
-                                      width: 72,
-                                      height: 72,
-                                      decoration: BoxDecoration(
-                                        color: isDark
-                                            ? AppColors.surfaceRaisedDark
-                                            : AppColors.surfaceRaisedLight,
-                                        borderRadius: BorderRadius.circular(
-                                          AppRadius.card,
-                                        ),
-                                        border: Border.all(
-                                          color: isDark
-                                              ? AppColors.borderSubtleDark
-                                              : AppColors.borderSubtleLight,
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Center(
-                                        child: Icon(
-                                          AppIcons.luggage,
-                                          size: 36,
-                                          color: theme.colorScheme.primary,
-                                        ),
+                            : AppEmptyState(
+                                icon: AppIcons.luggage,
+                                title: l10n.checklistEmpty,
+                                message: l10n.addFirstItem,
+                                actions: [
+                                  if (canEdit) ...[
+                                    AppButton.primary(
+                                      label: l10n.readyTemplates,
+                                      leadingIcon: AppIcons.template,
+                                      onPressed: () => SmartTemplatesSheet.show(
+                                        context,
+                                        tripId: widget.tripId,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Text(
-                                    l10n.checklistEmpty,
-                                    style: AppTypography.titleMedium,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                    ),
-                                    child: Text(
-                                      l10n.addFirstItem,
-                                      style: AppTypography.bodySmall.copyWith(
-                                        color: isDark
-                                            ? AppColors.textMutedDark
-                                            : AppColors.textMutedLight,
+                                    AppButton.outline(
+                                      label: l10n.addItem,
+                                      leadingIcon: AppIcons.add,
+                                      onPressed: () => AddPackingItemSheet.show(
+                                        context,
+                                        tripId: widget.tripId,
                                       ),
-                                      textAlign: TextAlign.center,
                                     ),
-                                  ),
-                                  const SizedBox(height: 20),
-                                  // Clean Action Buttons with AppButton primitives
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 10,
-                                    runSpacing: 10,
-                                    children: [
-                                      if (canEdit) ...[
-                                        AppButton.primary(
-                                          label: l10n.readyTemplates,
-                                          leadingIcon: AppIcons.template,
-                                          onPressed: () =>
-                                              SmartTemplatesSheet.show(
-                                                context,
-                                                tripId: widget.tripId,
-                                              ),
-                                        ),
-                                        AppButton.outline(
-                                          label: l10n.addItem,
-                                          leadingIcon: AppIcons.add,
-                                          onPressed: () =>
-                                              AddPackingItemSheet.show(
-                                                context,
-                                                tripId: widget.tripId,
-                                              ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
+                                  ],
                                 ],
                               ),
                       ),

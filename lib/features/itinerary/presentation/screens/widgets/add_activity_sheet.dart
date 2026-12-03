@@ -401,7 +401,6 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded),
-                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -441,8 +440,6 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                   _selectedDay = dayNum;
                                 });
                               },
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
                               selectedColor: theme.colorScheme.primary,
                               labelStyle: TextStyle(
                                 color: isSelected
@@ -837,8 +834,6 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                 selected: _reminderMinutes == minutes,
                                 onSelected: (_) =>
                                     setState(() => _reminderMinutes = minutes),
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
                                 selectedColor: theme.colorScheme.primary,
                                 labelStyle: TextStyle(
                                   color: _reminderMinutes == minutes

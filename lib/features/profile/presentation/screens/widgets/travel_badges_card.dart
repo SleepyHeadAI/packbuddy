@@ -716,7 +716,6 @@ class TravelBadgesCard extends StatelessWidget {
                 TextButton(
                   onPressed: onPickStylesTap,
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   child: Text(

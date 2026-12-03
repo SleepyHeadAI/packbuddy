@@ -12,7 +12,6 @@ import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
-import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 
 import '../controllers/vault_controller.dart';
@@ -34,6 +33,7 @@ import 'package:packbuddy/shared/widgets/replay_privacy_guard.dart';
 import 'package:packbuddy/shared/widgets/floating_action_button_location.dart';
 import 'package:packbuddy/features/vault/presentation/screens/widgets/private_photos_pin_sheet.dart';
 import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_document_actions.dart';
+import 'package:packbuddy/shared/widgets/app_empty_state.dart';
 
 /// Redesigned Document Vault screen with pinned passport hero slot, trip filters, and format-specific windows
 class VaultScreen extends ConsumerStatefulWidget {
@@ -1719,67 +1719,27 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                           child: Center(
                             child: Padding(
                               padding: const EdgeInsets.all(32),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  AppFloatingIllustration(
-                                    floatDistance: 6.0,
-                                    duration: const Duration(
-                                      milliseconds: 2700,
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(22),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            (_selectedCategoryFilter ==
-                                                        'Özel Resimler'
-                                                    ? AppColors.errorPastel
-                                                    : theme
-                                                          .colorScheme
-                                                          .secondaryContainer)
-                                                .withValues(alpha: 0.15),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        _selectedCategoryFilter ==
-                                                'Özel Resimler'
-                                            ? AppIcons.photo
-                                            : AppIcons.shield,
-                                        size: 40,
-                                        color:
-                                            _selectedCategoryFilter ==
-                                                'Özel Resimler'
-                                            ? AppColors.errorPastel
-                                            : theme.colorScheme.secondary,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Text(
+                              child: AppEmptyState(
+                                icon: _selectedCategoryFilter == 'Özel Resimler'
+                                    ? AppIcons.photo
+                                    : AppIcons.shield,
+                                accent:
                                     _selectedCategoryFilter == 'Özel Resimler'
-                                        ? l10n.noPrivatePhotosYet
-                                        : (vaultState.documents.isEmpty
-                                              ? l10n.noDocumentsYet
-                                              : l10n.noDocumentsForFilter),
-                                    textAlign: TextAlign.center,
-                                    style: AppTypography.titleLarge.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
+                                    ? AppColors.errorPastel
+                                    : null,
+                                title:
                                     _selectedCategoryFilter == 'Özel Resimler'
-                                        ? l10n.noPrivatePhotosDesc
-                                        : (vaultState.documents.isEmpty
-                                              ? l10n.noDocumentsSubtitle
-                                              : ''),
-                                    textAlign: TextAlign.center,
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 20),
+                                    ? l10n.noPrivatePhotosYet
+                                    : (vaultState.documents.isEmpty
+                                          ? l10n.noDocumentsYet
+                                          : l10n.noDocumentsForFilter),
+                                message:
+                                    _selectedCategoryFilter == 'Özel Resimler'
+                                    ? l10n.noPrivatePhotosDesc
+                                    : (vaultState.documents.isEmpty
+                                          ? l10n.noDocumentsSubtitle
+                                          : null),
+                                actions: [
                                   AppButton.primary(
                                     size: AppButtonSize.medium,
                                     onPressed: () => AddDocumentSheet.show(

@@ -649,7 +649,6 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 20),
-                      visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],

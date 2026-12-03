@@ -675,7 +675,6 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
                       tooltip: l10n.customLocationTooltip,
                       style: IconButton.styleFrom(
                         padding: const EdgeInsets.all(6),
-                        visualDensity: VisualDensity.compact,
                         backgroundColor: theme
                             .colorScheme
                             .surfaceContainerHighest
@@ -704,7 +703,6 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
                             horizontal: 6,
                             vertical: 4,
                           ),
-                          visualDensity: VisualDensity.compact,
                         ),
                       ),
                     ),
