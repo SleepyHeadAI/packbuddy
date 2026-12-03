@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -12,33 +13,96 @@ import 'package:packbuddy/features/vault/domain/document.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
 /// A decoded-ready thumbnail: encoded bytes plus their pixel size (null when unreadable).
-typedef _Thumbnail = ({Uint8List bytes, Size? size});
+typedef VaultThumbnail = ({Uint8List bytes, Size? size});
 
 /// In-memory LRU cache for decrypted vault thumbnails and rendered PDF first-page previews.
 /// Bounded by total bytes as well as entries: a few full-size camera photos would otherwise
-/// keep hundreds of MB alive.
-class _VaultThumbnailCache {
-  static final Map<String, _Thumbnail> _memoryCache = {};
+/// keep hundreds of MB alive. [purge] wipes it whenever the vault locks.
+class VaultThumbnailCache {
+  VaultThumbnailCache._();
+
+  static final Map<String, VaultThumbnail> _memoryCache = {};
+
+  /// Image providers drawn from each entry, so their decoded pixels can leave [ImageCache] too.
+  static final Map<String, Set<ImageProvider>> _providers = {};
   static const int _maxEntries = 120;
   static const int _maxBytes = 48 * 1024 * 1024;
   static int _bytes = 0;
+  static int _generation = 0;
 
-  static _Thumbnail? get(String key) {
+  /// Bumped by [purge]: a load that started before the vault locked must not refill the cache.
+  static int get generation => _generation;
+
+  @visibleForTesting
+  static int get length => _memoryCache.length;
+
+  static VaultThumbnail? get(String key) {
     final hit = _memoryCache.remove(key);
     if (hit != null) _memoryCache[key] = hit; // most recently used last
     return hit;
   }
 
-  static void set(String key, _Thumbnail thumbnail) {
+  /// Caches [thumbnail] under [key]. When the vault locked since [generation] was read, the
+  /// plaintext is zeroed instead and false is returned.
+  static bool set(
+    String key,
+    VaultThumbnail thumbnail, {
+    required int generation,
+  }) {
+    if (generation != _generation) {
+      thumbnail.bytes.fillRange(0, thumbnail.bytes.length, 0);
+      return false;
+    }
     final previous = _memoryCache.remove(key);
     if (previous != null) _bytes -= previous.bytes.length;
     while (_memoryCache.isNotEmpty &&
         (_memoryCache.length >= _maxEntries ||
             _bytes + thumbnail.bytes.length > _maxBytes)) {
-      _bytes -= _memoryCache.remove(_memoryCache.keys.first)!.bytes.length;
+      final oldest = _memoryCache.keys.first;
+      // Not zeroed: a mounted tile may still draw it; it goes to GC once unmounted.
+      _bytes -= _memoryCache.remove(oldest)!.bytes.length;
+      _evictProviders(oldest);
     }
     _memoryCache[key] = thumbnail;
     _bytes += thumbnail.bytes.length;
+    return true;
+  }
+
+  /// The provider an [Image] draws [bytes] with (same as [Image.memory]), tracked under [key]
+  /// so [purge] can evict its decoded pixels from [ImageCache].
+  static ImageProvider provider(
+    String key,
+    Uint8List bytes, {
+    int? width,
+    int? height,
+  }) {
+    final provider = ResizeImage.resizeIfNeeded(
+      width,
+      height,
+      MemoryImage(bytes),
+    );
+    (_providers[key] ??= {}).add(provider);
+    return provider;
+  }
+
+  static void _evictProviders(String key) {
+    for (final provider in _providers.remove(key) ?? const <ImageProvider>{}) {
+      unawaited(provider.evict());
+    }
+  }
+
+  /// Vault locked: overwrite every cached decrypted buffer with zeros, empty the cache and evict
+  /// the decoded thumbnails from Flutter's [ImageCache]. Unlocking decodes visible tiles again.
+  static void purge() {
+    _generation++;
+    for (final key in _providers.keys.toList()) {
+      _evictProviders(key);
+    }
+    for (final thumbnail in _memoryCache.values) {
+      thumbnail.bytes.fillRange(0, thumbnail.bytes.length, 0);
+    }
+    _memoryCache.clear();
+    _bytes = 0;
   }
 }
 
@@ -102,7 +166,7 @@ class VaultThumbnailWidget extends StatefulWidget {
 }
 
 class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
-  _Thumbnail? _thumbnail;
+  VaultThumbnail? _thumbnail;
   bool _isLoading = true;
   bool _hasError = false;
 
@@ -126,7 +190,8 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
   }
 
   Future<void> _loadThumbnail() async {
-    final cached = _VaultThumbnailCache.get(_cacheKey);
+    final generation = VaultThumbnailCache.generation;
+    final cached = VaultThumbnailCache.get(_cacheKey);
     if (cached != null) {
       if (mounted) {
         setState(() {
@@ -202,7 +267,13 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
             bytes: renderedPdfBytes,
             size: await _encodedImageSize(renderedPdfBytes),
           );
-          _VaultThumbnailCache.set(_cacheKey, thumbnail);
+          if (!VaultThumbnailCache.set(
+            _cacheKey,
+            thumbnail,
+            generation: generation,
+          )) {
+            return;
+          }
           if (mounted) {
             setState(() {
               _thumbnail = thumbnail;
@@ -227,7 +298,13 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
           bytes: decrypted,
           size: await _encodedImageSize(decrypted),
         );
-        _VaultThumbnailCache.set(_cacheKey, thumbnail);
+        if (!VaultThumbnailCache.set(
+          _cacheKey,
+          thumbnail,
+          generation: generation,
+        )) {
+          return;
+        }
         if (mounted) {
           setState(() {
             _thumbnail = thumbnail;
@@ -345,10 +422,13 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
                 size,
                 MediaQuery.devicePixelRatioOf(context),
               );
-        return Image.memory(
-          thumbnail.bytes,
-          cacheWidth: decode.width,
-          cacheHeight: decode.height,
+        return Image(
+          image: VaultThumbnailCache.provider(
+            _cacheKey,
+            thumbnail.bytes,
+            width: decode.width,
+            height: decode.height,
+          ),
           fit: widget.fit,
           gaplessPlayback: true,
           frameBuilder: appImageFadeInFrameBuilder,

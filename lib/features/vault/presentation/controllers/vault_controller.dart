@@ -24,6 +24,7 @@ import 'package:packbuddy/core/services/vault_pin_service.dart';
 import 'package:packbuddy/core/services/pro_entitlement_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
+import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_thumbnail_widget.dart';
 
 /// State representation for Document Vault
 class VaultState {
@@ -181,6 +182,7 @@ class VaultController extends StateNotifier<VaultState> {
 
   /// Manually locks the vault immediately
   void lockVault() {
+    VaultThumbnailCache.purge();
     _prefs.setVaultLocked(true);
     state = state.copyWith(isLocked: true);
   }
@@ -195,6 +197,7 @@ class VaultController extends StateNotifier<VaultState> {
 
   /// Removes the vault PIN code and locks the vault until a new PIN is set
   Future<void> removePin() async {
+    VaultThumbnailCache.purge();
     await _pins.setPin(null);
     await _prefs.setVaultLocked(true);
     state = state.copyWith(hasPin: false, isLocked: true);
@@ -259,6 +262,7 @@ class VaultController extends StateNotifier<VaultState> {
 
   /// Resets controller state on logout or account switch
   void resetState() {
+    VaultThumbnailCache.purge();
     if (!_pins.isLoaded()) unawaited(_loadPinState());
     state = VaultState(
       isLocked: _prefs.isVaultLocked(),
