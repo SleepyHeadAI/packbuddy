@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/features/profile/domain/animal_avatar.dart';
@@ -93,19 +94,21 @@ class _AnimalAvatarWidgetState extends State<AnimalAvatarWidget>
         // Isolate the continuously repainting face so the 3.6 s loop never
         // invalidates surrounding layout/paint (profile header, lists, cards).
         child: _controller != null
-            ? RepaintBoundary(child: AnimatedBuilder(
-                animation: _controller!,
-                builder: (context, _) {
-                  return CustomPaint(
-                    size: Size(size, size),
-                    painter: AnimalFacePainter(
-                      avatarId: widget.avatar.id,
-                      accentColor: widget.avatar.accentColor,
-                      progress: _controller!.value,
-                    ),
-                  );
-                },
-              ))
+            ? RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _controller!,
+                  builder: (context, _) {
+                    return CustomPaint(
+                      size: Size(size, size),
+                      painter: AnimalFacePainter(
+                        avatarId: widget.avatar.id,
+                        accentColor: widget.avatar.accentColor,
+                        progress: _controller!.value,
+                      ),
+                    );
+                  },
+                ),
+              )
             : CustomPaint(
                 size: Size(size, size),
                 painter: AnimalFacePainter(
@@ -228,67 +231,277 @@ class AnimalFacePainter extends CustomPainter {
     // Draw the specific animal with all enhanced animation parameters
     switch (avatarId) {
       case 'animal_cat':
-        _drawCat(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawCat(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_dog':
-        _drawDog(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawDog(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_panda':
-        _drawPanda(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawPanda(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_fox':
-        _drawFox(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawFox(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_bunny':
-        _drawBunny(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawBunny(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_koala':
-        _drawKoala(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawKoala(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_bear':
-        _drawBear(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawBear(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_lion':
-        _drawLion(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawLion(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_tiger':
-        _drawTiger(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawTiger(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_penguin':
-        _drawPenguin(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawPenguin(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_hamster':
-        _drawHamster(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawHamster(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_frog':
-        _drawFrog(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawFrog(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_owl':
-        _drawOwl(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawOwl(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_duck':
-        _drawDuck(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawDuck(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_monkey':
-        _drawMonkey(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawMonkey(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_deer':
-        _drawDeer(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawDeer(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_hedgehog':
-        _drawHedgehog(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawHedgehog(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_otter':
-        _drawOtter(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawOtter(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_sloth':
-        _drawSloth(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawSloth(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       case 'animal_dolphin':
-        _drawDolphin(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawDolphin(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
       default:
-        _drawCat(canvas, size, adjustedCenter, leftEyeOpen, rightEyeOpen, smileFactor, blushFactor, leftWiggle, rightWiggle);
+        _drawCat(
+          canvas,
+          size,
+          adjustedCenter,
+          leftEyeOpen,
+          rightEyeOpen,
+          smileFactor,
+          blushFactor,
+          leftWiggle,
+          rightWiggle,
+        );
         break;
     }
   }
@@ -322,14 +535,20 @@ class AnimalFacePainter extends CustomPainter {
     final path = Path();
     path.moveTo(c.dx, c.dy + size * 0.6);
     path.cubicTo(
-      c.dx - size * 0.9, c.dy,
-      c.dx - size * 0.9, c.dy - size * 0.7,
-      c.dx, c.dy - size * 0.3,
+      c.dx - size * 0.9,
+      c.dy,
+      c.dx - size * 0.9,
+      c.dy - size * 0.7,
+      c.dx,
+      c.dy - size * 0.3,
     );
     path.cubicTo(
-      c.dx + size * 0.9, c.dy - size * 0.7,
-      c.dx + size * 0.9, c.dy,
-      c.dx, c.dy + size * 0.6,
+      c.dx + size * 0.9,
+      c.dy - size * 0.7,
+      c.dx + size * 0.9,
+      c.dy,
+      c.dx,
+      c.dy + size * 0.6,
     );
     path.close();
     canvas.drawPath(path, paint);
@@ -349,18 +568,27 @@ class AnimalFacePainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     canvas.drawOval(
-      Rect.fromCenter(center: left, width: r * 2.2 * scale, height: r * 1.3 * scale),
+      Rect.fromCenter(
+        center: left,
+        width: r * 2.2 * scale,
+        height: r * 1.3 * scale,
+      ),
       blushPaint,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: right, width: r * 2.2 * scale, height: r * 1.3 * scale),
+      Rect.fromCenter(
+        center: right,
+        width: r * 2.2 * scale,
+        height: r * 1.3 * scale,
+      ),
       blushPaint,
     );
 
     // Cute anime blushing hatch lines (//) when blushing happily
     if (blushFactor > 0.45) {
       final linePaint = Paint()
-        ..color = const Color(0xFFFF1744).withValues(alpha: ((blushFactor - 0.45) / 0.55).clamp(0.0, 0.85))
+        ..color = const Color(0xFFFF1744)
+            .withValues(alpha: ((blushFactor - 0.45) / 0.55).clamp(0.0, 0.85))
         ..style = PaintingStyle.stroke
         ..strokeWidth = r * 0.16
         ..strokeCap = StrokeCap.round;
@@ -400,8 +628,22 @@ class AnimalFacePainter extends CustomPainter {
     double rightOpen, {
     double smileFactor = 0.0,
   }) {
-    _drawSingleEye(canvas, leftEye, r, leftOpen, isLeft: true, smileFactor: smileFactor);
-    _drawSingleEye(canvas, rightEye, r, rightOpen, isLeft: false, smileFactor: smileFactor);
+    _drawSingleEye(
+      canvas,
+      leftEye,
+      r,
+      leftOpen,
+      isLeft: true,
+      smileFactor: smileFactor,
+    );
+    _drawSingleEye(
+      canvas,
+      rightEye,
+      r,
+      rightOpen,
+      isLeft: false,
+      smileFactor: smileFactor,
+    );
   }
 
   void _drawSingleEye(
@@ -421,7 +663,11 @@ class AnimalFacePainter extends CustomPainter {
 
       canvas.save();
       canvas.translate(eye.dx, eye.dy);
-      final eyeRect = Rect.fromCenter(center: Offset.zero, width: w, height: h * 2.0);
+      final eyeRect = Rect.fromCenter(
+        center: Offset.zero,
+        width: w,
+        height: h * 2.0,
+      );
       canvas.drawOval(eyeRect, eyePaint);
 
       // Highlights / Shines
@@ -450,7 +696,12 @@ class AnimalFacePainter extends CustomPainter {
 
       final path = Path();
       path.moveTo(eye.dx - arcWidth, eye.dy + arcHeight * 0.25);
-      path.quadraticBezierTo(eye.dx, eye.dy - arcHeight, eye.dx + arcWidth, eye.dy + arcHeight * 0.25);
+      path.quadraticBezierTo(
+        eye.dx,
+        eye.dy - arcHeight,
+        eye.dx + arcWidth,
+        eye.dy + arcHeight * 0.25,
+      );
       canvas.drawPath(path, linePaint);
 
       // Cute little eyelash flick on the outer edge
@@ -514,7 +765,9 @@ class AnimalFacePainter extends CustomPainter {
     // Cute open mouth / peeking tongue when smiling or when open == true
     final shouldShowTongue = open || smileFactor > 0.42;
     if (shouldShowTongue) {
-      final tFactor = open ? (0.7 + smileFactor * 0.3) : ((smileFactor - 0.42) / 0.58).clamp(0.0, 1.0);
+      final tFactor = open
+          ? (0.7 + smileFactor * 0.3)
+          : ((smileFactor - 0.42) / 0.58).clamp(0.0, 1.0);
       final tonguePaint = Paint()
         ..color = const Color(0xFFFF5252)
         ..style = PaintingStyle.fill;
@@ -523,7 +776,10 @@ class AnimalFacePainter extends CustomPainter {
       final tongueH = width * (0.42 + 0.36 * tFactor);
 
       final tonguePath = Path();
-      tonguePath.moveTo(center.dx - tongueW * 0.5, center.dy + curveDepth * 0.38);
+      tonguePath.moveTo(
+        center.dx - tongueW * 0.5,
+        center.dy + curveDepth * 0.38,
+      );
       tonguePath.quadraticBezierTo(
         center.dx,
         center.dy + curveDepth * 0.38 + tongueH,
@@ -656,7 +912,12 @@ class AnimalFacePainter extends CustomPainter {
     canvas.drawPath(nosePath, nosePaint);
 
     // Sweet animated mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.26), r * 0.28, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.26),
+      r * 0.28,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -681,14 +942,20 @@ class AnimalFacePainter extends CustomPainter {
     canvas.save();
     canvas.translate(c.dx - r * 0.75, c.dy - r * 0.2);
     canvas.rotate(-0.25 + leftWiggle);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.6, height: r * 1.1), earPaint);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.6, height: r * 1.1),
+      earPaint,
+    );
     canvas.restore();
 
     // Right floppy ear
     canvas.save();
     canvas.translate(c.dx + r * 0.75, c.dy - r * 0.2);
     canvas.rotate(0.25 + rightWiggle);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.6, height: r * 1.1), earPaint);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.6, height: r * 1.1),
+      earPaint,
+    );
     canvas.restore();
 
     // Head
@@ -697,7 +964,14 @@ class AnimalFacePainter extends CustomPainter {
 
     // White Muzzle patch
     final muzzlePaint = Paint()..color = Colors.white;
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.28), width: r * 1.05, height: r * 0.75), muzzlePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.28),
+        width: r * 1.05,
+        height: r * 0.75,
+      ),
+      muzzlePaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -721,10 +995,23 @@ class AnimalFacePainter extends CustomPainter {
 
     // Big black nose
     final nosePaint = Paint()..color = const Color(0xFF262626);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.16), width: r * 0.38, height: r * 0.26), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.16),
+        width: r * 0.38,
+        height: r * 0.26,
+      ),
+      nosePaint,
+    );
 
     // Mouth with cheerful pink tongue and smile
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.32), r * 0.32, open: true, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.32),
+      r * 0.32,
+      open: true,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -745,8 +1032,16 @@ class AnimalFacePainter extends CustomPainter {
 
     // Dark round ears with playful bounce
     final earPaint = Paint()..color = const Color(0xFF2D3136);
-    canvas.drawCircle(Offset(c.dx - r * 0.72 + leftWiggle * r * 0.25, c.dy - r * 0.68), r * 0.36, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.72 + rightWiggle * r * 0.25, c.dy - r * 0.68), r * 0.36, earPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.72 + leftWiggle * r * 0.25, c.dy - r * 0.68),
+      r * 0.36,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.72 + rightWiggle * r * 0.25, c.dy - r * 0.68),
+      r * 0.36,
+      earPaint,
+    );
 
     // Head
     final headPaint = Paint()..color = Colors.white;
@@ -756,13 +1051,19 @@ class AnimalFacePainter extends CustomPainter {
     canvas.save();
     canvas.translate(c.dx - r * 0.38, c.dy - r * 0.06);
     canvas.rotate(0.25);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.44, height: r * 0.6), earPaint);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.44, height: r * 0.6),
+      earPaint,
+    );
     canvas.restore();
 
     canvas.save();
     canvas.translate(c.dx + r * 0.38, c.dy - r * 0.06);
     canvas.rotate(-0.25);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.44, height: r * 0.6), earPaint);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.44, height: r * 0.6),
+      earPaint,
+    );
     canvas.restore();
 
     // Eyes inside patches
@@ -786,10 +1087,22 @@ class AnimalFacePainter extends CustomPainter {
     );
 
     // Nose
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.2), width: r * 0.28, height: r * 0.18), earPaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.2),
+        width: r * 0.28,
+        height: r * 0.18,
+      ),
+      earPaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.34), r * 0.26, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.34),
+      r * 0.26,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -856,9 +1169,19 @@ class AnimalFacePainter extends CustomPainter {
     final whitePaint = Paint()..color = Colors.white;
     final cheekPath = Path()
       ..moveTo(c.dx, c.dy + r * 0.1)
-      ..quadraticBezierTo(c.dx - r * 0.6, c.dy, c.dx - r * 0.95, c.dy + r * 0.35)
+      ..quadraticBezierTo(
+        c.dx - r * 0.6,
+        c.dy,
+        c.dx - r * 0.95,
+        c.dy + r * 0.35,
+      )
       ..quadraticBezierTo(c.dx - r * 0.5, c.dy + r * 0.9, c.dx, c.dy + r * 0.95)
-      ..quadraticBezierTo(c.dx + r * 0.5, c.dy + r * 0.9, c.dx + r * 0.95, c.dy + r * 0.35)
+      ..quadraticBezierTo(
+        c.dx + r * 0.5,
+        c.dy + r * 0.9,
+        c.dx + r * 0.95,
+        c.dy + r * 0.35,
+      )
       ..quadraticBezierTo(c.dx + r * 0.6, c.dy, c.dx, c.dy + r * 0.1)
       ..close();
     canvas.drawPath(cheekPath, whitePaint);
@@ -885,10 +1208,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Cute Dark Nose
     final nosePaint = Paint()..color = const Color(0xFF263238);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.38), width: r * 0.26, height: r * 0.18), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.38),
+        width: r * 0.26,
+        height: r * 0.18,
+      ),
+      nosePaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.52), r * 0.24, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.52),
+      r * 0.24,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -915,16 +1250,28 @@ class AnimalFacePainter extends CustomPainter {
     canvas.save();
     canvas.translate(c.dx - r * 0.38, c.dy - r * 0.7);
     canvas.rotate(-0.12 + leftWiggle);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 1.3), earPaint);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.2, height: r * 0.95), earInner);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 1.3),
+      earPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.2, height: r * 0.95),
+      earInner,
+    );
     canvas.restore();
 
     // Right Ear
     canvas.save();
     canvas.translate(c.dx + r * 0.38, c.dy - r * 0.7);
     canvas.rotate(0.12 + rightWiggle);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 1.3), earPaint);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.2, height: r * 0.95), earInner);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 1.3),
+      earPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.2, height: r * 0.95),
+      earInner,
+    );
     canvas.restore();
 
     // Head
@@ -955,7 +1302,12 @@ class AnimalFacePainter extends CustomPainter {
     canvas.drawCircle(Offset(c.dx, c.dy + r * 0.16), r * 0.09, nosePaint);
 
     // Cute mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.28), r * 0.26, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.28),
+      r * 0.26,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -978,11 +1330,27 @@ class AnimalFacePainter extends CustomPainter {
     final earPaint = Paint()..color = const Color(0xFFB0BEC5);
     final earTuft = Paint()..color = Colors.white;
 
-    canvas.drawCircle(Offset(c.dx - r * 0.82 + leftWiggle * r * 0.2, c.dy - r * 0.45), r * 0.45, earPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.82 + leftWiggle * r * 0.2, c.dy - r * 0.45), r * 0.25, earTuft);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.82 + leftWiggle * r * 0.2, c.dy - r * 0.45),
+      r * 0.45,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.82 + leftWiggle * r * 0.2, c.dy - r * 0.45),
+      r * 0.25,
+      earTuft,
+    );
 
-    canvas.drawCircle(Offset(c.dx + r * 0.82 + rightWiggle * r * 0.2, c.dy - r * 0.45), r * 0.45, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.82 + rightWiggle * r * 0.2, c.dy - r * 0.45), r * 0.25, earTuft);
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.82 + rightWiggle * r * 0.2, c.dy - r * 0.45),
+      r * 0.45,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.82 + rightWiggle * r * 0.2, c.dy - r * 0.45),
+      r * 0.25,
+      earTuft,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
@@ -1009,10 +1377,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Iconic Big Koala Nose
     final nosePaint = Paint()..color = const Color(0xFF37474F);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.15), width: r * 0.46, height: r * 0.65), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.15),
+        width: r * 0.46,
+        height: r * 0.65,
+      ),
+      nosePaint,
+    );
 
     // Sleepy gentle mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.52), r * 0.22, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.52),
+      r * 0.22,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1034,18 +1414,41 @@ class AnimalFacePainter extends CustomPainter {
     // Round bear ears
     final earPaint = Paint()..color = const Color(0xFF8D6E63);
     final earInner = Paint()..color = const Color(0xFFD7CCC8);
-    canvas.drawCircle(Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.65), r * 0.32, earPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.65), r * 0.18, earInner);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.65),
+      r * 0.32,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.65),
+      r * 0.18,
+      earInner,
+    );
 
-    canvas.drawCircle(Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.65), r * 0.32, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.65), r * 0.18, earInner);
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.65),
+      r * 0.32,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.65),
+      r * 0.18,
+      earInner,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
 
     // Light Cream Muzzle
     final muzzlePaint = Paint()..color = const Color(0xFFFFF8E1);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.28), width: r * 0.9, height: r * 0.65), muzzlePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.28),
+        width: r * 0.9,
+        height: r * 0.65,
+      ),
+      muzzlePaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1069,10 +1472,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Brown nose
     final nosePaint = Paint()..color = const Color(0xFF4E342E);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.18), width: r * 0.32, height: r * 0.2), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.18),
+        width: r * 0.32,
+        height: r * 0.2,
+      ),
+      nosePaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.34), r * 0.28, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.34),
+      r * 0.28,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1095,24 +1510,50 @@ class AnimalFacePainter extends CustomPainter {
     final manePaint = Paint()..color = const Color(0xFFFFA726);
     for (int i = 0; i < 12; i++) {
       final angle = (i * 2 * math.pi) / 12;
-      final maneOffset = Offset(c.dx + math.cos(angle) * (r * 1.05), c.dy + math.sin(angle) * (r * 1.05));
+      final maneOffset = Offset(
+        c.dx + math.cos(angle) * (r * 1.05),
+        c.dy + math.sin(angle) * (r * 1.05),
+      );
       canvas.drawCircle(maneOffset, r * 0.38, manePaint);
     }
 
     // Round ears
     final earPaint = Paint()..color = const Color(0xFFFFD54F);
     final earInner = Paint()..color = const Color(0xFFFFB74D);
-    canvas.drawCircle(Offset(c.dx - r * 0.68 + leftWiggle * r * 0.2, c.dy - r * 0.6), r * 0.28, earPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.68 + leftWiggle * r * 0.2, c.dy - r * 0.6), r * 0.16, earInner);
-    canvas.drawCircle(Offset(c.dx + r * 0.68 + rightWiggle * r * 0.2, c.dy - r * 0.6), r * 0.28, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.68 + rightWiggle * r * 0.2, c.dy - r * 0.6), r * 0.16, earInner);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.68 + leftWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.28,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.68 + leftWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.16,
+      earInner,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.68 + rightWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.28,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.68 + rightWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.16,
+      earInner,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
 
     // Muzzle
     final muzzlePaint = Paint()..color = const Color(0xFFFFFDE7);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.3), width: r * 0.85, height: r * 0.6), muzzlePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.3),
+        width: r * 0.85,
+        height: r * 0.6,
+      ),
+      muzzlePaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1136,10 +1577,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Brown triangle nose
     final nosePaint = Paint()..color = const Color(0xFF8D6E63);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.2), width: r * 0.26, height: r * 0.18), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.2),
+        width: r * 0.26,
+        height: r * 0.18,
+      ),
+      nosePaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.35), r * 0.26, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.35),
+      r * 0.26,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1161,10 +1614,26 @@ class AnimalFacePainter extends CustomPainter {
     // Ears
     final earPaint = Paint()..color = const Color(0xFFFF9800);
     final earInner = Paint()..color = Colors.white;
-    canvas.drawCircle(Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.6), r * 0.3, earPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.6), r * 0.16, earInner);
-    canvas.drawCircle(Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.6), r * 0.3, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.6), r * 0.16, earInner);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.3,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.16,
+      earInner,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.3,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.6),
+      r * 0.16,
+      earInner,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
@@ -1176,17 +1645,44 @@ class AnimalFacePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // Forehead stripes
-    canvas.drawLine(Offset(c.dx, c.dy - r * 0.85), Offset(c.dx, c.dy - r * 0.45), stripePaint);
-    canvas.drawLine(Offset(c.dx - r * 0.2, c.dy - r * 0.7), Offset(c.dx - r * 0.08, c.dy - r * 0.5), stripePaint);
-    canvas.drawLine(Offset(c.dx + r * 0.2, c.dy - r * 0.7), Offset(c.dx + r * 0.08, c.dy - r * 0.5), stripePaint);
+    canvas.drawLine(
+      Offset(c.dx, c.dy - r * 0.85),
+      Offset(c.dx, c.dy - r * 0.45),
+      stripePaint,
+    );
+    canvas.drawLine(
+      Offset(c.dx - r * 0.2, c.dy - r * 0.7),
+      Offset(c.dx - r * 0.08, c.dy - r * 0.5),
+      stripePaint,
+    );
+    canvas.drawLine(
+      Offset(c.dx + r * 0.2, c.dy - r * 0.7),
+      Offset(c.dx + r * 0.08, c.dy - r * 0.5),
+      stripePaint,
+    );
 
     // Cheek stripes
-    canvas.drawLine(Offset(c.dx - r * 0.9, c.dy), Offset(c.dx - r * 0.65, c.dy + r * 0.05), stripePaint);
-    canvas.drawLine(Offset(c.dx + r * 0.9, c.dy), Offset(c.dx + r * 0.65, c.dy + r * 0.05), stripePaint);
+    canvas.drawLine(
+      Offset(c.dx - r * 0.9, c.dy),
+      Offset(c.dx - r * 0.65, c.dy + r * 0.05),
+      stripePaint,
+    );
+    canvas.drawLine(
+      Offset(c.dx + r * 0.9, c.dy),
+      Offset(c.dx + r * 0.65, c.dy + r * 0.05),
+      stripePaint,
+    );
 
     // White Muzzle
     final whitePaint = Paint()..color = Colors.white;
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.3), width: r * 0.9, height: r * 0.6), whitePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.3),
+        width: r * 0.9,
+        height: r * 0.6,
+      ),
+      whitePaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1210,10 +1706,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Pink Nose
     final nosePaint = Paint()..color = const Color(0xFFE91E63);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.2), width: r * 0.24, height: r * 0.16), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.2),
+        width: r * 0.24,
+        height: r * 0.16,
+      ),
+      nosePaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.34), r * 0.26, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.34),
+      r * 0.26,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1284,7 +1792,12 @@ class AnimalFacePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       final smilePath = Path()
         ..moveTo(c.dx - r * 0.18, c.dy + r * 0.12)
-        ..quadraticBezierTo(c.dx, c.dy + r * (0.18 + smile * 0.08), c.dx + r * 0.18, c.dy + r * 0.12);
+        ..quadraticBezierTo(
+          c.dx,
+          c.dy + r * (0.18 + smile * 0.08),
+          c.dx + r * 0.18,
+          c.dy + r * 0.12,
+        );
       canvas.drawPath(smilePath, smilePaint);
     }
   }
@@ -1308,10 +1821,26 @@ class AnimalFacePainter extends CustomPainter {
     // Tiny round ears
     final earPaint = Paint()..color = const Color(0xFFFFA726);
     final earInner = Paint()..color = const Color(0xFFFFCDD2);
-    canvas.drawCircle(Offset(c.dx - r * 0.65 + leftWiggle * r * 0.2, c.dy - r * 0.68), r * 0.28, earPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.65 + leftWiggle * r * 0.2, c.dy - r * 0.68), r * 0.16, earInner);
-    canvas.drawCircle(Offset(c.dx + r * 0.65 + rightWiggle * r * 0.2, c.dy - r * 0.68), r * 0.28, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.65 + rightWiggle * r * 0.2, c.dy - r * 0.68), r * 0.16, earInner);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.65 + leftWiggle * r * 0.2, c.dy - r * 0.68),
+      r * 0.28,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.65 + leftWiggle * r * 0.2, c.dy - r * 0.68),
+      r * 0.16,
+      earInner,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.65 + rightWiggle * r * 0.2, c.dy - r * 0.68),
+      r * 0.28,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.65 + rightWiggle * r * 0.2, c.dy - r * 0.68),
+      r * 0.16,
+      earInner,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
@@ -1319,8 +1848,16 @@ class AnimalFacePainter extends CustomPainter {
     // Chubby Puffed White Cheeks that bloom slightly when smiling
     final cheekRadius = r * (0.45 + smile * 0.04);
     final whitePaint = Paint()..color = Colors.white;
-    canvas.drawCircle(Offset(c.dx - r * 0.45, c.dy + r * 0.32), cheekRadius, whitePaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.45, c.dy + r * 0.32), cheekRadius, whitePaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.45, c.dy + r * 0.32),
+      cheekRadius,
+      whitePaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.45, c.dy + r * 0.32),
+      cheekRadius,
+      whitePaint,
+    );
 
     // Blushing
     _drawBlushingCheeks(
@@ -1347,7 +1884,12 @@ class AnimalFacePainter extends CustomPainter {
     canvas.drawCircle(Offset(c.dx, c.dy + r * 0.18), r * 0.09, nosePaint);
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.28), r * 0.24, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.28),
+      r * 0.24,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1368,13 +1910,29 @@ class AnimalFacePainter extends CustomPainter {
     final greenPaint = Paint()..color = const Color(0xFF7CB342);
 
     // Big Popping Frog Eyes on Top
-    canvas.drawCircle(Offset(c.dx - r * 0.48, c.dy - r * 0.55), r * 0.36, greenPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.48, c.dy - r * 0.55), r * 0.36, greenPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.48, c.dy - r * 0.55),
+      r * 0.36,
+      greenPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.48, c.dy - r * 0.55),
+      r * 0.36,
+      greenPaint,
+    );
 
     // White Eyeballs
     final whitePaint = Paint()..color = Colors.white;
-    canvas.drawCircle(Offset(c.dx - r * 0.48, c.dy - r * 0.55), r * 0.26, whitePaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.48, c.dy - r * 0.55), r * 0.26, whitePaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.48, c.dy - r * 0.55),
+      r * 0.26,
+      whitePaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.48, c.dy - r * 0.55),
+      r * 0.26,
+      whitePaint,
+    );
 
     // Frog Pupils
     _drawEyes(
@@ -1388,7 +1946,14 @@ class AnimalFacePainter extends CustomPainter {
     );
 
     // Wide Oval Frog Head
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.1), width: r * 2.1, height: r * 1.55), greenPaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.1),
+        width: r * 2.1,
+        height: r * 1.55,
+      ),
+      greenPaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1407,7 +1972,10 @@ class AnimalFacePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final smilePath = Path()
-      ..moveTo(c.dx - r * (0.60 + smile * 0.08), c.dy + r * (0.18 - smile * 0.06))
+      ..moveTo(
+        c.dx - r * (0.60 + smile * 0.08),
+        c.dy + r * (0.18 - smile * 0.06),
+      )
       ..quadraticBezierTo(
         c.dx,
         c.dy + r * (0.55 + smile * 0.18),
@@ -1421,7 +1989,12 @@ class AnimalFacePainter extends CustomPainter {
       final tH = r * 0.25 * ((smile - 0.4) / 0.6);
       final tonguePath = Path()
         ..moveTo(c.dx - r * 0.22, c.dy + r * 0.45)
-        ..quadraticBezierTo(c.dx, c.dy + r * 0.45 + tH, c.dx + r * 0.22, c.dy + r * 0.45)
+        ..quadraticBezierTo(
+          c.dx,
+          c.dy + r * 0.45 + tH,
+          c.dx + r * 0.22,
+          c.dy + r * 0.45,
+        )
         ..close();
       canvas.drawPath(tonguePath, tonguePaint);
     }
@@ -1465,8 +2038,16 @@ class AnimalFacePainter extends CustomPainter {
 
     // Big White Eye Disks
     final whitePaint = Paint()..color = Colors.white;
-    canvas.drawCircle(Offset(c.dx - r * 0.4, c.dy - r * 0.1), r * 0.35, whitePaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.4, c.dy - r * 0.1), r * 0.35, whitePaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.4, c.dy - r * 0.1),
+      r * 0.35,
+      whitePaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.4, c.dy - r * 0.1),
+      r * 0.35,
+      whitePaint,
+    );
 
     // Big Luminous Owl Eyes
     _drawEyes(
@@ -1516,7 +2097,11 @@ class AnimalFacePainter extends CustomPainter {
 
     // Head Tuft feather
     final tuftPaint = Paint()..color = const Color(0xFFFFD54F);
-    canvas.drawCircle(Offset(c.dx + leftWiggle * r * 0.2, c.dy - r * 0.95), r * 0.18, tuftPaint);
+    canvas.drawCircle(
+      Offset(c.dx + leftWiggle * r * 0.2, c.dy - r * 0.95),
+      r * 0.18,
+      tuftPaint,
+    );
 
     // Head
     canvas.drawCircle(c, r, tuftPaint);
@@ -1543,7 +2128,14 @@ class AnimalFacePainter extends CustomPainter {
 
     // Flat Orange Bill
     final billPaint = Paint()..color = const Color(0xFFFF8F00);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.22), width: r * 0.75, height: r * 0.45), billPaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.22),
+        width: r * 0.75,
+        height: r * 0.45,
+      ),
+      billPaint,
+    );
 
     // Smile line across bill
     final linePaint = Paint()
@@ -1552,7 +2144,12 @@ class AnimalFacePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final billSmile = Path()
       ..moveTo(c.dx - r * 0.25, c.dy + r * (0.22 - smile * 0.04))
-      ..quadraticBezierTo(c.dx, c.dy + r * (0.22 + smile * 0.12), c.dx + r * 0.25, c.dy + r * (0.22 - smile * 0.04));
+      ..quadraticBezierTo(
+        c.dx,
+        c.dy + r * (0.22 + smile * 0.12),
+        c.dx + r * 0.25,
+        c.dy + r * (0.22 - smile * 0.04),
+      );
     canvas.drawPath(billSmile, linePaint);
   }
 
@@ -1575,19 +2172,50 @@ class AnimalFacePainter extends CustomPainter {
     // Big Round Ears
     final earPaint = Paint()..color = const Color(0xFF795548);
     final earInner = Paint()..color = const Color(0xFFFFCCBC);
-    canvas.drawCircle(Offset(c.dx - r * 0.85 + leftWiggle * r * 0.2, c.dy), r * 0.38, earPaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.85 + leftWiggle * r * 0.2, c.dy), r * 0.22, earInner);
-    canvas.drawCircle(Offset(c.dx + r * 0.85 + rightWiggle * r * 0.2, c.dy), r * 0.38, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.85 + rightWiggle * r * 0.2, c.dy), r * 0.22, earInner);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.85 + leftWiggle * r * 0.2, c.dy),
+      r * 0.38,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.85 + leftWiggle * r * 0.2, c.dy),
+      r * 0.22,
+      earInner,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.85 + rightWiggle * r * 0.2, c.dy),
+      r * 0.38,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.85 + rightWiggle * r * 0.2, c.dy),
+      r * 0.22,
+      earInner,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
 
     // Heart-shaped face patch
     final facePaint = Paint()..color = const Color(0xFFFFE0B2);
-    canvas.drawCircle(Offset(c.dx - r * 0.32, c.dy - r * 0.12), r * 0.38, facePaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.32, c.dy - r * 0.12), r * 0.38, facePaint);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.22), width: r * 1.15, height: r * 0.8), facePaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.32, c.dy - r * 0.12),
+      r * 0.38,
+      facePaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.32, c.dy - r * 0.12),
+      r * 0.38,
+      facePaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.22),
+        width: r * 1.15,
+        height: r * 0.8,
+      ),
+      facePaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1611,11 +2239,25 @@ class AnimalFacePainter extends CustomPainter {
 
     // Nostrils
     final nostrilPaint = Paint()..color = const Color(0xFF5D4037);
-    canvas.drawCircle(Offset(c.dx - r * 0.08, c.dy + r * 0.16), r * 0.04, nostrilPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.08, c.dy + r * 0.16), r * 0.04, nostrilPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.08, c.dy + r * 0.16),
+      r * 0.04,
+      nostrilPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.08, c.dy + r * 0.16),
+      r * 0.04,
+      nostrilPaint,
+    );
 
     // Mischievous Wide Grin
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.35), r * 0.34, open: true, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.35),
+      r * 0.34,
+      open: true,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1639,18 +2281,62 @@ class AnimalFacePainter extends CustomPainter {
       ..color = const Color(0xFF6D4C41)
       ..strokeWidth = r * 0.08
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(c.dx - r * 0.3, c.dy - r * 0.7), Offset(c.dx - r * 0.45, c.dy - r * 1.05), antlerPaint);
-    canvas.drawLine(Offset(c.dx - r * 0.38, c.dy - r * 0.88), Offset(c.dx - r * 0.22, c.dy - r * 0.98), antlerPaint);
-    canvas.drawLine(Offset(c.dx + r * 0.3, c.dy - r * 0.7), Offset(c.dx + r * 0.45, c.dy - r * 1.05), antlerPaint);
-    canvas.drawLine(Offset(c.dx + r * 0.38, c.dy - r * 0.88), Offset(c.dx + r * 0.22, c.dy - r * 0.98), antlerPaint);
+    canvas.drawLine(
+      Offset(c.dx - r * 0.3, c.dy - r * 0.7),
+      Offset(c.dx - r * 0.45, c.dy - r * 1.05),
+      antlerPaint,
+    );
+    canvas.drawLine(
+      Offset(c.dx - r * 0.38, c.dy - r * 0.88),
+      Offset(c.dx - r * 0.22, c.dy - r * 0.98),
+      antlerPaint,
+    );
+    canvas.drawLine(
+      Offset(c.dx + r * 0.3, c.dy - r * 0.7),
+      Offset(c.dx + r * 0.45, c.dy - r * 1.05),
+      antlerPaint,
+    );
+    canvas.drawLine(
+      Offset(c.dx + r * 0.38, c.dy - r * 0.88),
+      Offset(c.dx + r * 0.22, c.dy - r * 0.98),
+      antlerPaint,
+    );
 
     // Ears
     final earPaint = Paint()..color = const Color(0xFFA1887F);
     final earInner = Paint()..color = Colors.white;
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.4), width: r * 0.45, height: r * 0.8), earPaint);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.4), width: r * 0.22, height: r * 0.5), earInner);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.4), width: r * 0.45, height: r * 0.8), earPaint);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.4), width: r * 0.22, height: r * 0.5), earInner);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.4),
+        width: r * 0.45,
+        height: r * 0.8,
+      ),
+      earPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx - r * 0.7 + leftWiggle * r * 0.2, c.dy - r * 0.4),
+        width: r * 0.22,
+        height: r * 0.5,
+      ),
+      earInner,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.4),
+        width: r * 0.45,
+        height: r * 0.8,
+      ),
+      earPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx + r * 0.7 + rightWiggle * r * 0.2, c.dy - r * 0.4),
+        width: r * 0.22,
+        height: r * 0.5,
+      ),
+      earInner,
+    );
 
     // Head
     canvas.drawCircle(c, r, earPaint);
@@ -1658,11 +2344,26 @@ class AnimalFacePainter extends CustomPainter {
     // White Forehead Spots
     final whitePaint = Paint()..color = Colors.white;
     canvas.drawCircle(Offset(c.dx, c.dy - r * 0.45), r * 0.07, whitePaint);
-    canvas.drawCircle(Offset(c.dx - r * 0.16, c.dy - r * 0.32), r * 0.06, whitePaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.16, c.dy - r * 0.32), r * 0.06, whitePaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.16, c.dy - r * 0.32),
+      r * 0.06,
+      whitePaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.16, c.dy - r * 0.32),
+      r * 0.06,
+      whitePaint,
+    );
 
     // White Muzzle
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.3), width: r * 0.8, height: r * 0.55), whitePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.3),
+        width: r * 0.8,
+        height: r * 0.55,
+      ),
+      whitePaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1686,10 +2387,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Black Nose
     final nosePaint = Paint()..color = const Color(0xFF212121);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.2), width: r * 0.24, height: r * 0.16), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.2),
+        width: r * 0.24,
+        height: r * 0.16,
+      ),
+      nosePaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.34), r * 0.22, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.34),
+      r * 0.22,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1712,7 +2425,10 @@ class AnimalFacePainter extends CustomPainter {
     final quillPaint = Paint()..color = const Color(0xFF6D4C41);
     for (int i = 0; i < 14; i++) {
       final angle = (i * 2 * math.pi) / 14;
-      final qOffset = Offset(c.dx + math.cos(angle) * (r * 0.95), c.dy + math.sin(angle) * (r * 0.95));
+      final qOffset = Offset(
+        c.dx + math.cos(angle) * (r * 0.95),
+        c.dy + math.sin(angle) * (r * 0.95),
+      );
       canvas.drawCircle(qOffset, r * 0.28, quillPaint);
     }
 
@@ -1722,8 +2438,16 @@ class AnimalFacePainter extends CustomPainter {
 
     // Tiny round ears
     final earPaint = Paint()..color = const Color(0xFFBCAAA4);
-    canvas.drawCircle(Offset(c.dx - r * 0.62 + leftWiggle * r * 0.15, c.dy - r * 0.4), r * 0.18, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.62 + rightWiggle * r * 0.15, c.dy - r * 0.4), r * 0.18, earPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.62 + leftWiggle * r * 0.15, c.dy - r * 0.4),
+      r * 0.18,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.62 + rightWiggle * r * 0.15, c.dy - r * 0.4),
+      r * 0.18,
+      earPaint,
+    );
 
     // Cheeks
     _drawBlushingCheeks(
@@ -1750,7 +2474,12 @@ class AnimalFacePainter extends CustomPainter {
     canvas.drawCircle(Offset(c.dx, c.dy + r * 0.18), r * 0.12, nosePaint);
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.32), r * 0.22, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.32),
+      r * 0.22,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1771,8 +2500,16 @@ class AnimalFacePainter extends CustomPainter {
 
     // Small Round Ears
     final earPaint = Paint()..color = const Color(0xFF5D4037);
-    canvas.drawCircle(Offset(c.dx - r * 0.72 + leftWiggle * r * 0.2, c.dy - r * 0.5), r * 0.24, earPaint);
-    canvas.drawCircle(Offset(c.dx + r * 0.72 + rightWiggle * r * 0.2, c.dy - r * 0.5), r * 0.24, earPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.72 + leftWiggle * r * 0.2, c.dy - r * 0.5),
+      r * 0.24,
+      earPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx + r * 0.72 + rightWiggle * r * 0.2, c.dy - r * 0.5),
+      r * 0.24,
+      earPaint,
+    );
 
     // Head
     final headPaint = Paint()..color = const Color(0xFF795548);
@@ -1780,7 +2517,14 @@ class AnimalFacePainter extends CustomPainter {
 
     // Light Cream Muzzle
     final muzzlePaint = Paint()..color = const Color(0xFFFFF8E1);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.28), width: r * 1.1, height: r * 0.65), muzzlePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.28),
+        width: r * 1.1,
+        height: r * 0.65,
+      ),
+      muzzlePaint,
+    );
 
     // Whiskers with animated twitch
     final whiskerTwitch = smile * (r * 0.04);
@@ -1821,10 +2565,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Black Button Nose
     final nosePaint = Paint()..color = const Color(0xFF212121);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.16), width: r * 0.28, height: r * 0.2), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.16),
+        width: r * 0.28,
+        height: r * 0.2,
+      ),
+      nosePaint,
+    );
 
     // Mouth
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.32), r * 0.28, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.32),
+      r * 0.28,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1849,20 +2605,33 @@ class AnimalFacePainter extends CustomPainter {
 
     // Cream Face
     final facePaint = Paint()..color = const Color(0xFFFFF8E1);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.1), width: r * 1.45, height: r * 1.3), facePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.1),
+        width: r * 1.45,
+        height: r * 1.3,
+      ),
+      facePaint,
+    );
 
     // Distinctive Brown Eye Bands
     final bandPaint = Paint()..color = const Color(0xFF6D4C41);
     canvas.save();
     canvas.translate(c.dx - r * 0.38, c.dy - r * 0.02);
     canvas.rotate(0.3);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 0.6), bandPaint);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 0.6),
+      bandPaint,
+    );
     canvas.restore();
 
     canvas.save();
     canvas.translate(c.dx + r * 0.38, c.dy - r * 0.02);
     canvas.rotate(-0.3);
-    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 0.6), bandPaint);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.38, height: r * 0.6),
+      bandPaint,
+    );
     canvas.restore();
 
     // Serene Peaceful Eyes
@@ -1887,10 +2656,22 @@ class AnimalFacePainter extends CustomPainter {
 
     // Black Snout
     final nosePaint = Paint()..color = const Color(0xFF263238);
-    canvas.drawOval(Rect.fromCenter(center: Offset(c.dx, c.dy + r * 0.18), width: r * 0.3, height: r * 0.2), nosePaint);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.18),
+        width: r * 0.3,
+        height: r * 0.2,
+      ),
+      nosePaint,
+    );
 
     // Sweet chilled smile
-    _drawCuteMouth(canvas, Offset(c.dx, c.dy + r * 0.34), r * 0.26, smileFactor: smile);
+    _drawCuteMouth(
+      canvas,
+      Offset(c.dx, c.dy + r * 0.34),
+      r * 0.26,
+      smileFactor: smile,
+    );
   }
 
   // =========================================================================
@@ -1912,16 +2693,34 @@ class AnimalFacePainter extends CustomPainter {
     // Water droplet / sparkle floating from blowhole with animation
     final waterPaint = Paint()..color = const Color(0xFF4DD0E1);
     final dropFloat = (progress * 2) % 1.0;
-    canvas.drawCircle(Offset(c.dx - r * 0.15, c.dy - r * (0.85 + dropFloat * 0.3)), r * 0.1 * (1.0 - dropFloat * 0.3), waterPaint);
-    canvas.drawCircle(Offset(c.dx, c.dy - r * (1.05 + dropFloat * 0.35)), r * 0.08 * (1.0 - dropFloat * 0.3), waterPaint);
+    canvas.drawCircle(
+      Offset(c.dx - r * 0.15, c.dy - r * (0.85 + dropFloat * 0.3)),
+      r * 0.1 * (1.0 - dropFloat * 0.3),
+      waterPaint,
+    );
+    canvas.drawCircle(
+      Offset(c.dx, c.dy - r * (1.05 + dropFloat * 0.35)),
+      r * 0.08 * (1.0 - dropFloat * 0.3),
+      waterPaint,
+    );
 
     // Dolphin Head curve
     final bodyPaint = Paint()..color = const Color(0xFF26C6DA);
     final dolphinPath = Path()
       ..moveTo(c.dx - r * 0.8, c.dy + r * 0.5)
       ..quadraticBezierTo(c.dx - r * 0.9, c.dy - r * 0.6, c.dx, c.dy - r * 0.7)
-      ..quadraticBezierTo(c.dx + r * 0.85, c.dy - r * 0.4, c.dx + r * 0.9, c.dy + r * 0.1)
-      ..quadraticBezierTo(c.dx + r * 0.5, c.dy + r * 0.8, c.dx - r * 0.8, c.dy + r * 0.5)
+      ..quadraticBezierTo(
+        c.dx + r * 0.85,
+        c.dy - r * 0.4,
+        c.dx + r * 0.9,
+        c.dy + r * 0.1,
+      )
+      ..quadraticBezierTo(
+        c.dx + r * 0.5,
+        c.dy + r * 0.8,
+        c.dx - r * 0.8,
+        c.dy + r * 0.5,
+      )
       ..close();
     canvas.drawPath(dolphinPath, bodyPaint);
 
@@ -1929,7 +2728,12 @@ class AnimalFacePainter extends CustomPainter {
     final bellyPaint = Paint()..color = const Color(0xFFE0F7FA);
     final bellyPath = Path()
       ..moveTo(c.dx - r * 0.6, c.dy + r * 0.5)
-      ..quadraticBezierTo(c.dx, c.dy + r * 0.65, c.dx + r * 0.6, c.dy + r * 0.35)
+      ..quadraticBezierTo(
+        c.dx,
+        c.dy + r * 0.65,
+        c.dx + r * 0.6,
+        c.dy + r * 0.35,
+      )
       ..quadraticBezierTo(c.dx, c.dy + r * 0.35, c.dx - r * 0.6, c.dy + r * 0.5)
       ..close();
     canvas.drawPath(bellyPath, bellyPaint);

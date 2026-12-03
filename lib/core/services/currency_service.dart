@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../features/budget/domain/country.dart';
 import 'preferences_service.dart';
 import '../utils/currency_formatter.dart';
@@ -13,7 +15,8 @@ class CurrencyService {
   CurrencyService._();
 
   static const String _prefKeyRates = 'packbuddy_cached_currency_rates';
-  static const String _prefKeyLastUpdated = 'packbuddy_currency_rates_last_updated';
+  static const String _prefKeyLastUpdated =
+      'packbuddy_currency_rates_last_updated';
 
   /// Free, open exchange rate API endpoint (no key required, supports 160+ currencies)
   static const String liveApiEndpoint = 'https://open.er-api.com/v6/latest/USD';
@@ -74,14 +77,16 @@ class CurrencyService {
   };
 
   /// Current active rates in memory (initialized with offline defaults)
-  static final Map<String, double> _currentRates =
-      Map<String, double>.from(defaultRatesAgainstUsd);
+  static final Map<String, double> _currentRates = Map<String, double>.from(
+    defaultRatesAgainstUsd,
+  );
 
   /// Timestamp of the last successful live rates update (null if using offline defaults)
   static DateTime? _lastUpdatedAt;
 
   /// Exposes current rates against USD
-  static Map<String, double> get ratesAgainstUsd => Map.unmodifiable(_currentRates);
+  static Map<String, double> get ratesAgainstUsd =>
+      Map.unmodifiable(_currentRates);
 
   /// Timestamp of the last successful live rates update
   static DateTime? get lastUpdatedAt => _lastUpdatedAt;
@@ -103,7 +108,8 @@ class CurrencyService {
       if (cachedJson != null && cachedJson.isNotEmpty) {
         final decoded = jsonDecode(cachedJson) as Map<String, dynamic>;
         for (final entry in decoded.entries) {
-          if (entry.value is num && defaultRatesAgainstUsd.containsKey(entry.key)) {
+          if (entry.value is num &&
+              defaultRatesAgainstUsd.containsKey(entry.key)) {
             final rate = (entry.value as num).toDouble();
             if (rate > 0) {
               _currentRates[entry.key] = rate;
@@ -141,7 +147,9 @@ class CurrencyService {
       client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
       final uri = Uri.parse(overrideUrl ?? liveApiEndpoint);
       final request = await client.getUrl(uri);
-      final response = await request.close().timeout(const Duration(seconds: 7));
+      final response = await request.close().timeout(
+        const Duration(seconds: 7),
+      );
 
       if (response.statusCode != 200) {
         return false;
@@ -180,7 +188,10 @@ class CurrencyService {
   }
 
   /// Persists current active rates to SharedPreferences
-  static Future<void> _persistRates(Map<String, double> rates, DateTime timestamp) async {
+  static Future<void> _persistRates(
+    Map<String, double> rates,
+    DateTime timestamp,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefKeyRates, jsonEncode(rates));
@@ -252,7 +263,9 @@ class CurrencyService {
   static String format(double amount, String currencyCode) {
     final symbol = getCurrencySymbol(currencyCode);
     final isWhole = (amount % 1) == 0;
-    final formattedNumber = isWhole ? amount.toInt().toString() : amount.toStringAsFixed(2);
+    final formattedNumber = isWhole
+        ? amount.toInt().toString()
+        : amount.toStringAsFixed(2);
     return '$symbol$formattedNumber';
   }
 }
@@ -335,11 +348,11 @@ class CurrencyNotifier extends StateNotifier<String> {
   final PreferencesService _prefs;
 
   CurrencyNotifier([PreferencesService? prefs])
-      : _prefs = prefs ?? PreferencesService.instance,
-        super(
-          (prefs ?? PreferencesService.instance).getDefaultCurrency() ??
-              CountryDetector.detectNativeCurrency(),
-        );
+    : _prefs = prefs ?? PreferencesService.instance,
+      super(
+        (prefs ?? PreferencesService.instance).getDefaultCurrency() ??
+            CountryDetector.detectNativeCurrency(),
+      );
 
   /// Loads currency for active user
   void loadForUser({String? uid}) {
@@ -354,7 +367,11 @@ class CurrencyNotifier extends StateNotifier<String> {
   }
 
   /// Updates active currency
-  Future<void> setCurrency(String currencyCode, {String? uid, bool isManual = true}) async {
+  Future<void> setCurrency(
+    String currencyCode, {
+    String? uid,
+    bool isManual = true,
+  }) async {
     final code = currencyCode.toUpperCase().trim();
     state = code;
     await _prefs.setDefaultCurrency(code, uid: uid);

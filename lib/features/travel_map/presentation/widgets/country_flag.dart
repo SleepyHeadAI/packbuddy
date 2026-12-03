@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 
@@ -32,13 +33,7 @@ class CountryFlag extends StatelessWidget {
       return NorthernCyprusFlag(size: size);
     }
 
-    return Text(
-      fallbackEmoji,
-      style: TextStyle(
-        fontSize: size,
-        height: 1.1,
-      ),
-    );
+    return Text(fallbackEmoji, style: TextStyle(fontSize: size, height: 1.1));
   }
 }
 
@@ -48,10 +43,7 @@ class CountryFlag extends StatelessWidget {
 class NorthernCyprusFlag extends StatelessWidget {
   final double size;
 
-  const NorthernCyprusFlag({
-    super.key,
-    this.size = 20,
-  });
+  const NorthernCyprusFlag({super.key, this.size = 20});
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +57,7 @@ class NorthernCyprusFlag extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(math.max(1.5, size * 0.10)),
-        border: Border.all(
-          color: const Color(0xFFCBD5E1),
-          width: 0.5,
-        ),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 0.5),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(math.max(1.0, size * 0.08)),
@@ -98,10 +87,7 @@ class _NorthernCyprusFlagPainter extends CustomPainter {
     final stripeMargin = h * 0.12;
 
     // Top Stripe
-    canvas.drawRect(
-      Rect.fromLTWH(0, stripeMargin, w, stripeHeight),
-      redPaint,
-    );
+    canvas.drawRect(Rect.fromLTWH(0, stripeMargin, w, stripeHeight), redPaint);
 
     // Bottom Stripe
     canvas.drawRect(
@@ -121,7 +107,11 @@ class _NorthernCyprusFlagPainter extends CustomPainter {
     final innerPath = Path()
       ..addOval(Rect.fromCircle(center: innerCenter, radius: innerRadius));
 
-    final crescentPath = Path.combine(PathOperation.difference, outerPath, innerPath);
+    final crescentPath = Path.combine(
+      PathOperation.difference,
+      outerPath,
+      innerPath,
+    );
     canvas.drawPath(crescentPath, redPaint);
 
     // 3. 5-Pointed Star (Yıldız)
@@ -149,4 +139,3 @@ class _NorthernCyprusFlagPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

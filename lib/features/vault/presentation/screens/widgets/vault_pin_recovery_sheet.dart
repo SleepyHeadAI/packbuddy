@@ -27,7 +27,8 @@ class VaultPinRecoverySheet extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<VaultPinRecoverySheet> createState() => _VaultPinRecoverySheetState();
+  ConsumerState<VaultPinRecoverySheet> createState() =>
+      _VaultPinRecoverySheetState();
 }
 
 class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
@@ -83,7 +84,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
         _sendingCode = false;
         if (reason == 'rate_limited') {
           _errorMessage = l10n.authErrorTooManyRequests;
-        } else if (_codeSentTo == null && (ServerFunctions.isUnavailable(e) || reason == 'email_not_verified')) {
+        } else if (_codeSentTo == null &&
+            (ServerFunctions.isUnavailable(e) ||
+                reason == 'email_not_verified')) {
           _useReauth = true; // backend not live or no verified e-mail: re-authenticate instead
         } else {
           _errorMessage = l10n.authErrorNetworkFailed;
@@ -106,8 +109,11 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
     final secret = _passwordController.text;
 
     if (verifier.requiresSecret && secret.isEmpty) {
-      setState(() => _errorMessage =
-          verifier is EmailCodePinResetVerifier ? l10n.vaultPinResetCodeLabel : l10n.authPasswordHint);
+      setState(
+        () => _errorMessage = verifier is EmailCodePinResetVerifier
+            ? l10n.vaultPinResetCodeLabel
+            : l10n.authPasswordHint,
+      );
       return;
     }
 
@@ -130,12 +136,20 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
       AppHaptics.heavy();
       setState(() {
         _isVerifying = false;
-        _errorMessage = _verificationErrorMessage(e, l10n, verifier.requiresSecret);
+        _errorMessage = _verificationErrorMessage(
+          e,
+          l10n,
+          verifier.requiresSecret,
+        );
       });
     }
   }
 
-  static String _verificationErrorMessage(Object error, AppLocalizations l10n, bool usesPassword) {
+  static String _verificationErrorMessage(
+    Object error,
+    AppLocalizations l10n,
+    bool usesPassword,
+  ) {
     if (error is FirebaseFunctionsException) {
       switch (ServerFunctions.reasonOf(error)) {
         case 'code_invalid':
@@ -146,7 +160,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
         case 'rate_limited':
           return l10n.authErrorTooManyRequests;
         default:
-          return ServerFunctions.isUnavailable(error) ? l10n.authErrorNetworkFailed : l10n.authErrorGeneric;
+          return ServerFunctions.isUnavailable(error)
+              ? l10n.authErrorNetworkFailed
+              : l10n.authErrorGeneric;
       }
     }
     final code = error is FirebaseAuthException ? error.code : '';
@@ -165,7 +181,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
       case 'user-not-found':
         return l10n.vaultPinResetSignInRequired;
       default:
-        return usesPassword ? l10n.authErrorGeneric : l10n.authErrorGoogleFailed;
+        return usesPassword
+            ? l10n.authErrorGeneric
+            : l10n.authErrorGoogleFailed;
     }
   }
 
@@ -196,7 +214,11 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(child: Text(l10n.vaultPinResetSuccess)),
             ],
@@ -221,7 +243,8 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
         top: 20,
         // Keyboard inset + system gesture/nav bar safe area (padding.bottom is
         // reported as 0 while the keyboard is open, so the two never double up).
-        bottom: MediaQuery.viewInsetsOf(context).bottom +
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
             MediaQuery.paddingOf(context).bottom +
             28,
       ),
@@ -257,7 +280,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    _currentStep == 0 ? Icons.verified_user_rounded : Icons.lock_reset_rounded,
+                    _currentStep == 0
+                        ? Icons.verified_user_rounded
+                        : Icons.lock_reset_rounded,
                     color: theme.colorScheme.primary,
                     size: 22,
                   ),
@@ -265,7 +290,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    _currentStep == 1 ? l10n.setNewVaultPin : l10n.resetVaultPinTitle,
+                    _currentStep == 1
+                        ? l10n.setNewVaultPin
+                        : l10n.resetVaultPinTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -282,21 +309,34 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
             // Error banner if any
             if (_errorMessage != null) ...[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
                   color: AppColors.errorPastel.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.errorPastel.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: AppColors.errorPastel.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.errorPastel, size: 16),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.errorPastel,
+                      size: 16,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(fontSize: 12, color: AppColors.errorPastel, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.errorPastel,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -315,13 +355,17 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
 
   Widget _buildIdentityStep(AppLocalizations l10n, ThemeData theme) {
     final verifier = _watchVerifier();
-    if (verifier is EmailCodePinResetVerifier) return _buildEmailCodeStep(l10n, theme);
+    if (verifier is EmailCodePinResetVerifier) {
+      return _buildEmailCodeStep(l10n, theme);
+    }
     final requiresSecret = verifier.requiresSecret;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          requiresSecret ? l10n.vaultPinResetPasswordDesc : l10n.vaultPinResetGoogleDesc,
+          requiresSecret
+              ? l10n.vaultPinResetPasswordDesc
+              : l10n.vaultPinResetGoogleDesc,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -339,7 +383,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
             decoration: InputDecoration(
               labelText: l10n.deleteAccountPasswordLabel,
               prefixIcon: const Icon(Icons.lock_outline_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -348,12 +394,29 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
           key: const Key('verify_identity_button'),
           onPressed: _isVerifying ? null : _verifyIdentity,
           icon: _isVerifying
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : Icon(requiresSecret ? Icons.verified_user_rounded : Icons.account_circle_rounded),
-          label: Text(requiresSecret ? l10n.verifyAndContinue : l10n.authContinueWithGoogle),
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Icon(
+                  requiresSecret
+                      ? Icons.verified_user_rounded
+                      : Icons.account_circle_rounded,
+                ),
+          label: Text(
+            requiresSecret
+                ? l10n.verifyAndContinue
+                : l10n.authContinueWithGoogle,
+          ),
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
         ),
       ],
@@ -366,11 +429,18 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_codeSentTo == null)
-          const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(12),
+              child: CircularProgressIndicator(),
+            ),
+          )
         else
           Text(
             l10n.vaultPinResetEmailDesc(_codeSentTo!),
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         const SizedBox(height: 16),
         TextField(
@@ -393,12 +463,21 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
           key: const Key('verify_identity_button'),
           onPressed: busy || _codeSentTo == null ? null : _verifyIdentity,
           icon: _isVerifying
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
               : const Icon(Icons.verified_user_rounded),
           label: Text(l10n.verifyAndContinue),
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
         ),
         TextButton(
@@ -452,7 +531,9 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
           onPressed: _saveNewPin,
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
           child: Text(l10n.saveNewPinAndUnlock),
         ),

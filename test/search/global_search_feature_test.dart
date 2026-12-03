@@ -94,8 +94,26 @@ void main() {
   group('Search l10n Tests', () {
     test('Returns non-empty strings across all 20 supported languages', () {
       final langs = [
-        'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
-        'ko', 'hi', 'ar', 'nl', 'el', 'sv', 'pl', 'id', 'th', 'vi',
+        'en',
+        'tr',
+        'de',
+        'es',
+        'fr',
+        'it',
+        'pt',
+        'ru',
+        'zh',
+        'ja',
+        'ko',
+        'hi',
+        'ar',
+        'nl',
+        'el',
+        'sv',
+        'pl',
+        'id',
+        'th',
+        'vi',
       ];
 
       for (final lang in langs) {
@@ -116,7 +134,9 @@ void main() {
   });
 
   group('Search UI Widget Tests', () {
-    testWidgets('SearchFilterBar renders filters and triggers selection', (tester) async {
+    testWidgets('SearchFilterBar renders filters and triggers selection', (
+      tester,
+    ) async {
       SearchFilter selected = SearchFilter.all;
 
       await tester.pumpWidget(
@@ -149,7 +169,9 @@ void main() {
       expect(selected, equals(SearchFilter.trips));
     });
 
-    testWidgets('SearchResultTile renders title, subtitle, and triggers tap', (tester) async {
+    testWidgets('SearchResultTile renders title, subtitle, and triggers tap', (
+      tester,
+    ) async {
       bool tapped = false;
       const result = SearchResult(
         id: 'r_1',
@@ -180,7 +202,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('GlobalSearchScreen renders recent searches and search input', (tester) async {
+    testWidgets('GlobalSearchScreen renders recent searches and search input', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -193,9 +217,7 @@ void main() {
               return controller;
             }),
           ],
-          child: const MaterialApp(
-            home: GlobalSearchScreen(),
-          ),
+          child: const MaterialApp(home: GlobalSearchScreen()),
         ),
       );
 
@@ -208,47 +230,47 @@ void main() {
       expect(find.text('Passport'), findsOneWidget);
     });
 
-    testWidgets('GlobalSearchScreen renders search results when query matches', (tester) async {
-      const results = [
-        SearchResult(
-          id: 't_1',
-          title: 'Tokyo Food Tour',
-          subtitle: 'Tokyo, Japan • 2026-10-01',
-          type: SearchResultType.trip,
-        ),
-        SearchResult(
-          id: 'i_1',
-          title: 'Japan Rail Pass',
-          subtitle: 'Transit • 1 adet ✓ Hazır',
-          type: SearchResultType.packingItem,
-          isPacked: true,
-        ),
-      ];
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            globalSearchControllerProvider.overrideWith((ref) {
-              final controller = GlobalSearchController(ref);
-              controller.state = const SearchState(
-                query: 'Japan',
-                allResults: results,
-                filteredResults: results,
-              );
-              return controller;
-            }),
-          ],
-          child: const MaterialApp(
-            home: GlobalSearchScreen(),
+    testWidgets(
+      'GlobalSearchScreen renders search results when query matches',
+      (tester) async {
+        const results = [
+          SearchResult(
+            id: 't_1',
+            title: 'Tokyo Food Tour',
+            subtitle: 'Tokyo, Japan • 2026-10-01',
+            type: SearchResultType.trip,
           ),
-        ),
-      );
+          SearchResult(
+            id: 'i_1',
+            title: 'Japan Rail Pass',
+            subtitle: 'Transit • 1 adet ✓ Hazır',
+            type: SearchResultType.packingItem,
+            isPacked: true,
+          ),
+        ];
 
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              globalSearchControllerProvider.overrideWith((ref) {
+                final controller = GlobalSearchController(ref);
+                controller.state = const SearchState(
+                  query: 'Japan',
+                  allResults: results,
+                  filteredResults: results,
+                );
+                return controller;
+              }),
+            ],
+            child: const MaterialApp(home: GlobalSearchScreen()),
+          ),
+        );
 
-      expect(find.text('Tokyo Food Tour'), findsOneWidget);
-      expect(find.text('Japan Rail Pass'), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+
+        expect(find.text('Tokyo Food Tour'), findsOneWidget);
+        expect(find.text('Japan Rail Pass'), findsOneWidget);
+      },
+    );
   });
 }
-

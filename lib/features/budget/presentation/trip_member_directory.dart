@@ -17,13 +17,23 @@ class TripMemberDirectory {
   /// Lowercase known name → member id, for [SettleUp.payerOf] on legacy rows.
   final Map<String, String> idByName;
 
-  TripMemberDirectory._(this.memberIds, this.myId, this._myIds, this._labels, this._memberLabel, this.idByName);
+  TripMemberDirectory._(
+    this.memberIds,
+    this.myId,
+    this._myIds,
+    this._labels,
+    this._memberLabel,
+    this.idByName,
+  );
 
-  bool isMe(String id) => _myIds.contains(id) || _myIds.contains(id.toLowerCase());
+  bool isMe(String id) =>
+      _myIds.contains(id) || _myIds.contains(id.toLowerCase());
 
   String labelOf(String id) =>
       _labels[id] ??
-      (isMe(id) ? _labels[myId] ?? id : (CollaboratorAvatarStack.looksLikeUid(id) ? _memberLabel : id));
+      (isMe(id)
+          ? _labels[myId] ?? id
+          : (CollaboratorAvatarStack.looksLikeUid(id) ? _memberLabel : id));
 
   factory TripMemberDirectory.build({
     required Trip trip,
@@ -36,9 +46,12 @@ class TripMemberDirectory {
     String? myName,
   }) {
     final myIds = Trip.identitiesOf(myUid, myEmail);
-    final myId = (myUid == null || myUid.isEmpty) ? null : trip.memberIdFor(myUid, email: myEmail);
+    final myId = (myUid == null || myUid.isEmpty)
+        ? null
+        : trip.memberIdFor(myUid, email: myEmail);
     if (myId != null) myIds.add(myId);
-    bool mine(String id) => myIds.contains(id) || myIds.contains(id.toLowerCase());
+    bool mine(String id) =>
+        myIds.contains(id) || myIds.contains(id.toLowerCase());
 
     final members = <String>[];
     for (final id in trip.memberIds) {
@@ -50,10 +63,14 @@ class TripMemberDirectory {
     final seen = <String, String>{};
     for (final e in expenses) {
       final creator = e.createdByName?.trim() ?? '';
-      if (e.userId.isNotEmpty && creator.isNotEmpty) seen.putIfAbsent(e.userId, () => creator);
+      if (e.userId.isNotEmpty && creator.isNotEmpty) {
+        seen.putIfAbsent(e.userId, () => creator);
+      }
       final payer = e.paidByName?.trim() ?? '';
       final payerId = e.paidByUid?.trim() ?? '';
-      if (payerId.isNotEmpty && payer.isNotEmpty) seen.putIfAbsent(payerId, () => payer);
+      if (payerId.isNotEmpty && payer.isNotEmpty) {
+        seen.putIfAbsent(payerId, () => payer);
+      }
     }
 
     final labels = <String, String>{};
@@ -65,7 +82,9 @@ class TripMemberDirectory {
       }
       final name = seen[id];
       if (name != null) return name;
-      if (!CollaboratorAvatarStack.looksLikeUid(id)) return CollaboratorAvatarStack.labelFor(id, friends);
+      if (!CollaboratorAvatarStack.looksLikeUid(id)) {
+        return CollaboratorAvatarStack.labelFor(id, friends);
+      }
       unnamed++;
       return '$memberLabel $unnamed';
     }
@@ -92,15 +111,26 @@ class TripMemberDirectory {
       addName(friend?.displayName, id);
       addName(friend?.username, id);
       addName(id.startsWith('@') ? id.substring(1) : id, id);
-      if (id.contains('@') && !id.startsWith('@')) addName(id.split('@').first, id);
+      if (id.contains('@') && !id.startsWith('@')) {
+        addName(id.split('@').first, id);
+      }
       addName(seen[id], id);
       if (id == myId) {
         addName(myName, id);
         addName(myEmail, id);
-        if (myEmail != null && myEmail.contains('@')) addName(myEmail.split('@').first, id);
+        if (myEmail != null && myEmail.contains('@')) {
+          addName(myEmail.split('@').first, id);
+        }
       }
     }
 
-    return TripMemberDirectory._(members, myId, myIds, labels, memberLabel, idByName);
+    return TripMemberDirectory._(
+      members,
+      myId,
+      myIds,
+      labels,
+      memberLabel,
+      idByName,
+    );
   }
 }

@@ -9,7 +9,8 @@ class PackingItem {
   final int quantity;
   final bool isPacked;
   final String tag; // e.g. "CARRY-ON", "CABIN ONLY", "CHECK-IN", "ESSENTIAL"
-  final String compartment; // e.g. "Main Cabin", "Carry-on", "Front Pocket", "Toiletry Kit"
+  final String
+  compartment; // e.g. "Main Cabin", "Carry-on", "Front Pocket", "Toiletry Kit"
   final DateTime createdAt;
   final DateTime updatedAt;
   final bool isDeleted;
@@ -72,10 +73,14 @@ class PackingItem {
   /// Serialization for SQLite database
   Map<String, dynamic> toMap() {
     String effectiveTag = tag;
-    if (assignedTo != null && assignedTo!.isNotEmpty && !effectiveTag.contains('[ASSIGNED:')) {
+    if (assignedTo != null &&
+        assignedTo!.isNotEmpty &&
+        !effectiveTag.contains('[ASSIGNED:')) {
       effectiveTag = '$effectiveTag [ASSIGNED:$assignedTo]';
     }
-    if (packedBy != null && packedBy!.isNotEmpty && !effectiveTag.contains('[PACKED_BY:')) {
+    if (packedBy != null &&
+        packedBy!.isNotEmpty &&
+        !effectiveTag.contains('[PACKED_BY:')) {
       effectiveTag = '$effectiveTag [PACKED_BY:$packedBy]';
     }
 
@@ -117,7 +122,8 @@ class PackingItem {
 
     final rawTag = (map['tag'] as String?) ?? 'CARRY-ON';
     String cleanTag = rawTag;
-    String? parsedAssignedTo = (map['assignedTo'] ?? map['assigned_to']) as String?;
+    String? parsedAssignedTo =
+        (map['assignedTo'] ?? map['assigned_to']) as String?;
     String? parsedPackedBy = (map['packedBy'] ?? map['packed_by']) as String?;
 
     if (cleanTag.contains('[ASSIGNED:')) {
@@ -125,7 +131,9 @@ class PackingItem {
       final endIndex = cleanTag.indexOf(']', startIndex);
       if (endIndex > startIndex) {
         parsedAssignedTo ??= cleanTag.substring(startIndex, endIndex).trim();
-        cleanTag = cleanTag.replaceAll(RegExp(r'\[ASSIGNED:[^\]]*\]'), '').trim();
+        cleanTag = cleanTag
+            .replaceAll(RegExp(r'\[ASSIGNED:[^\]]*\]'), '')
+            .trim();
       }
     }
 
@@ -134,7 +142,9 @@ class PackingItem {
       final endIndex = cleanTag.indexOf(']', startIndex);
       if (endIndex > startIndex) {
         parsedPackedBy ??= cleanTag.substring(startIndex, endIndex).trim();
-        cleanTag = cleanTag.replaceAll(RegExp(r'\[PACKED_BY:[^\]]*\]'), '').trim();
+        cleanTag = cleanTag
+            .replaceAll(RegExp(r'\[PACKED_BY:[^\]]*\]'), '')
+            .trim();
       }
     }
 
@@ -184,7 +194,8 @@ class PackingItem {
     };
   }
 
-  factory PackingItem.fromJson(Map<String, dynamic> json) => PackingItem.fromMap(json);
+  factory PackingItem.fromJson(Map<String, dynamic> json) =>
+      PackingItem.fromMap(json);
 
   @override
   bool operator ==(Object other) =>

@@ -11,30 +11,54 @@ void main() {
     test('Search for cities works seamlessly across English, Turkish, German, and native forms', () {
       // Munich search
       final enMunich = Country.searchLocations('Munich', languageCode: 'en');
-      expect(enMunich.any((r) => r.cityName == 'Munich' && r.country.code == 'DE'), isTrue);
+      expect(
+        enMunich.any((r) => r.cityName == 'Munich' && r.country.code == 'DE'),
+        isTrue,
+      );
 
       final deMunich = Country.searchLocations('München', languageCode: 'de');
-      expect(deMunich.any((r) => r.cityName == 'München' && r.country.code == 'DE'), isTrue);
+      expect(
+        deMunich.any((r) => r.cityName == 'München' && r.country.code == 'DE'),
+        isTrue,
+      );
 
       final trMunich = Country.searchLocations('Münih', languageCode: 'tr');
-      expect(trMunich.any((r) => r.cityName == 'Münih' && r.country.code == 'DE'), isTrue);
+      expect(
+        trMunich.any((r) => r.cityName == 'Münih' && r.country.code == 'DE'),
+        isTrue,
+      );
 
       // Vienna search
       final enVienna = Country.searchLocations('Vienna', languageCode: 'en');
-      expect(enVienna.any((r) => r.cityName == 'Vienna' && r.country.code == 'AT'), isTrue);
+      expect(
+        enVienna.any((r) => r.cityName == 'Vienna' && r.country.code == 'AT'),
+        isTrue,
+      );
 
       final deVienna = Country.searchLocations('Wien', languageCode: 'de');
-      expect(deVienna.any((r) => r.cityName == 'Wien' && r.country.code == 'AT'), isTrue);
+      expect(
+        deVienna.any((r) => r.cityName == 'Wien' && r.country.code == 'AT'),
+        isTrue,
+      );
 
       final trVienna = Country.searchLocations('Viyana', languageCode: 'tr');
-      expect(trVienna.any((r) => r.cityName == 'Viyana' && r.country.code == 'AT'), isTrue);
+      expect(
+        trVienna.any((r) => r.cityName == 'Viyana' && r.country.code == 'AT'),
+        isTrue,
+      );
 
       // Rome search
       final enRome = Country.searchLocations('Rome', languageCode: 'en');
-      expect(enRome.any((r) => r.cityName == 'Rome' && r.country.code == 'IT'), isTrue);
+      expect(
+        enRome.any((r) => r.cityName == 'Rome' && r.country.code == 'IT'),
+        isTrue,
+      );
 
       final itRome = Country.searchLocations('Roma', languageCode: 'it');
-      expect(itRome.any((r) => r.cityName == 'Roma' && r.country.code == 'IT'), isTrue);
+      expect(
+        itRome.any((r) => r.cityName == 'Roma' && r.country.code == 'IT'),
+        isTrue,
+      );
     });
 
     test('Country.findLocationExact resolves multilingual city names to active language', () {
@@ -67,8 +91,9 @@ void main() {
     });
 
     test('CityNames.localizeDestination translates full multi-stop routes and preserves custom pins', () {
-      const route = '🇹🇷 İstanbul, Türkiye ➔ 🇩🇪 Münih, Almanya ➔ 📍 Yayla Evi';
-      
+      const route =
+          '🇹🇷 İstanbul, Türkiye ➔ 🇩🇪 Münih, Almanya ➔ 📍 Yayla Evi';
+
       final enRoute = CityNames.localizeDestination(route, 'en');
       expect(enRoute, contains('Istanbul, Turkey'));
       expect(enRoute, contains('Munich, Germany'));

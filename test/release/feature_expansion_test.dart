@@ -24,23 +24,26 @@ void main() {
       expect(AppAnimations.springCurve, Curves.easeOutBack);
     });
 
-    test('AppTheme defines dark and light themes with smooth page transitions', () {
-      final lightTheme = AppTheme.lightTheme;
-      final darkTheme = AppTheme.darkTheme;
+    test(
+      'AppTheme defines dark and light themes with smooth page transitions',
+      () {
+        final lightTheme = AppTheme.lightTheme;
+        final darkTheme = AppTheme.darkTheme;
 
-      expect(lightTheme.brightness, Brightness.light);
-      expect(darkTheme.brightness, Brightness.dark);
+        expect(lightTheme.brightness, Brightness.light);
+        expect(darkTheme.brightness, Brightness.dark);
 
-      // Verify ZoomPageTransitionsBuilder is configured for smooth gliding
-      expect(
-        lightTheme.pageTransitionsTheme.builders[TargetPlatform.android],
-        isA<ZoomPageTransitionsBuilder>(),
-      );
-      expect(
-        darkTheme.pageTransitionsTheme.builders[TargetPlatform.iOS],
-        isA<ZoomPageTransitionsBuilder>(),
-      );
-    });
+        // Verify ZoomPageTransitionsBuilder is configured for smooth gliding
+        expect(
+          lightTheme.pageTransitionsTheme.builders[TargetPlatform.android],
+          isA<ZoomPageTransitionsBuilder>(),
+        );
+        expect(
+          darkTheme.pageTransitionsTheme.builders[TargetPlatform.iOS],
+          isA<ZoomPageTransitionsBuilder>(),
+        );
+      },
+    );
   });
 
   group('3: Dark Mode Palette Integrity', () {
@@ -94,17 +97,26 @@ void main() {
 
       for (final entry in testCases.entries) {
         expect(CurrencyFormatter.getSymbol(entry.key), entry.value);
-        final formatted = CurrencyFormatter.format(1250.50, currency: entry.key);
+        final formatted = CurrencyFormatter.format(
+          1250.50,
+          currency: entry.key,
+        );
         expect(formatted, contains(entry.value));
         expect(CurrencyFormatter.getCurrencyName(entry.key).isNotEmpty, true);
-        expect(CurrencyFormatter.getCurrencyLabel(entry.key), contains(entry.key));
+        expect(
+          CurrencyFormatter.getCurrencyLabel(entry.key),
+          contains(entry.key),
+        );
       }
     });
 
-    test('CurrencyFormatter gracefully falls back to code for unknown currency', () {
-      expect(CurrencyFormatter.getSymbol('XYZ'), 'XYZ');
-      expect(CurrencyFormatter.format(100, currency: 'XYZ'), contains('XYZ'));
-    });
+    test(
+      'CurrencyFormatter gracefully falls back to code for unknown currency',
+      () {
+        expect(CurrencyFormatter.getSymbol('XYZ'), 'XYZ');
+        expect(CurrencyFormatter.format(100, currency: 'XYZ'), contains('XYZ'));
+      },
+    );
   });
 
   group('5: Country & Destination Directory', () {
@@ -170,7 +182,10 @@ void main() {
       expect(fromJson.transportMode, 'Train');
       expect(fromJson.notes, 'Pasaport ve tren biletlerini çantada hazırla.');
 
-      final modified = trip.copyWith(transportMode: 'Flight', notes: 'Uçuş aktarmalı');
+      final modified = trip.copyWith(
+        transportMode: 'Flight',
+        notes: 'Uçuş aktarmalı',
+      );
       expect(modified.transportMode, 'Flight');
       expect(modified.notes, 'Uçuş aktarmalı');
       expect(modified.countryCode, 'BA');
@@ -182,7 +197,9 @@ void main() {
         'title': 'Eski Gezi',
         'destination': 'İzmir',
         'startDate': DateTime.now().toIso8601String(),
-        'endDate': DateTime.now().add(const Duration(days: 3)).toIso8601String(),
+        'endDate': DateTime.now()
+            .add(const Duration(days: 3))
+            .toIso8601String(),
         'budgetLimit': 500.0,
         'defaultCurrency': 'TRY',
         'createdAt': DateTime.now().toIso8601String(),
@@ -196,40 +213,43 @@ void main() {
       expect(trip.notes, isNull);
     });
 
-    test('Expense serialization and copyWith support paymentMethod and notes', () {
-      final now = DateTime.now();
-      final expense = Expense(
-        id: 'exp-test-1',
-        tripId: 'trip-1',
-        title: 'Akşam Yemeği',
-        amount: 85.50,
-        currency: 'EUR',
-        category: 'Food',
-        date: now,
-        paymentMethod: 'Credit Card',
-        notes: 'Garson bahşişi dahil.',
-        createdAt: now,
-        updatedAt: now,
-      );
+    test(
+      'Expense serialization and copyWith support paymentMethod and notes',
+      () {
+        final now = DateTime.now();
+        final expense = Expense(
+          id: 'exp-test-1',
+          tripId: 'trip-1',
+          title: 'Akşam Yemeği',
+          amount: 85.50,
+          currency: 'EUR',
+          category: 'Food',
+          date: now,
+          paymentMethod: 'Credit Card',
+          notes: 'Garson bahşişi dahil.',
+          createdAt: now,
+          updatedAt: now,
+        );
 
-      final map = expense.toMap();
-      expect(map['payment_method'], 'Credit Card');
-      expect(map['notes'], 'Garson bahşişi dahil.');
+        final map = expense.toMap();
+        expect(map['payment_method'], 'Credit Card');
+        expect(map['notes'], 'Garson bahşişi dahil.');
 
-      final fromMap = Expense.fromMap(map);
-      expect(fromMap.paymentMethod, 'Credit Card');
-      expect(fromMap.notes, 'Garson bahşişi dahil.');
+        final fromMap = Expense.fromMap(map);
+        expect(fromMap.paymentMethod, 'Credit Card');
+        expect(fromMap.notes, 'Garson bahşişi dahil.');
 
-      final json = expense.toJson();
-      expect(json['paymentMethod'], 'Credit Card');
-      final fromJson = Expense.fromJson(json);
-      expect(fromJson.paymentMethod, 'Credit Card');
-      expect(fromJson.notes, 'Garson bahşişi dahil.');
+        final json = expense.toJson();
+        expect(json['paymentMethod'], 'Credit Card');
+        final fromJson = Expense.fromJson(json);
+        expect(fromJson.paymentMethod, 'Credit Card');
+        expect(fromJson.notes, 'Garson bahşişi dahil.');
 
-      final modified = expense.copyWith(paymentMethod: 'Cash');
-      expect(modified.paymentMethod, 'Cash');
-      expect(modified.notes, 'Garson bahşişi dahil.');
-    });
+        final modified = expense.copyWith(paymentMethod: 'Cash');
+        expect(modified.paymentMethod, 'Cash');
+        expect(modified.notes, 'Garson bahşişi dahil.');
+      },
+    );
 
     test('TripsScreen.getTransportIcon resolves correct icons', () {
       expect(TripsScreen.getTransportIcon('Flight'), AppIcons.flight);

@@ -86,8 +86,12 @@ class Friendship {
       requesterId: (map['requesterId'] as String?) ?? '',
       receiverId: (map['receiverId'] as String?) ?? '',
       status: FriendshipStatus.fromString(map['status'] as String?),
-      createdAt: map['createdAt'] != null ? parseDate(map['createdAt']) : DateTime.now(),
-      updatedAt: map['updatedAt'] != null ? parseDate(map['updatedAt']) : DateTime.now(),
+      createdAt: map['createdAt'] != null
+          ? parseDate(map['createdAt'])
+          : DateTime.now(),
+      updatedAt: map['updatedAt'] != null
+          ? parseDate(map['updatedAt'])
+          : DateTime.now(),
     );
   }
 }
@@ -139,7 +143,10 @@ class FriendUserSummary {
     };
   }
 
-  factory FriendUserSummary.fromMap(Map<String, dynamic> map, {String? fallbackUid}) {
+  factory FriendUserSummary.fromMap(
+    Map<String, dynamic> map, {
+    String? fallbackUid,
+  }) {
     DateTime? parseDate(dynamic val) {
       if (val == null) return null;
       if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
@@ -147,16 +154,19 @@ class FriendUserSummary {
       return null;
     }
 
-    final isPremium = map['isPro'] == true ||
-        map['isPremium'] == true ||
-        map['pro'] == true;
+    final isPremium =
+        map['isPro'] == true || map['isPremium'] == true || map['pro'] == true;
 
     final stylesRaw = map['travelStyles'] ?? map['travelStyle'];
     final List<String> parsedStyles = stylesRaw is List
-        ? stylesRaw.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        ? stylesRaw
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList()
         : const [];
 
-    final rawCountries = map['travelMapCountries'] ?? map['countries'] ?? map['travelMap'];
+    final rawCountries =
+        map['travelMapCountries'] ?? map['countries'] ?? map['travelMap'];
     final Map<String, dynamic>? parsedCountries = rawCountries is Map
         ? Map<String, dynamic>.from(rawCountries)
         : null;
@@ -164,10 +174,12 @@ class FriendUserSummary {
     return FriendUserSummary(
       uid: (map['uid'] ?? map['id'] ?? fallbackUid ?? '').toString(),
       displayName: (map['displayName'] ?? map['name']) as String?,
-      username: (map['username'] ?? map['userName'] ?? map['buddyId']) as String?,
+      username:
+          (map['username'] ?? map['userName'] ?? map['buddyId']) as String?,
       photoUrl: (map['photoUrl'] ?? map['photoURL']) as String?,
       travelStatus: (map['travelStatus'] ?? map['status']) as String?,
-      homeCountryCode: (map['homeCountryCode'] ?? map['countryCode']) as String?,
+      homeCountryCode:
+          (map['homeCountryCode'] ?? map['countryCode']) as String?,
       homeCity: (map['homeCity'] ?? map['city']) as String?,
       lastActiveAt: parseDate(map['lastActiveAt']),
       isPro: isPremium,
@@ -197,4 +209,3 @@ class FriendRequestItem {
     required this.createdAt,
   });
 }
-

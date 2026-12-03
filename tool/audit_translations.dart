@@ -58,15 +58,20 @@ void main() {
         if (!enPlaceholders.containsAll(targetPlaceholders) ||
             !targetPlaceholders.containsAll(enPlaceholders)) {
           placeholderMismatches.add(
-              '$key: en has $enPlaceholders vs $locale has $targetPlaceholders');
+            '$key: en has $enPlaceholders vs $locale has $targetPlaceholders',
+          );
         }
       }
     }
 
-    print('[$locale] Keys: ${keys.length} | Missing: ${missingInTarget.length} | Empty: ${emptyValues.length} | Mismatched Placeholders: ${placeholderMismatches.length}');
+    print(
+      '[$locale] Keys: ${keys.length} | Missing: ${missingInTarget.length} | Empty: ${emptyValues.length} | Mismatched Placeholders: ${placeholderMismatches.length}',
+    );
 
     if (missingInTarget.isNotEmpty) {
-      print('  Missing keys in $locale: ${missingInTarget.take(10).toList()} (total ${missingInTarget.length})');
+      print(
+        '  Missing keys in $locale: ${missingInTarget.take(10).toList()} (total ${missingInTarget.length})',
+      );
       totalErrors += missingInTarget.length;
     }
     if (emptyValues.isNotEmpty) {
@@ -81,7 +86,9 @@ void main() {
 
   print('\n----------------------------------------');
   if (totalErrors == 0) {
-    print('AUDIT PASSED! All 20 locales have 100% complete keys, 0 empty strings, and valid placeholders.');
+    print(
+      'AUDIT PASSED! All 20 locales have 100% complete keys, 0 empty strings, and valid placeholders.',
+    );
   } else {
     print('AUDIT FAILED with $totalErrors issues.');
     exit(1);

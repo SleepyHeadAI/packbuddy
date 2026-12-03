@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../../core/services/app_widget_service.dart';
 import '../../../../core/services/currency_service.dart';
 import '../../../../core/services/preferences_service.dart';
@@ -44,7 +45,8 @@ class _HorizontalCurrencyConverterCardState
   @override
   void initState() {
     super.initState();
-    final savedFrom = PreferencesService.instance.getLastConverterFromCurrency();
+    final savedFrom = PreferencesService.instance
+        .getLastConverterFromCurrency();
     final savedTo = PreferencesService.instance.getLastConverterToCurrency();
     final savedAmt = PreferencesService.instance.getLastConverterAmount();
 
@@ -54,7 +56,9 @@ class _HorizontalCurrencyConverterCardState
       _toCurrency = _fromCurrency == 'TRY' ? 'EUR' : 'TRY';
     }
 
-    final initialAmt = widget.initialAmount != 100.0 ? widget.initialAmount : savedAmt;
+    final initialAmt = widget.initialAmount != 100.0
+        ? widget.initialAmount
+        : savedAmt;
     _amountController = TextEditingController(
       text: (initialAmt % 1 == 0)
           ? initialAmt.toInt().toString()
@@ -129,7 +133,9 @@ class _HorizontalCurrencyConverterCardState
     final inverseRate = rateFromTo > 0 ? (1.0 / rateFromTo) : 0.0;
     final inverseFormatted = inverseRate >= 100
         ? inverseRate.toStringAsFixed(1)
-        : (inverseRate >= 1 ? inverseRate.toStringAsFixed(2) : inverseRate.toStringAsFixed(4));
+        : (inverseRate >= 1
+              ? inverseRate.toStringAsFixed(2)
+              : inverseRate.toStringAsFixed(4));
 
     final isLive = CurrencyService.isUsingLiveRates;
 
@@ -149,7 +155,9 @@ class _HorizontalCurrencyConverterCardState
                 ),
                 child: Icon(
                   AppIcons.currency,
-                  color: isDark ? AppColors.brandAccentDark : AppColors.brandPrimaryLight,
+                  color: isDark
+                      ? AppColors.brandAccentDark
+                      : AppColors.brandPrimaryLight,
                   size: 16,
                 ),
               ),
@@ -170,16 +178,23 @@ class _HorizontalCurrencyConverterCardState
               // Live / Offline Status Pill (Optically aligned, intrinsic width)
               Container(
                 constraints: const BoxConstraints(maxWidth: 105),
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 3.5,
+                ),
                 decoration: BoxDecoration(
                   color: isLive
                       ? AppColors.successPastel.withValues(alpha: 0.12)
-                      : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.10),
+                      : theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.10,
+                        ),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: isLive
                         ? AppColors.successPastel.withValues(alpha: 0.25)
-                        : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.18),
+                        : theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.18,
+                          ),
                     width: 0.6,
                   ),
                 ),
@@ -191,7 +206,9 @@ class _HorizontalCurrencyConverterCardState
                       width: 5,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: isLive ? AppColors.successPastel : theme.colorScheme.onSurfaceVariant,
+                        color: isLive
+                            ? AppColors.successPastel
+                            : theme.colorScheme.onSurfaceVariant,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -204,7 +221,9 @@ class _HorizontalCurrencyConverterCardState
                         style: AppTypography.caption.copyWith(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
-                          color: isLive ? AppColors.successPastel : theme.colorScheme.onSurfaceVariant,
+                          color: isLive
+                              ? AppColors.successPastel
+                              : theme.colorScheme.onSurfaceVariant,
                           height: 1.15,
                         ),
                         maxLines: 1,
@@ -240,11 +259,18 @@ class _HorizontalCurrencyConverterCardState
               // From Box (Amount & Currency)
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                        ? theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.5,
+                          )
+                        : theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.4,
+                          ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: theme.colorScheme.outline.withValues(alpha: 0.35),
@@ -268,9 +294,13 @@ class _HorizontalCurrencyConverterCardState
                       const SizedBox(height: 1),
                       TextField(
                         controller: _amountController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'^\d*[\.,]?\d*')),
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'^\d*[\.,]?\d*'),
+                          ),
                         ],
                         style: AppTypography.mono(
                           fontSize: 14.5,
@@ -279,10 +309,13 @@ class _HorizontalCurrencyConverterCardState
                         ),
                         decoration: InputDecoration(
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 2),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 2,
+                          ),
                           border: InputBorder.none,
                           hintText: '0',
-                          prefixText: '${CurrencyService.getCurrencySymbol(_fromCurrency)} ',
+                          prefixText:
+                              '${CurrencyService.getCurrencySymbol(_fromCurrency)} ',
                           prefixStyle: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: theme.colorScheme.primary,
@@ -303,7 +336,10 @@ class _HorizontalCurrencyConverterCardState
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: RotationTransition(
-                  turns: Tween(begin: 0.0, end: 0.5).animate(_swapAnimController),
+                  turns: Tween(
+                    begin: 0.0,
+                    end: 0.5,
+                  ).animate(_swapAnimController),
                   child: IconButton.filledTonal(
                     icon: const Icon(AppIcons.currency, size: 15),
                     onPressed: () {
@@ -311,7 +347,9 @@ class _HorizontalCurrencyConverterCardState
                       _swapCurrencies();
                     },
                     style: IconButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
+                      backgroundColor: theme.colorScheme.primary.withValues(
+                        alpha: 0.12,
+                      ),
                       foregroundColor: theme.colorScheme.primary,
                       padding: const EdgeInsets.all(4),
                       minimumSize: const Size(28, 28),
@@ -324,11 +362,18 @@ class _HorizontalCurrencyConverterCardState
               // To Box (Result & Target Currency)
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                        ? theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.5,
+                          )
+                        : theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.4,
+                          ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: theme.colorScheme.outline.withValues(alpha: 0.35),
@@ -353,11 +398,17 @@ class _HorizontalCurrencyConverterCardState
                       InkWell(
                         onTap: () {
                           AppHaptics.light();
-                          final formatted = CurrencyFormatter.format(converted, currency: _toCurrency);
+                          final formatted = CurrencyFormatter.format(
+                            converted,
+                            currency: _toCurrency,
+                          );
                           Clipboard.setData(ClipboardData(text: formatted));
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(l10n?.amountCopied(formatted) ?? '$formatted copied!'),
+                              content: Text(
+                                l10n?.amountCopied(formatted) ??
+                                    '$formatted copied!',
+                              ),
                               duration: const Duration(seconds: 2),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -369,7 +420,10 @@ class _HorizontalCurrencyConverterCardState
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              CurrencyFormatter.format(converted, currency: _toCurrency),
+                              CurrencyFormatter.format(
+                                converted,
+                                currency: _toCurrency,
+                              ),
                               style: AppTypography.mono(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
@@ -410,18 +464,23 @@ class _HorizontalCurrencyConverterCardState
                     _persistConverterState();
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? theme.colorScheme.primary
                           : (isDark
-                              ? AppColors.surfaceRaisedDark
-                              : const Color(0xFFF1F5F9)),
+                                ? AppColors.surfaceRaisedDark
+                                : const Color(0xFFF1F5F9)),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSelected
                             ? theme.colorScheme.primary
-                            : (isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight),
+                            : (isDark
+                                  ? AppColors.borderSubtleDark
+                                  : AppColors.borderSubtleLight),
                         width: 0.6,
                       ),
                     ),
@@ -430,10 +489,14 @@ class _HorizontalCurrencyConverterCardState
                         '${CurrencyService.getCurrencySymbol(_fromCurrency)}${preset.toInt()}',
                         style: AppTypography.mono(
                           fontSize: 10.5,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: isSelected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
                           color: isSelected
                               ? theme.colorScheme.onPrimary
-                              : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                              : (isDark
+                                    ? AppColors.textPrimaryDark
+                                    : AppColors.textPrimaryLight),
                           tabularFigures: true,
                         ),
                       ),
@@ -449,10 +512,14 @@ class _HorizontalCurrencyConverterCardState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+              color: isDark
+                  ? AppColors.surfaceRaisedDark
+                  : AppColors.surfaceRaisedLight,
               borderRadius: BorderRadius.circular(9),
               border: Border.all(
-                color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                color: isDark
+                    ? AppColors.borderSubtleDark
+                    : AppColors.borderSubtleLight,
                 width: 0.6,
               ),
             ),
@@ -479,7 +546,9 @@ class _HorizontalCurrencyConverterCardState
                             style: AppTypography.mono(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                              color: isDark
+                                  ? AppColors.textPrimaryDark
+                                  : AppColors.textPrimaryLight,
                               tabularFigures: true,
                             ),
                           ),
@@ -492,7 +561,9 @@ class _HorizontalCurrencyConverterCardState
                   height: 12,
                   width: 1,
                   margin: const EdgeInsets.symmetric(horizontal: 8),
-                  color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+                  color: isDark
+                      ? AppColors.borderSubtleDark
+                      : AppColors.borderSubtleLight,
                 ),
                 // Inverse Rate (e.g. 1 TRY = 0.0198 USD)
                 Expanded(
@@ -509,7 +580,9 @@ class _HorizontalCurrencyConverterCardState
                             style: AppTypography.mono(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                              color: isDark
+                                  ? AppColors.textMutedDark
+                                  : AppColors.textMutedLight,
                               tabularFigures: true,
                             ),
                           ),

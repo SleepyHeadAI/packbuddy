@@ -1,5 +1,6 @@
 // ignore_for_file: subtype_of_sealed_class, must_be_immutable
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -59,7 +60,9 @@ class FakeDocumentReference extends Fake
   FakeDocumentReference({this.storedData});
 
   @override
-  Future<DocumentSnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+  Future<DocumentSnapshot<Map<String, dynamic>>> get([
+    GetOptions? options,
+  ]) async {
     return FakeDocumentSnapshot(storedData, storedData != null);
   }
 
@@ -102,7 +105,10 @@ class FakeFirebaseFirestore extends Fake implements FirebaseFirestore {
 
   @override
   CollectionReference<Map<String, dynamic>> collection(String collectionPath) {
-    return collections.putIfAbsent(collectionPath, () => FakeCollectionReference());
+    return collections.putIfAbsent(
+      collectionPath,
+      () => FakeCollectionReference(),
+    );
   }
 }
 
@@ -133,22 +139,31 @@ void main() {
       expect(updated.photoUrl, equals(duckUri));
 
       // Verify offline cache
-      final cachedJson = PreferencesService.instance.getCachedUserProfile(testUser.uid);
+      final cachedJson = PreferencesService.instance.getCachedUserProfile(
+        testUser.uid,
+      );
       expect(cachedJson, isNotNull);
       final cachedProfile = UserProfile.fromJson(cachedJson!);
       expect(cachedProfile.photoUrl, equals(duckUri));
 
       // Verify dedicated storage
-      expect(PreferencesService.instance.getUserAvatar(uid: testUser.uid), equals(duckUri));
+      expect(
+        PreferencesService.instance.getUserAvatar(uid: testUser.uid),
+        equals(duckUri),
+      );
 
       // Verify Firestore
-      final userDoc = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDoc =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       expect(userDoc.storedData?['photoUrl'], equals(duckUri));
     });
 
     test('2. syncUserProfile NEVER overwrites chosen avatar with null when user.photoURL is null', () async {
       // Setup: Remote Firestore document already has Yellow Duck
-      final userDoc = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDoc =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       userDoc.storedData = {
         'uid': testUser.uid,
         'email': testUser.email,
@@ -165,18 +180,29 @@ void main() {
       // Assert: Firestore document still has Yellow Duck, NOT null!
       expect(userDoc.storedData?['photoUrl'], equals(duckUri));
       // And dedicated storage was updated with duck
-      expect(PreferencesService.instance.getUserAvatar(uid: testUser.uid), equals(duckUri));
+      expect(
+        PreferencesService.instance.getUserAvatar(uid: testUser.uid),
+        equals(duckUri),
+      );
     });
 
     test('3. Reinstall scenario: Restores yellow duck from cloud without being wiped by syncUserProfile', () async {
       // Setup reinstall: local storage is completely wiped
       SharedPreferences.setMockInitialValues({});
       await PreferencesService.init();
-      expect(PreferencesService.instance.getCachedUserProfile(testUser.uid), isNull);
-      expect(PreferencesService.instance.getUserAvatar(uid: testUser.uid), isNull);
+      expect(
+        PreferencesService.instance.getCachedUserProfile(testUser.uid),
+        isNull,
+      );
+      expect(
+        PreferencesService.instance.getUserAvatar(uid: testUser.uid),
+        isNull,
+      );
 
       // Cloud Firestore still has the yellow duck from prior usage
-      final userDoc = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDoc =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       userDoc.storedData = {
         'uid': testUser.uid,
         'email': testUser.email,
@@ -201,15 +227,22 @@ void main() {
       expect(profile!.photoUrl, equals(duckUri));
 
       // Verify local cache and dedicated avatar were restored
-      final cachedJson = PreferencesService.instance.getCachedUserProfile(testUser.uid);
+      final cachedJson = PreferencesService.instance.getCachedUserProfile(
+        testUser.uid,
+      );
       expect(cachedJson, isNotNull);
       expect(UserProfile.fromJson(cachedJson!).photoUrl, equals(duckUri));
-      expect(PreferencesService.instance.getUserAvatar(uid: testUser.uid), equals(duckUri));
+      expect(
+        PreferencesService.instance.getUserAvatar(uid: testUser.uid),
+        equals(duckUri),
+      );
     });
 
     test('4. Self-healing: If Firestore was wiped to null by old bug, local cache heals Firestore', () async {
       // Setup: Firestore has photoUrl: null (corrupted by prior bug)
-      final userDoc = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDoc =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       userDoc.storedData = {
         'uid': testUser.uid,
         'email': testUser.email,
@@ -225,8 +258,14 @@ void main() {
         photoUrl: duckUri,
         createdAt: DateTime(2026, 1, 1),
       );
-      await PreferencesService.instance.setCachedUserProfile(testUser.uid, cachedProfile.toJson());
-      await PreferencesService.instance.setUserAvatar(duckUri, uid: testUser.uid);
+      await PreferencesService.instance.setCachedUserProfile(
+        testUser.uid,
+        cachedProfile.toJson(),
+      );
+      await PreferencesService.instance.setUserAvatar(
+        duckUri,
+        uid: testUser.uid,
+      );
 
       final profileService = ProfileService(firestore: fakeFirestore);
 
@@ -246,42 +285,58 @@ void main() {
 
       // 1. Initially set duck
       await profileService.updateProfile(testUser.uid, photoUrl: duckUri);
-      expect(PreferencesService.instance.getUserAvatar(uid: testUser.uid), equals(duckUri));
+      expect(
+        PreferencesService.instance.getUserAvatar(uid: testUser.uid),
+        equals(duckUri),
+      );
 
       // 2. Clear photo explicitly
-      final cleared = await profileService.updateProfile(testUser.uid, clearPhoto: true);
+      final cleared = await profileService.updateProfile(
+        testUser.uid,
+        clearPhoto: true,
+      );
       expect(cleared.photoUrl, isNull);
-      expect(PreferencesService.instance.getUserAvatar(uid: testUser.uid), isNull);
+      expect(
+        PreferencesService.instance.getUserAvatar(uid: testUser.uid),
+        isNull,
+      );
 
-      final userDoc = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDoc =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       expect(userDoc.storedData?['photoUrl'], isNull);
     });
 
-    testWidgets('6. UserAvatar widget renders Sunny Duck and falls back to dedicated storage on transient null', (tester) async {
-      await PreferencesService.instance.setUserAvatar(duckUri);
+    testWidgets(
+      '6. UserAvatar widget renders Sunny Duck and falls back to dedicated storage on transient null',
+      (tester) async {
+        await PreferencesService.instance.setUserAvatar(duckUri);
 
-      // Pass photoUrl: null to simulate transient reload
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: UserAvatar(
-              photoUrl: null,
-              displayName: 'SleepyHead',
-              size: 80,
-              isAnimated: false,
+        // Pass photoUrl: null to simulate transient reload
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: UserAvatar(
+                photoUrl: null,
+                displayName: 'SleepyHead',
+                size: 80,
+                isAnimated: false,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      // Verify AnimalAvatarWidget is found and rendered for Yellow Duck!
-      final animalWidgetFinder = find.byType(AnimalAvatarWidget);
-      expect(animalWidgetFinder, findsOneWidget);
+        // Verify AnimalAvatarWidget is found and rendered for Yellow Duck!
+        final animalWidgetFinder = find.byType(AnimalAvatarWidget);
+        expect(animalWidgetFinder, findsOneWidget);
 
-      final animalWidget = tester.widget<AnimalAvatarWidget>(animalWidgetFinder);
-      expect(animalWidget.avatar.id, equals('animal_duck'));
-      expect(animalWidget.avatar.trName, equals('Sarı Ördek'));
-    });
+        final animalWidget = tester.widget<AnimalAvatarWidget>(
+          animalWidgetFinder,
+        );
+        expect(animalWidget.avatar.id, equals('animal_duck'));
+        expect(animalWidget.avatar.trName, equals('Sarı Ördek'));
+      },
+    );
   });
 }

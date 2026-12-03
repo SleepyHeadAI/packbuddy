@@ -1,7 +1,9 @@
 import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_spacing.dart';
@@ -94,7 +96,9 @@ class AppTheme {
     Color? color,
     bool tabularFigures = true,
   }) {
-    final features = tabularFigures ? [const FontFeature.tabularFigures()] : <FontFeature>[];
+    final features = tabularFigures
+        ? [const FontFeature.tabularFigures()]
+        : <FontFeature>[];
     if (_isTesting) {
       return TextStyle(
         fontFamily: 'JetBrains Mono',
@@ -142,10 +146,18 @@ class AppTheme {
   /// - Titles, Subtitles, Body, and UI Labels in Noto Sans
   /// - (Monospace reserved for dedicated currency and code callers)
   static TextTheme _buildTextTheme(bool isDark) {
-    final onSurface = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final onSurfaceVariant = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final textMuted = isDark ? AppColors.textTertiaryDark : AppColors.textTertiaryLight;
-    final baseTextTheme = isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
+    final onSurface = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final onSurfaceVariant = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final textMuted = isDark
+        ? AppColors.textTertiaryDark
+        : AppColors.textTertiaryLight;
+    final baseTextTheme = isDark
+        ? ThemeData.dark().textTheme
+        : ThemeData.light().textTheme;
 
     return baseTextTheme.copyWith(
       displayLarge: headlineFont(
@@ -360,9 +372,7 @@ class AppTheme {
         modalBackgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAliasWithSaveLayer,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.sheetRadius,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceLight,
@@ -493,19 +503,31 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.borderSubtleLight, width: 0.5),
+          borderSide: const BorderSide(
+            color: AppColors.borderSubtleLight,
+            width: 0.5,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.primaryLight,
+            width: 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.errorPastel, width: 0.5),
+          borderSide: const BorderSide(
+            color: AppColors.errorPastel,
+            width: 0.5,
+          ),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.errorPastel, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.errorPastel,
+            width: 1.5,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -516,15 +538,9 @@ class AppTheme {
         indicatorShape: const CircleBorder(),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(
-              size: 22,
-              color: AppColors.primaryLight,
-            );
+            return const IconThemeData(size: 22, color: AppColors.primaryLight);
           }
-          return const IconThemeData(
-            size: 22,
-            color: AppColors.textMutedLight,
-          );
+          return const IconThemeData(size: 22, color: AppColors.textMutedLight);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -549,18 +565,31 @@ class AppTheme {
       ),
       searchBarTheme: SearchBarThemeData(
         elevation: const WidgetStatePropertyAll(0),
-        backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceVariantLight),
+        backgroundColor: const WidgetStatePropertyAll(
+          AppColors.surfaceVariantLight,
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(100),
-            side: const BorderSide(color: AppColors.borderSubtleLight, width: 0.5),
+            side: const BorderSide(
+              color: AppColors.borderSubtleLight,
+              width: 0.5,
+            ),
           ),
         ),
         hintStyle: WidgetStatePropertyAll(
-          bodyFont(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textMutedLight),
+          bodyFont(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textMutedLight,
+          ),
         ),
         textStyle: WidgetStatePropertyAll(
-          bodyFont(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.onSurfaceLight),
+          bodyFont(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: AppColors.onSurfaceLight,
+          ),
         ),
       ),
       dividerTheme: const DividerThemeData(
@@ -581,9 +610,17 @@ class AppTheme {
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
         thumbIcon: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const Icon(Icons.check_rounded, color: AppColors.primaryLight, size: 14);
+            return const Icon(
+              Icons.check_rounded,
+              color: AppColors.primaryLight,
+              size: 14,
+            );
           }
-          return const Icon(Icons.remove_rounded, color: Color(0xFF94A3B8), size: 12);
+          return const Icon(
+            Icons.remove_rounded,
+            color: Color(0xFF94A3B8),
+            size: 12,
+          );
         }),
       ),
       checkboxTheme: CheckboxThemeData(
@@ -654,10 +691,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(
-            color: AppColors.borderSubtleDark,
-            width: 0.5,
-          ),
+          side: const BorderSide(color: AppColors.borderSubtleDark, width: 0.5),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -665,9 +699,7 @@ class AppTheme {
         modalBackgroundColor: AppColors.surfaceDark,
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAliasWithSaveLayer,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.sheetRadius,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceDark,
@@ -676,10 +708,7 @@ class AppTheme {
         shadowColor: Colors.black.withValues(alpha: 0.35),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(
-            color: AppColors.borderSubtleDark,
-            width: 0.5,
-          ),
+          side: const BorderSide(color: AppColors.borderSubtleDark, width: 0.5),
         ),
         titleTextStyle: headlineFont(
           fontSize: 18,
@@ -712,7 +741,10 @@ class AppTheme {
           shadowColor: Colors.black.withValues(alpha: 0.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.card),
-            side: const BorderSide(color: AppColors.borderSubtleDark, width: 0.5),
+            side: const BorderSide(
+              color: AppColors.borderSubtleDark,
+              width: 0.5,
+            ),
           ),
           padding: AppSpacing.buttonPadding,
           textStyle: bodyFont(
@@ -792,19 +824,31 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.borderSubtleDark, width: 0.5),
+          borderSide: const BorderSide(
+            color: AppColors.borderSubtleDark,
+            width: 0.5,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.primaryDark, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.primaryDark,
+            width: 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.errorPastel, width: 0.5),
+          borderSide: const BorderSide(
+            color: AppColors.errorPastel,
+            width: 0.5,
+          ),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          borderSide: const BorderSide(color: AppColors.errorPastel, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.errorPastel,
+            width: 1.5,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -815,15 +859,9 @@ class AppTheme {
         indicatorShape: const CircleBorder(),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(
-              size: 22,
-              color: AppColors.primaryDark,
-            );
+            return const IconThemeData(size: 22, color: AppColors.primaryDark);
           }
-          return const IconThemeData(
-            size: 22,
-            color: AppColors.textMutedDark,
-          );
+          return const IconThemeData(size: 22, color: AppColors.textMutedDark);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -848,18 +886,31 @@ class AppTheme {
       ),
       searchBarTheme: SearchBarThemeData(
         elevation: const WidgetStatePropertyAll(0),
-        backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceVariantDark),
+        backgroundColor: const WidgetStatePropertyAll(
+          AppColors.surfaceVariantDark,
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(100),
-            side: const BorderSide(color: AppColors.borderSubtleDark, width: 0.5),
+            side: const BorderSide(
+              color: AppColors.borderSubtleDark,
+              width: 0.5,
+            ),
           ),
         ),
         hintStyle: WidgetStatePropertyAll(
-          bodyFont(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textMutedDark),
+          bodyFont(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textMutedDark,
+          ),
         ),
         textStyle: WidgetStatePropertyAll(
-          bodyFont(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.onSurfaceDark),
+          bodyFont(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: AppColors.onSurfaceDark,
+          ),
         ),
       ),
       dividerTheme: const DividerThemeData(
@@ -880,9 +931,17 @@ class AppTheme {
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
         thumbIcon: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const Icon(Icons.check_rounded, color: AppColors.primaryDark, size: 14);
+            return const Icon(
+              Icons.check_rounded,
+              color: AppColors.primaryDark,
+              size: 14,
+            );
           }
-          return const Icon(Icons.remove_rounded, color: Color(0xFF64748B), size: 12);
+          return const Icon(
+            Icons.remove_rounded,
+            color: Color(0xFF64748B),
+            size: 12,
+          );
         }),
       ),
       checkboxTheme: CheckboxThemeData(

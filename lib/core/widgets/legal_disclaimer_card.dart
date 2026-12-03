@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 
 /// Enum representing supported legal disclaimer types
-enum LegalDisclaimerType {
-  airlineBaggage,
-  emergencySos,
-}
+enum LegalDisclaimerType { airlineBaggage, emergencySos }
 
 /// A legally protective disclaimer banner designed to safeguard the app from
 /// liability regarding airline baggage policies or local emergency numbers.
@@ -190,11 +187,13 @@ class LegalDisclaimerBanner extends StatelessWidget {
     final message = getMessage(type, langCode);
 
     final isEmergency = type == LegalDisclaimerType.emergencySos;
-    final accentColor = isEmergency ? AppColors.errorPastel : AppColors.primaryAmber;
+    final accentColor = isEmergency
+        ? AppColors.errorPastel
+        : AppColors.primaryAmber;
     final bgColor = isDark
         ? (isEmergency
-            ? AppColors.errorPastel.withValues(alpha: 0.08)
-            : AppColors.primaryAmber.withValues(alpha: 0.08))
+              ? AppColors.errorPastel.withValues(alpha: 0.08)
+              : AppColors.primaryAmber.withValues(alpha: 0.08))
         : (isEmergency ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB));
     final borderColor = isDark
         ? accentColor.withValues(alpha: 0.25)
@@ -202,7 +201,8 @@ class LegalDisclaimerBanner extends StatelessWidget {
 
     return Container(
       margin: margin,
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding:
+          padding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(14),
@@ -234,7 +234,9 @@ class LegalDisclaimerBanner extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.1,
-                    color: isDark ? theme.colorScheme.onSurface : const Color(0xFF1E293B),
+                    color: isDark
+                        ? theme.colorScheme.onSurface
+                        : const Color(0xFF1E293B),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -245,7 +247,9 @@ class LegalDisclaimerBanner extends StatelessWidget {
                     height: 1.35,
                     fontWeight: FontWeight.w500,
                     color: isDark
-                        ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.9)
+                        ? theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.9,
+                          )
                         : const Color(0xFF475569),
                   ),
                 ),
@@ -257,4 +261,3 @@ class LegalDisclaimerBanner extends StatelessWidget {
     );
   }
 }
-

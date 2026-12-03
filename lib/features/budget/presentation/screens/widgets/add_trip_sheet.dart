@@ -16,6 +16,7 @@ import 'package:packbuddy/core/services/pro_entitlement_service.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
+
 import 'country_picker_sheet.dart';
 
 const _customPinColor = Color(0xFFE05A47);
@@ -26,28 +27,60 @@ class AddTripSheet extends ConsumerStatefulWidget {
 
   const AddTripSheet({super.key, this.tripToEdit});
 
-  static Future<void> show(BuildContext context, {Trip? tripToEdit, WidgetRef? ref}) {
+  static Future<void> show(
+    BuildContext context, {
+    Trip? tripToEdit,
+    WidgetRef? ref,
+  }) {
     if (tripToEdit == null && ref != null) {
       final isPro = ref.read(proSubscriptionProvider).isPro;
-      final trips = ref.read(tripControllerProvider).trips.where((t) => !t.isDeleted).toList();
+      final trips = ref
+          .read(tripControllerProvider)
+          .trips
+          .where((t) => !t.isDeleted)
+          .toList();
       final now = DateTime.now();
-      final activeTrips = trips.where((t) => t.endDate.isAfter(now.subtract(const Duration(days: 1)))).length;
-      if (!ProFeatureGate.canCreateTrip(isPro: isPro, totalTrips: trips.length, activeTrips: activeTrips)) {
-        PaywallSheet.show(context, triggerSource: 'trip_limit', highlightFeature: 'trip_limit');
+      final activeTrips = trips
+          .where(
+            (t) => t.endDate.isAfter(now.subtract(const Duration(days: 1))),
+          )
+          .length;
+      if (!ProFeatureGate.canCreateTrip(
+        isPro: isPro,
+        totalTrips: trips.length,
+        activeTrips: activeTrips,
+      )) {
+        PaywallSheet.show(
+          context,
+          triggerSource: 'trip_limit',
+          highlightFeature: 'trip_limit',
+        );
         return Future.value();
       }
     }
 
     if (tripToEdit == null &&
-        PreferencesService.instance.getRestrictedFeatures().contains('trip_create')) {
+        PreferencesService.instance.getRestrictedFeatures().contains(
+          'trip_create',
+        )) {
       final l10n = AppLocalizations.of(context);
-      final msg = l10n != null ? l10n.adminFeatureRestrictedNotice : 'This feature has been restricted by an administrator.';
+      final msg = l10n != null
+          ? l10n.adminFeatureRestrictedNotice
+          : 'This feature has been restricted by an administrator.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           backgroundColor: AppColors.errorPastel,
-          content: Text(msg, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+          content: Text(
+            msg,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       );
       return Future.value();
@@ -64,7 +97,8 @@ class AddTripSheet extends ConsumerStatefulWidget {
         reverseDuration: Duration(milliseconds: 200),
         reverseCurve: Curves.easeInCubic,
       ),
-      builder: (_) => RepaintBoundary(child: AddTripSheet(tripToEdit: tripToEdit)),
+      builder: (_) =>
+          RepaintBoundary(child: AddTripSheet(tripToEdit: tripToEdit)),
     );
   }
 
@@ -120,7 +154,8 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
         _syncSelectedCountry();
       }
     } else {
-      _selectedCurrency = PreferencesService.instance.getDefaultCurrency() ??
+      _selectedCurrency =
+          PreferencesService.instance.getDefaultCurrency() ??
           CountryDetector.detectNativeCurrency();
     }
   }
@@ -145,7 +180,11 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
     }
 
     final langCode = Localizations.localeOf(context).languageCode;
-    final results = Country.searchLocations(query, languageCode: langCode, limit: 6);
+    final results = Country.searchLocations(
+      query,
+      languageCode: langCode,
+      limit: 6,
+    );
     setState(() {
       _locationSuggestions = results;
     });
@@ -163,7 +202,9 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
     _selectedCountry = firstCountry;
     if (!_isCurrencyManuallySelected &&
         firstCountry != null &&
-        CurrencyFormatter.supportedCurrencies.contains(firstCountry.defaultCurrency)) {
+        CurrencyFormatter.supportedCurrencies.contains(
+          firstCountry.defaultCurrency,
+        )) {
       _selectedCurrency = firstCountry.defaultCurrency;
     }
   }
@@ -201,7 +242,9 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
     final customPlace = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
         title: Row(
           children: [
             Container(
@@ -210,13 +253,19 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
                 color: _customPinColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.pin_drop_rounded, color: _customPinColor, size: 22),
+              child: const Icon(
+                Icons.pin_drop_rounded,
+                color: _customPinColor,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 l10n.addCustomLocation,
-                style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -243,8 +292,13 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
                 decoration: InputDecoration(
                   labelText: l10n.customLocation,
                   hintText: l10n.customLocationHint,
-                  prefixIcon: const Icon(Icons.edit_location_alt_outlined, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  prefixIcon: const Icon(
+                    Icons.edit_location_alt_outlined,
+                    size: 20,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   isDense: true,
                 ),
                 validator: (val) {
@@ -271,7 +325,9 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
             style: FilledButton.styleFrom(
               backgroundColor: _customPinColor,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) {
@@ -296,7 +352,9 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
     final shouldAddAsCustom = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
         title: Row(
           children: [
             Container(
@@ -305,13 +363,19 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
                 color: _customPinColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.help_outline_rounded, color: _customPinColor, size: 22),
+              child: const Icon(
+                Icons.help_outline_rounded,
+                color: _customPinColor,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 l10n.addCustomLocation,
-                style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -329,7 +393,9 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
             style: FilledButton.styleFrom(
               backgroundColor: _customPinColor,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             icon: const Icon(Icons.pin_drop_rounded, size: 16),
             label: Text(l10n.addAsCustomLocation),
@@ -353,9 +419,7 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
       initialDateRange: DateTimeRange(start: _startDate, end: _endDate),
       builder: (context, child) {
         return Theme(
-          data: theme.copyWith(
-            colorScheme: theme.colorScheme,
-          ),
+          data: theme.copyWith(colorScheme: theme.colorScheme),
           child: child!,
         );
       },
@@ -434,11 +498,16 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           backgroundColor: AppColors.errorPastel,
           content: Text(
             l10n.travelRouteOrStops,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -480,7 +549,9 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
         return;
       }
 
-      final newTrip = await ref.read(tripControllerProvider.notifier).addTrip(
+      final newTrip = await ref
+          .read(tripControllerProvider.notifier)
+          .addTrip(
             title: _titleController.text.trim(),
             destination: finalDestination,
             startDate: _startDate,
@@ -496,7 +567,11 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
         if (err == 'pro_trip_limit_reached') {
           if (mounted) {
             Navigator.of(context).pop();
-            PaywallSheet.show(context, triggerSource: 'trip_limit', highlightFeature: 'trip_limit');
+            PaywallSheet.show(
+              context,
+              triggerSource: 'trip_limit',
+              highlightFeature: 'trip_limit',
+            );
           }
           return;
         }
@@ -540,482 +615,602 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Title
-              Text(
-                widget.tripToEdit != null ? l10n.editTrip : l10n.addTrip,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Trip Name
-              TextFormField(
-                controller: _titleController,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: l10n.tripName,
-                  hintText: l10n.tripNameHint,
-                  prefixIcon: const Icon(Icons.luggage_rounded, size: 20),
-                ),
-                validator: (value) =>
-                    (value == null || value.trim().isEmpty) ? l10n.tripName : null,
-              ),
-              const SizedBox(height: 16),
-
-              // Destination & Multi-city / country Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.travelRouteOrStops,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                // Drag handle
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 4.5,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  // Optional Custom Location Quick Button
-                  IconButton(
-                    icon: const Icon(Icons.pin_drop_outlined, size: 18),
-                    tooltip: l10n.customLocationTooltip,
-                    style: IconButton.styleFrom(
-                      padding: const EdgeInsets.all(6),
-                      visualDensity: VisualDensity.compact,
-                      backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                    ),
-                    onPressed: () => _showCustomLocationDialog(prefill: _stopInputController.text.trim()),
+                ),
+                const SizedBox(height: 18),
+
+                // Title
+                Text(
+                  widget.tripToEdit != null ? l10n.editTrip : l10n.addTrip,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
                   ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: TextButton.icon(
-                      onPressed: _openCountryPicker,
-                      icon: const Icon(Icons.travel_explore_rounded, size: 16),
-                      label: Text(
-                        l10n.addCountry,
-                        style: const TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: 18),
+
+                // Trip Name
+                TextFormField(
+                  controller: _titleController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.tripName,
+                    hintText: l10n.tripNameHint,
+                    prefixIcon: const Icon(Icons.luggage_rounded, size: 20),
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? l10n.tripName
+                      : null,
+                ),
+                const SizedBox(height: 16),
+
+                // Destination & Multi-city / country Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.travelRouteOrStops,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    ),
+                    const SizedBox(width: 8),
+                    // Optional Custom Location Quick Button
+                    IconButton(
+                      icon: const Icon(Icons.pin_drop_outlined, size: 18),
+                      tooltip: l10n.customLocationTooltip,
+                      style: IconButton.styleFrom(
+                        padding: const EdgeInsets.all(6),
                         visualDensity: VisualDensity.compact,
+                        backgroundColor: theme
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.5),
+                      ),
+                      onPressed: () => _showCustomLocationDialog(
+                        prefill: _stopInputController.text.trim(),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-
-              // Destination Quick Stop Input Field (with Optional Custom Pin Action)
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _stopInputController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        hintText: l10n.cityOrStopHint,
-                        prefixIcon: const Icon(Icons.travel_explore_rounded, size: 20),
-                        suffixIcon: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_stopInputController.text.isNotEmpty)
-                              IconButton(
-                                icon: const Icon(Icons.clear_rounded, size: 18),
-                                onPressed: () {
-                                  _stopInputController.clear();
-                                  setState(() => _locationSuggestions = []);
-                                },
-                              ),
-                            IconButton(
-                              icon: const Icon(Icons.pin_drop_rounded, size: 20),
-                              tooltip: l10n.customLocationTooltip,
-                              color: _customPinColor,
-                              onPressed: () => _showCustomLocationDialog(prefill: _stopInputController.text.trim()),
-                            ),
-                          ],
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: TextButton.icon(
+                        onPressed: _openCountryPicker,
+                        icon: const Icon(
+                          Icons.travel_explore_rounded,
+                          size: 16,
                         ),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        label: Text(
+                          l10n.addCountry,
+                          style: const TextStyle(fontSize: 12),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
-                      onFieldSubmitted: (_) => _addStopFromInput(),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.tonal(
-                    onPressed: _addStopFromInput,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  ],
+                ),
+                const SizedBox(height: 6),
+
+                // Destination Quick Stop Input Field (with Optional Custom Pin Action)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _stopInputController,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          hintText: l10n.cityOrStopHint,
+                          prefixIcon: const Icon(
+                            Icons.travel_explore_rounded,
+                            size: 20,
+                          ),
+                          suffixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_stopInputController.text.isNotEmpty)
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.clear_rounded,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    _stopInputController.clear();
+                                    setState(() => _locationSuggestions = []);
+                                  },
+                                ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.pin_drop_rounded,
+                                  size: 20,
+                                ),
+                                tooltip: l10n.customLocationTooltip,
+                                color: _customPinColor,
+                                onPressed: () => _showCustomLocationDialog(
+                                  prefill: _stopInputController.text.trim(),
+                                ),
+                              ),
+                            ],
+                          ),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                        ),
+                        onFieldSubmitted: (_) => _addStopFromInput(),
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.add_rounded, size: 18),
-                        const SizedBox(width: 4),
-                        Text(l10n.add),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(
+                      onPressed: _addStopFromInput,
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.add_rounded, size: 18),
+                          const SizedBox(width: 4),
+                          Text(l10n.add),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Dynamic Real Country & City Suggestions (Plus Custom Location Pin Action)
+                if (_stopInputController.text.trim().length >= 2) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-
-              // Dynamic Real Country & City Suggestions (Plus Custom Location Pin Action)
-              if (_stopInputController.text.trim().length >= 2) ...[
-                const SizedBox(height: 6),
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ..._locationSuggestions.map((item) {
-                          return InkWell(
-                            onTap: () => _selectLocationSuggestion(item),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ..._locationSuggestions.map((item) {
+                            return InkWell(
+                              onTap: () => _selectLocationSuggestion(item),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      item.country.flag,
+                                      style: const TextStyle(fontSize: 20),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.title,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13.5,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text(
+                                            item.subtitle,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                  fontSize: 11,
+                                                ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            (item.isCity
+                                                    ? theme
+                                                          .colorScheme
+                                                          .tertiaryContainer
+                                                    : theme
+                                                          .colorScheme
+                                                          .primaryContainer)
+                                                .withValues(alpha: 0.6),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        item.isCity
+                                            ? l10n.cityLabel
+                                            : l10n.countryLabel,
+                                        style: TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: item.isCity
+                                              ? theme
+                                                    .colorScheme
+                                                    .onTertiaryContainer
+                                              : theme
+                                                    .colorScheme
+                                                    .onPrimaryContainer,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      Icons.north_west_rounded,
+                                      size: 16,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                          // Option to add the entered text as a custom location directly
+                          InkWell(
+                            onTap: () => _addCustomLocation(
+                              _stopInputController.text.trim(),
+                            ),
+                            child: Container(
+                              color: theme.colorScheme.surfaceContainerHighest
+                                  .withValues(alpha: 0.4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
                               child: Row(
                                 children: [
-                                  Text(item.country.flag, style: const TextStyle(fontSize: 20)),
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: _customPinColor.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.pin_drop_rounded,
+                                      size: 16,
+                                      color: _customPinColor,
+                                    ),
+                                  ),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          item.title,
+                                          '${l10n.addAsCustomLocation}: "${_stopInputController.text.trim()}"',
                                           style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12.5,
+                                            color: _customPinColor,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          item.subtitle,
-                                          style: theme.textTheme.bodySmall?.copyWith(
-                                            color: theme.colorScheme.onSurfaceVariant,
-                                            fontSize: 11,
-                                          ),
+                                          l10n.customLocationDescription,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                                fontSize: 10.5,
+                                              ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: (item.isCity ? theme.colorScheme.tertiaryContainer : theme.colorScheme.primaryContainer)
-                                          .withValues(alpha: 0.6),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      item.isCity ? l10n.cityLabel : l10n.countryLabel,
-                                      style: TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: item.isCity ? theme.colorScheme.onTertiaryContainer : theme.colorScheme.onPrimaryContainer,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Icon(
-                                    Icons.north_west_rounded,
-                                    size: 16,
-                                    color: theme.colorScheme.primary,
+                                  const Icon(
+                                    Icons.add_rounded,
+                                    size: 18,
+                                    color: _customPinColor,
                                   ),
                                 ],
                               ),
                             ),
-                          );
-                        }),
-                        // Option to add the entered text as a custom location directly
-                        InkWell(
-                          onTap: () => _addCustomLocation(_stopInputController.text.trim()),
-                          child: Container(
-                            color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: _customPinColor.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Icon(Icons.pin_drop_rounded, size: 16, color: _customPinColor),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+
+                // Itinerary stops chips
+                if (_itineraryStops.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.4,
+                        ),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.alt_route_rounded,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${l10n.itineraryStops} (${_itineraryStops.length})',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.primary,
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${l10n.addAsCustomLocation}: "${_stopInputController.text.trim()}"',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: _itineraryStops.asMap().entries.map((
+                            entry,
+                          ) {
+                            final idx = entry.key;
+                            final stop = entry.value;
+                            final isCustom = stop.startsWith('📍');
+                            final localizedDisplayStop = CityNames.localizeStop(
+                              stop,
+                              Localizations.localeOf(context).languageCode,
+                            );
+                            return Chip(
+                              avatar: CircleAvatar(
+                                radius: 10,
+                                backgroundColor: isCustom
+                                    ? _customPinColor
+                                    : theme.colorScheme.primary,
+                                child: isCustom
+                                    ? const Icon(
+                                        Icons.pin_drop_rounded,
+                                        size: 10,
+                                        color: Colors.white,
+                                      )
+                                    : Text(
+                                        '${idx + 1}',
                                         style: const TextStyle(
+                                          fontSize: 10,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 12.5,
-                                          color: _customPinColor,
+                                          color: Colors.white,
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      Text(
-                                        l10n.customLocationDescription,
-                                        style: theme.textTheme.bodySmall?.copyWith(
-                                          color: theme.colorScheme.onSurfaceVariant,
-                                          fontSize: 10.5,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
+                              ),
+                              label: Text(
+                                localizedDisplayStop,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                const Icon(Icons.add_rounded, size: 18, color: _customPinColor),
-                              ],
+                              ),
+                              backgroundColor: theme.colorScheme.surface,
+                              deleteIcon: const Icon(
+                                Icons.close_rounded,
+                                size: 14,
+                              ),
+                              onDeleted: () => _removeStop(idx),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+
+                // Budget Limit & 28+ Currency Selector
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextFormField(
+                        controller: _budgetController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: AppTypography.mono(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                          tabularFigures: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.budget,
+                          prefixIcon: const Icon(
+                            Icons.attach_money_rounded,
+                            size: 20,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return l10n.budget;
+                          }
+                          final parsed = double.tryParse(value.trim());
+                          if (parsed == null || parsed <= 0) {
+                            return l10n.budget;
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _selectedCurrency,
+                        isExpanded: true,
+                        menuMaxHeight: 360,
+                        borderRadius: BorderRadius.circular(16),
+                        decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 14,
+                          ),
+                        ),
+                        items: CurrencyFormatter.supportedCurrencies.map((
+                          curr,
+                        ) {
+                          return DropdownMenuItem(
+                            value: curr,
+                            child: Text(
+                              '${CurrencyFormatter.getFlag(curr)} $curr (${CurrencyFormatter.getSymbol(curr)})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() {
+                              _selectedCurrency = val;
+                              _isCurrencyManuallySelected = true;
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Date Range Picker Row
+                InkWell(
+                  onTap: _pickDateRange,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: theme.colorScheme.outline),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today_rounded, size: 18),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            AppDateFormatter.formatDateRange(
+                              _startDate,
+                              _endDate,
+                              locale: Localizations.localeOf(context)
+                                  .languageCode,
+                              includeYear: true,
+                            ),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
+                        ),
+                        Icon(
+                          Icons.arrow_drop_down_rounded,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
+                const SizedBox(height: 12),
 
-              // Itinerary stops chips
-              if (_itineraryStops.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
+                // Travel Notes
+                TextFormField(
+                  controller: _notesController,
+                  maxLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.tripNotesLabel,
+                    hintText: l10n.tripNotesHint,
+                    prefixIcon: const Icon(Icons.notes_rounded, size: 20),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.alt_route_rounded, size: 16, color: theme.colorScheme.primary),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              '${l10n.itineraryStops} (${_itineraryStops.length})',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.primary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _itineraryStops.asMap().entries.map((entry) {
-                          final idx = entry.key;
-                          final stop = entry.value;
-                          final isCustom = stop.startsWith('📍');
-                          final localizedDisplayStop = CityNames.localizeStop(
-                            stop,
-                            Localizations.localeOf(context).languageCode,
-                          );
-                          return Chip(
-                            avatar: CircleAvatar(
-                              radius: 10,
-                              backgroundColor: isCustom ? _customPinColor : theme.colorScheme.primary,
-                              child: isCustom
-                                  ? const Icon(Icons.pin_drop_rounded, size: 10, color: Colors.white)
-                                  : Text(
-                                      '${idx + 1}',
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                            ),
-                            label: Text(
-                              localizedDisplayStop,
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                            ),
-                            backgroundColor: theme.colorScheme.surface,
-                            deleteIcon: const Icon(Icons.close_rounded, size: 14),
-                            onDeleted: () => _removeStop(idx),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Save Button
+                AppButton.primary(
+                  label: l10n.save,
+                  leadingIcon: Icons.check_rounded,
+                  size: AppButtonSize.large,
+                  isExpanded: true,
+                  onPressed: _submit,
                 ),
               ],
-              const SizedBox(height: 12),
-
-              // Budget Limit & 28+ Currency Selector
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextFormField(
-                      controller: _budgetController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: AppTypography.mono(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurface,
-                        tabularFigures: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.budget,
-                        prefixIcon: const Icon(Icons.attach_money_rounded, size: 20),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return l10n.budget;
-                        }
-                        final parsed = double.tryParse(value.trim());
-                        if (parsed == null || parsed <= 0) {
-                          return l10n.budget;
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _selectedCurrency,
-                      isExpanded: true,
-                      menuMaxHeight: 360,
-                      borderRadius: BorderRadius.circular(16),
-                      decoration: const InputDecoration(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                      ),
-                      items: CurrencyFormatter.supportedCurrencies.map((curr) {
-                        return DropdownMenuItem(
-                          value: curr,
-                          child: Text(
-                            '${CurrencyFormatter.getFlag(curr)} $curr (${CurrencyFormatter.getSymbol(curr)})',
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() {
-                            _selectedCurrency = val;
-                            _isCurrencyManuallySelected = true;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Date Range Picker Row
-              InkWell(
-                onTap: _pickDateRange,
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: theme.colorScheme.outline),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_today_rounded, size: 18),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          AppDateFormatter.formatDateRange(
-                            _startDate,
-                            _endDate,
-                            locale: Localizations.localeOf(context).languageCode,
-                            includeYear: true,
-                          ),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_drop_down_rounded,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Travel Notes
-              TextFormField(
-                controller: _notesController,
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.tripNotesLabel,
-                  hintText: l10n.tripNotesHint,
-                  prefixIcon: const Icon(Icons.notes_rounded, size: 20),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Save Button
-              AppButton.primary(
-                label: l10n.save,
-                leadingIcon: Icons.check_rounded,
-                size: AppButtonSize.large,
-                isExpanded: true,
-                onPressed: _submit,
-              ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

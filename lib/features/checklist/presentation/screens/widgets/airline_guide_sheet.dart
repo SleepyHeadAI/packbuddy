@@ -38,14 +38,17 @@ class _AirlineGuideSheetState extends ConsumerState<AirlineGuideSheet> {
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _customLimitController = TextEditingController();
   String _searchQuery = '';
-  List<AirlineBaggageRule> _filteredAirlines = AirlineBaggageRepository.airlines;
+  List<AirlineBaggageRule> _filteredAirlines =
+      AirlineBaggageRepository.airlines;
   BaggageAllowanceMode _selectedMode = BaggageAllowanceMode.all;
 
   @override
   void initState() {
     super.initState();
     final current = ref.read(checklistControllerProvider).baggageAllowanceMode;
-    _selectedMode = current == BaggageAllowanceMode.none ? BaggageAllowanceMode.all : current;
+    _selectedMode = current == BaggageAllowanceMode.none
+        ? BaggageAllowanceMode.all
+        : current;
   }
 
   void _filterAirlines(String query) {
@@ -106,791 +109,1130 @@ class _AirlineGuideSheetState extends ConsumerState<AirlineGuideSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: keyboardInset),
       child: SafeArea(
-      top: false,
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: maxSheetHeight,
-        ),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, -6),
+        top: false,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: maxSheetHeight),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppRadius.sheet),
             ),
-          ],
-        ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 8),
-            width: 44,
-            height: 4.5,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 20, 12),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    Icons.flight_takeoff_rounded,
-                    color: theme.colorScheme.primary,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.airlineBaggageLimits,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.standardBaggageLimitNote,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
-
-          // Search Box
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _filterAirlines,
-              decoration: InputDecoration(
-                hintText: l10n.searchAirlineOrCode,
-                hintStyle: TextStyle(
-                  fontSize: 12.5,
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
-                prefixIcon: Icon(Icons.search_rounded, color: theme.colorScheme.primary, size: 20),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 16),
-                        onPressed: () {
-                          _searchController.clear();
-                          _filterAirlines('');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: isDark
-                    ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                blurRadius: 24,
+                offset: const Offset(0, -6),
               ),
-            ),
+            ],
           ),
-
-          // Custom Baggage Limit Quick Action
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.15),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag handle
+              Container(
+                margin: const EdgeInsets.only(top: 12, bottom: 8),
+                width: 44,
+                height: 4.5,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.tune_rounded, size: 18, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _customLimitController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(fontSize: 12.5),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: l10n.customBaggageLimitPrompt,
-                        hintStyle: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
-                        suffixText: 'kg',
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  FilledButton.tonal(
-                    onPressed: () {
-                      final val = double.tryParse(_customLimitController.text.trim());
-                      if (val != null && val > 0 && val <= 100) {
-                        final customRule = AirlineBaggageRule(
-                          airlineName: '${l10n.customBaggageLimitPrompt} (${val.toStringAsFixed(0)} kg)',
-                          iataCode: 'CUSTOM',
-                          countryFlag: '✈️',
-                          cabinLimitKg: 8.0,
-                          cabinDimensions: '55x40x20 cm',
-                          checkedLimitKg: val,
-                          notes: '${l10n.baggageLimitSet} ${val.toStringAsFixed(0)} kg',
-                        );
-                        ref.read(checklistControllerProvider.notifier).selectAirline(customRule);
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('${l10n.baggageLimitSet} ${val.toStringAsFixed(0)} kg'),
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                        );
-                      }
-                    },
-                    style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.center,
-                      child: Text(l10n.save, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
-          // Allowance Mode Selector: All, Cabin Only, Checked Only, None
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: [
-                  _buildAllowanceChip(
-                    mode: BaggageAllowanceMode.all,
-                    label: _getModeChipLabel(BaggageAllowanceMode.all, langCode),
-                    icon: Icons.all_inclusive_rounded,
-                    isDark: isDark,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildAllowanceChip(
-                    mode: BaggageAllowanceMode.cabinOnly,
-                    label: _getModeChipLabel(BaggageAllowanceMode.cabinOnly, langCode),
-                    icon: Icons.backpack_outlined,
-                    isDark: isDark,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildAllowanceChip(
-                    mode: BaggageAllowanceMode.checkedOnly,
-                    label: _getModeChipLabel(BaggageAllowanceMode.checkedOnly, langCode),
-                    icon: Icons.luggage_rounded,
-                    isDark: isDark,
-                  ),
-                  const SizedBox(width: 8),
-                  ActionChip(
-                    avatar: const Icon(Icons.block_rounded, size: 14, color: AppColors.errorPastel),
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _getModeChipLabel(BaggageAllowanceMode.none, langCode),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.errorPastel,
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 20, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.12,
                         ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.flight_takeoff_rounded,
+                        color: theme.colorScheme.primary,
+                        size: 22,
                       ),
                     ),
-                    backgroundColor: isDark
-                        ? AppColors.errorPastel.withValues(alpha: 0.12)
-                        : const Color(0xFFFEE2E2),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(100),
-                      side: BorderSide(
-                        color: AppColors.errorPastel.withValues(alpha: 0.4),
-                        width: 1,
-                      ),
-                    ),
-                    onPressed: () {
-                      ref.read(checklistControllerProvider.notifier).selectAirline(
-                        null,
-                        mode: BaggageAllowanceMode.none,
-                      );
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(_getLimitRemovedNotice(langCode)),
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Divider(height: 1),
-
-          // Airline rules list with Legal Disclaimer header
-          Flexible(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-              physics: const BouncingScrollPhysics(),
-              itemCount: filteredAirlines.length + 1,
-              separatorBuilder: (_, index) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return const LegalDisclaimerBanner.airline();
-                }
-                final airline = filteredAirlines[index - 1];
-                final isCurrent = selectedAirline != null &&
-                    selectedAirline.iataCode == airline.iataCode;
-
-                final activePkg = (isCurrent && selectedAirline.selectedPackageId != null)
-                    ? selectedAirline.activePackage
-                    : airline.activePackage;
-                final effectiveCabinKg = activePkg.cabinLimitKg;
-                final effectiveCheckedKg = activePkg.checkedLimitKg;
-                final effectivePersonalKg = activePkg.personalItemLimitKg;
-                final effectivePersonalDims = activePkg.personalItemDimensions;
-                final effectiveCabinDims = activePkg.cabinDimensions;
-
-                return InkWell(
-                  onTap: () {
-                    ref.read(checklistControllerProvider.notifier).selectAirline(
-                      airline,
-                      packageId: activePkg.id,
-                      mode: _selectedMode,
-                    );
-                    Navigator.pop(context);
-                    String msg;
-                    final pkgSuffix = airline.packages.isNotEmpty ? ' • ${activePkg.name}' : '';
-                    if (_selectedMode == BaggageAllowanceMode.cabinOnly) {
-                      msg = l10n.airlineSelectedMessage('${airline.airlineName}$pkgSuffix • ${l10n.cabinBaggage}', '${effectiveCabinKg.toInt()}');
-                    } else if (_selectedMode == BaggageAllowanceMode.checkedOnly) {
-                      msg = l10n.airlineSelectedMessage('${airline.airlineName}$pkgSuffix • ${l10n.checkedBaggage}', '${effectiveCheckedKg.toInt()}');
-                    } else {
-                      msg = l10n.airlineSelectedMessage('${airline.airlineName}$pkgSuffix', '${effectiveCheckedKg.toInt()}');
-                    }
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(msg),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: isCurrent
-                            ? theme.colorScheme.primary
-                            : (isDark ? AppColors.outlineDark : AppColors.outlineLight),
-                        width: isCurrent ? 2 : 1,
-                      ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header Row
-                      Row(
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(airline.countryFlag, style: const TextStyle(fontSize: 22)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    airline.airlineName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    airline.iataCode,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            l10n.airlineBaggageLimits,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
                             ),
                           ),
-                          if (isCurrent) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                l10n.activeLimit,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF10B981),
-                                ),
-                              ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.standardBaggageLimitNote,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
-                          ],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
 
-                      // Fare Packages Chips (if airline provides multiple packages)
-                      if (airline.packages.isNotEmpty) ...[
-                        Row(
-                          children: [
-                            Icon(Icons.inventory_2_outlined, size: 13, color: theme.colorScheme.primary),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                _getPackagesHeaderLabel(langCode),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.colorScheme.primary,
+              // Search Box
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 6,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: _filterAirlines,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchAirlineOrCode,
+                    hintStyle: TextStyle(
+                      fontSize: 12.5,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.7,
+                      ),
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 16),
+                            onPressed: () {
+                              _searchController.clear();
+                              _filterAirlines('');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: isDark
+                        ? theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.5,
+                          )
+                        : theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.4,
+                          ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+              ),
+
+              // Custom Baggage Limit Quick Action
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.tune_rounded,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _customLimitController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          style: const TextStyle(fontSize: 12.5),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: l10n.customBaggageLimitPrompt,
+                            hintStyle: TextStyle(
+                              fontSize: 11.5,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            suffixText: 'kg',
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 6,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton.tonal(
+                        onPressed: () {
+                          final val = double.tryParse(
+                            _customLimitController.text.trim(),
+                          );
+                          if (val != null && val > 0 && val <= 100) {
+                            final customRule = AirlineBaggageRule(
+                              airlineName:
+                                  '${l10n.customBaggageLimitPrompt} (${val.toStringAsFixed(0)} kg)',
+                              iataCode: 'CUSTOM',
+                              countryFlag: '✈️',
+                              cabinLimitKg: 8.0,
+                              cabinDimensions: '55x40x20 cm',
+                              checkedLimitKg: val,
+                              notes:
+                                  '${l10n.baggageLimitSet} ${val.toStringAsFixed(0)} kg',
+                            );
+                            ref
+                                .read(checklistControllerProvider.notifier)
+                                .selectAirline(customRule);
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '${l10n.baggageLimitSet} ${val.toStringAsFixed(0)} kg',
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
+                            );
+                          }
+                        },
+                        style: FilledButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.center,
+                          child: Text(
+                            l10n.save,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Allowance Mode Selector: All, Cabin Only, Checked Only, None
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: [
+                      _buildAllowanceChip(
+                        mode: BaggageAllowanceMode.all,
+                        label: _getModeChipLabel(
+                          BaggageAllowanceMode.all,
+                          langCode,
+                        ),
+                        icon: Icons.all_inclusive_rounded,
+                        isDark: isDark,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildAllowanceChip(
+                        mode: BaggageAllowanceMode.cabinOnly,
+                        label: _getModeChipLabel(
+                          BaggageAllowanceMode.cabinOnly,
+                          langCode,
+                        ),
+                        icon: Icons.backpack_outlined,
+                        isDark: isDark,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildAllowanceChip(
+                        mode: BaggageAllowanceMode.checkedOnly,
+                        label: _getModeChipLabel(
+                          BaggageAllowanceMode.checkedOnly,
+                          langCode,
+                        ),
+                        icon: Icons.luggage_rounded,
+                        isDark: isDark,
+                      ),
+                      const SizedBox(width: 8),
+                      ActionChip(
+                        avatar: const Icon(
+                          Icons.block_rounded,
+                          size: 14,
+                          color: AppColors.errorPastel,
+                        ),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _getModeChipLabel(
+                              BaggageAllowanceMode.none,
+                              langCode,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.errorPastel,
+                            ),
+                          ),
+                        ),
+                        backgroundColor: isDark
+                            ? AppColors.errorPastel.withValues(alpha: 0.12)
+                            : const Color(0xFFFEE2E2),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(100),
+                          side: BorderSide(
+                            color: AppColors.errorPastel.withValues(alpha: 0.4),
+                            width: 1,
+                          ),
+                        ),
+                        onPressed: () {
+                          ref
+                              .read(checklistControllerProvider.notifier)
+                              .selectAirline(
+                                null,
+                                mode: BaggageAllowanceMode.none,
+                              );
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(_getLimitRemovedNotice(langCode)),
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Divider(height: 1),
+
+              // Airline rules list with Legal Disclaimer header
+              Flexible(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: filteredAirlines.length + 1,
+                  separatorBuilder: (_, index) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return const LegalDisclaimerBanner.airline();
+                    }
+                    final airline = filteredAirlines[index - 1];
+                    final isCurrent =
+                        selectedAirline != null &&
+                        selectedAirline.iataCode == airline.iataCode;
+
+                    final activePkg =
+                        (isCurrent && selectedAirline.selectedPackageId != null)
+                        ? selectedAirline.activePackage
+                        : airline.activePackage;
+                    final effectiveCabinKg = activePkg.cabinLimitKg;
+                    final effectiveCheckedKg = activePkg.checkedLimitKg;
+                    final effectivePersonalKg = activePkg.personalItemLimitKg;
+                    final effectivePersonalDims =
+                        activePkg.personalItemDimensions;
+                    final effectiveCabinDims = activePkg.cabinDimensions;
+
+                    return InkWell(
+                      onTap: () {
+                        ref
+                            .read(checklistControllerProvider.notifier)
+                            .selectAirline(
+                              airline,
+                              packageId: activePkg.id,
+                              mode: _selectedMode,
+                            );
+                        Navigator.pop(context);
+                        String msg;
+                        final pkgSuffix = airline.packages.isNotEmpty
+                            ? ' • ${activePkg.name}'
+                            : '';
+                        if (_selectedMode == BaggageAllowanceMode.cabinOnly) {
+                          msg = l10n.airlineSelectedMessage(
+                            '${airline.airlineName}$pkgSuffix • ${l10n.cabinBaggage}',
+                            '${effectiveCabinKg.toInt()}',
+                          );
+                        } else if (_selectedMode ==
+                            BaggageAllowanceMode.checkedOnly) {
+                          msg = l10n.airlineSelectedMessage(
+                            '${airline.airlineName}$pkgSuffix • ${l10n.checkedBaggage}',
+                            '${effectiveCheckedKg.toInt()}',
+                          );
+                        } else {
+                          msg = l10n.airlineSelectedMessage(
+                            '${airline.airlineName}$pkgSuffix',
+                            '${effectiveCheckedKg.toInt()}',
+                          );
+                        }
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(msg),
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(18),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: isCurrent
+                                ? theme.colorScheme.primary
+                                : (isDark
+                                      ? AppColors.outlineDark
+                                      : AppColors.outlineLight),
+                            width: isCurrent ? 2 : 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.2 : 0.04,
+                              ),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          child: Row(
-                            children: airline.packages.map((pkg) {
-                              final isSelectedPkg = activePkg.id == pkg.id;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: InkWell(
-                                  onTap: () {
-                                    ref.read(checklistControllerProvider.notifier).selectAirline(
-                                      airline,
-                                      packageId: pkg.id,
-                                      mode: _selectedMode,
-                                    );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          '${airline.airlineName} • ${pkg.name} (${l10n.activeLimit})',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Header Row
+                            Row(
+                              children: [
+                                Text(
+                                  airline.countryFlag,
+                                  style: const TextStyle(fontSize: 22),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          airline.airlineName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                         ),
-                                        duration: const Duration(seconds: 2),
-                                        behavior: SnackBarBehavior.floating,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       ),
-                                    );
-                                  },
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: isSelectedPkg
-                                          ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.3 : 0.15)
-                                          : (isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: isSelectedPkg
-                                            ? theme.colorScheme.primary
-                                            : (isDark ? AppColors.outlineDark : AppColors.outlineLight),
-                                        width: isSelectedPkg ? 1.5 : 1,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (isSelectedPkg) ...[
-                                          Icon(Icons.check_circle_rounded, size: 12, color: theme.colorScheme.primary),
-                                          const SizedBox(width: 4),
-                                        ],
-                                        Text(
-                                          pkg.name,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: isSelectedPkg ? FontWeight.w800 : FontWeight.w600,
-                                            color: isSelectedPkg
-                                                ? (isDark ? AppColors.primaryAmber : theme.colorScheme.primary)
-                                                : theme.colorScheme.onSurface,
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: theme.colorScheme.primary
+                                              .withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
                                           ),
                                         ),
-                                      ],
+                                        child: Text(
+                                          airline.iataCode,
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: theme.colorScheme.primary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (isCurrent) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF10B981)
+                                          .withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      l10n.activeLimit,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF10B981),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 10),
 
-                      // 3-Column Allowances Row: Kişisel Eşya, Kabin, Uçak Altı
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // 1. Kişisel Eşya (Personal Item) Box
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
-                                    width: 1,
+                            // Fare Packages Chips (if airline provides multiple packages)
+                            if (airline.packages.isNotEmpty) ...[
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.inventory_2_outlined,
+                                    size: 13,
+                                    color: theme.colorScheme.primary,
                                   ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      _getPackagesHeaderLabel(langCode),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                child: Row(
+                                  children: airline.packages.map((pkg) {
+                                    final isSelectedPkg =
+                                        activePkg.id == pkg.id;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 6),
+                                      child: InkWell(
+                                        onTap: () {
+                                          ref
+                                              .read(
+                                                checklistControllerProvider
+                                                    .notifier,
+                                              )
+                                              .selectAirline(
+                                                airline,
+                                                packageId: pkg.id,
+                                                mode: _selectedMode,
+                                              );
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                '${airline.airlineName} • ${pkg.name} (${l10n.activeLimit})',
+                                              ),
+                                              duration: const Duration(
+                                                seconds: 2,
+                                              ),
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 9,
+                                            vertical: 5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: isSelectedPkg
+                                                ? theme.colorScheme.primary
+                                                      .withValues(
+                                                        alpha: isDark
+                                                            ? 0.3
+                                                            : 0.15,
+                                                      )
+                                                : (isDark
+                                                      ? AppColors
+                                                            .surfaceVariantDark
+                                                      : AppColors
+                                                            .surfaceVariantLight),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            border: Border.all(
+                                              color: isSelectedPkg
+                                                  ? theme.colorScheme.primary
+                                                  : (isDark
+                                                        ? AppColors.outlineDark
+                                                        : AppColors
+                                                              .outlineLight),
+                                              width: isSelectedPkg ? 1.5 : 1,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (isSelectedPkg) ...[
+                                                Icon(
+                                                  Icons.check_circle_rounded,
+                                                  size: 12,
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                ),
+                                                const SizedBox(width: 4),
+                                              ],
+                                              Text(
+                                                pkg.name,
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: isSelectedPkg
+                                                      ? FontWeight.w800
+                                                      : FontWeight.w600,
+                                                  color: isSelectedPkg
+                                                      ? (isDark
+                                                            ? AppColors
+                                                                  .primaryAmber
+                                                            : theme
+                                                                  .colorScheme
+                                                                  .primary)
+                                                      : theme
+                                                            .colorScheme
+                                                            .onSurface,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Icon(Icons.shopping_bag_outlined, size: 13, color: isDark ? Colors.white70 : const Color(0xFF475569)),
-                                        const SizedBox(width: 4),
-                                        Expanded(
-                                          child: FittedBox(
+                              ),
+                              const SizedBox(height: 10),
+                            ],
+
+                            // 3-Column Allowances Row: Kişisel Eşya, Kabin, Uçak Altı
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // 1. Kişisel Eşya (Personal Item) Box
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? AppColors.surfaceVariantDark
+                                            : AppColors.surfaceVariantLight,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: isDark
+                                              ? AppColors.outlineDark
+                                              : AppColors.outlineLight,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.shopping_bag_outlined,
+                                                size: 13,
+                                                color: isDark
+                                                    ? Colors.white70
+                                                    : const Color(0xFF475569),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Expanded(
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: Text(
+                                                    PackingTagHelper.getShortTag(
+                                                      'PERSONAL',
+                                                      langCode,
+                                                    ),
+                                                    maxLines: 1,
+                                                    style: const TextStyle(
+                                                      fontSize: 10,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          FittedBox(
                                             fit: BoxFit.scaleDown,
                                             alignment: Alignment.centerLeft,
                                             child: Text(
-                                              PackingTagHelper.getShortTag('PERSONAL', langCode),
-                                              maxLines: 1,
-                                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+                                              effectivePersonalKg > 0
+                                                  ? '${effectivePersonalKg.toStringAsFixed(0)} kg'
+                                                  : '0 kg',
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w800,
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : const Color(0xFF0F172A),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.centerLeft,
+                                            child: Text(
+                                              effectivePersonalDims,
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                fontSize: 9,
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        effectivePersonalKg > 0 ? '${effectivePersonalKg.toStringAsFixed(0)} kg' : '0 kg',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w800,
-                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                  ),
+                                  const SizedBox(width: 6),
+
+                                  // 2. Kabin Bagajı (Cabin Bag) Box
+                                  Expanded(
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () {
+                                        ref
+                                            .read(
+                                              checklistControllerProvider
+                                                  .notifier,
+                                            )
+                                            .selectAirline(
+                                              airline,
+                                              packageId: activePkg.id,
+                                              mode: BaggageAllowanceMode
+                                                  .cabinOnly,
+                                            );
+                                        Navigator.pop(context);
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.airlineSelectedMessage(
+                                                '${airline.airlineName} • ${l10n.cabinBaggage}',
+                                                '${effectiveCabinKg.toInt()}',
+                                              ),
+                                            ),
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              (isCurrent &&
+                                                  checklistState
+                                                          .baggageAllowanceMode ==
+                                                      BaggageAllowanceMode
+                                                          .cabinOnly)
+                                              ? theme.colorScheme.primary
+                                                    .withValues(alpha: 0.15)
+                                              : (isDark
+                                                    ? AppColors
+                                                          .surfaceVariantDark
+                                                    : AppColors
+                                                          .surfaceVariantLight),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          border: Border.all(
+                                            color:
+                                                (isCurrent &&
+                                                    checklistState
+                                                            .baggageAllowanceMode ==
+                                                        BaggageAllowanceMode
+                                                            .cabinOnly)
+                                                ? theme.colorScheme.primary
+                                                : (isDark
+                                                      ? AppColors.outlineDark
+                                                      : AppColors.outlineLight),
+                                            width:
+                                                (isCurrent &&
+                                                    checklistState
+                                                            .baggageAllowanceMode ==
+                                                        BaggageAllowanceMode
+                                                            .cabinOnly)
+                                                ? 1.5
+                                                : 1,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.luggage_rounded,
+                                                  size: 13,
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Expanded(
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    child: Text(
+                                                      PackingTagHelper.getShortTag(
+                                                        'CABIN',
+                                                        langCode,
+                                                      ),
+                                                      maxLines: 1,
+                                                      style: const TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                effectiveCabinKg > 0
+                                                    ? '${effectiveCabinKg.toStringAsFixed(0)} kg'
+                                                    : '0 kg',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w800,
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                ),
+                                              ),
+                                            ),
+                                            FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                effectiveCabinKg > 0
+                                                    ? effectiveCabinDims
+                                                    : '-',
+                                                maxLines: 1,
+                                                style: TextStyle(
+                                                  fontSize: 9,
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
+                                  ),
+                                  const SizedBox(width: 6),
+
+                                  // 3. Uçak Altı Bagaj (Checked Baggage) Box
+                                  Expanded(
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () {
+                                        ref
+                                            .read(
+                                              checklistControllerProvider
+                                                  .notifier,
+                                            )
+                                            .selectAirline(
+                                              airline,
+                                              packageId: activePkg.id,
+                                              mode: BaggageAllowanceMode
+                                                  .checkedOnly,
+                                            );
+                                        Navigator.pop(context);
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.airlineSelectedMessage(
+                                                '${airline.airlineName} • ${l10n.checkedBaggage}',
+                                                '${effectiveCheckedKg.toInt()}',
+                                              ),
+                                            ),
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              (isCurrent &&
+                                                  checklistState
+                                                          .baggageAllowanceMode ==
+                                                      BaggageAllowanceMode
+                                                          .checkedOnly)
+                                              ? theme.colorScheme.secondary
+                                                    .withValues(alpha: 0.15)
+                                              : (isDark
+                                                    ? AppColors
+                                                          .surfaceVariantDark
+                                                    : AppColors
+                                                          .surfaceVariantLight),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          border: Border.all(
+                                            color:
+                                                (isCurrent &&
+                                                    checklistState
+                                                            .baggageAllowanceMode ==
+                                                        BaggageAllowanceMode
+                                                            .checkedOnly)
+                                                ? theme.colorScheme.secondary
+                                                : (isDark
+                                                      ? AppColors.outlineDark
+                                                      : AppColors.outlineLight),
+                                            width:
+                                                (isCurrent &&
+                                                    checklistState
+                                                            .baggageAllowanceMode ==
+                                                        BaggageAllowanceMode
+                                                            .checkedOnly)
+                                                ? 1.5
+                                                : 1,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.inventory_rounded,
+                                                  size: 13,
+                                                  color: theme
+                                                      .colorScheme
+                                                      .secondary,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Expanded(
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    child: Text(
+                                                      PackingTagHelper.getShortTag(
+                                                        'CHECKED',
+                                                        langCode,
+                                                      ),
+                                                      maxLines: 1,
+                                                      style: const TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                effectiveCheckedKg > 0
+                                                    ? '${effectiveCheckedKg.toStringAsFixed(0)} kg'
+                                                    : '0 kg',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: theme
+                                                      .colorScheme
+                                                      .secondary,
+                                                ),
+                                              ),
+                                            ),
+                                            FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                effectiveCheckedKg > 0
+                                                    ? '158 cm'
+                                                    : '-',
+                                                maxLines: 1,
+                                                style: TextStyle(
+                                                  fontSize: 9,
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Active Package Description / Notes
+                            if (activePkg.description.isNotEmpty) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: 0.05,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline_rounded,
+                                      size: 13,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
                                       child: Text(
-                                        effectivePersonalDims,
-                                        maxLines: 1,
+                                        activePkg.getLocalizedDescription(
+                                          langCode,
+                                        ),
                                         style: TextStyle(
-                                          fontSize: 9,
-                                          color: theme.colorScheme.onSurfaceVariant,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          height: 1.25,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
+                              const SizedBox(height: 6),
+                            ],
 
-                            // 2. Kabin Bagajı (Cabin Bag) Box
-                            Expanded(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () {
-                                  ref.read(checklistControllerProvider.notifier).selectAirline(
-                                    airline,
-                                    packageId: activePkg.id,
-                                    mode: BaggageAllowanceMode.cabinOnly,
-                                  );
-                                  Navigator.pop(context);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        l10n.airlineSelectedMessage('${airline.airlineName} • ${l10n.cabinBaggage}', '${effectiveCabinKg.toInt()}'),
-                                      ),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: (isCurrent && checklistState.baggageAllowanceMode == BaggageAllowanceMode.cabinOnly)
-                                        ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                                        : (isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: (isCurrent && checklistState.baggageAllowanceMode == BaggageAllowanceMode.cabinOnly)
-                                          ? theme.colorScheme.primary
-                                          : (isDark ? AppColors.outlineDark : AppColors.outlineLight),
-                                      width: (isCurrent && checklistState.baggageAllowanceMode == BaggageAllowanceMode.cabinOnly) ? 1.5 : 1,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(Icons.luggage_rounded, size: 13, color: theme.colorScheme.primary),
-                                          const SizedBox(width: 4),
-                                          Expanded(
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                PackingTagHelper.getShortTag('CABIN', langCode),
-                                                maxLines: 1,
-                                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          effectiveCabinKg > 0 ? '${effectiveCabinKg.toStringAsFixed(0)} kg' : '0 kg',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                            color: theme.colorScheme.primary,
-                                          ),
-                                        ),
-                                      ),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          effectiveCabinKg > 0 ? effectiveCabinDims : '-',
-                                          maxLines: 1,
-                                          style: TextStyle(
-                                            fontSize: 9,
-                                            color: theme.colorScheme.onSurfaceVariant,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-
-                            // 3. Uçak Altı Bagaj (Checked Baggage) Box
-                            Expanded(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () {
-                                  ref.read(checklistControllerProvider.notifier).selectAirline(
-                                    airline,
-                                    packageId: activePkg.id,
-                                    mode: BaggageAllowanceMode.checkedOnly,
-                                  );
-                                  Navigator.pop(context);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        l10n.airlineSelectedMessage('${airline.airlineName} • ${l10n.checkedBaggage}', '${effectiveCheckedKg.toInt()}'),
-                                      ),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: (isCurrent && checklistState.baggageAllowanceMode == BaggageAllowanceMode.checkedOnly)
-                                        ? theme.colorScheme.secondary.withValues(alpha: 0.15)
-                                        : (isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: (isCurrent && checklistState.baggageAllowanceMode == BaggageAllowanceMode.checkedOnly)
-                                          ? theme.colorScheme.secondary
-                                          : (isDark ? AppColors.outlineDark : AppColors.outlineLight),
-                                      width: (isCurrent && checklistState.baggageAllowanceMode == BaggageAllowanceMode.checkedOnly) ? 1.5 : 1,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(Icons.inventory_rounded, size: 13, color: theme.colorScheme.secondary),
-                                          const SizedBox(width: 4),
-                                          Expanded(
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                PackingTagHelper.getShortTag('CHECKED', langCode),
-                                                maxLines: 1,
-                                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          effectiveCheckedKg > 0 ? '${effectiveCheckedKg.toStringAsFixed(0)} kg' : '0 kg',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                            color: theme.colorScheme.secondary,
-                                          ),
-                                        ),
-                                      ),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          effectiveCheckedKg > 0 ? '158 cm' : '-',
-                                          maxLines: 1,
-                                          style: TextStyle(
-                                            fontSize: 9,
-                                            color: theme.colorScheme.onSurfaceVariant,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                            // Detailed Notes text
+                            Text(
+                              airline.getLocalizedNotes(langCode),
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: theme.colorScheme.onSurfaceVariant
+                                    .withValues(alpha: 0.85),
+                                height: 1.25,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-
-                      // Active Package Description / Notes
-                      if (activePkg.description.isNotEmpty) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.info_outline_rounded, size: 13, color: theme.colorScheme.primary),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  activePkg.getLocalizedDescription(langCode),
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                    height: 1.25,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-
-                      // Detailed Notes text
-                      Text(
-                        airline.getLocalizedNotes(langCode),
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.85),
-                          height: 1.25,
-                        ),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
-              );
-            },
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-    ),
-  );
-}
+    );
+  }
 
   static String _getModeChipLabel(BaggageAllowanceMode mode, String lang) {
     switch (mode) {
@@ -1013,9 +1355,15 @@ class _AirlineGuideSheetState extends ConsumerState<AirlineGuideSheet> {
     final isSelected = _selectedMode == mode;
     final selectedBg = isDark ? AppColors.primaryAmber : AppColors.primaryLight;
     final selectedFg = isDark ? const Color(0xFF281C00) : Colors.white;
-    final unselectedBg = isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight;
-    final unselectedFg = isDark ? AppColors.onSurfaceDark : AppColors.onSurfaceLight;
-    final unselectedIcon = isDark ? AppColors.textMutedDark : AppColors.textMutedLight;
+    final unselectedBg = isDark
+        ? AppColors.surfaceVariantDark
+        : AppColors.surfaceVariantLight;
+    final unselectedFg = isDark
+        ? AppColors.onSurfaceDark
+        : AppColors.onSurfaceLight;
+    final unselectedIcon = isDark
+        ? AppColors.textMutedDark
+        : AppColors.textMutedLight;
     final borderColor = isSelected
         ? (isDark ? AppColors.primaryAmber : AppColors.primaryLight)
         : (isDark ? AppColors.outlineDark : AppColors.outlineLight);
@@ -1033,7 +1381,11 @@ class _AirlineGuideSheetState extends ConsumerState<AirlineGuideSheet> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: (isDark ? AppColors.primaryAmber : AppColors.primaryLight).withValues(alpha: 0.25),
+                    color:
+                        (isDark
+                                ? AppColors.primaryAmber
+                                : AppColors.primaryLight)
+                            .withValues(alpha: 0.25),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

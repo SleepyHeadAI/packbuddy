@@ -35,9 +35,15 @@ class _HelpScreenState extends State<HelpScreen> {
     final q = _searchQuery.trim().toLowerCase();
     if (q.isNotEmpty) {
       items = items.where((item) {
-        final question = appL10nFor(languageCode).helpQuestion(item.id).toLowerCase();
-        final answer = appL10nFor(languageCode).helpAnswer(item.id).toLowerCase();
-        final cat = appL10nFor(languageCode).helpCategoryName(item.category).toLowerCase();
+        final question = appL10nFor(languageCode)
+            .helpQuestion(item.id)
+            .toLowerCase();
+        final answer = appL10nFor(languageCode)
+            .helpAnswer(item.id)
+            .toLowerCase();
+        final cat = appL10nFor(languageCode)
+            .helpCategoryName(item.category)
+            .toLowerCase();
         return question.contains(q) || answer.contains(q) || cat.contains(q);
       }).toList();
     }
@@ -67,7 +73,9 @@ class _HelpScreenState extends State<HelpScreen> {
               padding: const EdgeInsets.all(6),
               margin: const EdgeInsets.only(right: 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.6,
+                ),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -79,8 +87,11 @@ class _HelpScreenState extends State<HelpScreen> {
             Flexible(
               child: Text(
                 title,
-                style: theme.appBarTheme.titleTextStyle ??
-                    theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                style:
+                    theme.appBarTheme.titleTextStyle ??
+                    theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -111,7 +122,9 @@ class _HelpScreenState extends State<HelpScreen> {
                 color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                  color: isDark
+                      ? AppColors.outlineDark
+                      : AppColors.outlineLight,
                   width: 1,
                 ),
               ),
@@ -125,7 +138,9 @@ class _HelpScreenState extends State<HelpScreen> {
                 decoration: InputDecoration(
                   hintText: appL10nFor(langCode).helpSearchHint,
                   hintStyle: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.7,
+                    ),
                     fontSize: 13.5,
                   ),
                   prefixIcon: Icon(
@@ -145,7 +160,10 @@ class _HelpScreenState extends State<HelpScreen> {
                         )
                       : null,
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ),
@@ -176,7 +194,9 @@ class _HelpScreenState extends State<HelpScreen> {
                         Icon(
                           Icons.search_off_rounded,
                           size: 48,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.5,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -192,11 +212,13 @@ class _HelpScreenState extends State<HelpScreen> {
                   )
                 : Column(
                     children: filteredItems
-                        .map((item) => FaqExpansionTile(
-                              key: ValueKey(item.id),
-                              item: item,
-                              languageCode: langCode,
-                            ))
+                        .map(
+                          (item) => FaqExpansionTile(
+                            key: ValueKey(item.id),
+                            item: item,
+                            languageCode: langCode,
+                          ),
+                        )
                         .toList(),
                   ),
           ),

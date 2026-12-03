@@ -28,7 +28,8 @@ class AccountReauthPinResetVerifier implements VaultPinResetVerifier {
   final bool requiresSecret;
 
   @override
-  Future<void> verify({String? secret}) => _auth.reauthenticate(password: secret);
+  Future<void> verify({String? secret}) =>
+      _auth.reauthenticate(password: secret);
 }
 
 /// A 6-digit, single-use code e-mailed to the account's verified address by the
@@ -45,12 +46,16 @@ class EmailCodePinResetVerifier implements VaultPinResetVerifier {
   }
 
   @override
-  Future<void> verify({String? secret}) =>
-      ServerFunctions.call('verifyVaultPinResetCode', {'code': secret?.trim() ?? ''});
+  Future<void> verify({String? secret}) => ServerFunctions.call(
+    'verifyVaultPinResetCode',
+    {'code': secret?.trim() ?? ''},
+  );
 }
 
 /// Re-authentication; also the fallback when the e-mail code backend can't be used.
-final accountReauthPinResetVerifierProvider = Provider<VaultPinResetVerifier>((ref) {
+final accountReauthPinResetVerifierProvider = Provider<VaultPinResetVerifier>((
+  ref,
+) {
   return AccountReauthPinResetVerifier(
     ref.watch(authServiceProvider),
     requiresSecret: ref.watch(authControllerProvider).isPasswordProvider,

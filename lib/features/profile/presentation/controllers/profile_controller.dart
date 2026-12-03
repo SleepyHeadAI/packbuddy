@@ -42,7 +42,8 @@ class ProfileState {
       isLoading: isLoading ?? this.isLoading,
       errorMessage: errorMessage,
       totalTrips: totalTrips ?? this.totalTrips,
-      totalCountriesVisited: totalCountriesVisited ?? this.totalCountriesVisited,
+      totalCountriesVisited:
+          totalCountriesVisited ?? this.totalCountriesVisited,
       totalPackingItems: totalPackingItems ?? this.totalPackingItems,
       totalDocuments: totalDocuments ?? this.totalDocuments,
     );
@@ -55,8 +56,8 @@ class ProfileController extends StateNotifier<ProfileState> {
   final ProfileService _profileService;
 
   ProfileController(this._ref, {ProfileService? service})
-      : _profileService = service ?? ProfileService(),
-        super(_initialState(_ref)) {
+    : _profileService = service ?? ProfileService(),
+      super(_initialState(_ref)) {
     _init();
   }
 
@@ -65,14 +66,18 @@ class ProfileController extends StateNotifier<ProfileState> {
       final user = ref.read(authUserProvider);
       final uid = user?.uid;
       if (uid != null && uid.isNotEmpty) {
-        final cachedJson = PreferencesService.instance.getCachedUserProfile(uid);
+        final cachedJson = PreferencesService.instance.getCachedUserProfile(
+          uid,
+        );
         UserProfile? cached;
         if (cachedJson != null && cachedJson.isNotEmpty) {
           try {
             cached = UserProfile.fromJson(cachedJson, fallbackUid: uid);
           } catch (_) {}
         }
-        final dedicatedAvatar = PreferencesService.instance.getUserAvatar(uid: uid);
+        final dedicatedAvatar = PreferencesService.instance.getUserAvatar(
+          uid: uid,
+        );
         if (cached != null) {
           if ((cached.photoUrl == null || cached.photoUrl!.isEmpty) &&
               dedicatedAvatar != null &&
@@ -117,10 +122,22 @@ class ProfileController extends StateNotifier<ProfileState> {
   /// Calculates real-time travel metrics from existing Riverpod controllers
   void refreshStats() {
     try {
-      final trips = _ref.read(tripControllerProvider).trips.where((t) => !t.isDeleted).length;
+      final trips = _ref
+          .read(tripControllerProvider)
+          .trips
+          .where((t) => !t.isDeleted)
+          .length;
       final countries = _ref.read(travelMapControllerProvider).visitedCount;
-      final items = _ref.read(checklistControllerProvider).items.where((i) => !i.isDeleted).length;
-      final docs = _ref.read(vaultControllerProvider).documents.where((d) => !d.isDeleted).length;
+      final items = _ref
+          .read(checklistControllerProvider)
+          .items
+          .where((i) => !i.isDeleted)
+          .length;
+      final docs = _ref
+          .read(vaultControllerProvider)
+          .documents
+          .where((d) => !d.isDeleted)
+          .length;
 
       state = state.copyWith(
         totalTrips: trips,
@@ -136,16 +153,10 @@ class ProfileController extends StateNotifier<ProfileState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final profile = await _profileService.fetchProfile(uid);
-      state = state.copyWith(
-        profile: profile,
-        isLoading: false,
-      );
+      state = state.copyWith(profile: profile, isLoading: false);
       refreshStats();
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -188,16 +199,10 @@ class ProfileController extends StateNotifier<ProfileState> {
         clearTravelStatus: clearTravelStatus,
         travelStyles: travelStyles,
       );
-      state = state.copyWith(
-        profile: updated,
-        isLoading: false,
-      );
+      state = state.copyWith(profile: updated, isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
       return false;
     }
   }
@@ -216,5 +221,5 @@ class ProfileController extends StateNotifier<ProfileState> {
 /// Global Riverpod provider for User Profile
 final profileControllerProvider =
     StateNotifierProvider<ProfileController, ProfileState>((ref) {
-  return ProfileController(ref);
-});
+      return ProfileController(ref);
+    });

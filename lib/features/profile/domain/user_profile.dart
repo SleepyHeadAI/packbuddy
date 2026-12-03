@@ -62,7 +62,9 @@ class UserProfile {
       lastActiveAt: lastActiveAt ?? this.lastActiveAt,
       isPro: isPro ?? this.isPro,
       username: clearUsername ? null : (username ?? this.username),
-      travelStatus: clearTravelStatus ? null : (travelStatus ?? this.travelStatus),
+      travelStatus: clearTravelStatus
+          ? null
+          : (travelStatus ?? this.travelStatus),
       travelStyles: travelStyles ?? this.travelStyles,
     );
   }
@@ -95,14 +97,18 @@ class UserProfile {
       return DateTime.now();
     }
 
-    final isPremium = map['isPremium'] == true ||
+    final isPremium =
+        map['isPremium'] == true ||
         map['is_premium'] == true ||
         map['isPro'] == true ||
         map['pro'] == true;
 
     final stylesRaw = map['travelStyles'] ?? map['travelStyle'];
     final List<String> parsedStyles = stylesRaw is List
-        ? stylesRaw.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        ? stylesRaw
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList()
         : const [];
 
     return UserProfile(
@@ -111,12 +117,18 @@ class UserProfile {
       email: map['email'] as String?,
       photoUrl: (map['photoUrl'] ?? map['photoURL']) as String?,
       bio: map['bio'] as String?,
-      homeCountryCode: (map['homeCountryCode'] ?? map['countryCode']) as String?,
+      homeCountryCode:
+          (map['homeCountryCode'] ?? map['countryCode']) as String?,
       homeCity: (map['homeCity'] ?? map['city']) as String?,
-      createdAt: map['createdAt'] != null ? parseDate(map['createdAt']) : DateTime.now(),
-      lastActiveAt: map['lastActiveAt'] != null ? parseDate(map['lastActiveAt']) : null,
+      createdAt: map['createdAt'] != null
+          ? parseDate(map['createdAt'])
+          : DateTime.now(),
+      lastActiveAt: map['lastActiveAt'] != null
+          ? parseDate(map['lastActiveAt'])
+          : null,
       isPro: isPremium,
-      username: (map['username'] ?? map['userName'] ?? map['buddyId']) as String?,
+      username:
+          (map['username'] ?? map['userName'] ?? map['buddyId']) as String?,
       travelStatus: (map['travelStatus'] ?? map['status']) as String?,
       travelStyles: parsedStyles,
     );
@@ -125,6 +137,8 @@ class UserProfile {
   String toJson() => jsonEncode(toMap());
 
   factory UserProfile.fromJson(String source, {String? fallbackUid}) =>
-      UserProfile.fromMap(jsonDecode(source) as Map<String, dynamic>, fallbackUid: fallbackUid);
+      UserProfile.fromMap(
+        jsonDecode(source) as Map<String, dynamic>,
+        fallbackUid: fallbackUid,
+      );
 }
-

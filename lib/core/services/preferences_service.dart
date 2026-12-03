@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,33 +12,45 @@ class PreferencesService {
   static const String keySubscriptionPlan = 'packbuddy_subscription_plan';
   static const String keyVaultPin = 'packbuddy_vault_pin';
   static const String keyVaultLocked = 'packbuddy_vault_locked';
-  static const String keyVaultBiometricEnabled = 'packbuddy_vault_biometric_enabled';
-  static const String keyPackingRemindersEnabled = 'packbuddy_packing_reminders_enabled';
+  static const String keyVaultBiometricEnabled =
+      'packbuddy_vault_biometric_enabled';
+  static const String keyPackingRemindersEnabled =
+      'packbuddy_packing_reminders_enabled';
   static const String keyOnboardingCompleted = 'packbuddy_onboarding_completed';
-  static const String keyWidgetShowCountdown = 'packbuddy_widget_show_countdown';
+  static const String keyWidgetShowCountdown =
+      'packbuddy_widget_show_countdown';
   static const String keyWidgetShowPacking = 'packbuddy_widget_show_packing';
   static const String keyWidgetShowBudget = 'packbuddy_widget_show_budget';
-  static const String keyWidgetShowContinents = 'packbuddy_widget_show_continents';
+  static const String keyWidgetShowContinents =
+      'packbuddy_widget_show_continents';
   static const String keyWidgetShowWishlist = 'packbuddy_widget_show_wishlist';
   static const String keyWidgetShowLiveRate = 'packbuddy_widget_show_live_rate';
-  static const String keyWidgetShowReverseRate = 'packbuddy_widget_show_reverse_rate';
-  static const String keyWidgetShowRemainingBudget = 'packbuddy_widget_show_remaining_budget';
-  static const String keyWidgetShowLastExpense = 'packbuddy_widget_show_last_expense';
+  static const String keyWidgetShowReverseRate =
+      'packbuddy_widget_show_reverse_rate';
+  static const String keyWidgetShowRemainingBudget =
+      'packbuddy_widget_show_remaining_budget';
+  static const String keyWidgetShowLastExpense =
+      'packbuddy_widget_show_last_expense';
   static const String keyWidgetMode = 'packbuddy_widget_mode';
   static const String keyWidgetTheme = 'packbuddy_widget_theme';
   static const String keyTravelMapIs3D = 'packbuddy_travel_map_is_3d';
 
   // Per-User Scoped Keys
   static const String keyDefaultCurrency = 'packbuddy_default_currency';
-  static const String keyUserSelectedCurrency = 'packbuddy_user_selected_currency';
+  static const String keyUserSelectedCurrency =
+      'packbuddy_user_selected_currency';
   static const String keyTripBudgetCurrencyPrefix = 'packbuddy_trip_currency_';
-  static const String keyLastConverterFromCurrency = 'packbuddy_last_converter_from_currency';
-  static const String keyLastConverterToCurrency = 'packbuddy_last_converter_to_currency';
-  static const String keyLastConverterAmount = 'packbuddy_last_converter_amount';
+  static const String keyLastConverterFromCurrency =
+      'packbuddy_last_converter_from_currency';
+  static const String keyLastConverterToCurrency =
+      'packbuddy_last_converter_to_currency';
+  static const String keyLastConverterAmount =
+      'packbuddy_last_converter_amount';
   static const String keyCountryCode = 'packbuddy_detected_country_code';
   static const String keyCountryName = 'packbuddy_detected_country_name';
   static const String keyLiveCity = 'packbuddy_detected_city';
-  static const String keyTotalSessionSeconds = 'packbuddy_total_session_seconds';
+  static const String keyTotalSessionSeconds =
+      'packbuddy_total_session_seconds';
   static const String keySessionCount = 'packbuddy_session_count';
   static const String keyLastSessionSeconds = 'packbuddy_last_session_seconds';
   static const String keySessionHistory = 'packbuddy_session_history';
@@ -45,10 +58,13 @@ class PreferencesService {
   static const String keyBanStatus = 'packbuddy_ban_status';
   static const String keyBanExpiresAt = 'packbuddy_ban_expires_at';
   static const String keyBanReason = 'packbuddy_ban_reason';
-  static const String keyLegalConsentAccepted = 'packbuddy_legal_consent_accepted_v1';
-  static const String keyLegalConsentVersion = 'packbuddy_legal_consent_version';
+  static const String keyLegalConsentAccepted =
+      'packbuddy_legal_consent_accepted_v1';
+  static const String keyLegalConsentVersion =
+      'packbuddy_legal_consent_version';
   static const String keyLegalConsentDate = 'packbuddy_legal_consent_date';
-  static const String keyLegalAnalyticsConsent = 'packbuddy_legal_analytics_consent';
+  static const String keyLegalAnalyticsConsent =
+      'packbuddy_legal_analytics_consent';
 
   static PreferencesService? _instance;
   final SharedPreferences? _prefs;
@@ -164,7 +180,10 @@ class PreferencesService {
   }
 
   // --- Sync Timestamp (Scoped Per User) ---
-  int? getLastSyncedAt({String? uid, String key = 'sync_engine_last_synced_at'}) {
+  int? getLastSyncedAt({
+    String? uid,
+    String key = 'sync_engine_last_synced_at',
+  }) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
       return _prefs?.getInt('${key}_$effectiveUid');
@@ -172,7 +191,11 @@ class PreferencesService {
     return _prefs?.getInt(key);
   }
 
-  Future<void> setLastSyncedAt(int timestamp, {String? uid, String key = 'sync_engine_last_synced_at'}) async {
+  Future<void> setLastSyncedAt(
+    int timestamp, {
+    String? uid,
+    String key = 'sync_engine_last_synced_at',
+  }) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
       await _prefs?.setInt('${key}_$effectiveUid', timestamp);
@@ -210,7 +233,9 @@ class PreferencesService {
   String? getTripBudgetCurrency(String tripId, {String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      final val = _prefs?.getString('$keyTripBudgetCurrencyPrefix${tripId}_$effectiveUid');
+      final val = _prefs?.getString(
+        '$keyTripBudgetCurrencyPrefix${tripId}_$effectiveUid',
+      );
       if (val != null && val.isNotEmpty) return val;
     }
     final val = _prefs?.getString('$keyTripBudgetCurrencyPrefix$tripId');
@@ -218,7 +243,11 @@ class PreferencesService {
   }
 
   /// Persists user-selected viewing currency for a specific trip (pass null to revert to base)
-  Future<void> setTripBudgetCurrency(String tripId, String? currency, {String? uid}) async {
+  Future<void> setTripBudgetCurrency(
+    String tripId,
+    String? currency, {
+    String? uid,
+  }) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     final scopedKey = effectiveUid != null
         ? '$keyTripBudgetCurrencyPrefix${tripId}_$effectiveUid'
@@ -237,7 +266,8 @@ class PreferencesService {
   bool hasUserSelectedCurrency({String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      return _prefs?.getBool('${keyUserSelectedCurrency}_$effectiveUid') ?? false;
+      return _prefs?.getBool('${keyUserSelectedCurrency}_$effectiveUid') ??
+          false;
     }
     return _prefs?.getBool(keyUserSelectedCurrency) ?? false;
   }
@@ -254,17 +284,25 @@ class PreferencesService {
   String getLastConverterFromCurrency({String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      final val = _prefs?.getString('${keyLastConverterFromCurrency}_$effectiveUid');
+      final val = _prefs?.getString(
+        '${keyLastConverterFromCurrency}_$effectiveUid',
+      );
       if (val != null && val.isNotEmpty) return val;
     }
     final val = _prefs?.getString(keyLastConverterFromCurrency);
     return (val != null && val.isNotEmpty) ? val : 'USD';
   }
 
-  Future<void> setLastConverterFromCurrency(String currency, {String? uid}) async {
+  Future<void> setLastConverterFromCurrency(
+    String currency, {
+    String? uid,
+  }) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      await _prefs?.setString('${keyLastConverterFromCurrency}_$effectiveUid', currency);
+      await _prefs?.setString(
+        '${keyLastConverterFromCurrency}_$effectiveUid',
+        currency,
+      );
     }
     await _prefs?.setString(keyLastConverterFromCurrency, currency);
   }
@@ -272,7 +310,9 @@ class PreferencesService {
   String getLastConverterToCurrency({String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      final val = _prefs?.getString('${keyLastConverterToCurrency}_$effectiveUid');
+      final val = _prefs?.getString(
+        '${keyLastConverterToCurrency}_$effectiveUid',
+      );
       if (val != null && val.isNotEmpty) return val;
     }
     final val = _prefs?.getString(keyLastConverterToCurrency);
@@ -280,10 +320,16 @@ class PreferencesService {
     return getDefaultCurrency(uid: uid) ?? 'EUR';
   }
 
-  Future<void> setLastConverterToCurrency(String currency, {String? uid}) async {
+  Future<void> setLastConverterToCurrency(
+    String currency, {
+    String? uid,
+  }) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      await _prefs?.setString('${keyLastConverterToCurrency}_$effectiveUid', currency);
+      await _prefs?.setString(
+        '${keyLastConverterToCurrency}_$effectiveUid',
+        currency,
+      );
     }
     await _prefs?.setString(keyLastConverterToCurrency, currency);
   }
@@ -301,7 +347,10 @@ class PreferencesService {
   Future<void> setLastConverterAmount(double amount, {String? uid}) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      await _prefs?.setDouble('${keyLastConverterAmount}_$effectiveUid', amount);
+      await _prefs?.setDouble(
+        '${keyLastConverterAmount}_$effectiveUid',
+        amount,
+      );
     }
     await _prefs?.setDouble(keyLastConverterAmount, amount);
   }
@@ -344,15 +393,22 @@ class PreferencesService {
   List<String> getRestrictedFeatures({String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      return _prefs?.getStringList('${keyRestrictedFeatures}_$effectiveUid') ?? [];
+      return _prefs?.getStringList('${keyRestrictedFeatures}_$effectiveUid') ??
+          [];
     }
     return _prefs?.getStringList(keyRestrictedFeatures) ?? [];
   }
 
-  Future<void> setRestrictedFeatures(List<String> features, {String? uid}) async {
+  Future<void> setRestrictedFeatures(
+    List<String> features, {
+    String? uid,
+  }) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      await _prefs?.setStringList('${keyRestrictedFeatures}_$effectiveUid', features);
+      await _prefs?.setStringList(
+        '${keyRestrictedFeatures}_$effectiveUid',
+        features,
+      );
     } else {
       await _prefs?.setStringList(keyRestrictedFeatures, features);
     }
@@ -425,10 +481,11 @@ class PreferencesService {
     }
   }
 
-
   String _vaultBiometricKey(String? uid) {
     final effective = _resolveEffectiveUid(uid);
-    return effective != null ? '${keyVaultBiometricEnabled}_$effective' : keyVaultBiometricEnabled;
+    return effective != null
+        ? '${keyVaultBiometricEnabled}_$effective'
+        : keyVaultBiometricEnabled;
   }
 
   String _vaultLockedKey(String? uid) {
@@ -487,7 +544,8 @@ class PreferencesService {
 
   // Legacy (pre-v1.0) plaintext failed-attempt counter key; the counter now lives in
   // VaultPinService (secure storage, uid-scoped). Kept only for purging.
-  static const String _legacyKeyVaultFailedPinAttempts = 'packbuddy_vault_failed_pin_attempts';
+  static const String _legacyKeyVaultFailedPinAttempts =
+      'packbuddy_vault_failed_pin_attempts';
 
   // --- Vault AES-256 At-Rest Encryption ---
   static const String keyVaultAesKey = 'packbuddy_vault_aes_key';
@@ -510,30 +568,41 @@ class PreferencesService {
   }
 
   // --- Phase 5 local reminders (device-only, like the packing toggle) ---
-  static const String keyActivityReminderPrefix = 'packbuddy_activity_reminder_min_';
-  static const String keyBudgetAlertLevelPrefix = 'packbuddy_budget_alert_level_';
-  static const String keyBudgetAlertLimitPrefix = 'packbuddy_budget_alert_limit_';
+  static const String keyActivityReminderPrefix =
+      'packbuddy_activity_reminder_min_';
+  static const String keyBudgetAlertLevelPrefix =
+      'packbuddy_budget_alert_level_';
+  static const String keyBudgetAlertLimitPrefix =
+      'packbuddy_budget_alert_limit_';
 
   /// On/off switch of one reminder kind, keyed by `ReminderKind.prefKey`. Default on.
   bool isReminderEnabled(String key) => _prefs?.getBool(key) ?? true;
 
-  Future<void> setReminderEnabled(String key, bool enabled) async => _prefs?.setBool(key, enabled);
+  Future<void> setReminderEnabled(String key, bool enabled) async =>
+      _prefs?.setBool(key, enabled);
 
   /// Minutes before an activity starts to remind (0 = off); null = never chosen.
-  int? getActivityReminderMinutes(String itemId) => _prefs?.getInt('$keyActivityReminderPrefix$itemId');
+  int? getActivityReminderMinutes(String itemId) =>
+      _prefs?.getInt('$keyActivityReminderPrefix$itemId');
 
   Future<void> setActivityReminderMinutes(String itemId, int? minutes) async {
     final key = '$keyActivityReminderPrefix$itemId';
-    minutes == null ? await _prefs?.remove(key) : await _prefs?.setInt(key, minutes);
+    minutes == null
+        ? await _prefs?.remove(key)
+        : await _prefs?.setInt(key, minutes);
   }
 
   /// Last budget threshold announced for a trip (0 / 80 / 100) and the limit it was measured on.
   ({int level, double limit}) getBudgetAlertState(String tripId) => (
-        level: _prefs?.getInt('$keyBudgetAlertLevelPrefix$tripId') ?? 0,
-        limit: _prefs?.getDouble('$keyBudgetAlertLimitPrefix$tripId') ?? 0,
-      );
+    level: _prefs?.getInt('$keyBudgetAlertLevelPrefix$tripId') ?? 0,
+    limit: _prefs?.getDouble('$keyBudgetAlertLimitPrefix$tripId') ?? 0,
+  );
 
-  Future<void> setBudgetAlertState(String tripId, int level, double limit) async {
+  Future<void> setBudgetAlertState(
+    String tripId,
+    int level,
+    double limit,
+  ) async {
     await _prefs?.setInt('$keyBudgetAlertLevelPrefix$tripId', level);
     await _prefs?.setDouble('$keyBudgetAlertLimitPrefix$tripId', limit);
   }
@@ -553,7 +622,9 @@ class PreferencesService {
   bool hasAcceptedLegalConsent({String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
     if (effectiveUid != null) {
-      final userVal = _prefs?.getBool('${keyLegalConsentAccepted}_$effectiveUid');
+      final userVal = _prefs?.getBool(
+        '${keyLegalConsentAccepted}_$effectiveUid',
+      );
       if (userVal != null) return userVal;
     }
     return _prefs?.getBool(keyLegalConsentAccepted) ?? false;
@@ -574,10 +645,19 @@ class PreferencesService {
     await _prefs?.setBool(keyLegalAnalyticsConsent, analyticsConsent);
 
     if (effectiveUid != null) {
-      await _prefs?.setBool('${keyLegalConsentAccepted}_$effectiveUid', accepted);
-      await _prefs?.setString('${keyLegalConsentVersion}_$effectiveUid', version);
+      await _prefs?.setBool(
+        '${keyLegalConsentAccepted}_$effectiveUid',
+        accepted,
+      );
+      await _prefs?.setString(
+        '${keyLegalConsentVersion}_$effectiveUid',
+        version,
+      );
       await _prefs?.setString('${keyLegalConsentDate}_$effectiveUid', now);
-      await _prefs?.setBool('${keyLegalAnalyticsConsent}_$effectiveUid', analyticsConsent);
+      await _prefs?.setBool(
+        '${keyLegalAnalyticsConsent}_$effectiveUid',
+        analyticsConsent,
+      );
     }
   }
 
@@ -596,7 +676,8 @@ class PreferencesService {
       final val = _prefs?.getString('${keyLegalConsentVersion}_$effectiveUid');
       if (val != null) return val;
     }
-    return _prefs?.getString(keyLegalConsentVersion) ?? currentLegalConsentVersion;
+    return _prefs?.getString(keyLegalConsentVersion) ??
+        currentLegalConsentVersion;
   }
 
   bool isAnalyticsConsentGiven({String? uid}) {
@@ -610,8 +691,10 @@ class PreferencesService {
   }
 
   // --- Home Screen Widget Preferences ---
-  static const String keyDashboardSectionOrder = 'packbuddy_dashboard_section_order_v2';
-  static const String keyDashboardHiddenSections = 'packbuddy_dashboard_hidden_sections_v2';
+  static const String keyDashboardSectionOrder =
+      'packbuddy_dashboard_section_order_v2';
+  static const String keyDashboardHiddenSections =
+      'packbuddy_dashboard_hidden_sections_v2';
 
   static const List<String> defaultDashboardSectionOrder = [
     'active_trip',
@@ -656,38 +739,54 @@ class PreferencesService {
     await _prefs?.remove(keyDashboardHiddenSections);
   }
 
-  bool isWidgetShowCountdown() => _prefs?.getBool(keyWidgetShowCountdown) ?? true;
-  Future<void> setWidgetShowCountdown(bool show) async => _prefs?.setBool(keyWidgetShowCountdown, show);
+  bool isWidgetShowCountdown() =>
+      _prefs?.getBool(keyWidgetShowCountdown) ?? true;
+  Future<void> setWidgetShowCountdown(bool show) async =>
+      _prefs?.setBool(keyWidgetShowCountdown, show);
 
   bool isWidgetShowPacking() => _prefs?.getBool(keyWidgetShowPacking) ?? true;
-  Future<void> setWidgetShowPacking(bool show) async => _prefs?.setBool(keyWidgetShowPacking, show);
+  Future<void> setWidgetShowPacking(bool show) async =>
+      _prefs?.setBool(keyWidgetShowPacking, show);
 
   bool isWidgetShowBudget() => _prefs?.getBool(keyWidgetShowBudget) ?? true;
-  Future<void> setWidgetShowBudget(bool show) async => _prefs?.setBool(keyWidgetShowBudget, show);
+  Future<void> setWidgetShowBudget(bool show) async =>
+      _prefs?.setBool(keyWidgetShowBudget, show);
 
-  bool isWidgetShowContinents() => _prefs?.getBool(keyWidgetShowContinents) ?? true;
-  Future<void> setWidgetShowContinents(bool show) async => _prefs?.setBool(keyWidgetShowContinents, show);
+  bool isWidgetShowContinents() =>
+      _prefs?.getBool(keyWidgetShowContinents) ?? true;
+  Future<void> setWidgetShowContinents(bool show) async =>
+      _prefs?.setBool(keyWidgetShowContinents, show);
 
   bool isWidgetShowWishlist() => _prefs?.getBool(keyWidgetShowWishlist) ?? true;
-  Future<void> setWidgetShowWishlist(bool show) async => _prefs?.setBool(keyWidgetShowWishlist, show);
+  Future<void> setWidgetShowWishlist(bool show) async =>
+      _prefs?.setBool(keyWidgetShowWishlist, show);
 
   bool isWidgetShowLiveRate() => _prefs?.getBool(keyWidgetShowLiveRate) ?? true;
-  Future<void> setWidgetShowLiveRate(bool show) async => _prefs?.setBool(keyWidgetShowLiveRate, show);
+  Future<void> setWidgetShowLiveRate(bool show) async =>
+      _prefs?.setBool(keyWidgetShowLiveRate, show);
 
-  bool isWidgetShowReverseRate() => _prefs?.getBool(keyWidgetShowReverseRate) ?? false;
-  Future<void> setWidgetShowReverseRate(bool show) async => _prefs?.setBool(keyWidgetShowReverseRate, show);
+  bool isWidgetShowReverseRate() =>
+      _prefs?.getBool(keyWidgetShowReverseRate) ?? false;
+  Future<void> setWidgetShowReverseRate(bool show) async =>
+      _prefs?.setBool(keyWidgetShowReverseRate, show);
 
-  bool isWidgetShowRemainingBudget() => _prefs?.getBool(keyWidgetShowRemainingBudget) ?? true;
-  Future<void> setWidgetShowRemainingBudget(bool show) async => _prefs?.setBool(keyWidgetShowRemainingBudget, show);
+  bool isWidgetShowRemainingBudget() =>
+      _prefs?.getBool(keyWidgetShowRemainingBudget) ?? true;
+  Future<void> setWidgetShowRemainingBudget(bool show) async =>
+      _prefs?.setBool(keyWidgetShowRemainingBudget, show);
 
-  bool isWidgetShowLastExpense() => _prefs?.getBool(keyWidgetShowLastExpense) ?? true;
-  Future<void> setWidgetShowLastExpense(bool show) async => _prefs?.setBool(keyWidgetShowLastExpense, show);
+  bool isWidgetShowLastExpense() =>
+      _prefs?.getBool(keyWidgetShowLastExpense) ?? true;
+  Future<void> setWidgetShowLastExpense(bool show) async =>
+      _prefs?.setBool(keyWidgetShowLastExpense, show);
 
   String getWidgetMode() => _prefs?.getString(keyWidgetMode) ?? 'trip';
-  Future<void> setWidgetMode(String mode) async => _prefs?.setString(keyWidgetMode, mode);
+  Future<void> setWidgetMode(String mode) async =>
+      _prefs?.setString(keyWidgetMode, mode);
 
   String getWidgetTheme() => _prefs?.getString(keyWidgetTheme) ?? 'midnight';
-  Future<void> setWidgetTheme(String theme) async => _prefs?.setString(keyWidgetTheme, theme);
+  Future<void> setWidgetTheme(String theme) async =>
+      _prefs?.setString(keyWidgetTheme, theme);
 
   String getWidgetThemeForMode(String mode) {
     final key = 'packbuddy_widget_theme_$mode';
@@ -712,14 +811,21 @@ class PreferencesService {
   }
 
   // --- Notifications Center Unread Tracking & History ---
-  static const String keyLastReadNotificationsAt = 'notifications_last_read_timestamp';
-  int getLastReadNotificationsAt() => _prefs?.getInt(keyLastReadNotificationsAt) ?? 0;
-  Future<void> setLastReadNotificationsAt(int timestamp) async => _prefs?.setInt(keyLastReadNotificationsAt, timestamp);
+  static const String keyLastReadNotificationsAt =
+      'notifications_last_read_timestamp';
+  int getLastReadNotificationsAt() =>
+      _prefs?.getInt(keyLastReadNotificationsAt) ?? 0;
+  Future<void> setLastReadNotificationsAt(int timestamp) async =>
+      _prefs?.setInt(keyLastReadNotificationsAt, timestamp);
 
-  static const String keyNotificationHistoryList = 'notification_history_json_list';
-  List<String> getNotificationHistory() => _prefs?.getStringList(keyNotificationHistoryList) ?? [];
-  Future<void> saveNotificationHistory(List<String> items) async => _prefs?.setStringList(keyNotificationHistoryList, items);
-  Future<void> clearNotificationHistory() async => _prefs?.remove(keyNotificationHistoryList);
+  static const String keyNotificationHistoryList =
+      'notification_history_json_list';
+  List<String> getNotificationHistory() =>
+      _prefs?.getStringList(keyNotificationHistoryList) ?? [];
+  Future<void> saveNotificationHistory(List<String> items) async =>
+      _prefs?.setStringList(keyNotificationHistoryList, items);
+  Future<void> clearNotificationHistory() async =>
+      _prefs?.remove(keyNotificationHistoryList);
 
   Future<void> addNotificationHistoryItem(String jsonItem) async {
     final list = List<String>.from(getNotificationHistory());
@@ -730,8 +836,10 @@ class PreferencesService {
 
   // --- Two-Way Cloud Sync Diagnostic History Logs ---
   static const String keySyncHistoryList = 'sync_history_json_list';
-  List<String> getSyncHistory() => _prefs?.getStringList(keySyncHistoryList) ?? [];
-  Future<void> saveSyncHistory(List<String> items) async => _prefs?.setStringList(keySyncHistoryList, items);
+  List<String> getSyncHistory() =>
+      _prefs?.getStringList(keySyncHistoryList) ?? [];
+  Future<void> saveSyncHistory(List<String> items) async =>
+      _prefs?.setStringList(keySyncHistoryList, items);
   Future<void> clearSyncHistory() async => _prefs?.remove(keySyncHistoryList);
 
   Future<void> addSyncHistoryItem(String jsonItem) async {
@@ -753,7 +861,10 @@ class PreferencesService {
 
   Future<void> setCachedUserProfile(String uid, String jsonStr) async {
     if (uid.trim().isEmpty) return;
-    await _prefs?.setString('${keyUserProfileCachePrefix}_${uid.trim()}', jsonStr);
+    await _prefs?.setString(
+      '${keyUserProfileCachePrefix}_${uid.trim()}',
+      jsonStr,
+    );
   }
 
   String _userAvatarKey(String? uid) {
@@ -785,7 +896,8 @@ class PreferencesService {
 
   // --- Recent Searches History ---
   static const String keyRecentSearches = 'packbuddy_recent_searches';
-  List<String> getRecentSearches() => _prefs?.getStringList(keyRecentSearches) ?? [];
+  List<String> getRecentSearches() =>
+      _prefs?.getStringList(keyRecentSearches) ?? [];
   Future<void> addRecentSearch(String query) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return;
@@ -795,31 +907,44 @@ class PreferencesService {
     if (list.length > 10) list.removeLast();
     await _prefs?.setStringList(keyRecentSearches, list);
   }
+
   Future<void> removeRecentSearch(String query) async {
     final list = List<String>.from(getRecentSearches());
-    list.removeWhere((item) => item.toLowerCase() == query.trim().toLowerCase());
+    list.removeWhere(
+      (item) => item.toLowerCase() == query.trim().toLowerCase(),
+    );
     await _prefs?.setStringList(keyRecentSearches, list);
   }
+
   Future<void> clearRecentSearches() async => _prefs?.remove(keyRecentSearches);
 
-  static const String keyLastSeenAdminWarningAt = 'last_seen_admin_warning_timestamp';
+  static const String keyLastSeenAdminWarningAt =
+      'last_seen_admin_warning_timestamp';
   int getLastSeenAdminWarningAt({String? uid}) {
-    final key = uid != null && uid.isNotEmpty ? '${keyLastSeenAdminWarningAt}_$uid' : keyLastSeenAdminWarningAt;
+    final key = uid != null && uid.isNotEmpty
+        ? '${keyLastSeenAdminWarningAt}_$uid'
+        : keyLastSeenAdminWarningAt;
     return _prefs?.getInt(key) ?? 0;
   }
+
   Future<void> setLastSeenAdminWarningAt(int timestamp, {String? uid}) async {
-    final key = uid != null && uid.isNotEmpty ? '${keyLastSeenAdminWarningAt}_$uid' : keyLastSeenAdminWarningAt;
+    final key = uid != null && uid.isNotEmpty
+        ? '${keyLastSeenAdminWarningAt}_$uid'
+        : keyLastSeenAdminWarningAt;
     await _prefs?.setInt(key, timestamp);
   }
 
   /// Device-level marketing push opt-in (FCM `promotions` topic). KVKK/GDPR/ETK: off until the user turns it on.
-  static const String keyMarketingNotificationsOptIn = 'packbuddy_marketing_notifications_opt_in';
-  bool isMarketingNotificationsOptIn() => _prefs?.getBool(keyMarketingNotificationsOptIn) ?? false;
+  static const String keyMarketingNotificationsOptIn =
+      'packbuddy_marketing_notifications_opt_in';
+  bool isMarketingNotificationsOptIn() =>
+      _prefs?.getBool(keyMarketingNotificationsOptIn) ?? false;
   Future<void> setMarketingNotificationsOptIn(bool optIn) async =>
       _prefs?.setBool(keyMarketingNotificationsOptIn, optIn);
 
   // --- Persistent Notification Delivery & Anti-Spam Deduplication Engine ---
-  static const String keyDeliveredNotificationIds = 'delivered_notification_ids';
+  static const String keyDeliveredNotificationIds =
+      'delivered_notification_ids';
   final Set<String> _inMemoryDeliveredIds = {};
 
   List<String> getDeliveredNotificationIds() {
@@ -842,7 +967,9 @@ class PreferencesService {
   Future<void> markNotificationDelivered(String notificationId) async {
     if (notificationId.isEmpty) return;
     _inMemoryDeliveredIds.add(notificationId);
-    final list = List<String>.from(_prefs?.getStringList(keyDeliveredNotificationIds) ?? []);
+    final list = List<String>.from(
+      _prefs?.getStringList(keyDeliveredNotificationIds) ?? [],
+    );
     if (!list.contains(notificationId)) {
       list.add(notificationId);
       if (list.length > 200) {
@@ -859,33 +986,43 @@ class PreferencesService {
 
   // --- Checklist First-Time Seeding Tracking ---
   bool hasSeededChecklist({String? uid}) {
-    final key = uid != null && uid.isNotEmpty ? 'has_seeded_checklist_$uid' : 'has_seeded_checklist';
+    final key = uid != null && uid.isNotEmpty
+        ? 'has_seeded_checklist_$uid'
+        : 'has_seeded_checklist';
     return _prefs?.getBool(key) ?? false;
   }
 
   Future<void> setSeededChecklist(bool value, {String? uid}) async {
-    final key = uid != null && uid.isNotEmpty ? 'has_seeded_checklist_$uid' : 'has_seeded_checklist';
+    final key = uid != null && uid.isNotEmpty
+        ? 'has_seeded_checklist_$uid'
+        : 'has_seeded_checklist';
     await _prefs?.setBool(key, value);
   }
 
   bool hasClearedChecklist({String? uid}) {
-    final key = uid != null && uid.isNotEmpty ? 'has_cleared_checklist_$uid' : 'has_cleared_checklist';
+    final key = uid != null && uid.isNotEmpty
+        ? 'has_cleared_checklist_$uid'
+        : 'has_cleared_checklist';
     return _prefs?.getBool(key) ?? false;
   }
 
   Future<void> setClearedChecklist(bool value, {String? uid}) async {
-    final key = uid != null && uid.isNotEmpty ? 'has_cleared_checklist_$uid' : 'has_cleared_checklist';
+    final key = uid != null && uid.isNotEmpty
+        ? 'has_cleared_checklist_$uid'
+        : 'has_cleared_checklist';
     await _prefs?.setBool(key, value);
   }
 
   // --- User Feedback Cache ---
   static const String keyFeedbackCache = 'packbuddy_user_feedback_cache';
   String? getFeedbackCache() => _prefs?.getString(keyFeedbackCache);
-  Future<void> saveFeedbackCache(String json) async => _prefs?.setString(keyFeedbackCache, json);
+  Future<void> saveFeedbackCache(String json) async =>
+      _prefs?.setString(keyFeedbackCache, json);
 
   // --- Travel Map Mode (2D flat vs 3D Globe) ---
   bool getTravelMapIs3D() => _prefs?.getBool(keyTravelMapIs3D) ?? false;
-  Future<void> setTravelMapIs3D(bool is3D) async => _prefs?.setBool(keyTravelMapIs3D, is3D);
+  Future<void> setTravelMapIs3D(bool is3D) async =>
+      _prefs?.setBool(keyTravelMapIs3D, is3D);
 
   // --- Live City & Session Tracking (Local Persistence) ---
   String? getLiveCity({String? uid}) {
@@ -931,7 +1068,9 @@ class PreferencesService {
 
   List<Map<String, dynamic>> getSessionLogs({String? uid}) {
     final effectiveUid = _resolveEffectiveUid(uid);
-    final key = effectiveUid != null ? '${keySessionHistory}_$effectiveUid' : keySessionHistory;
+    final key = effectiveUid != null
+        ? '${keySessionHistory}_$effectiveUid'
+        : keySessionHistory;
     final raw = _prefs?.getString(key);
     if (raw == null || raw.isEmpty) return [];
     try {
@@ -946,14 +1085,26 @@ class PreferencesService {
     return [];
   }
 
-  Future<void> recordSession(int seconds, {String? uid, DateTime? timestamp}) async {
+  Future<void> recordSession(
+    int seconds, {
+    String? uid,
+    DateTime? timestamp,
+  }) async {
     final effectiveUid = _resolveEffectiveUid(uid);
     final curTotal = getTotalSessionSeconds(uid: effectiveUid);
     final curCount = getSessionCount(uid: effectiveUid);
-    final totalKey = effectiveUid != null ? '${keyTotalSessionSeconds}_$effectiveUid' : keyTotalSessionSeconds;
-    final countKey = effectiveUid != null ? '${keySessionCount}_$effectiveUid' : keySessionCount;
-    final lastKey = effectiveUid != null ? '${keyLastSessionSeconds}_$effectiveUid' : keyLastSessionSeconds;
-    final histKey = effectiveUid != null ? '${keySessionHistory}_$effectiveUid' : keySessionHistory;
+    final totalKey = effectiveUid != null
+        ? '${keyTotalSessionSeconds}_$effectiveUid'
+        : keyTotalSessionSeconds;
+    final countKey = effectiveUid != null
+        ? '${keySessionCount}_$effectiveUid'
+        : keySessionCount;
+    final lastKey = effectiveUid != null
+        ? '${keyLastSessionSeconds}_$effectiveUid'
+        : keyLastSessionSeconds;
+    final histKey = effectiveUid != null
+        ? '${keySessionHistory}_$effectiveUid'
+        : keySessionHistory;
 
     await _prefs?.setInt(totalKey, curTotal + seconds);
     await _prefs?.setInt(countKey, curCount + 1);

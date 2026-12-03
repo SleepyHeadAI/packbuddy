@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Categories for organizing the 20 cute animal avatars
-enum AnimalCategory {
-  all,
-  pets,
-  forest,
-  wild,
-  special,
-}
+enum AnimalCategory { all, pets, forest, wild, special }
 
 /// Represents one of the 20 cute animated animal avatars available in PackBuddy
 class AnimalAvatar {
@@ -224,7 +218,7 @@ class AnimalAvatar {
         'pl': 'Śpiący Koala',
         'id': 'Koala Mengantuk',
         'th': 'โคอาล่าง่วงนอน',
-        'vi': 'Koala Buồn Ngủ'
+        'vi': 'Koala Buồn Ngủ',
       },
       emoji: '🐨',
       category: AnimalCategory.forest,

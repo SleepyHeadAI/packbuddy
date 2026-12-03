@@ -50,7 +50,9 @@ class TravelBadgesCard extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.3,
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -61,7 +63,10 @@ class TravelBadgesCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [badge.tier.primaryColor, badge.tier.secondaryColor],
+                    colors: [
+                      badge.tier.primaryColor,
+                      badge.tier.secondaryColor,
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -73,21 +78,22 @@ class TravelBadgesCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(
-                  badge.iconData,
-                  size: 36,
-                  color: Colors.white,
-                ),
+                child: Icon(badge.iconData, size: 36, color: Colors.white),
               ),
               const SizedBox(height: 16),
               Text(
                 badge.getLocalizedTitle(languageCode),
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: badge.tier.primaryColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
@@ -107,7 +113,9 @@ class TravelBadgesCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.45,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: theme.colorScheme.outline.withValues(alpha: 0.15),
@@ -155,7 +163,9 @@ class TravelBadgesCard extends StatelessWidget {
                   value: badge.progressRatio,
                   minHeight: 8,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  valueColor: AlwaysStoppedAnimation<Color>(badge.tier.primaryColor),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    badge.tier.primaryColor,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -163,7 +173,10 @@ class TravelBadgesCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: badge.isUnlocked
                           ? const Color(0xFF10B981).withValues(alpha: 0.15)
@@ -177,7 +190,9 @@ class TravelBadgesCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: badge.isUnlocked ? const Color(0xFF10B981) : theme.colorScheme.onSurfaceVariant,
+                        color: badge.isUnlocked
+                            ? const Color(0xFF10B981)
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -199,7 +214,11 @@ class TravelBadgesCard extends StatelessWidget {
     );
   }
 
-  void _showAllBadgesModal(BuildContext context, List<TravelBadge> badges, int unlockedCount) {
+  void _showAllBadgesModal(
+    BuildContext context,
+    List<TravelBadge> badges,
+    int unlockedCount,
+  ) {
     final theme = Theme.of(context);
     final mediaQuery = MediaQuery.of(context);
 
@@ -243,7 +262,9 @@ class TravelBadgesCard extends StatelessWidget {
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.3,
+                        ),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -257,7 +278,8 @@ class TravelBadgesCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(7),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFB300).withValues(alpha: 0.15),
+                              color: const Color(0xFFFFB300)
+                                  .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Icon(
@@ -281,7 +303,11 @@ class TravelBadgesCard extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  appL10nFor(languageCode).profileBadgesUnlockedSummary(unlockedCount, badges.length),
+                                  appL10nFor(languageCode)
+                                      .profileBadgesUnlockedSummary(
+                                        unlockedCount,
+                                        badges.length,
+                                      ),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -304,12 +330,18 @@ class TravelBadgesCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                          color: theme.colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: theme.colorScheme.outline.withValues(alpha: 0.15),
+                            color: theme.colorScheme.outline.withValues(
+                              alpha: 0.15,
+                            ),
                           ),
                         ),
                         child: Column(
@@ -338,10 +370,15 @@ class TravelBadgesCard extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(6),
                               child: LinearProgressIndicator(
-                                value: badges.isNotEmpty ? unlockedCount / badges.length : 0,
+                                value: badges.isNotEmpty
+                                    ? unlockedCount / badges.length
+                                    : 0,
                                 minHeight: 6,
-                                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                                backgroundColor:
+                                    theme.colorScheme.surfaceContainerHighest,
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  Color(0xFF10B981),
+                                ),
                               ),
                             ),
                           ],
@@ -356,21 +393,25 @@ class TravelBadgesCard extends StatelessWidget {
                       child: Row(
                         children: [
                           _buildFilterChip(
-                            label: '${appL10nFor(languageCode).profileAllTab} (${badges.length})',
+                            label:
+                                '${appL10nFor(languageCode).profileAllTab} (${badges.length})',
                             isSelected: filter == 'all',
                             onTap: () => setModalState(() => filter = 'all'),
                             theme: theme,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: '${appL10nFor(languageCode).profileEarnedTab} ($unlockedCount)',
+                            label:
+                                '${appL10nFor(languageCode).profileEarnedTab} ($unlockedCount)',
                             isSelected: filter == 'unlocked',
-                            onTap: () => setModalState(() => filter = 'unlocked'),
+                            onTap: () =>
+                                setModalState(() => filter = 'unlocked'),
                             theme: theme,
                           ),
                           const SizedBox(width: 8),
                           _buildFilterChip(
-                            label: '${appL10nFor(languageCode).profileLockedTab} (${badges.length - unlockedCount})',
+                            label:
+                                '${appL10nFor(languageCode).profileLockedTab} (${badges.length - unlockedCount})',
                             isSelected: filter == 'locked',
                             onTap: () => setModalState(() => filter = 'locked'),
                             theme: theme,
@@ -382,7 +423,10 @@ class TravelBadgesCard extends StatelessWidget {
 
                     // Hint line
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 2,
+                      ),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
@@ -390,7 +434,8 @@ class TravelBadgesCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
-                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                            color: theme.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.8),
                           ),
                         ),
                       ),
@@ -400,7 +445,10 @@ class TravelBadgesCard extends StatelessWidget {
                     // Badges Grid
                     Expanded(
                       child: GridView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 8,
+                        ),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: crossAxisCount,
                           crossAxisSpacing: 10,
@@ -440,7 +488,9 @@ class TravelBadgesCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? theme.colorScheme.primary
-                : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                : theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
+                  ),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isSelected
@@ -454,7 +504,9 @@ class TravelBadgesCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+              color: isSelected
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -464,7 +516,11 @@ class TravelBadgesCard extends StatelessWidget {
     );
   }
 
-  Widget _buildModalBadgeCard(BuildContext context, TravelBadge badge, ThemeData theme) {
+  Widget _buildModalBadgeCard(
+    BuildContext context,
+    TravelBadge badge,
+    ThemeData theme,
+  ) {
     final isDark = theme.brightness == Brightness.dark;
     final isUnlocked = badge.isUnlocked;
 
@@ -478,8 +534,12 @@ class TravelBadgesCard extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: isUnlocked
-                ? badge.tier.primaryColor.withValues(alpha: isDark ? 0.15 : 0.08)
-                : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                ? badge.tier.primaryColor.withValues(
+                    alpha: isDark ? 0.15 : 0.08,
+                  )
+                : theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
+                  ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isUnlocked
@@ -501,17 +561,24 @@ class TravelBadgesCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: isUnlocked
                           ? LinearGradient(
-                              colors: [badge.tier.primaryColor, badge.tier.secondaryColor],
+                              colors: [
+                                badge.tier.primaryColor,
+                                badge.tier.secondaryColor,
+                              ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             )
                           : null,
-                      color: isUnlocked ? null : theme.colorScheme.surfaceContainerHighest,
+                      color: isUnlocked
+                          ? null
+                          : theme.colorScheme.surfaceContainerHighest,
                     ),
                     child: Icon(
                       badge.iconData,
                       size: 22,
-                      color: isUnlocked ? Colors.white : theme.colorScheme.onSurfaceVariant,
+                      color: isUnlocked
+                          ? Colors.white
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Positioned(
@@ -520,7 +587,9 @@ class TravelBadgesCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(2.5),
                       decoration: BoxDecoration(
-                        color: isUnlocked ? const Color(0xFF10B981) : theme.colorScheme.surfaceContainerHighest,
+                        color: isUnlocked
+                            ? const Color(0xFF10B981)
+                            : theme.colorScheme.surfaceContainerHighest,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: theme.scaffoldBackgroundColor,
@@ -530,7 +599,9 @@ class TravelBadgesCard extends StatelessWidget {
                       child: Icon(
                         isUnlocked ? Icons.check_rounded : Icons.lock_rounded,
                         size: 9,
-                        color: isUnlocked ? Colors.white : theme.colorScheme.onSurfaceVariant,
+                        color: isUnlocked
+                            ? Colors.white
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -550,7 +621,10 @@ class TravelBadgesCard extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 1.5,
+                ),
                 decoration: BoxDecoration(
                   color: isUnlocked
                       ? badge.tier.primaryColor.withValues(alpha: 0.15)
@@ -562,7 +636,9 @@ class TravelBadgesCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 8.5,
                     fontWeight: FontWeight.w800,
-                    color: isUnlocked ? badge.tier.primaryColor : theme.colorScheme.onSurfaceVariant,
+                    color: isUnlocked
+                        ? badge.tier.primaryColor
+                        : theme.colorScheme.onSurfaceVariant,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -573,7 +649,9 @@ class TravelBadgesCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w600,
-                  color: isUnlocked ? badge.tier.primaryColor : theme.colorScheme.onSurfaceVariant,
+                  color: isUnlocked
+                      ? badge.tier.primaryColor
+                      : theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -611,7 +689,9 @@ class TravelBadgesCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                  color: theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.6,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -624,7 +704,10 @@ class TravelBadgesCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   appL10nFor(languageCode).profileTravelStyles,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -638,7 +721,10 @@ class TravelBadgesCard extends StatelessWidget {
                   ),
                   child: Text(
                     appL10nFor(languageCode).profileEditProfile,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
@@ -652,9 +738,14 @@ class TravelBadgesCard extends StatelessWidget {
               runSpacing: 8,
               children: styles.map((style) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: theme.colorScheme.outline.withValues(alpha: 0.15),
@@ -684,7 +775,10 @@ class TravelBadgesCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
@@ -695,7 +789,11 @@ class TravelBadgesCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_circle_outline_rounded, size: 16, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.add_circle_outline_rounded,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -738,17 +836,24 @@ class TravelBadgesCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   appL10nFor(languageCode).profileBadgesAndAchievements,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 4),
               InkWell(
-                onTap: () => _showAllBadgesModal(context, badges, unlockedCount),
+                onTap: () =>
+                    _showAllBadgesModal(context, badges, unlockedCount),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: unlockedCount > 0
                         ? const Color(0xFF10B981).withValues(alpha: 0.15)
@@ -760,17 +865,23 @@ class TravelBadgesCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      color: unlockedCount > 0 ? const Color(0xFF10B981) : theme.colorScheme.onSurfaceVariant,
+                      color: unlockedCount > 0
+                          ? const Color(0xFF10B981)
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 2),
               InkWell(
-                onTap: () => _showAllBadgesModal(context, badges, unlockedCount),
+                onTap: () =>
+                    _showAllBadgesModal(context, badges, unlockedCount),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 2,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -817,7 +928,11 @@ class TravelBadgesCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBadgeItem(BuildContext context, TravelBadge badge, ThemeData theme) {
+  Widget _buildBadgeItem(
+    BuildContext context,
+    TravelBadge badge,
+    ThemeData theme,
+  ) {
     final isDark = theme.brightness == Brightness.dark;
     final isUnlocked = badge.isUnlocked;
 
@@ -832,8 +947,12 @@ class TravelBadgesCard extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: isUnlocked
-                ? badge.tier.primaryColor.withValues(alpha: isDark ? 0.15 : 0.08)
-                : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                ? badge.tier.primaryColor.withValues(
+                    alpha: isDark ? 0.15 : 0.08,
+                  )
+                : theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
+                  ),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isUnlocked
@@ -855,17 +974,24 @@ class TravelBadgesCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: isUnlocked
                           ? LinearGradient(
-                              colors: [badge.tier.primaryColor, badge.tier.secondaryColor],
+                              colors: [
+                                badge.tier.primaryColor,
+                                badge.tier.secondaryColor,
+                              ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             )
                           : null,
-                      color: isUnlocked ? null : theme.colorScheme.surfaceContainerHighest,
+                      color: isUnlocked
+                          ? null
+                          : theme.colorScheme.surfaceContainerHighest,
                     ),
                     child: Icon(
                       badge.iconData,
                       size: 20,
-                      color: isUnlocked ? Colors.white : theme.colorScheme.onSurfaceVariant,
+                      color: isUnlocked
+                          ? Colors.white
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Positioned(
@@ -874,7 +1000,9 @@ class TravelBadgesCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
-                        color: isUnlocked ? const Color(0xFF10B981) : theme.colorScheme.surfaceContainerHighest,
+                        color: isUnlocked
+                            ? const Color(0xFF10B981)
+                            : theme.colorScheme.surfaceContainerHighest,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: theme.scaffoldBackgroundColor,
@@ -884,7 +1012,9 @@ class TravelBadgesCard extends StatelessWidget {
                       child: Icon(
                         isUnlocked ? Icons.check_rounded : Icons.lock_rounded,
                         size: 9,
-                        color: isUnlocked ? Colors.white : theme.colorScheme.onSurfaceVariant,
+                        color: isUnlocked
+                            ? Colors.white
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -908,7 +1038,9 @@ class TravelBadgesCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w600,
-                  color: isUnlocked ? badge.tier.primaryColor : theme.colorScheme.onSurfaceVariant,
+                  color: isUnlocked
+                      ? badge.tier.primaryColor
+                      : theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -74,14 +75,17 @@ class VaultController extends StateNotifier<VaultState> {
     DatabaseHelper? dbHelper,
     ImagePicker? picker,
     PreferencesService? prefs,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        _picker = picker ?? ImagePicker(),
-        _prefs = prefs ?? PreferencesService.instance,
-        super(VaultState(
-          isLocked: (prefs ?? PreferencesService.instance).isVaultLocked(),
-          hasPin: VaultPinService.instance.hasPin(),
-          isBiometricEnabled: (prefs ?? PreferencesService.instance).isVaultBiometricEnabled(),
-        )) {
+  }) : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+       _picker = picker ?? ImagePicker(),
+       _prefs = prefs ?? PreferencesService.instance,
+       super(
+         VaultState(
+           isLocked: (prefs ?? PreferencesService.instance).isVaultLocked(),
+           hasPin: VaultPinService.instance.hasPin(),
+           isBiometricEnabled: (prefs ?? PreferencesService.instance)
+               .isVaultBiometricEnabled(),
+         ),
+       ) {
     _loadPinState();
     loadDocuments();
   }
@@ -89,7 +93,9 @@ class VaultController extends StateNotifier<VaultState> {
   VaultPinService get _pins => VaultPinService.instance;
 
   /// Expiry reminders are a side effect: a notification failure never fails the vault write.
-  Future<void> _reminders(Future<void> Function(TravelReminders r) action) async {
+  Future<void> _reminders(
+    Future<void> Function(TravelReminders r) action,
+  ) async {
     try {
       await action(TravelReminders(_ref.read(notificationServiceProvider)));
     } catch (e) {
@@ -98,7 +104,8 @@ class VaultController extends StateNotifier<VaultState> {
   }
 
   /// Reschedules every document's expiry reminders (settings switch, full reload).
-  Future<void> syncExpiryReminders() => _reminders((r) => r.resyncDocuments(state.documents));
+  Future<void> syncExpiryReminders() =>
+      _reminders((r) => r.resyncDocuments(state.documents));
 
   /// Loads the hashed PIN record from secure storage for the current user, then refreshes state.
   Future<void> _loadPinState() async {
@@ -112,7 +119,8 @@ class VaultController extends StateNotifier<VaultState> {
 
   /// Formerly produced a PLAINTEXT base64 copy of the file for Firestore. Vault bytes now only
   /// leave the device AES-encrypted via Firebase Storage (C4), so no cloud payload is produced.
-  Future<String?> encodeFileForCloud(String filePath, {String? userId}) async => null;
+  Future<String?> encodeFileForCloud(String filePath, {String? userId}) async =>
+      null;
 
   /// Eagerly writes document METADATA ONLY to Firestore so other devices see the entry quickly.
   /// File bytes are never written to Firestore (no plaintext base64 / chunks): the sync engine
@@ -122,10 +130,10 @@ class VaultController extends StateNotifier<VaultState> {
       if (Firebase.apps.isEmpty) return;
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null || uid.isEmpty) return;
-      await FirebaseFirestore.instance.collection('documents').doc(doc.id).set(
-        {...doc.copyWith(userId: uid, clearCloudData: true).toJson(), SyncMerge.serverStamp: FieldValue.serverTimestamp()},
-        SetOptions(merge: true),
-      );
+      await FirebaseFirestore.instance.collection('documents').doc(doc.id).set({
+        ...doc.copyWith(userId: uid, clearCloudData: true).toJson(),
+        SyncMerge.serverStamp: FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('[VaultController] eager cloud sync notice: $e');
     }
@@ -160,7 +168,10 @@ class VaultController extends StateNotifier<VaultState> {
   /// Gets remaining allowed attempts before lockout (from 5 down to 0)
   int getRemainingPinAttempts() {
     final count = _pins.failedAttemptsCount();
-    return (VaultPinService.maxFailedAttempts - count).clamp(0, VaultPinService.maxFailedAttempts);
+    return (VaultPinService.maxFailedAttempts - count).clamp(
+      0,
+      VaultPinService.maxFailedAttempts,
+    );
   }
 
   /// Clears failed attempt history
@@ -192,7 +203,9 @@ class VaultController extends StateNotifier<VaultState> {
   /// Unlocks the vault via real biometric verification (Fingerprint / Face ID)
   Future<bool> authenticateWithBiometrics({String? reason}) async {
     final success = await BiometricService.instance.authenticate(
-      localizedReason: reason ?? 'Verify your fingerprint or face to unlock your travel vault',
+      localizedReason:
+          reason ??
+          'Verify your fingerprint or face to unlock your travel vault',
     );
     if (success) {
       _prefs.setVaultLocked(false);
@@ -210,9 +223,7 @@ class VaultController extends StateNotifier<VaultState> {
   }
 
   /// Synchronizes the biometric preference to Firestore. The vault PIN is never synced.
-  Future<void> _syncSecuritySettingsToCloud({
-    bool? biometricEnabled,
-  }) async {
+  Future<void> _syncSecuritySettingsToCloud({bool? biometricEnabled}) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
@@ -221,12 +232,14 @@ class VaultController extends StateNotifier<VaultState> {
       };
       if (biometricEnabled != null) {
         data['vaultBiometricEnabled'] = biometricEnabled;
-        data['vaultBiometricUpdatedAt'] = DateTime.now().toUtc().toIso8601String();
+        data['vaultBiometricUpdatedAt'] = DateTime.now()
+            .toUtc()
+            .toIso8601String();
       }
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
-        data,
-        SetOptions(merge: true),
-      );
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set(data, SetOptions(merge: true));
     } catch (e) {
       debugPrint('[VaultController] sync security settings notice: $e');
     }
@@ -266,18 +279,12 @@ class VaultController extends StateNotifier<VaultState> {
         includeDeleted: false,
       );
       if (!mounted) return;
-      state = state.copyWith(
-        isLoading: false,
-        documents: docs,
-      );
+      state = state.copyWith(isLoading: false, documents: docs);
       // A trip-filtered list is partial: a full resync would drop the other documents' reminders.
       if (tripId == null) await syncExpiryReminders();
     } catch (e) {
       if (!mounted) return;
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -324,7 +331,9 @@ class VaultController extends StateNotifier<VaultState> {
       // Pro Feature Gate check (Free: max 5 docs, 50MB total; Pro: unlimited docs, 5GB total)
       final isPro = _ref.read(proSubscriptionProvider).isPro;
       final currentDocCount = state.documents.where((d) => !d.isDeleted).length;
-      final totalVaultBytes = state.documents.where((d) => !d.isDeleted).fold<int>(0, (total, d) => total + d.fileSizeBytes);
+      final totalVaultBytes = state.documents
+          .where((d) => !d.isDeleted)
+          .fold<int>(0, (total, d) => total + d.fileSizeBytes);
 
       if (!ProFeatureGate.canAddVaultDocument(
         isPro: isPro,
@@ -347,12 +356,17 @@ class VaultController extends StateNotifier<VaultState> {
         await vaultDir.create(recursive: true);
       }
 
-      final ext = p.extension(pickedFile.path).isNotEmpty ? p.extension(pickedFile.path) : '.jpg';
+      final ext = p.extension(pickedFile.path).isNotEmpty
+          ? p.extension(pickedFile.path)
+          : '.jpg';
       final fileName = '${_uuid.v4()}$ext';
       final targetPath = p.join(vaultDir.path, fileName);
 
       final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
-      final encryptedBytes = await SecurityService.instance.encryptBytes(rawBytes, userId: currentUid);
+      final encryptedBytes = await SecurityService.instance.encryptBytes(
+        rawBytes,
+        userId: currentUid,
+      );
       final targetFile = File(targetPath);
       await targetFile.writeAsBytes(encryptedBytes);
 
@@ -382,9 +396,7 @@ class VaultController extends StateNotifier<VaultState> {
       await _reminders((r) => r.syncDocument(newDoc));
 
       // 5. Update state
-      state = state.copyWith(
-        documents: [newDoc, ...state.documents],
-      );
+      state = state.copyWith(documents: [newDoc, ...state.documents]);
 
       // 6. Log telemetry event
       TelemetryService.instance.logDocumentUploaded(
@@ -432,7 +444,9 @@ class VaultController extends StateNotifier<VaultState> {
         await vaultDir.create(recursive: true);
       }
 
-      final ext = p.extension(pickedPath).isNotEmpty ? p.extension(pickedPath) : '.pdf';
+      final ext = p.extension(pickedPath).isNotEmpty
+          ? p.extension(pickedPath)
+          : '.pdf';
       final isPdf = ext.toLowerCase() == '.pdf';
       final fileName = '${_uuid.v4()}$ext';
       final targetPath = p.join(vaultDir.path, fileName);
@@ -450,7 +464,9 @@ class VaultController extends StateNotifier<VaultState> {
       // Pro Feature Gate check (Free: max 5 docs, 50MB total; Pro: unlimited docs, 5GB total)
       final isPro = _ref.read(proSubscriptionProvider).isPro;
       final currentDocCount = state.documents.where((d) => !d.isDeleted).length;
-      final totalVaultBytes = state.documents.where((d) => !d.isDeleted).fold<int>(0, (total, d) => total + d.fileSizeBytes);
+      final totalVaultBytes = state.documents
+          .where((d) => !d.isDeleted)
+          .fold<int>(0, (total, d) => total + d.fileSizeBytes);
 
       if (!ProFeatureGate.canAddVaultDocument(
         isPro: isPro,
@@ -466,7 +482,10 @@ class VaultController extends StateNotifier<VaultState> {
         return null;
       }
 
-      final encryptedBytes = await SecurityService.instance.encryptBytes(rawBytes, userId: currentUid);
+      final encryptedBytes = await SecurityService.instance.encryptBytes(
+        rawBytes,
+        userId: currentUid,
+      );
       final targetFile = File(targetPath);
       await targetFile.writeAsBytes(encryptedBytes);
 
@@ -492,9 +511,7 @@ class VaultController extends StateNotifier<VaultState> {
 
       await _dbHelper.insertDocument(newDoc);
       await _reminders((r) => r.syncDocument(newDoc));
-      state = state.copyWith(
-        documents: [newDoc, ...state.documents],
-      );
+      state = state.copyWith(documents: [newDoc, ...state.documents]);
 
       TelemetryService.instance.logDocumentUploaded(
         category: category,
@@ -538,7 +555,9 @@ class VaultController extends StateNotifier<VaultState> {
 
       final isPro = _ref.read(proSubscriptionProvider).isPro;
       final currentDocCount = state.documents.where((d) => !d.isDeleted).length;
-      final totalVaultBytes = state.documents.where((d) => !d.isDeleted).fold<int>(0, (total, d) => total + d.fileSizeBytes);
+      final totalVaultBytes = state.documents
+          .where((d) => !d.isDeleted)
+          .fold<int>(0, (total, d) => total + d.fileSizeBytes);
 
       if (!ProFeatureGate.canAddVaultDocument(
         isPro: isPro,
@@ -556,7 +575,9 @@ class VaultController extends StateNotifier<VaultState> {
 
       var ext = doc.fileExtension;
       final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
-      final effectiveUid = (doc.userId.isEmpty && currentUid.isNotEmpty) ? currentUid : doc.userId;
+      final effectiveUid = (doc.userId.isEmpty && currentUid.isNotEmpty)
+          ? currentUid
+          : doc.userId;
       if (ext == null || ext.isEmpty) {
         ext = p.extension(doc.localImagePath).replaceAll('.', '').toLowerCase();
         if (ext.isEmpty) ext = doc.isPdf ? 'pdf' : 'jpg';
@@ -568,9 +589,7 @@ class VaultController extends StateNotifier<VaultState> {
       );
       await _dbHelper.insertDocument(docToSave);
       await _reminders((r) => r.syncDocument(docToSave));
-      state = state.copyWith(
-        documents: [docToSave, ...state.documents],
-      );
+      state = state.copyWith(documents: [docToSave, ...state.documents]);
       TelemetryService.instance.logDocumentUploaded(
         category: docToSave.category,
         fileSizeBytes: fileBytes,
@@ -640,9 +659,7 @@ class VaultController extends StateNotifier<VaultState> {
     try {
       await _dbHelper.insertDocument(doc);
       await _reminders((r) => r.syncDocument(doc));
-      state = state.copyWith(
-        documents: [doc, ...state.documents],
-      );
+      state = state.copyWith(documents: [doc, ...state.documents]);
       try {
         _ref.read(syncEngineProvider.notifier).performSync();
       } catch (_) {}
@@ -657,5 +674,5 @@ class VaultController extends StateNotifier<VaultState> {
 /// Global provider for VaultController
 final vaultControllerProvider =
     StateNotifierProvider<VaultController, VaultState>((ref) {
-  return VaultController(ref);
-});
+      return VaultController(ref);
+    });

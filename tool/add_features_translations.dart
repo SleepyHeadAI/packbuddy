@@ -206,11 +206,13 @@ void main() {
       'widgetSizeMedium': 'Mittel',
       'widgetSizeLarge': 'Groß',
       'onboardingTitle1': 'Mühelos Reisen planen',
-      'onboardingDesc1': 'Multi-Währungs-Budgets und tägliche Ausgaben weltweit verwalten.',
+      'onboardingDesc1':
+          'Multi-Währungs-Budgets und tägliche Ausgaben weltweit verwalten.',
       'onboardingTitle2': 'Smarte Packlisten',
       'onboardingDesc2': 'Fluggepäck-Richtlinien und Vorlagen verhindern vergessene Gegenstände.',
       'onboardingTitle3': 'Gemeinsam reisen',
-      'onboardingDesc3': 'Reisepläne und Listen per 6-stelligem Code mit Freunden teilen.',
+      'onboardingDesc3':
+          'Reisepläne und Listen per 6-stelligem Code mit Freunden teilen.',
       'onboardingTitle4': 'Sicherer Offline-Tresor',
       'onboardingDesc4': 'Pässe, Bordkarten und Buchungen verschlüsselt ohne Internet speichern.',
       'getStarted': 'Loslegen',
@@ -282,9 +284,11 @@ void main() {
       'onboardingTitle2': 'Listes Intelligentes',
       'onboardingDesc2': 'Règles de bagages et modèles pour ne rien oublier.',
       'onboardingTitle3': 'Voyagez à Plusieurs',
-      'onboardingDesc3': 'Partagez vos itinéraires et bagages avec des codes simples.',
+      'onboardingDesc3':
+          'Partagez vos itinéraires et bagages avec des codes simples.',
       'onboardingTitle4': 'Coffre Sécurisé Hors-Ligne',
-      'onboardingDesc4': 'Gardez passeports et réservations chiffrés sans connexion.',
+      'onboardingDesc4':
+          'Gardez passeports et réservations chiffrés sans connexion.',
       'getStarted': 'Commencer',
       'skip': 'Passer',
       'next': 'Suivant',
@@ -352,11 +356,14 @@ void main() {
       'onboardingTitle1': 'Planifica sin Esfuerzo',
       'onboardingDesc1': 'Gestiona presupuestos multidivisa y gastos diarios en todo el mundo.',
       'onboardingTitle2': 'Listas de Equipaje Inteligentes',
-      'onboardingDesc2': 'Normas de equipaje de aerolíneas y plantillas para no olvidar nada.',
+      'onboardingDesc2':
+          'Normas de equipaje de aerolíneas y plantillas para no olvidar nada.',
       'onboardingTitle3': 'Colabora en Tiempo Real',
-      'onboardingDesc3': 'Comparte tus viajes y listas con amigos mediante códigos simples.',
+      'onboardingDesc3':
+          'Comparte tus viajes y listas con amigos mediante códigos simples.',
       'onboardingTitle4': 'Bóveda Segura sin Conexión',
-      'onboardingDesc4': 'Guarda pasaportes y billetes encriptados sin internet.',
+      'onboardingDesc4':
+          'Guarda pasaportes y billetes encriptados sin internet.',
       'getStarted': 'Comenzar',
       'skip': 'Omitir',
       'next': 'Siguiente',
@@ -422,13 +429,16 @@ void main() {
       'widgetSizeMedium': 'Medio',
       'widgetSizeLarge': 'Grande',
       'onboardingTitle1': 'Pianifica Senza Sforzo',
-      'onboardingDesc1': 'Gestisci budget multivaluta e spese quotidiane in tutto il mondo.',
+      'onboardingDesc1':
+          'Gestisci budget multivaluta e spese quotidiane in tutto il mondo.',
       'onboardingTitle2': 'Liste Bagagli Intelligenti',
-      'onboardingDesc2': 'Regole per bagagli aerei e modelli per non dimenticare nulla.',
+      'onboardingDesc2':
+          'Regole per bagagli aerei e modelli per non dimenticare nulla.',
       'onboardingTitle3': 'Collabora in Tempo Reale',
       'onboardingDesc3': 'Condividi piani di viaggio e liste con amici tramite codici semplici.',
       'onboardingTitle4': 'Cassaforte Offline Sicura',
-      'onboardingDesc4': 'Conserva passaporti e biglietti criptati senza connessione.',
+      'onboardingDesc4':
+          'Conserva passaporti e biglietti criptati senza connessione.',
       'getStarted': 'Inizia',
       'skip': 'Salta',
       'next': 'Avanti',
@@ -496,9 +506,11 @@ void main() {
       'onboardingTitle1': 'Planeje Sem Esforço',
       'onboardingDesc1': 'Gerencie orçamentos multimoeda e despesas diárias em qualquer lugar do mundo.',
       'onboardingTitle2': 'Listas de Bagagem Inteligentes',
-      'onboardingDesc2': 'Diretrizes de bagagem de companhias aéreas e modelos inteligentes.',
+      'onboardingDesc2':
+          'Diretrizes de bagagem de companhias aéreas e modelos inteligentes.',
       'onboardingTitle3': 'Colabore em Tempo Real',
-      'onboardingDesc3': 'Compartilhe planos de viagem e listas com amigos e família.',
+      'onboardingDesc3':
+          'Compartilhe planos de viagem e listas com amigos e família.',
       'onboardingTitle4': 'Cofre Offline Seguro',
       'onboardingDesc4': 'Mantenha passaportes e cartões de embarque criptografados sem internet.',
       'getStarted': 'Começar',
@@ -568,11 +580,14 @@ void main() {
       'onboardingTitle1': 'Легкое планирование поездок',
       'onboardingDesc1': 'Управляйте мультивалютными бюджетами и ежедневными расходами в любой точке мира.',
       'onboardingTitle2': 'Умные списки вещей',
-      'onboardingDesc2': 'Правила авиакомпаний и шаблоны помогут ничего не забыть.',
+      'onboardingDesc2':
+          'Правила авиакомпаний и шаблоны помогут ничего не забыть.',
       'onboardingTitle3': 'Путешествуйте вместе',
-      'onboardingDesc3': 'Делитесь планами и списками с друзьями по простому коду.',
+      'onboardingDesc3':
+          'Делитесь планами и списками с друзьями по простому коду.',
       'onboardingTitle4': 'Безопасный офлайн-сейф',
-      'onboardingDesc4': 'Храните паспорта и билеты зашифрованными без интернета.',
+      'onboardingDesc4':
+          'Храните паспорта и билеты зашифрованными без интернета.',
       'getStarted': 'Начать',
       'skip': 'Пропустить',
       'next': 'Далее',
@@ -854,13 +869,16 @@ void main() {
       'widgetSizeMedium': 'متوسط',
       'widgetSizeLarge': 'كبير',
       'onboardingTitle1': 'تخطيط سفر سهل',
-      'onboardingDesc1': 'إدارة الميزانيات متعددة العملات وتتبع النفقات اليومية في أي مكان.',
+      'onboardingDesc1':
+          'إدارة الميزانيات متعددة العملات وتتبع النفقات اليومية في أي مكان.',
       'onboardingTitle2': 'قوائم تجهيز ذكية',
-      'onboardingDesc2': 'قواعد أمتعة الطيران والقوالب الذكية تضمن عدم نسيان أي غرض.',
+      'onboardingDesc2':
+          'قواعد أمتعة الطيران والقوالب الذكية تضمن عدم نسيان أي غرض.',
       'onboardingTitle3': 'تعاون في الوقت الفعلي',
       'onboardingDesc3': 'شارك خططك وقوائمك مع العائلة والأصدقاء برموز بسيطة.',
       'onboardingTitle4': 'خزنة آمنة بدون إنترنت',
-      'onboardingDesc4': 'احتفظ بالجوازات وتذاكر الطيران مشفرة وآمنة دون إنترنت.',
+      'onboardingDesc4':
+          'احتفظ بالجوازات وتذاكر الطيران مشفرة وآمنة دون إنترنت.',
       'getStarted': 'ابدأ الآن',
       'skip': 'تخطي',
       'next': 'التالي',
@@ -926,13 +944,16 @@ void main() {
       'widgetSizeMedium': 'मध्यम',
       'widgetSizeLarge': 'बड़ा',
       'onboardingTitle1': 'आसान यात्रा योजना',
-      'onboardingDesc1': 'विश्व भर में बहु-मुद्रा बजट प्रबंधित करें और दैनिक खर्च ट्रैक करें।',
+      'onboardingDesc1':
+          'विश्व भर में बहु-मुद्रा बजट प्रबंधित करें और दैनिक खर्च ट्रैक करें।',
       'onboardingTitle2': 'स्मार्ट पैकिंग चेकलिस्ट',
       'onboardingDesc2': 'एयरलाइन बैगेज नियम और स्मार्ट टेम्प्लेट आवश्यक सामान भूलने नहीं देते।',
       'onboardingTitle3': 'सहयोग यात्रा',
-      'onboardingDesc3': 'सरल कोड से परिवार और दोस्तों के साथ यात्रा योजना साझा करें।',
+      'onboardingDesc3':
+          'सरल कोड से परिवार और दोस्तों के साथ यात्रा योजना साझा करें।',
       'onboardingTitle4': 'सुरक्षित ऑफ़लाइन वॉल्ट',
-      'onboardingDesc4': 'पासपोर्ट और टिकट बिना इंटरनेट सुरक्षित एन्क्रिप्टेड रखें।',
+      'onboardingDesc4':
+          'पासपोर्ट और टिकट बिना इंटरनेट सुरक्षित एन्क्रिप्टेड रखें।',
       'getStarted': 'शुरू करें',
       'skip': 'छोड़ें',
       'next': 'आगे',
@@ -1072,11 +1093,13 @@ void main() {
       'onboardingTitle1': 'Moeiteloos Reizen Plannen',
       'onboardingDesc1': 'Beheer budgetten in meerdere valuta\'s en volg dagelijkse uitgaven overal ter wereld.',
       'onboardingTitle2': 'Slimme Inpaklijsten',
-      'onboardingDesc2': 'Bagagerichtlijnen en slimme sjablonen voorkomen dat u iets vergeet.',
+      'onboardingDesc2':
+          'Bagagerichtlijnen en slimme sjablonen voorkomen dat u iets vergeet.',
       'onboardingTitle3': 'Samen Reizen',
       'onboardingDesc3': 'Deel plannen en lijsten met familie en vrienden via eenvoudige codes.',
       'onboardingTitle4': 'Veilige Offline Kluis',
-      'onboardingDesc4': 'Bewaar paspoorten en instapkaarten versleuteld zonder internet.',
+      'onboardingDesc4':
+          'Bewaar paspoorten en instapkaarten versleuteld zonder internet.',
       'getStarted': 'Aan de slag',
       'skip': 'Overslaan',
       'next': 'Volgende',
@@ -1146,9 +1169,11 @@ void main() {
       'onboardingTitle2': 'Inteligentne listy pakowania',
       'onboardingDesc2': 'Zasady linii lotniczych i szablony gwarantują, że niczego nie zapomnisz.',
       'onboardingTitle3': 'Współpraca w czasie rzeczywistym',
-      'onboardingDesc3': 'Dziel się planami i listami z rodziną za pomocą prostych kodów.',
+      'onboardingDesc3':
+          'Dziel się planami i listami z rodziną za pomocą prostych kodów.',
       'onboardingTitle4': 'Bezpieczny sejf offline',
-      'onboardingDesc4': 'Przechowuj paszporty i bilety zaszyfrowane bez połączenia z siecią.',
+      'onboardingDesc4':
+          'Przechowuj paszporty i bilety zaszyfrowane bez połączenia z siecią.',
       'getStarted': 'Rozpocznij',
       'skip': 'Pomiń',
       'next': 'Dalej',
@@ -1214,13 +1239,16 @@ void main() {
       'widgetSizeMedium': 'Mellan',
       'widgetSizeLarge': 'Stor',
       'onboardingTitle1': 'Planera resor enkelt',
-      'onboardingDesc1': 'Hantera budgetar i flera valutor och spåra utgifter i hela världen.',
+      'onboardingDesc1':
+          'Hantera budgetar i flera valutor och spåra utgifter i hela världen.',
       'onboardingTitle2': 'Smarta packlistor',
       'onboardingDesc2': 'Flygbolagens bagageregler och smarta mallar ser till att du inte glömmer något.',
       'onboardingTitle3': 'Res tillsammans',
-      'onboardingDesc3': 'Dela resplaner och listor med vänner och familj med enkla koder.',
+      'onboardingDesc3':
+          'Dela resplaner och listor med vänner och familj med enkla koder.',
       'onboardingTitle4': 'Säkert offline-valv',
-      'onboardingDesc4': 'Förvara pass och boardingkort krypterade utan internet.',
+      'onboardingDesc4':
+          'Förvara pass och boardingkort krypterade utan internet.',
       'getStarted': 'Kom igång',
       'skip': 'Hoppa över',
       'next': 'Nästa',
@@ -1286,11 +1314,14 @@ void main() {
       'widgetSizeMedium': 'กลาง',
       'widgetSizeLarge': 'ใหญ่',
       'onboardingTitle1': 'วางแผนทริปอย่างง่ายดาย',
-      'onboardingDesc1': 'จัดการงบประมาณหลายสกุลเงินและติดตามค่าใช้จ่ายรายวันได้ทุกที่ทั่วโลก',
+      'onboardingDesc1':
+          'จัดการงบประมาณหลายสกุลเงินและติดตามค่าใช้จ่ายรายวันได้ทุกที่ทั่วโลก',
       'onboardingTitle2': 'รายการจัดกระเป๋าอัจฉริยะ',
-      'onboardingDesc2': 'กฎสัมภาระสายการบินและเทมเพลตอัจฉริยะช่วยให้คุณไม่ลืมสิ่งของสำคัญ',
+      'onboardingDesc2':
+          'กฎสัมภาระสายการบินและเทมเพลตอัจฉริยะช่วยให้คุณไม่ลืมสิ่งของสำคัญ',
       'onboardingTitle3': 'ร่วมมือกันแบบเรียลไทม์',
-      'onboardingDesc3': 'แชร์แผนการเดินทางและรายการสิ่งของกับเพื่อนๆ ด้วยรหัสเชิญง่ายๆ',
+      'onboardingDesc3':
+          'แชร์แผนการเดินทางและรายการสิ่งของกับเพื่อนๆ ด้วยรหัสเชิญง่ายๆ',
       'onboardingTitle4': 'ตู้นิรภัยออฟไลน์ที่ปลอดภัย',
       'onboardingDesc4': 'เก็บหนังสือเดินทางและบัตรโดยสารอย่างปลอดภัยโดยไม่ต้องใช้อินเทอร์เน็ต',
       'getStarted': 'เริ่มต้นใช้งาน',

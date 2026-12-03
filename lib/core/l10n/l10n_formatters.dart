@@ -3,7 +3,8 @@ import '../../l10n/app_localizations.dart';
 /// Phrases that pick between several ARB messages (logic an ARB message cannot express).
 extension L10nFormatters on AppLocalizations {
   /// Home widget countdown: "5 days left", "Today", or the started-trip label for past days.
-  String daysUntil(int days) => days < 0 ? widgetDaysUntilPast : widgetFormatDaysUntil(days);
+  String daysUntil(int days) =>
+      days < 0 ? widgetDaysUntilPast : widgetFormatDaysUntil(days);
 
   /// Dashboard greeting for the hour of the day.
   String timeGreeting(int hour) {
@@ -14,7 +15,8 @@ extension L10nFormatters on AppLocalizations {
   }
 
   /// "By Alex"; a blank name reads as the generic collaborator label.
-  String addedBy(String name) => collabAddedBy(name.trim().isNotEmpty ? name.trim() : collabCollaborator);
+  String addedBy(String name) =>
+      collabAddedBy(name.trim().isNotEmpty ? name.trim() : collabCollaborator);
 
   /// Attribution of a shared record: "You", "By Alex", or the generic collaborator label.
   String attribution(String? createdByName, {required bool isMe}) {
@@ -25,16 +27,21 @@ extension L10nFormatters on AppLocalizations {
 
   String removeFriendConfirm(String? name) {
     final friend = name?.trim() ?? '';
-    return friend.isNotEmpty ? friendRemoveFriendConfirm(friend) : friendRemoveFriendConfirmGeneric;
+    return friend.isNotEmpty
+        ? friendRemoveFriendConfirm(friend)
+        : friendRemoveFriendConfirmGeneric;
   }
 
   String selectTripToInvite(String? name) {
     final friend = name?.trim() ?? '';
-    return friend.isNotEmpty ? friendSelectTripToInvite(friend) : friendSelectTripToInviteGeneric;
+    return friend.isNotEmpty
+        ? friendSelectTripToInvite(friend)
+        : friendSelectTripToInviteGeneric;
   }
 
   /// Story card header with the explored share of the world, one decimal ("12.3%").
-  String atlasArchiveHeader(double percent) => storyAtlasArchiveHeader(percent.toStringAsFixed(1));
+  String atlasArchiveHeader(double percent) =>
+      storyAtlasArchiveHeader(percent.toStringAsFixed(1));
 
   /// A friend's presence from their last activity ("Active 5m ago", "Offline", ...).
   String presence(DateTime? lastActiveAt) {

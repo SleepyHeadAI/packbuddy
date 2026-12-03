@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../features/budget/domain/trip.dart';
 import '../../features/budget/domain/expense.dart';
 import '../../features/checklist/domain/packing_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../l10n/app_l10n_lookup.dart';
 import '../utils/currency_formatter.dart';
+
 import 'package:packbuddy/core/constants/app_constants.dart';
 
 /// Social & Itinerary Sharing Service (Feature F-8 & F-1)
@@ -21,29 +23,36 @@ class ShareService {
   }) async {
     final t = l10n ?? appL10nFor();
     final title = trip.title.isNotEmpty ? trip.title : trip.destination;
-    final totalSpent = expenses.where((e) => !e.isDeleted).fold<double>(
-          0.0,
-          (sum, e) => sum + e.amountIn(trip.defaultCurrency),
-        );
+    final totalSpent = expenses
+        .where((e) => !e.isDeleted)
+        .fold<double>(0.0, (sum, e) => sum + e.amountIn(trip.defaultCurrency));
     final packedCount = items.where((i) => i.isPacked && !i.isDeleted).length;
     final totalItems = items.where((i) => !i.isDeleted).length;
 
     final buffer = StringBuffer();
     buffer.writeln('✈️ $title');
     buffer.writeln('📍 ${trip.destination}');
-    buffer.writeln('📅 ${trip.startDate.day}/${trip.startDate.month}/${trip.startDate.year} - ${trip.endDate.day}/${trip.endDate.month}/${trip.endDate.year}');
+    buffer.writeln(
+      '📅 ${trip.startDate.day}/${trip.startDate.month}/${trip.startDate.year} - ${trip.endDate.day}/${trip.endDate.month}/${trip.endDate.year}',
+    );
     buffer.writeln('');
     final budgetLabel = t.budget;
     final spentLabel = t.spent;
-    buffer.writeln('💰 $budgetLabel: ${trip.budgetLimit != null ? CurrencyFormatter.format(trip.budgetLimit!, currency: trip.defaultCurrency) : t.shareNotSpecified}');
-    buffer.writeln('💳 $spentLabel: ${CurrencyFormatter.format(totalSpent, currency: trip.defaultCurrency)}');
+    buffer.writeln(
+      '💰 $budgetLabel: ${trip.budgetLimit != null ? CurrencyFormatter.format(trip.budgetLimit!, currency: trip.defaultCurrency) : t.shareNotSpecified}',
+    );
+    buffer.writeln(
+      '💳 $spentLabel: ${CurrencyFormatter.format(totalSpent, currency: trip.defaultCurrency)}',
+    );
     if (totalItems > 0) {
       final checklistLabel = t.shareChecklist;
       final pct = ((packedCount / totalItems) * 100).toInt();
       buffer.writeln('🎒 $checklistLabel: $packedCount / $totalItems ($pct%)');
     }
 
-    if (AppConstants.kInviteCodeJoinEnabled && trip.inviteCode != null && trip.inviteCode!.isNotEmpty) {
+    if (AppConstants.kInviteCodeJoinEnabled &&
+        trip.inviteCode != null &&
+        trip.inviteCode!.isNotEmpty) {
       buffer.writeln('');
       final joinTripLabel = t.joinSharedTrip;
       buffer.writeln('🤝 $joinTripLabel: ${trip.inviteCode}');
@@ -52,7 +61,10 @@ class ShareService {
     buffer.writeln('');
     buffer.writeln(t.shareFooterTagline);
 
-    return await _shareText(buffer.toString(), subject: t.shareTripSubject(title));
+    return await _shareText(
+      buffer.toString(),
+      subject: t.shareTripSubject(title),
+    );
   }
 
   /// Formats and shares packing checklist
@@ -78,14 +90,19 @@ class ShareService {
       for (final item in entry.value) {
         final box = item.isPacked ? '[x]' : '[ ]';
         final qty = item.quantity > 1 ? ' (x${item.quantity})' : '';
-        final assignee = item.assignedTo != null ? ' [@${item.assignedTo}]' : '';
+        final assignee = item.assignedTo != null
+            ? ' [@${item.assignedTo}]'
+            : '';
         buffer.writeln('  $box ${item.name}$qty$assignee');
       }
       buffer.writeln('');
     }
 
     buffer.writeln(t.shareFooterShort);
-    return await _shareText(buffer.toString(), subject: t.shareChecklistSubject(tripTitle));
+    return await _shareText(
+      buffer.toString(),
+      subject: t.shareChecklistSubject(tripTitle),
+    );
   }
 
   /// Shares collaboration invite code for a trip
@@ -96,7 +113,8 @@ class ShareService {
   }) async {
     final title = trip.title.isNotEmpty ? trip.title : trip.destination;
     final t = l10n ?? appL10nFor();
-    final text = '${t.shareInviteText(title)}\n\n'
+    final text =
+        '${t.shareInviteText(title)}\n\n'
         '${t.inviteCode}: $inviteCode\n\n'
         '${t.shareInviteHowTo}';
     return await _shareText(text, subject: t.shareInviteSubject(title));
@@ -110,10 +128,7 @@ class ShareService {
   static Future<bool> _shareText(String text, {String? subject}) async {
     try {
       final result = await SharePlus.instance.share(
-        ShareParams(
-          text: text,
-          subject: subject,
-        ),
+        ShareParams(text: text, subject: subject),
       );
       return result.status == ShareResultStatus.success;
     } catch (_) {

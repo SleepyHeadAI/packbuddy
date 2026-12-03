@@ -48,8 +48,14 @@ void main() {
       expect(TripsScreen.getTransportIcon('Bisiklet'), AppIcons.car);
       expect(TripsScreen.getTransportIcon('Metro / Tramvay'), AppIcons.train);
       expect(TripsScreen.getTransportIcon('Gemi / Feribot'), AppIcons.boat);
-      expect(TripsScreen.getTransportIcon('Yürüyüş / Trekking'), AppIcons.backpack);
-      expect(TripsScreen.getTransportIcon('Helikopter'), AppIcons.flightTakeoff);
+      expect(
+        TripsScreen.getTransportIcon('Yürüyüş / Trekking'),
+        AppIcons.backpack,
+      );
+      expect(
+        TripsScreen.getTransportIcon('Helikopter'),
+        AppIcons.flightTakeoff,
+      );
       expect(TripsScreen.getTransportIcon('Safari Jeepi'), AppIcons.car);
       expect(TripsScreen.getTransportIcon('Other'), AppIcons.luggage);
     });
@@ -74,45 +80,46 @@ void main() {
     });
   });
 
-  group('Task 5, 6, 7: Multi-Currency, Online Payment, Custom Category Tests', () {
-    test('Expense supports custom currency and online payment method', () {
-      final now = DateTime.now();
-      final expense = Expense(
-        id: 'exp-multi-curr-1',
-        tripId: 'trip-1',
-        title: 'Uçak Online Rezervasyonu',
-        amount: 350.0,
-        currency: 'EUR',
-        category: 'Vize Harcı', // Custom category entered under "Diğer"
-        date: now,
-        paymentMethod: 'Online',
-        createdAt: now,
-        updatedAt: now,
-      );
+  group(
+    'Task 5, 6, 7: Multi-Currency, Online Payment, Custom Category Tests',
+    () {
+      test('Expense supports custom currency and online payment method', () {
+        final now = DateTime.now();
+        final expense = Expense(
+          id: 'exp-multi-curr-1',
+          tripId: 'trip-1',
+          title: 'Uçak Online Rezervasyonu',
+          amount: 350.0,
+          currency: 'EUR',
+          category: 'Vize Harcı', // Custom category entered under "Diğer"
+          date: now,
+          paymentMethod: 'Online',
+          createdAt: now,
+          updatedAt: now,
+        );
 
-      final map = expense.toMap();
-      expect(map['currency'], 'EUR');
-      expect(map['payment_method'], 'Online');
-      expect(map['category'], 'Vize Harcı');
+        final map = expense.toMap();
+        expect(map['currency'], 'EUR');
+        expect(map['payment_method'], 'Online');
+        expect(map['category'], 'Vize Harcı');
 
-      final fromMap = Expense.fromMap(map);
-      expect(fromMap.currency, 'EUR');
-      expect(fromMap.paymentMethod, 'Online');
-      expect(fromMap.category, 'Vize Harcı');
-    });
-
-    test('SharedPreferences remembers last used currency per trip', () async {
-      SharedPreferences.setMockInitialValues({
-        'last_currency_trip_1': 'JPY',
+        final fromMap = Expense.fromMap(map);
+        expect(fromMap.currency, 'EUR');
+        expect(fromMap.paymentMethod, 'Online');
+        expect(fromMap.category, 'Vize Harcı');
       });
 
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('last_currency_trip_1'), 'JPY');
+      test('SharedPreferences remembers last used currency per trip', () async {
+        SharedPreferences.setMockInitialValues({'last_currency_trip_1': 'JPY'});
 
-      await prefs.setString('last_currency_trip_1', 'GBP');
-      expect(prefs.getString('last_currency_trip_1'), 'GBP');
-    });
-  });
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('last_currency_trip_1'), 'JPY');
+
+        await prefs.setString('last_currency_trip_1', 'GBP');
+        expect(prefs.getString('last_currency_trip_1'), 'GBP');
+      });
+    },
+  );
 
   group('Task 9: Document Vault PDF & Trip Association Tests', () {
     test('Document model distinguishes between images and PDFs and supports trip binding', () {

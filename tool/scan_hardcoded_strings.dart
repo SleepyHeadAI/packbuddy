@@ -16,7 +16,9 @@ void main() {
 
   final patterns = [
     RegExp(r'''Text\(\s*['"]([^'"]+)['"]'''),
-    RegExp(r'''\?\s*['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]'''), // ternary string : string
+    RegExp(
+      r'''\?\s*['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]''',
+    ), // ternary string : string
     RegExp(r'''title:\s*Text\(\s*['"]([^'"]+)['"]'''),
     RegExp(r'''hintText:\s*['"]([^'"]+)['"]'''),
     RegExp(r'''labelText:\s*['"]([^'"]+)['"]'''),
@@ -57,9 +59,20 @@ void main() {
           // Ignore if it's purely numbers, punctuation, currency symbols, or formatting
           if (RegExp(r'^[\d\s\.,\+\-%€\$₺£•()/:_]+$').hasMatch(str)) continue;
           // Ignore SVG/asset paths
-          if (str.endsWith('.png') || str.endsWith('.svg') || str.endsWith('.json')) continue;
+          if (str.endsWith('.png') ||
+              str.endsWith('.svg') ||
+              str.endsWith('.json')) {
+            continue;
+          }
           // Ignore font families
-          if (['Roboto', 'Inter', 'Outfit', 'Plus Jakarta Sans'].contains(str)) continue;
+          if ([
+            'Roboto',
+            'Inter',
+            'Outfit',
+            'Plus Jakarta Sans',
+          ].contains(str)) {
+            continue;
+          }
 
           fileFindings.add('L${i + 1}: "$str" (full line: ${line.trim()})');
         }
@@ -71,7 +84,9 @@ void main() {
     }
   }
 
-  print('=== SCAN RESULTS (${findings.length} files with potential hardcoded strings) ===\n');
+  print(
+    '=== SCAN RESULTS (${findings.length} files with potential hardcoded strings) ===\n',
+  );
   findings.forEach((path, list) {
     print('FILE: $path (${list.length} matches)');
     for (final item in list) {

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
@@ -20,7 +21,8 @@ class TripComparisonScreen extends ConsumerStatefulWidget {
   const TripComparisonScreen({super.key, this.initialSelectedTripIds});
 
   @override
-  ConsumerState<TripComparisonScreen> createState() => _TripComparisonScreenState();
+  ConsumerState<TripComparisonScreen> createState() =>
+      _TripComparisonScreenState();
 }
 
 class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
@@ -38,7 +40,9 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
 
   Future<void> _loadExpenses() async {
     try {
-      final items = await DatabaseHelper.instance.getExpenses(includeDeleted: false);
+      final items = await DatabaseHelper.instance.getExpenses(
+        includeDeleted: false,
+      );
       if (mounted) {
         setState(() {
           _expenses = items;
@@ -62,17 +66,23 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
     final effectiveSelectedIds = _selectedTripIds.isNotEmpty
         ? _selectedTripIds
         : (allTrips.length >= 2
-            ? {allTrips[0].id, allTrips[1].id}
-            : (allTrips.isNotEmpty ? {allTrips[0].id} : <String>{}));
+              ? {allTrips[0].id, allTrips[1].id}
+              : (allTrips.isNotEmpty ? {allTrips[0].id} : <String>{}));
 
-    final selectedTrips = allTrips.where((t) => effectiveSelectedIds.contains(t.id)).toList();
+    final selectedTrips = allTrips
+        .where((t) => effectiveSelectedIds.contains(t.id))
+        .toList();
 
     // Reactively collect expenses for all selected trips via Riverpod
     final reactiveExpenses = <Expense>[];
     for (final trip in selectedTrips) {
-      reactiveExpenses.addAll(ref.watch(expenseControllerProvider(trip.id)).expenses);
+      reactiveExpenses.addAll(
+        ref.watch(expenseControllerProvider(trip.id)).expenses,
+      );
     }
-    final effectiveExpenses = reactiveExpenses.isNotEmpty ? reactiveExpenses : _expenses;
+    final effectiveExpenses = reactiveExpenses.isNotEmpty
+        ? reactiveExpenses
+        : _expenses;
 
     return Scaffold(
       appBar: AppBar(
@@ -128,11 +138,14 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                       Icon(
                         Icons.compare_arrows_rounded,
                         size: 64,
-                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.4,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        l10n?.selectAtLeastTwoTrips ?? 'Create at least 2 trips to compare',
+                        l10n?.selectAtLeastTwoTrips ??
+                            'Create at least 2 trips to compare',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -143,7 +156,10 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                 ),
               )
             : SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -160,13 +176,19 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: allTrips.map((trip) {
-                        final isSelected = effectiveSelectedIds.contains(trip.id);
+                        final isSelected = effectiveSelectedIds.contains(
+                          trip.id,
+                        );
                         return FilterChip(
                           label: Text(
-                            trip.title.isNotEmpty ? trip.title : trip.destination,
+                            trip.title.isNotEmpty
+                                ? trip.title
+                                : trip.destination,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w500,
                             ),
                           ),
                           selected: isSelected,
@@ -184,8 +206,7 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        l10n?.selectAtLeastTwoTrips ??
-                                            'Select at least 2 trips to compare',
+                                        l10n?.selectAtLeastTwoTrips ?? 'Select at least 2 trips to compare',
                                       ),
                                       duration: const Duration(seconds: 2),
                                       behavior: SnackBarBehavior.floating,
@@ -227,8 +248,12 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                           padding: const EdgeInsets.only(bottom: 14),
                           child: _buildTripComparisonCard(
                             trip: trip,
-                            expenses: effectiveExpenses.where((e) => e.tripId == trip.id).toList(),
-                            items: checklistState.items.where((i) => i.tripId == trip.id).toList(),
+                            expenses: effectiveExpenses
+                                .where((e) => e.tripId == trip.id)
+                                .toList(),
+                            items: checklistState.items
+                                .where((i) => i.tripId == trip.id)
+                                .toList(),
                             activeCurrency: activeCurrency,
                             theme: theme,
                             l10n: l10n,
@@ -261,13 +286,18 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
     double highestPackingRate = -1;
 
     for (final trip in selectedTrips) {
-      final tripExpenses = expenses.where((e) => e.tripId == trip.id && !e.isDeleted);
+      final tripExpenses = expenses.where(
+        (e) => e.tripId == trip.id && !e.isDeleted,
+      );
       double totalSpentInActive = 0.0;
       for (final exp in tripExpenses) {
         totalSpentInActive += exp.amountIn(activeCurrency);
       }
 
-      final duration = math.max(1, trip.endDate.difference(trip.startDate).inDays + 1);
+      final duration = math.max(
+        1,
+        trip.endDate.difference(trip.startDate).inDays + 1,
+      );
       final dailyCost = totalSpentInActive / duration;
 
       if (dailyCost < lowestDailyCost) {
@@ -275,9 +305,13 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
         mostEconomicalTrip = trip;
       }
 
-      final tripItems = items.where((i) => i.tripId == trip.id && !i.isDeleted).toList();
+      final tripItems = items
+          .where((i) => i.tripId == trip.id && !i.isDeleted)
+          .toList();
       final packedCount = tripItems.where((i) => i.isPacked).length;
-      final packingRate = tripItems.isNotEmpty ? (packedCount / tripItems.length) * 100 : 0.0;
+      final packingRate = tripItems.isNotEmpty
+          ? (packedCount / tripItems.length) * 100
+          : 0.0;
 
       if (packingRate > highestPackingRate) {
         highestPackingRate = packingRate;
@@ -292,10 +326,14 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF0FDF4),
+                color: isDark
+                    ? const Color(0xFF1E293B)
+                    : const Color(0xFFF0FDF4),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? AppColors.outlineDark : const Color(0xFFBBF7D0),
+                  color: isDark
+                      ? AppColors.outlineDark
+                      : const Color(0xFFBBF7D0),
                 ),
               ),
               child: Column(
@@ -303,7 +341,11 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.savings_rounded, size: 16, color: AppColors.successPastel),
+                      Icon(
+                        Icons.savings_rounded,
+                        size: 16,
+                        color: AppColors.successPastel,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -349,10 +391,14 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
+                color: isDark
+                    ? const Color(0xFF1E293B)
+                    : const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? AppColors.outlineDark : const Color(0xFFBFDBFE),
+                  color: isDark
+                      ? AppColors.outlineDark
+                      : const Color(0xFFBFDBFE),
                 ),
               ),
               child: Column(
@@ -360,7 +406,11 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.backpack_rounded, size: 16, color: theme.colorScheme.primary),
+                      Icon(
+                        Icons.backpack_rounded,
+                        size: 16,
+                        color: theme.colorScheme.primary,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -418,7 +468,10 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
       totalSpent += exp.amountIn(trip.defaultCurrency);
     }
 
-    final duration = math.max(1, trip.endDate.difference(trip.startDate).inDays + 1);
+    final duration = math.max(
+      1,
+      trip.endDate.difference(trip.startDate).inDays + 1,
+    );
     final dailyCost = totalSpent / duration;
 
     final packedCount = items.where((i) => i.isPacked && !i.isDeleted).length;
@@ -471,7 +524,10 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
               ),
               if (trip.isShared) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -479,7 +535,11 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.people_alt_rounded, size: 12, color: theme.colorScheme.primary),
+                      Icon(
+                        Icons.people_alt_rounded,
+                        size: 12,
+                        color: theme.colorScheme.primary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         l10n?.sharedTrip ?? 'Shared',
@@ -516,7 +576,10 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        CurrencyFormatter.format(totalSpent, currency: trip.defaultCurrency),
+                        CurrencyFormatter.format(
+                          totalSpent,
+                          currency: trip.defaultCurrency,
+                        ),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
@@ -543,7 +606,10 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         budgetLimit != null
-                            ? CurrencyFormatter.format(budgetLimit, currency: trip.defaultCurrency)
+                            ? CurrencyFormatter.format(
+                                budgetLimit,
+                                currency: trip.defaultCurrency,
+                              )
                             : '-',
                         style: const TextStyle(
                           fontSize: 14,
@@ -591,9 +657,13 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
               child: LinearProgressIndicator(
                 value: budgetPercent,
                 minHeight: 5,
-                backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+                backgroundColor: theme.colorScheme.outlineVariant.withValues(
+                  alpha: 0.25,
+                ),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  totalSpent > budgetLimit ? AppColors.errorPastel : theme.colorScheme.primary,
+                  totalSpent > budgetLimit
+                      ? AppColors.errorPastel
+                      : theme.colorScheme.primary,
                 ),
               ),
             ),
@@ -626,10 +696,16 @@ class _TripComparisonScreenState extends ConsumerState<TripComparisonScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
-              value: totalItems > 0 ? (packedCount / totalItems).clamp(0.0, 1.0) : 0.0,
+              value: totalItems > 0
+                  ? (packedCount / totalItems).clamp(0.0, 1.0)
+                  : 0.0,
               minHeight: 4,
-              backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.successPastel),
+              backgroundColor: theme.colorScheme.outlineVariant.withValues(
+                alpha: 0.25,
+              ),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppColors.successPastel,
+              ),
             ),
           ),
         ],

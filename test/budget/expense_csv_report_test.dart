@@ -8,16 +8,16 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 final _t0 = DateTime(2026, 7, 1);
 
 Trip _trip({double? budget}) => Trip(
-      id: 't1',
-      title: 'Roma',
-      destination: 'Italy',
-      startDate: _t0,
-      endDate: _t0.add(const Duration(days: 5)),
-      defaultCurrency: 'TRY',
-      budgetLimit: budget,
-      createdAt: _t0,
-      updatedAt: _t0,
-    );
+  id: 't1',
+  title: 'Roma',
+  destination: 'Italy',
+  startDate: _t0,
+  endDate: _t0.add(const Duration(days: 5)),
+  defaultCurrency: 'TRY',
+  budgetLimit: budget,
+  createdAt: _t0,
+  updatedAt: _t0,
+);
 
 /// Foreign-currency rows carry a frozen rate, so conversions never touch live rates.
 Expense _exp(
@@ -29,24 +29,24 @@ Expense _exp(
   String? payer,
   DateTime? date,
   bool deleted = false,
-}) =>
-    Expense(
-      id: title,
-      tripId: 't1',
-      title: title,
-      amount: amount,
-      currency: currency,
-      category: category,
-      date: date ?? _t0,
-      createdAt: _t0,
-      updatedAt: _t0,
-      isDeleted: deleted,
-      paidByName: payer,
-      exchangeRateToTrip: rate,
-      tripCurrencySnapshot: rate == null ? null : 'TRY',
-    );
+}) => Expense(
+  id: title,
+  tripId: 't1',
+  title: title,
+  amount: amount,
+  currency: currency,
+  category: category,
+  date: date ?? _t0,
+  createdAt: _t0,
+  updatedAt: _t0,
+  isDeleted: deleted,
+  paidByName: payer,
+  exchangeRateToTrip: rate,
+  tripCurrencySnapshot: rate == null ? null : 'TRY',
+);
 
-String _build(List<Expense> expenses, {String lang = 'tr', double? budget}) => ExpenseCsvReport.build(
+String _build(List<Expense> expenses, {String lang = 'tr', double? budget}) =>
+    ExpenseCsvReport.build(
       trip: _trip(budget: budget),
       expenses: expenses,
       l10n: lookupAppLocalizations(Locale(lang)),
@@ -62,21 +62,32 @@ void main() {
     final csv = _build([_exp('Pizza', 100)]);
     expect(csv.startsWith('﻿'), isTrue);
     expect(csv.endsWith('\r\n'), isTrue);
-    expect(_lines(csv).first, [
-      tr.date,
-      tr.csvColumnDescription,
-      tr.category,
-      tr.paidByLabel,
-      tr.amount,
-      tr.csvColumnCurrency,
-      tr.exchangeRate,
-      tr.csvColumnAmountIn('TRY'),
-    ].join(';'));
+    expect(
+      _lines(csv).first,
+      [
+        tr.date,
+        tr.csvColumnDescription,
+        tr.category,
+        tr.paidByLabel,
+        tr.amount,
+        tr.csvColumnCurrency,
+        tr.exchangeRate,
+        tr.csvColumnAmountIn('TRY'),
+      ].join(';'),
+    );
   });
 
   test('rows: ISO date, frozen rate, trip-currency amount, comma decimals for tr; deleted skipped', () {
     final csv = _build([
-      _exp('Museum', 12.5, currency: 'EUR', rate: 36.25, category: 'other', payer: 'Ayşe', date: _t0.add(const Duration(days: 2))),
+      _exp(
+        'Museum',
+        12.5,
+        currency: 'EUR',
+        rate: 36.25,
+        category: 'other',
+        payer: 'Ayşe',
+        date: _t0.add(const Duration(days: 2)),
+      ),
       _exp('Pizza', 100, payer: 'Ali'),
       _exp('Ghost', 999, deleted: true),
     ]);
@@ -87,11 +98,26 @@ void main() {
   });
 
   test('summary: category + payer subtotals, total, budget and remaining in the trip-currency column', () {
-    final lines = _lines(_build([
-      _exp('A', 10, payer: 'Ali'),
-      _exp('B', 20, payer: 'Ali', category: 'transport', date: _t0.add(const Duration(days: 1))),
-      _exp('C', 5, currency: 'USD', rate: 32.5, payer: 'Ayşe', date: _t0.add(const Duration(days: 2))),
-    ], budget: 500));
+    final lines = _lines(
+      _build([
+        _exp('A', 10, payer: 'Ali'),
+        _exp(
+          'B',
+          20,
+          payer: 'Ali',
+          category: 'transport',
+          date: _t0.add(const Duration(days: 1)),
+        ),
+        _exp(
+          'C',
+          5,
+          currency: 'USD',
+          rate: 32.5,
+          payer: 'Ayşe',
+          date: _t0.add(const Duration(days: 2)),
+        ),
+      ], budget: 500),
+    );
     expect(lines[4], '', reason: 'blank line before the summary');
     expect(lines.sublist(5), [
       ';${tr.csvCategorySubtotal};FOOD;;;;;172,50',
@@ -106,29 +132,47 @@ void main() {
   });
 
   test('total equals the sum of the rounded row amounts', () {
-    final lines = _lines(_build([
-      for (var i = 0; i < 3; i++) _exp('x$i', 1, currency: 'USD', rate: 0.3333),
-    ]));
+    final lines = _lines(
+      _build([
+        for (var i = 0; i < 3; i++)
+          _exp('x$i', 1, currency: 'USD', rate: 0.3333),
+      ]),
+    );
     for (final row in lines.sublist(1, 4)) {
       expect(row.endsWith(';0,33'), isTrue, reason: row);
     }
-    expect(lines.firstWhere((l) => l.startsWith(';${tr.total};')).endsWith(';0,99'), isTrue);
+    expect(
+      lines.firstWhere((l) => l.startsWith(';${tr.total};')).endsWith(';0,99'),
+      isTrue,
+    );
   });
 
   test('en uses a dot decimal mark', () {
-    final lines = _lines(_build([_exp('Taxi', 7.5, currency: 'USD', rate: 32.125)], lang: 'en'));
+    final lines = _lines(
+      _build([_exp('Taxi', 7.5, currency: 'USD', rate: 32.125)], lang: 'en'),
+    );
     expect(lines[1], '2026-07-01;Taxi;FOOD;—;7.50;USD;32.125;240.94');
   });
 
   test('quotes fields holding ; , " or line breaks (RFC 4180)', () {
-    expect(ExpenseCsvReport.text('Dinner; "VIP", late\nnight'), '"Dinner; ""VIP"", late\nnight"');
+    expect(
+      ExpenseCsvReport.text('Dinner; "VIP", late\nnight'),
+      '"Dinner; ""VIP"", late\nnight"',
+    );
     expect(ExpenseCsvReport.text('Plain text'), 'Plain text');
     final csv = _build([_exp('a;b', 1)]);
     expect(csv.contains(';"a;b";'), isTrue);
   });
 
   test('neutralises formula injection in user text', () {
-    for (final evil in ['=HYPERLINK("http://x")', '+1+1', '-2+3', '@SUM(A1)', '\tcmd', '\r=1']) {
+    for (final evil in [
+      '=HYPERLINK("http://x")',
+      '+1+1',
+      '-2+3',
+      '@SUM(A1)',
+      '\tcmd',
+      '\r=1',
+    ]) {
       final out = ExpenseCsvReport.text(evil);
       expect(out.replaceFirst('"', '').startsWith("'"), isTrue, reason: evil);
     }

@@ -7,10 +7,22 @@ import 'package:packbuddy/features/checklist/presentation/controllers/checklist_
 void main() {
   group('PackingTagHelper Serene Voyage Localization & Styling', () {
     test('localizes standard tags to Turkish correctly', () {
-      expect(PackingTagHelper.getLocalizedTag('CARRY-ON', 'tr'), 'Kabin Bagajı');
-      expect(PackingTagHelper.getLocalizedTag('CABIN ONLY', 'tr'), 'Kişisel Eşya');
-      expect(PackingTagHelper.getLocalizedTag('CHECK-IN', 'tr'), 'Uçak Altı (Kargo Bagajı)');
-      expect(PackingTagHelper.getLocalizedTag('ESSENTIAL', 'tr'), 'Önemli / Yanına Al');
+      expect(
+        PackingTagHelper.getLocalizedTag('CARRY-ON', 'tr'),
+        'Kabin Bagajı',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('CABIN ONLY', 'tr'),
+        'Kişisel Eşya',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('CHECK-IN', 'tr'),
+        'Uçak Altı (Kargo Bagajı)',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('ESSENTIAL', 'tr'),
+        'Önemli / Yanına Al',
+      );
     });
 
     test('localizes short tags for item tile badges', () {
@@ -47,24 +59,33 @@ void main() {
   });
 
   group('Checklist Baggage Allowance Modes', () {
-    test('ChecklistState initializes with BaggageAllowanceMode.all by default', () {
-      const state = ChecklistState();
-      expect(state.baggageAllowanceMode, BaggageAllowanceMode.all);
-      expect(state.selectedAirline, isNull);
-    });
+    test(
+      'ChecklistState initializes with BaggageAllowanceMode.all by default',
+      () {
+        const state = ChecklistState();
+        expect(state.baggageAllowanceMode, BaggageAllowanceMode.all);
+        expect(state.selectedAirline, isNull);
+      },
+    );
 
     test('ChecklistState copyWith updates baggageAllowanceMode correctly', () {
       const state = ChecklistState();
-      final updated = state.copyWith(baggageAllowanceMode: BaggageAllowanceMode.cabinOnly);
+      final updated = state.copyWith(
+        baggageAllowanceMode: BaggageAllowanceMode.cabinOnly,
+      );
       expect(updated.baggageAllowanceMode, BaggageAllowanceMode.cabinOnly);
 
-      final noneState = updated.copyWith(baggageAllowanceMode: BaggageAllowanceMode.none);
+      final noneState = updated.copyWith(
+        baggageAllowanceMode: BaggageAllowanceMode.none,
+      );
       expect(noneState.baggageAllowanceMode, BaggageAllowanceMode.none);
     });
 
     test('AirlineBaggageRepository provides standard airline rules', () {
       expect(AirlineBaggageRepository.airlines, isNotEmpty);
-      final thy = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'TK');
+      final thy = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'TK',
+      );
       expect(thy.airlineName, contains('Türk Hava Yolları'));
       expect(thy.cabinLimitKg, 8.0);
       expect(thy.checkedLimitKg, 23.0);

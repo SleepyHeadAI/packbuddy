@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
@@ -8,16 +9,13 @@ import 'package:packbuddy/core/services/currency_service.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+
 import 'currency_picker_sheet.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Available chart views in the Budget Analytics Card
-enum AnalyticsChartType {
-  category,
-  paymentMethod,
-  dailyTrend,
-  payer,
-}
+enum AnalyticsChartType { category, paymentMethod, dailyTrend, payer }
 
 /// Donut Chart Painter for category & payment spending distribution
 class DonutChartPainter extends CustomPainter {
@@ -107,9 +105,13 @@ class BudgetAnalyticsCard extends StatefulWidget {
       return AppColors.primaryAmber; // Serene Sun Gold
     } else if (cat.contains('transport') || cat.contains('ulaşım')) {
       return AppColors.secondaryLight; // Serene Pine Teal
-    } else if (cat.contains('accommodation') || cat.contains('konaklama') || cat.contains('otel')) {
+    } else if (cat.contains('accommodation') ||
+        cat.contains('konaklama') ||
+        cat.contains('otel')) {
       return AppColors.tertiaryLight; // Serene Slate Blue
-    } else if (cat.contains('entertainment') || cat.contains('eğlence') || cat.contains('aktivite')) {
+    } else if (cat.contains('entertainment') ||
+        cat.contains('eğlence') ||
+        cat.contains('aktivite')) {
       return AppColors.actionGold; // Serene Deep Ochre
     } else if (cat.contains('shopping') || cat.contains('alışveriş')) {
       return const Color(0xFF14B8A6); // Serene Radiant Teal
@@ -124,9 +126,13 @@ class BudgetAnalyticsCard extends StatefulWidget {
       return Icons.restaurant_rounded;
     } else if (cat.contains('transport') || cat.contains('ulaşım')) {
       return Icons.directions_subway_rounded;
-    } else if (cat.contains('accommodation') || cat.contains('konaklama') || cat.contains('otel')) {
+    } else if (cat.contains('accommodation') ||
+        cat.contains('konaklama') ||
+        cat.contains('otel')) {
       return Icons.hotel_rounded;
-    } else if (cat.contains('entertainment') || cat.contains('eğlence') || cat.contains('aktivite')) {
+    } else if (cat.contains('entertainment') ||
+        cat.contains('eğlence') ||
+        cat.contains('aktivite')) {
       return Icons.attractions_rounded;
     } else if (cat.contains('shopping') || cat.contains('alışveriş')) {
       return Icons.shopping_bag_rounded;
@@ -135,15 +141,22 @@ class BudgetAnalyticsCard extends StatefulWidget {
     }
   }
 
-  static String getCategoryDisplayName(String category, [AppLocalizations? l10n]) {
+  static String getCategoryDisplayName(
+    String category, [
+    AppLocalizations? l10n,
+  ]) {
     final cat = category.toLowerCase();
     if (cat.contains('food') || cat.contains('yemek')) {
       return l10n?.food ?? 'Food & Dining';
     } else if (cat.contains('transport') || cat.contains('ulaşım')) {
       return l10n?.transport ?? 'Transportation';
-    } else if (cat.contains('accommodation') || cat.contains('konaklama') || cat.contains('otel')) {
+    } else if (cat.contains('accommodation') ||
+        cat.contains('konaklama') ||
+        cat.contains('otel')) {
       return l10n?.accommodation ?? 'Accommodation';
-    } else if (cat.contains('entertainment') || cat.contains('eğlence') || cat.contains('aktivite')) {
+    } else if (cat.contains('entertainment') ||
+        cat.contains('eğlence') ||
+        cat.contains('aktivite')) {
       return l10n?.entertainment ?? 'Entertainment';
     } else if (cat.contains('shopping') || cat.contains('alışveriş')) {
       return l10n?.shopping ?? 'Shopping';
@@ -202,7 +215,10 @@ class BudgetAnalyticsCard extends StatefulWidget {
     }
   }
 
-  static String getPaymentMethodDisplayName(String? method, [AppLocalizations? l10n]) {
+  static String getPaymentMethodDisplayName(
+    String? method, [
+    AppLocalizations? l10n,
+  ]) {
     final key = canonicalPaymentMethodKey(method);
     switch (key) {
       case 'CreditCard':
@@ -239,7 +255,8 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
   @override
   void didUpdateWidget(BudgetAnalyticsCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selectedCurrency != null && widget.selectedCurrency != _currentCurrency) {
+    if (widget.selectedCurrency != null &&
+        widget.selectedCurrency != _currentCurrency) {
       _currentCurrency = widget.selectedCurrency!;
     }
   }
@@ -270,7 +287,8 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
     }
 
     final activeCurrency = _currentCurrency;
-    final isCustomCurrency = activeCurrency.toUpperCase() != widget.tripCurrency.toUpperCase();
+    final isCustomCurrency =
+        activeCurrency.toUpperCase() != widget.tripCurrency.toUpperCase();
 
     // 1. Group expenses by standard category and convert amount to activeCurrency
     final categoryTotals = <String, double>{};
@@ -278,7 +296,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
     double convertedTotalSpent = 0.0;
 
     for (final exp in widget.expenses) {
-      final key = BudgetAnalyticsCard.getCategoryDisplayName(exp.category, l10n);
+      final key = BudgetAnalyticsCard.getCategoryDisplayName(
+        exp.category,
+        l10n,
+      );
       final converted = exp.amountIn(activeCurrency);
       convertedTotalSpent += converted;
       categoryTotals[key] = (categoryTotals[key] ?? 0.0) + converted;
@@ -288,13 +309,20 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
     final sortedCategoryEntries = categoryTotals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    final topCategory = sortedCategoryEntries.isNotEmpty ? sortedCategoryEntries.first : null;
-    final topCategoryPercentage = (topCategory != null && convertedTotalSpent > 0)
+    final topCategory = sortedCategoryEntries.isNotEmpty
+        ? sortedCategoryEntries.first
+        : null;
+    final topCategoryPercentage =
+        (topCategory != null && convertedTotalSpent > 0)
         ? ((topCategory.value / convertedTotalSpent) * 100).toStringAsFixed(0)
         : '0';
 
-    final categoryChartValues = sortedCategoryEntries.map((e) => e.value).toList();
-    final categoryChartColors = sortedCategoryEntries.map((e) => BudgetAnalyticsCard.getCategoryColor(e.key)).toList();
+    final categoryChartValues = sortedCategoryEntries
+        .map((e) => e.value)
+        .toList();
+    final categoryChartColors = sortedCategoryEntries
+        .map((e) => BudgetAnalyticsCard.getCategoryColor(e.key))
+        .toList();
 
     // 2. Group expenses by payment method
     final paymentTotals = <String, double>{};
@@ -302,7 +330,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
     double cashTotal = 0.0;
 
     for (final exp in widget.expenses) {
-      final key = BudgetAnalyticsCard.canonicalPaymentMethodKey(exp.paymentMethod);
+      final key = BudgetAnalyticsCard.canonicalPaymentMethodKey(
+        exp.paymentMethod,
+      );
       final converted = exp.amountIn(activeCurrency);
       paymentTotals[key] = (paymentTotals[key] ?? 0.0) + converted;
       paymentCounts[key] = (paymentCounts[key] ?? 0) + 1;
@@ -314,7 +344,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
     final sortedPaymentEntries = paymentTotals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    final topPayment = sortedPaymentEntries.isNotEmpty ? sortedPaymentEntries.first : null;
+    final topPayment = sortedPaymentEntries.isNotEmpty
+        ? sortedPaymentEntries.first
+        : null;
     final topPaymentName = topPayment != null
         ? BudgetAnalyticsCard.getPaymentMethodDisplayName(topPayment.key, l10n)
         : '';
@@ -322,11 +354,17 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
         ? ((topPayment.value / convertedTotalSpent) * 100).toStringAsFixed(0)
         : '0';
 
-    final paymentChartValues = sortedPaymentEntries.map((e) => e.value).toList();
-    final paymentChartColors = sortedPaymentEntries.map((e) => BudgetAnalyticsCard.getPaymentMethodColor(e.key)).toList();
+    final paymentChartValues = sortedPaymentEntries
+        .map((e) => e.value)
+        .toList();
+    final paymentChartColors = sortedPaymentEntries
+        .map((e) => BudgetAnalyticsCard.getPaymentMethodColor(e.key))
+        .toList();
 
     final cardAndDigitalTotal = convertedTotalSpent - cashTotal;
-    final cashPct = convertedTotalSpent > 0 ? ((cashTotal / convertedTotalSpent) * 100).round() : 0;
+    final cashPct = convertedTotalSpent > 0
+        ? ((cashTotal / convertedTotalSpent) * 100).round()
+        : 0;
     final cardPct = 100 - cashPct;
 
     // Payer breakdown: collaborative trips only; names grouped trimmed + case-insensitively
@@ -344,13 +382,16 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
             : appL10nFor(lang).collabCollaborator;
         final key = name.toLowerCase();
         payerNames.putIfAbsent(key, () => name);
-        payerTotals[key] = (payerTotals[key] ?? 0.0) + exp.amountIn(activeCurrency);
+        payerTotals[key] =
+            (payerTotals[key] ?? 0.0) + exp.amountIn(activeCurrency);
         payerCounts[key] = (payerCounts[key] ?? 0) + 1;
       }
     }
     final sortedPayerEntries = payerTotals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final topPayer = sortedPayerEntries.isNotEmpty ? sortedPayerEntries.first : null;
+    final topPayer = sortedPayerEntries.isNotEmpty
+        ? sortedPayerEntries.first
+        : null;
     final topPayerPercentage = (topPayer != null && convertedTotalSpent > 0)
         ? ((topPayer.value / convertedTotalSpent) * 100).toStringAsFixed(0)
         : '0';
@@ -389,8 +430,16 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
 
       final now = DateTime.now();
       final todayDate = DateTime(now.year, now.month, now.day);
-      final tripStart = DateTime(trip.startDate.year, trip.startDate.month, trip.startDate.day);
-      final tripEnd = DateTime(trip.endDate.year, trip.endDate.month, trip.endDate.day);
+      final tripStart = DateTime(
+        trip.startDate.year,
+        trip.startDate.month,
+        trip.startDate.day,
+      );
+      final tripEnd = DateTime(
+        trip.endDate.year,
+        trip.endDate.month,
+        trip.endDate.day,
+      );
 
       final bool isUpcoming = todayDate.isBefore(tripStart);
       final bool isPast = todayDate.isAfter(tripEnd);
@@ -403,7 +452,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
         elapsedDays = tripDays;
         dailyBurnRate = convertedTotalSpent / tripDays;
       } else {
-        elapsedDays = (todayDate.difference(tripStart).inDays + 1).clamp(1, tripDays);
+        elapsedDays = (todayDate.difference(tripStart).inDays + 1).clamp(
+          1,
+          tripDays,
+        );
         dailyBurnRate = convertedTotalSpent / elapsedDays;
       }
 
@@ -448,7 +500,8 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
       }
     }
 
-    final hasBudget = widget.trip?.budgetLimit != null && widget.trip!.budgetLimit! > 0;
+    final hasBudget =
+        widget.trip?.budgetLimit != null && widget.trip!.budgetLimit! > 0;
     final convertedLimit = hasBudget
         ? CurrencyService.convert(
             amount: widget.trip!.budgetLimit!,
@@ -456,7 +509,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
             toCurrency: activeCurrency,
           )
         : 0.0;
-    final budgetRatio = hasBudget && convertedLimit > 0 ? (convertedTotalSpent / convertedLimit) : 0.0;
+    final budgetRatio = hasBudget && convertedLimit > 0
+        ? (convertedTotalSpent / convertedLimit)
+        : 0.0;
 
     // Deep Analytics Metrics
     final avgTransaction = widget.expenses.isNotEmpty
@@ -487,7 +542,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
     if (hasBudget && convertedLimit > convertedTotalSpent) {
       final remainingBudget = convertedLimit - convertedTotalSpent;
       final remainingDays = widget.trip != null
-          ? math.max(1, widget.trip!.endDate.difference(DateTime.now()).inDays + 1)
+          ? math.max(
+              1,
+              widget.trip!.endDate.difference(DateTime.now()).inDays + 1,
+            )
           : tripDays;
       safeDailySpendAmount = remainingBudget / remainingDays;
     }
@@ -530,8 +588,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     child: Icon(
                       switch (_chartType) {
                         AnalyticsChartType.category => Icons.pie_chart_rounded,
-                        AnalyticsChartType.paymentMethod => Icons.credit_card_rounded,
-                        AnalyticsChartType.dailyTrend => Icons.bar_chart_rounded,
+                        AnalyticsChartType.paymentMethod =>
+                          Icons.credit_card_rounded,
+                        AnalyticsChartType.dailyTrend =>
+                          Icons.bar_chart_rounded,
                         AnalyticsChartType.payer => Icons.groups_rounded,
                       },
                       size: 22,
@@ -559,13 +619,19 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              l10n?.expenseCount(widget.expenses.length) ?? '${widget.expenses.length} Harcama',
+                              l10n?.expenseCount(widget.expenses.length) ??
+                                  '${widget.expenses.length} Harcama',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
@@ -579,12 +645,19 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         Text(
                           switch (_chartType) {
                             AnalyticsChartType.category =>
-                              l10n?.topSpendingCategory(topCategory.key, topCategoryPercentage) ?? 'Top: ${topCategory.key} (%$topCategoryPercentage)',
-                            AnalyticsChartType.paymentMethod => '$topPaymentName (%$topPaymentPercentage)',
+                              l10n?.topSpendingCategory(
+                                    topCategory.key,
+                                    topCategoryPercentage,
+                                  ) ??
+                                  'Top: ${topCategory.key} (%$topCategoryPercentage)',
+                            AnalyticsChartType.paymentMethod =>
+                              '$topPaymentName (%$topPaymentPercentage)',
                             AnalyticsChartType.dailyTrend =>
                               '${appL10nFor(lang).budgetPeakSpendDay}: ${peakDay != null ? AppDateFormatter.formatMMMd(peakDay, locale: lang) : ''}',
                             AnalyticsChartType.payer =>
-                              topPayer != null ? '${payerNames[topPayer.key]} (%$topPayerPercentage)' : '',
+                              topPayer != null
+                                  ? '${payerNames[topPayer.key]} (%$topPayerPercentage)'
+                                  : '',
                           },
                           style: TextStyle(
                             fontSize: 11,
@@ -608,18 +681,26 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     onTap: () => _pickCurrency(context),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: isCustomCurrency
                             ? theme.colorScheme.primary.withValues(alpha: 0.16)
                             : (isDark
-                                ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                                : theme.colorScheme.primary.withValues(alpha: 0.08)),
+                                  ? theme.colorScheme.surfaceContainerHighest
+                                        .withValues(alpha: 0.5)
+                                  : theme.colorScheme.primary.withValues(
+                                      alpha: 0.08,
+                                    )),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isCustomCurrency
                               ? theme.colorScheme.primary.withValues(alpha: 0.6)
-                              : theme.colorScheme.primary.withValues(alpha: 0.2),
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                           width: 1.2,
                         ),
                       ),
@@ -659,33 +740,49 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
               const SizedBox(height: 14),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: (budgetRatio >= 1.0 ? AppColors.errorPastel : AppColors.warningPastel)
-                      .withValues(alpha: 0.14),
+                  color:
+                      (budgetRatio >= 1.0
+                              ? AppColors.errorPastel
+                              : AppColors.warningPastel)
+                          .withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: (budgetRatio >= 1.0 ? AppColors.errorPastel : AppColors.warningPastel)
-                        .withValues(alpha: 0.4),
+                    color:
+                        (budgetRatio >= 1.0
+                                ? AppColors.errorPastel
+                                : AppColors.warningPastel)
+                            .withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   children: [
                     Icon(
-                      budgetRatio >= 1.0 ? Icons.error_outline_rounded : Icons.warning_amber_rounded,
+                      budgetRatio >= 1.0
+                          ? Icons.error_outline_rounded
+                          : Icons.warning_amber_rounded,
                       size: 16,
-                      color: budgetRatio >= 1.0 ? AppColors.errorPastel : AppColors.warningPastel,
+                      color: budgetRatio >= 1.0
+                          ? AppColors.errorPastel
+                          : AppColors.warningPastel,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         budgetRatio >= 1.0
                             ? (l10n?.budgetAlert100 ?? 'Budget limit exceeded!')
-                            : (l10n?.budgetAlert85 ?? 'Approaching limit (85%)'),
+                            : (l10n?.budgetAlert85 ??
+                                  'Approaching limit (85%)'),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: budgetRatio >= 1.0 ? AppColors.errorPastel : AppColors.warningPastel,
+                          color: budgetRatio >= 1.0
+                              ? AppColors.errorPastel
+                              : AppColors.warningPastel,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -703,11 +800,15 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: isDark
-                    ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
+                    ? theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.4,
+                      )
                     : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                  color: isDark
+                      ? AppColors.outlineDark
+                      : AppColors.outlineLight,
                 ),
               ),
               child: Row(
@@ -889,7 +990,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
               Icon(
                 icon,
                 size: 14,
-                color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -898,7 +1001,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
+                    color: isSelected
+                        ? theme.colorScheme.onSurface
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -971,7 +1076,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        CurrencyFormatter.format(convertedTotalSpent, currency: activeCurrency),
+                        CurrencyFormatter.format(
+                          convertedTotalSpent,
+                          currency: activeCurrency,
+                        ),
                         style: AppTypography.mono(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -1005,14 +1113,29 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
 
         if (isCustomCurrency) ...[
           const SizedBox(height: 12),
-          _buildCurrencyActionChips(context, theme, isDark, lang, activeCurrency, l10n),
+          _buildCurrencyActionChips(
+            context,
+            theme,
+            isDark,
+            lang,
+            activeCurrency,
+            l10n,
+          ),
         ],
 
         const SizedBox(height: 16),
 
         // Trend & Burn Rate Statistics (if trip available)
         if (dailyBurnRate != null) ...[
-          _buildBurnRateBar(theme, isDark, l10n, activeCurrency, dailyBurnRate, plannedDailyBudget, pacingStatus),
+          _buildBurnRateBar(
+            theme,
+            isDark,
+            l10n,
+            activeCurrency,
+            dailyBurnRate,
+            plannedDailyBudget,
+            pacingStatus,
+          ),
           const SizedBox(height: 16),
         ],
 
@@ -1028,8 +1151,12 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 height: 8,
                 child: Row(
                   children: sortedEntries.map((entry) {
-                    final ratio = convertedTotalSpent > 0 ? (entry.value / convertedTotalSpent).clamp(0.01, 1.0) : 0.0;
-                    final color = BudgetAnalyticsCard.getCategoryColor(entry.key);
+                    final ratio = convertedTotalSpent > 0
+                        ? (entry.value / convertedTotalSpent).clamp(0.01, 1.0)
+                        : 0.0;
+                    final color = BudgetAnalyticsCard.getCategoryColor(
+                      entry.key,
+                    );
                     final flexVal = ((ratio * 1000) * factor).toInt();
                     return Flexible(
                       flex: flexVal > 0 ? flexVal : 1,
@@ -1053,7 +1180,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
           final catCount = categoryCounts[catName] ?? 0;
           final color = BudgetAnalyticsCard.getCategoryColor(catName);
           final icon = BudgetAnalyticsCard.getCategoryIcon(catName);
-          final percentage = convertedTotalSpent > 0 ? (catAmount / convertedTotalSpent) * 100 : 0.0;
+          final percentage = convertedTotalSpent > 0
+              ? (catAmount / convertedTotalSpent) * 100
+              : 0.0;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -1103,7 +1232,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Text(
-                          CurrencyFormatter.format(catAmount, currency: activeCurrency),
+                          CurrencyFormatter.format(
+                            catAmount,
+                            currency: activeCurrency,
+                          ),
                           style: AppTypography.mono(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -1133,8 +1265,11 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(3),
                   child: LinearProgressIndicator(
-                    value: convertedTotalSpent > 0 ? (catAmount / convertedTotalSpent).clamp(0.0, 1.0) : 0.0,
-                    backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+                    value: convertedTotalSpent > 0
+                        ? (catAmount / convertedTotalSpent).clamp(0.0, 1.0)
+                        : 0.0,
+                    backgroundColor: theme.colorScheme.outlineVariant
+                        .withValues(alpha: 0.25),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                     minHeight: 4,
                   ),
@@ -1207,7 +1342,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        CurrencyFormatter.format(convertedTotalSpent, currency: activeCurrency),
+                        CurrencyFormatter.format(
+                          convertedTotalSpent,
+                          currency: activeCurrency,
+                        ),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
@@ -1244,7 +1382,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isDark ? AppColors.outlineDark : AppColors.outlineLight),
+            border: Border.all(
+              color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1252,23 +1392,41 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.credit_card_rounded, size: 15, color: Color(0xFF0EA5E9)),
+                  const Icon(
+                    Icons.credit_card_rounded,
+                    size: 15,
+                    color: Color(0xFF0EA5E9),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${appL10nFor(lang).budgetCashVsCard.split('/').last.trim()}: %$cardPct',
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
-              Container(width: 1, height: 16, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
+              Container(
+                width: 1,
+                height: 16,
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+              ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.payments_outlined, size: 15, color: AppColors.primaryAmber),
+                  const Icon(
+                    Icons.payments_outlined,
+                    size: 15,
+                    color: AppColors.primaryAmber,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${appL10nFor(lang).budgetCashVsCard.split('/').first.trim()}: %$cashPct',
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
@@ -1290,8 +1448,12 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 height: 8,
                 child: Row(
                   children: sortedEntries.map((entry) {
-                    final ratio = convertedTotalSpent > 0 ? (entry.value / convertedTotalSpent).clamp(0.01, 1.0) : 0.0;
-                    final color = BudgetAnalyticsCard.getPaymentMethodColor(entry.key);
+                    final ratio = convertedTotalSpent > 0
+                        ? (entry.value / convertedTotalSpent).clamp(0.01, 1.0)
+                        : 0.0;
+                    final color = BudgetAnalyticsCard.getPaymentMethodColor(
+                      entry.key,
+                    );
                     final flexVal = ((ratio * 1000) * factor).toInt();
                     return Flexible(
                       flex: flexVal > 0 ? flexVal : 1,
@@ -1314,10 +1476,15 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
           final methodKey = entry.key;
           final methodAmount = entry.value;
           final methodCount = paymentCounts[methodKey] ?? 0;
-          final methodName = BudgetAnalyticsCard.getPaymentMethodDisplayName(methodKey, l10n);
+          final methodName = BudgetAnalyticsCard.getPaymentMethodDisplayName(
+            methodKey,
+            l10n,
+          );
           final color = BudgetAnalyticsCard.getPaymentMethodColor(methodKey);
           final icon = BudgetAnalyticsCard.getPaymentMethodIcon(methodKey);
-          final percentage = convertedTotalSpent > 0 ? (methodAmount / convertedTotalSpent) * 100 : 0.0;
+          final percentage = convertedTotalSpent > 0
+              ? (methodAmount / convertedTotalSpent) * 100
+              : 0.0;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -1367,7 +1534,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Text(
-                          CurrencyFormatter.format(methodAmount, currency: activeCurrency),
+                          CurrencyFormatter.format(
+                            methodAmount,
+                            currency: activeCurrency,
+                          ),
                           style: AppTypography.mono(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -1397,8 +1567,11 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(3),
                   child: LinearProgressIndicator(
-                    value: convertedTotalSpent > 0 ? (methodAmount / convertedTotalSpent).clamp(0.0, 1.0) : 0.0,
-                    backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+                    value: convertedTotalSpent > 0
+                        ? (methodAmount / convertedTotalSpent).clamp(0.0, 1.0)
+                        : 0.0,
+                    backgroundColor: theme.colorScheme.outlineVariant
+                        .withValues(alpha: 0.25),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                     minHeight: 4,
                   ),
@@ -1449,7 +1622,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     size: const Size(140, 140),
                     painter: DonutChartPainter(
                       values: sortedEntries.map((e) => e.value).toList(),
-                      colors: [for (var i = 0; i < sortedEntries.length; i++) colorAt(i)],
+                      colors: [
+                        for (var i = 0; i < sortedEntries.length; i++)
+                          colorAt(i),
+                      ],
                       strokeWidth: 14,
                       progress: progress,
                     ),
@@ -1460,12 +1636,19 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.groups_rounded, size: 16, color: theme.colorScheme.primary),
+                      Icon(
+                        Icons.groups_rounded,
+                        size: 16,
+                        color: theme.colorScheme.primary,
+                      ),
                       const SizedBox(height: 2),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          CurrencyFormatter.format(convertedTotalSpent, currency: activeCurrency),
+                          CurrencyFormatter.format(
+                            convertedTotalSpent,
+                            currency: activeCurrency,
+                          ),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -1483,94 +1666,117 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
         ),
         const SizedBox(height: 16),
         for (var i = 0; i < sortedEntries.length; i++)
-          Builder(builder: (context) {
-            final entry = sortedEntries[i];
-            final name = names[entry.key] ?? entry.key;
-            final color = colorAt(i);
-            final ratio = convertedTotalSpent > 0 ? (entry.value / convertedTotalSpent).clamp(0.0, 1.0) : 0.0;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
-                        alignment: Alignment.center,
-                        child: Text(
-                          name.isNotEmpty ? name.characters.first.toUpperCase() : '?',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color),
+          Builder(
+            builder: (context) {
+              final entry = sortedEntries[i];
+              final name = names[entry.key] ?? entry.key;
+              final color = colorAt(i);
+              final ratio = convertedTotalSpent > 0
+                  ? (entry.value / convertedTotalSpent).clamp(0.0, 1.0)
+                  : 0.0;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            name.isNotEmpty
+                                ? name.characters.first.toUpperCase()
+                                : '?',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: color,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                name,
-                                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 13),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  name,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '(${counts[entry.key] ?? 0})',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              CurrencyFormatter.format(
+                                entry.value,
+                                currency: activeCurrency,
+                              ),
+                              style: AppTypography.mono(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.onSurface,
+                                tabularFigures: true,
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '(${counts[entry.key] ?? 0})',
-                              style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 36,
                           child: Text(
-                            CurrencyFormatter.format(entry.value, currency: activeCurrency),
+                            '%${(ratio * 100).toStringAsFixed(0)}',
+                            textAlign: TextAlign.right,
                             style: AppTypography.mono(
-                              fontSize: 13,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onSurface,
+                              color: color,
                               tabularFigures: true,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        width: 36,
-                        child: Text(
-                          '%${(ratio * 100).toStringAsFixed(0)}',
-                          textAlign: TextAlign.right,
-                          style: AppTypography.mono(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: color,
-                            tabularFigures: true,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: ratio,
-                      backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-                      valueColor: AlwaysStoppedAnimation<Color>(color),
-                      minHeight: 4,
+                      ],
                     ),
-                  ),
-                ],
-              ),
-            );
-          }),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        backgroundColor: theme.colorScheme.outlineVariant
+                            .withValues(alpha: 0.25),
+                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                        minHeight: 4,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
       ],
     );
   }
@@ -1609,7 +1815,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: isDark ? AppColors.outlineDark : AppColors.outlineLight),
+            border: Border.all(
+              color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1627,7 +1835,12 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   ),
                   if (peakDay != null)
                     Text(
-                      appL10nFor(lang).budgetPeakLabel(CurrencyFormatter.format(peakDayAmount, currency: activeCurrency)),
+                      appL10nFor(lang).budgetPeakLabel(
+                        CurrencyFormatter.format(
+                          peakDayAmount,
+                          currency: activeCurrency,
+                        ),
+                      ),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -1648,7 +1861,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     final amount = entry.value;
                     final heightFactor = (amount / maxVal).clamp(0.08, 1.0);
                     final isPeak = dayDate == peakDay;
-                    final dateLabel = AppDateFormatter.formatMMMd(dayDate, locale: lang);
+                    final dateLabel = AppDateFormatter.formatMMMd(
+                      dayDate,
+                      locale: lang,
+                    );
 
                     return Expanded(
                       child: Padding(
@@ -1659,11 +1875,16 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                CurrencyFormatter.format(amount, currency: activeCurrency).split(' ').first,
+                                CurrencyFormatter.format(
+                                  amount,
+                                  currency: activeCurrency,
+                                ).split(' ').first,
                                 style: TextStyle(
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.bold,
-                                  color: isPeak ? AppColors.primaryAmber : theme.colorScheme.onSurfaceVariant,
+                                  color: isPeak
+                                      ? AppColors.primaryAmber
+                                      : theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -1677,8 +1898,12 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                                   decoration: BoxDecoration(
                                     color: isPeak
                                         ? AppColors.primaryAmber
-                                        : theme.colorScheme.primary.withValues(alpha: 0.7),
-                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                                        : theme.colorScheme.primary.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(5),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1690,7 +1915,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                                 dateLabel,
                                 style: TextStyle(
                                   fontSize: 9,
-                                  fontWeight: isPeak ? FontWeight.w800 : FontWeight.w500,
+                                  fontWeight: isPeak
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
@@ -1718,7 +1945,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 Icon(
                   isPeak ? Icons.star_rounded : Icons.calendar_today_rounded,
                   size: 14,
-                  color: isPeak ? AppColors.primaryAmber : theme.colorScheme.primary,
+                  color: isPeak
+                      ? AppColors.primaryAmber
+                      : theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1727,16 +1956,23 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: isPeak ? FontWeight.w800 : FontWeight.w600,
-                      color: isPeak ? AppColors.primaryAmber : theme.colorScheme.onSurface,
+                      color: isPeak
+                          ? AppColors.primaryAmber
+                          : theme.colorScheme.onSurface,
                     ),
                   ),
                 ),
                 Text(
-                  CurrencyFormatter.format(entry.value, currency: activeCurrency),
+                  CurrencyFormatter.format(
+                    entry.value,
+                    currency: activeCurrency,
+                  ),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: isPeak ? AppColors.primaryAmber : theme.colorScheme.onSurface,
+                    color: isPeak
+                        ? AppColors.primaryAmber
+                        : theme.colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -1803,7 +2039,11 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                       color: theme.colorScheme.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.insights_rounded, size: 16, color: theme.colorScheme.primary),
+                    child: Icon(
+                      Icons.insights_rounded,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -1830,7 +2070,9 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                     ),
                   ),
                   Icon(
-                    _isDeepStatsExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    _isDeepStatsExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
                     color: theme.colorScheme.primary,
                   ),
                 ],
@@ -1851,8 +2093,12 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           icon: Icons.receipt_long_rounded,
                           color: const Color(0xFF0EA5E9),
                           title: appL10nFor(lang).budgetAverageTransaction,
-                          value: CurrencyFormatter.format(avgTransaction, currency: activeCurrency),
-                          subtitle: '${widget.expenses.length} ${l10n?.expenseCount(widget.expenses.length) ?? 'harcama'}',
+                          value: CurrencyFormatter.format(
+                            avgTransaction,
+                            currency: activeCurrency,
+                          ),
+                          subtitle:
+                              '${widget.expenses.length} ${l10n?.expenseCount(widget.expenses.length) ?? 'harcama'}',
                           theme: theme,
                           isDark: isDark,
                         ),
@@ -1863,7 +2109,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           icon: Icons.trending_up_rounded,
                           color: AppColors.errorPastel,
                           title: appL10nFor(lang).budgetHighestExpense,
-                          value: CurrencyFormatter.format(highestExpConverted, currency: activeCurrency),
+                          value: CurrencyFormatter.format(
+                            highestExpConverted,
+                            currency: activeCurrency,
+                          ),
                           subtitle: highestExp?.title ?? '',
                           theme: theme,
                           isDark: isDark,
@@ -1879,8 +2128,16 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           icon: Icons.star_rounded,
                           color: AppColors.primaryAmber,
                           title: appL10nFor(lang).budgetPeakSpendDay,
-                          value: CurrencyFormatter.format(peakDayAmount, currency: activeCurrency),
-                          subtitle: peakDay != null ? AppDateFormatter.formatMMMd(peakDay, locale: lang) : '',
+                          value: CurrencyFormatter.format(
+                            peakDayAmount,
+                            currency: activeCurrency,
+                          ),
+                          subtitle: peakDay != null
+                              ? AppDateFormatter.formatMMMd(
+                                  peakDay,
+                                  locale: lang,
+                                )
+                              : '',
                           theme: theme,
                           isDark: isDark,
                         ),
@@ -1891,7 +2148,8 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           icon: Icons.balance_rounded,
                           color: const Color(0xFF10B981),
                           title: appL10nFor(lang).budgetCashVsCard,
-                          value: appL10nFor(lang).budgetFormatRatioPercent(cardPct, cashPct),
+                          value: appL10nFor(lang)
+                              .budgetFormatRatioPercent(cardPct, cashPct),
                           subtitle: appL10nFor(lang).budgetCardVsCashSubtitle,
                           theme: theme,
                           isDark: isDark,
@@ -1907,9 +2165,18 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           icon: Icons.category_rounded,
                           color: const Color(0xFF8B5CF6),
                           title: appL10nFor(lang).budgetCategoryDiversity,
-                          value: appL10nFor(lang).budgetFormatCategoryCount(categoryDiversityCount),
-                          subtitle: topCategoryName != null && topCategoryName.isNotEmpty
-                              ? appL10nFor(lang).budgetFormatTopCategory(BudgetAnalyticsCard.getCategoryDisplayName(topCategoryName, l10n))
+                          value: appL10nFor(
+                            lang,
+                          ).budgetFormatCategoryCount(categoryDiversityCount),
+                          subtitle:
+                              topCategoryName != null &&
+                                  topCategoryName.isNotEmpty
+                              ? appL10nFor(lang).budgetFormatTopCategory(
+                                  BudgetAnalyticsCard.getCategoryDisplayName(
+                                    topCategoryName,
+                                    l10n,
+                                  ),
+                                )
                               : '',
                           theme: theme,
                           isDark: isDark,
@@ -1921,12 +2188,16 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           icon: Icons.speed_rounded,
                           color: pacingStatus == 'onTrack'
                               ? AppColors.successPastel
-                              : (pacingStatus == 'warning' ? AppColors.warningPastel : AppColors.errorPastel),
+                              : (pacingStatus == 'warning'
+                                    ? AppColors.warningPastel
+                                    : AppColors.errorPastel),
                           title: safeDailySpendAmount != null
                               ? appL10nFor(lang).budgetSafeDailySpend
                               : (l10n?.dailyBurnRate ?? 'Daily Spend'),
                           value: CurrencyFormatter.format(
-                            safeDailySpendAmount ?? (dailyBurnRate ?? (convertedTotalSpent / tripDays)),
+                            safeDailySpendAmount ??
+                                (dailyBurnRate ??
+                                    (convertedTotalSpent / tripDays)),
                             currency: activeCurrency,
                           ),
                           subtitle: safeDailySpendAmount != null
@@ -2041,8 +2312,16 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
               onTap: widget.onSetAsBaseCurrency,
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                constraints: BoxConstraints(maxWidth: math.max(120, MediaQuery.of(context).size.width - 64)),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                constraints: BoxConstraints(
+                  maxWidth: math.max(
+                    120,
+                    MediaQuery.of(context).size.width - 64,
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
@@ -2054,7 +2333,11 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_outline_rounded, size: 13, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 13,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
@@ -2082,26 +2365,38 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
             },
             borderRadius: BorderRadius.circular(10),
             child: Container(
-              constraints: BoxConstraints(maxWidth: math.max(120, MediaQuery.of(context).size.width - 64)),
+              constraints: BoxConstraints(
+                maxWidth: math.max(120, MediaQuery.of(context).size.width - 64),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: isDark
-                    ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35)
+                    ? theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.35,
+                      )
                     : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                  color: isDark
+                      ? AppColors.outlineDark
+                      : AppColors.outlineLight,
                   width: 1,
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.refresh_rounded, size: 12, color: theme.colorScheme.onSurfaceVariant),
+                  Icon(
+                    Icons.refresh_rounded,
+                    size: 12,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      l10n?.revertToCurrency('${widget.tripCurrency} (${CurrencyFormatter.getSymbol(widget.tripCurrency)})') ??
+                      l10n?.revertToCurrency(
+                            '${widget.tripCurrency} (${CurrencyFormatter.getSymbol(widget.tripCurrency)})',
+                          ) ??
                           'Switch back to ${widget.tripCurrency} (${CurrencyFormatter.getSymbol(widget.tripCurrency)})',
                       style: TextStyle(
                         fontSize: 11,
@@ -2159,7 +2454,10 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    CurrencyFormatter.format(dailyBurnRate, currency: activeCurrency),
+                    CurrencyFormatter.format(
+                      dailyBurnRate,
+                      currency: activeCurrency,
+                    ),
                     style: AppTypography.mono(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -2197,14 +2495,14 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                         pacingStatus == 'onTrack'
                             ? Icons.check_circle_rounded
                             : (pacingStatus == 'warning'
-                                ? Icons.warning_amber_rounded
-                                : Icons.error_rounded),
+                                  ? Icons.warning_amber_rounded
+                                  : Icons.error_rounded),
                         size: 14,
                         color: pacingStatus == 'onTrack'
                             ? AppColors.successPastel
                             : (pacingStatus == 'warning'
-                                ? AppColors.warningPastel
-                                : AppColors.errorPastel),
+                                  ? AppColors.warningPastel
+                                  : AppColors.errorPastel),
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -2212,16 +2510,18 @@ class _BudgetAnalyticsCardState extends State<BudgetAnalyticsCard> {
                           pacingStatus == 'onTrack'
                               ? (l10n?.budgetStatusOnTrack ?? 'On Track')
                               : (pacingStatus == 'warning'
-                                  ? (l10n?.budgetStatusWarning ?? 'Pacing High')
-                                  : (l10n?.budgetStatusOver ?? 'Over Budget')),
+                                    ? (l10n?.budgetStatusWarning ??
+                                          'Pacing High')
+                                    : (l10n?.budgetStatusOver ??
+                                          'Over Budget')),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: pacingStatus == 'onTrack'
                                 ? AppColors.successPastel
                                 : (pacingStatus == 'warning'
-                                    ? AppColors.warningPastel
-                                    : AppColors.errorPastel),
+                                      ? AppColors.warningPastel
+                                      : AppColors.errorPastel),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

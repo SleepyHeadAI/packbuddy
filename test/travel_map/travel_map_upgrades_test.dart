@@ -14,7 +14,9 @@ import 'package:packbuddy/features/travel_map/presentation/widgets/travel_map_st
 void main() {
   group('Travel Map Upgrades & Features Test Suite', () {
     test('Kosovo (XK) is properly registered in WorldCountriesData', () {
-      final kosovo = WorldCountriesData.allCountries.where((c) => c.code == 'XK').firstOrNull;
+      final kosovo = WorldCountriesData.allCountries
+          .where((c) => c.code == 'XK')
+          .firstOrNull;
       expect(kosovo, isNotNull);
       expect(kosovo!.nameTr, 'Kosova');
       expect(kosovo.nameEn, 'Kosovo');
@@ -25,13 +27,17 @@ void main() {
     });
 
     test('Northern Cyprus (NC) and South Cyprus (CY) are both present as distinct entities', () {
-      final nc = WorldCountriesData.allCountries.where((c) => c.code == 'NC').firstOrNull;
+      final nc = WorldCountriesData.allCountries
+          .where((c) => c.code == 'NC')
+          .firstOrNull;
       expect(nc, isNotNull);
       expect(nc!.nameTr, 'Kuzey Kıbrıs');
       expect(nc.capital, 'Lefkoşa');
       expect(nc.flag, '🇹🇷');
 
-      final cy = WorldCountriesData.allCountries.where((c) => c.code == 'CY').firstOrNull;
+      final cy = WorldCountriesData.allCountries
+          .where((c) => c.code == 'CY')
+          .firstOrNull;
       expect(cy, isNotNull);
       expect(cy!.nameTr, 'Güney Kıbrıs');
       expect(cy.capital, 'Lefkoşa');
@@ -53,57 +59,80 @@ void main() {
     });
 
     test('CountryStatus.lived is included in totalVisited without decreasing visited count', () {
-      final tr = WorldCountriesData.allCountries.firstWhere((c) => c.code == 'TR').copyWith(
-            status: CountryStatus.lived,
-          );
-      final fr = WorldCountriesData.allCountries.firstWhere((c) => c.code == 'FR').copyWith(
-            status: CountryStatus.visited,
-          );
-      final de = WorldCountriesData.allCountries.firstWhere((c) => c.code == 'DE').copyWith(
-            status: CountryStatus.visited,
-          );
-      final jp = WorldCountriesData.allCountries.firstWhere((c) => c.code == 'JP').copyWith(
-            status: CountryStatus.wishlist,
-          );
-      final it = WorldCountriesData.allCountries.firstWhere((c) => c.code == 'IT');
+      final tr = WorldCountriesData.allCountries
+          .firstWhere((c) => c.code == 'TR')
+          .copyWith(status: CountryStatus.lived);
+      final fr = WorldCountriesData.allCountries
+          .firstWhere((c) => c.code == 'FR')
+          .copyWith(status: CountryStatus.visited);
+      final de = WorldCountriesData.allCountries
+          .firstWhere((c) => c.code == 'DE')
+          .copyWith(status: CountryStatus.visited);
+      final jp = WorldCountriesData.allCountries
+          .firstWhere((c) => c.code == 'JP')
+          .copyWith(status: CountryStatus.wishlist);
+      final it = WorldCountriesData.allCountries.firstWhere(
+        (c) => c.code == 'IT',
+      );
 
       final state = TravelMapState(countries: [tr, fr, de, jp, it]);
 
       // Lived country (TR) must be included in totalVisited!
       expect(state.totalLived, 1);
       expect(state.totalWishlist, 1);
-      expect(state.totalVisited, 3); // 2 visited + 1 lived = 3 countries traveled!
+      expect(
+        state.totalVisited,
+        3,
+      ); // 2 visited + 1 lived = 3 countries traveled!
       expect(state.visitedCount, 3);
 
       // Percentage calculation
       expect(state.worldPercentage, closeTo((3 / 5) * 100, 0.01));
 
       // Filter: 'visited' must return visited + lived countries
-      final filteredVisited = TravelMapState(countries: [tr, fr, de, jp, it], filter: 'visited').filteredCountries;
-      expect(filteredVisited.map((c) => c.code).toSet(), containsAll(['TR', 'FR', 'DE']));
+      final filteredVisited = TravelMapState(
+        countries: [tr, fr, de, jp, it],
+        filter: 'visited',
+      ).filteredCountries;
+      expect(
+        filteredVisited.map((c) => c.code).toSet(),
+        containsAll(['TR', 'FR', 'DE']),
+      );
     });
 
     test('CountryNames handles XK, NC and CY in Turkish and English', () {
       expect(CountryNames.getCountryName('XK', 'tr'), 'Kosova');
       expect(CountryNames.getCountryName('XK', 'en'), 'Kosovo');
-      expect(CountryNames.getCountryName('NC', 'tr'), 'Kuzey Kıbrıs Türk Cumhuriyeti');
+      expect(
+        CountryNames.getCountryName('NC', 'tr'),
+        'Kuzey Kıbrıs Türk Cumhuriyeti',
+      );
       expect(CountryNames.getCountryName('NC', 'en'), 'Northern Cyprus');
       expect(CountryNames.getCountryName('CY', 'tr'), 'Güney Kıbrıs');
       expect(CountryNames.getCountryName('CY', 'en'), 'Cyprus');
     });
 
     test('TravelCountry.parseStatus handles legacy string formats, case-insensitivity and Turkish terms', () {
-      expect(TravelCountry.parseStatus('CountryStatus.visited'), CountryStatus.visited);
+      expect(
+        TravelCountry.parseStatus('CountryStatus.visited'),
+        CountryStatus.visited,
+      );
       expect(TravelCountry.parseStatus('visited'), CountryStatus.visited);
       expect(TravelCountry.parseStatus('VISITED'), CountryStatus.visited);
       expect(TravelCountry.parseStatus('gezilen'), CountryStatus.visited);
 
-      expect(TravelCountry.parseStatus('CountryStatus.lived'), CountryStatus.lived);
+      expect(
+        TravelCountry.parseStatus('CountryStatus.lived'),
+        CountryStatus.lived,
+      );
       expect(TravelCountry.parseStatus('lived'), CountryStatus.lived);
       expect(TravelCountry.parseStatus('LIVED'), CountryStatus.lived);
       expect(TravelCountry.parseStatus('yasadigim'), CountryStatus.lived);
 
-      expect(TravelCountry.parseStatus('CountryStatus.wishlist'), CountryStatus.wishlist);
+      expect(
+        TravelCountry.parseStatus('CountryStatus.wishlist'),
+        CountryStatus.wishlist,
+      );
       expect(TravelCountry.parseStatus('wishlist'), CountryStatus.wishlist);
       expect(TravelCountry.parseStatus('hedef'), CountryStatus.wishlist);
 
@@ -128,29 +157,32 @@ void main() {
       expect(codes.contains('BR'), isTrue);
     });
 
-    testWidgets('Globe3DViewer renders clean static globe and reset button operates smoothly', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Globe3DViewer(
-              countries: WorldCountriesData.allCountries,
-              onCountryTap: (_) {},
-              isDark: true,
+    testWidgets(
+      'Globe3DViewer renders clean static globe and reset button operates smoothly',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Globe3DViewer(
+                countries: WorldCountriesData.allCountries,
+                onCountryTap: (_) {},
+                isDark: true,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // CustomPaint renders the 3D globe with no auto-spin ticker
-      expect(find.byType(CustomPaint), findsWidgets);
-      // Reset button exists
-      expect(find.byIcon(Icons.restart_alt_rounded), findsOneWidget);
-      // Tap reset button
-      await tester.tap(find.byIcon(Icons.restart_alt_rounded));
-      await tester.pump();
-    });
+        // CustomPaint renders the 3D globe with no auto-spin ticker
+        expect(find.byType(CustomPaint), findsWidgets);
+        // Reset button exists
+        expect(find.byIcon(Icons.restart_alt_rounded), findsOneWidget);
+        // Tap reset button
+        await tester.tap(find.byIcon(Icons.restart_alt_rounded));
+        await tester.pump();
+      },
+    );
 
     test('StoryCardTheme includes 16 themes and StoryCardLayout includes 7 layouts', () {
       expect(StoryCardTheme.values.length, 16);
@@ -169,60 +201,72 @@ void main() {
       expect(darkThemes.length, 9);
       expect(lightThemes.length, 7);
 
-      expect(darkThemes, containsAll([
-        StoryCardTheme.midnight,
-        StoryCardTheme.sunset,
-        StoryCardTheme.emerald,
-        StoryCardTheme.cyberpunk,
-        StoryCardTheme.volcano,
-        StoryCardTheme.nordicForest,
-        StoryCardTheme.goldenHour,
-        StoryCardTheme.galaxy,
-        StoryCardTheme.monochromeDark,
-      ]));
-      expect(lightThemes, containsAll([
-        StoryCardTheme.minimalLight,
-        StoryCardTheme.sandLight,
-        StoryCardTheme.oceanLight,
-        StoryCardTheme.cherryBlossom,
-        StoryCardTheme.vintageSepia,
-        StoryCardTheme.matcha,
-        StoryCardTheme.pastelDream,
-      ]));
-
-      // Verify the 3 new layouts
-      expect(StoryCardLayout.values, containsAll([
-        StoryCardLayout.classic,
-        StoryCardLayout.passport,
-        StoryCardLayout.minimal,
-        StoryCardLayout.showcase,
-        StoryCardLayout.journey,
-        StoryCardLayout.polaroid,
-        StoryCardLayout.infographic,
-      ]));
-    });
-
-    testWidgets('CountryFlag widget renders authentic NorthernCyprusFlag for NC code and emoji text for others', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                CountryFlag(code: 'NC', fallbackEmoji: '🇹🇷', size: 24),
-                CountryFlag(code: 'TR', fallbackEmoji: '🇹🇷', size: 24),
-              ],
-            ),
-          ),
-        ),
+      expect(
+        darkThemes,
+        containsAll([
+          StoryCardTheme.midnight,
+          StoryCardTheme.sunset,
+          StoryCardTheme.emerald,
+          StoryCardTheme.cyberpunk,
+          StoryCardTheme.volcano,
+          StoryCardTheme.nordicForest,
+          StoryCardTheme.goldenHour,
+          StoryCardTheme.galaxy,
+          StoryCardTheme.monochromeDark,
+        ]),
+      );
+      expect(
+        lightThemes,
+        containsAll([
+          StoryCardTheme.minimalLight,
+          StoryCardTheme.sandLight,
+          StoryCardTheme.oceanLight,
+          StoryCardTheme.cherryBlossom,
+          StoryCardTheme.vintageSepia,
+          StoryCardTheme.matcha,
+          StoryCardTheme.pastelDream,
+        ]),
       );
 
-      await tester.pumpAndSettle();
-
-      // Northern Cyprus flag is rendered using NorthernCyprusFlag (CustomPaint)
-      expect(find.byType(NorthernCyprusFlag), findsOneWidget);
-      // Turkey is rendered with native Text
-      expect(find.text('🇹🇷'), findsOneWidget);
+      // Verify the 3 new layouts
+      expect(
+        StoryCardLayout.values,
+        containsAll([
+          StoryCardLayout.classic,
+          StoryCardLayout.passport,
+          StoryCardLayout.minimal,
+          StoryCardLayout.showcase,
+          StoryCardLayout.journey,
+          StoryCardLayout.polaroid,
+          StoryCardLayout.infographic,
+        ]),
+      );
     });
+
+    testWidgets(
+      'CountryFlag widget renders authentic NorthernCyprusFlag for NC code and emoji text for others',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  CountryFlag(code: 'NC', fallbackEmoji: '🇹🇷', size: 24),
+                  CountryFlag(code: 'TR', fallbackEmoji: '🇹🇷', size: 24),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // Northern Cyprus flag is rendered using NorthernCyprusFlag (CustomPaint)
+        expect(find.byType(NorthernCyprusFlag), findsOneWidget);
+        // Turkey is rendered with native Text
+        expect(find.text('🇹🇷'), findsOneWidget);
+      },
+    );
 
     test('TravelMapService restores marked countries after app reinstall simulation', () async {
       SharedPreferences.setMockInitialValues({});
@@ -247,12 +291,22 @@ void main() {
         uid: 'user_reinstall_123',
       );
 
-      final countriesBefore = await service.getCountries(uid: 'user_reinstall_123');
+      final countriesBefore = await service.getCountries(
+        uid: 'user_reinstall_123',
+      );
       expect(countriesBefore.firstWhere((c) => c.code == 'TR').isLived, isTrue);
-      expect(countriesBefore.firstWhere((c) => c.code == 'ME').isVisited, isTrue);
-      expect(countriesBefore.firstWhere((c) => c.code == 'JP').isWishlist, isTrue);
+      expect(
+        countriesBefore.firstWhere((c) => c.code == 'ME').isVisited,
+        isTrue,
+      );
+      expect(
+        countriesBefore.firstWhere((c) => c.code == 'JP').isWishlist,
+        isTrue,
+      );
 
-      final cloudPayload = await service.getRawSavedMap(uid: 'user_reinstall_123');
+      final cloudPayload = await service.getRawSavedMap(
+        uid: 'user_reinstall_123',
+      );
       expect(cloudPayload.containsKey('TR'), isTrue);
       expect(cloudPayload.containsKey('ME'), isTrue);
       expect(cloudPayload.containsKey('JP'), isTrue);
@@ -262,13 +316,18 @@ void main() {
 
       // Freshly installed app has empty local cache
       final freshInstalledCountries = await service.getCountries();
-      expect(freshInstalledCountries.firstWhere((c) => c.code == 'TR').isLived, isFalse);
+      expect(
+        freshInstalledCountries.firstWhere((c) => c.code == 'TR').isLived,
+        isFalse,
+      );
 
       // 3. User logs in with their account -> restoreFromCloud is triggered
       await service.restoreFromCloud(cloudPayload, uid: 'user_reinstall_123');
 
       // 4. Verify all countries are 100% restored
-      final restoredCountries = await service.getCountries(uid: 'user_reinstall_123');
+      final restoredCountries = await service.getCountries(
+        uid: 'user_reinstall_123',
+      );
       final trRestored = restoredCountries.firstWhere((c) => c.code == 'TR');
       final meRestored = restoredCountries.firstWhere((c) => c.code == 'ME');
       final jpRestored = restoredCountries.firstWhere((c) => c.code == 'JP');
@@ -280,4 +339,3 @@ void main() {
     });
   });
 }
-

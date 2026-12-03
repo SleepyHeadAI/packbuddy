@@ -64,17 +64,29 @@ class PackingItemTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     // Clean semantic surface colors for swipe backgrounds
-    final deleteBgColor = isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFEE2E2);
-    final deleteTextColor = isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
+    final deleteBgColor = isDark
+        ? const Color(0xFF7F1D1D)
+        : const Color(0xFFFEE2E2);
+    final deleteTextColor = isDark
+        ? const Color(0xFFFCA5A5)
+        : const Color(0xFFDC2626);
 
-    final packedBgColor = isDark ? const Color(0xFF064E3B) : const Color(0xFFD1FAE5);
-    final packedTextColor = isDark ? const Color(0xFF6EE7B7) : const Color(0xFF059669);
+    final packedBgColor = isDark
+        ? const Color(0xFF064E3B)
+        : const Color(0xFFD1FAE5);
+    final packedTextColor = isDark
+        ? const Color(0xFF6EE7B7)
+        : const Color(0xFF059669);
 
     final tileBgColor = isDark
-        ? (item.isPacked ? const Color(0xFF101726) : AppColors.surfaceRaisedDark)
+        ? (item.isPacked
+              ? const Color(0xFF101726)
+              : AppColors.surfaceRaisedDark)
         : (item.isPacked ? const Color(0xFFF8FAFC) : Colors.white);
 
-    final tileBorderColor = isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight;
+    final tileBorderColor = isDark
+        ? AppColors.borderSubtleDark
+        : AppColors.borderSubtleLight;
 
     return RepaintBoundary(
       child: Padding(
@@ -168,12 +180,17 @@ class PackingItemTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 onTap: onTap ?? onTogglePacked,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       // Tactile Checkbox Target
                       Semantics(
-                        label: item.isPacked ? l10n.markedAsPacked : l10n.notPacked,
+                        label: item.isPacked
+                            ? l10n.markedAsPacked
+                            : l10n.notPacked,
                         child: InkResponse(
                           onTap: () {
                             if (!item.isPacked) {
@@ -185,16 +202,21 @@ class PackingItemTile extends StatelessWidget {
                           },
                           radius: 20,
                           child: Padding(
-                            padding: const EdgeInsets.only(right: 10, top: 2, bottom: 2),
+                            padding: const EdgeInsets.only(
+                              right: 10,
+                              top: 2,
+                              bottom: 2,
+                            ),
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 200),
-                              transitionBuilder: (child, animation) => ScaleTransition(
-                                scale: CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutBack,
-                                ),
-                                child: child,
-                              ),
+                              transitionBuilder: (child, animation) =>
+                                  ScaleTransition(
+                                    scale: CurvedAnimation(
+                                      parent: animation,
+                                      curve: Curves.easeOutBack,
+                                    ),
+                                    child: child,
+                                  ),
                               child: item.isPacked
                                   ? Container(
                                       key: const ValueKey('packed'),
@@ -240,21 +262,29 @@ class PackingItemTile extends StatelessWidget {
                           children: [
                             // Product Title with localized name & clean strikethrough (Multi-line comfortable wrap)
                             AnimatedStrikethroughText(
-                              text: CanonicalPackingCatalog.getLocalizedItemName(
-                                item.name,
-                                Localizations.localeOf(context).languageCode,
-                              ),
+                              text:
+                                  CanonicalPackingCatalog.getLocalizedItemName(
+                                    item.name,
+                                    Localizations.localeOf(context)
+                                        .languageCode,
+                                  ),
                               isCrossed: item.isPacked,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.body(
                                 fontSize: 14.5,
-                                fontWeight: item.isPacked ? FontWeight.w500 : FontWeight.w600,
+                                fontWeight: item.isPacked
+                                    ? FontWeight.w500
+                                    : FontWeight.w600,
                                 letterSpacing: -0.2,
                                 height: 1.25,
                                 color: item.isPacked
-                                    ? (isDark ? AppColors.textMutedDark : AppColors.textMutedLight)
-                                    : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                                    ? (isDark
+                                          ? AppColors.textMutedDark
+                                          : AppColors.textMutedLight)
+                                    : (isDark
+                                          ? AppColors.textPrimaryDark
+                                          : AppColors.textPrimaryLight),
                               ),
                               strikethroughColor: isDark
                                   ? const Color(0xFF94A3B8)
@@ -274,7 +304,9 @@ class PackingItemTile extends StatelessWidget {
                                     style: AppTypography.caption.copyWith(
                                       fontSize: 11.0,
                                       fontWeight: FontWeight.w500,
-                                      color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                                      color: isDark
+                                          ? AppColors.textMutedDark
+                                          : AppColors.textMutedLight,
                                     ),
                                   ),
                                 ),
@@ -283,17 +315,29 @@ class PackingItemTile extends StatelessWidget {
                                     ' • ',
                                     style: TextStyle(
                                       fontSize: 10,
-                                      color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                                      color: isDark
+                                          ? AppColors.textMutedDark
+                                          : AppColors.textMutedLight,
                                     ),
                                   ),
                                   Flexible(
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: PackingTagHelper.getTagBgColor(item.tag, isDark),
+                                        color: PackingTagHelper.getTagBgColor(
+                                          item.tag,
+                                          isDark,
+                                        ),
                                         borderRadius: BorderRadius.circular(4),
                                         border: Border.all(
-                                          color: PackingTagHelper.getTagBorderColor(item.tag, isDark),
+                                          color:
+                                              PackingTagHelper.getTagBorderColor(
+                                                item.tag,
+                                                isDark,
+                                              ),
                                           width: 0.6,
                                         ),
                                       ),
@@ -301,23 +345,33 @@ class PackingItemTile extends StatelessWidget {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
-                                            PackingTagHelper.getTagIcon(item.tag),
+                                            PackingTagHelper.getTagIcon(
+                                              item.tag,
+                                            ),
                                             size: 9.5,
-                                            color: PackingTagHelper.getTagColor(item.tag, isDark),
+                                            color: PackingTagHelper.getTagColor(
+                                              item.tag,
+                                              isDark,
+                                            ),
                                           ),
                                           const SizedBox(width: 3),
                                           Flexible(
                                             child: Text(
                                               PackingTagHelper.getShortTag(
                                                 item.tag,
-                                                Localizations.localeOf(context).languageCode,
+                                                Localizations.localeOf(context)
+                                                    .languageCode,
                                               ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 9.0,
                                                 fontWeight: FontWeight.w700,
-                                                color: PackingTagHelper.getTagColor(item.tag, isDark),
+                                                color:
+                                                    PackingTagHelper.getTagColor(
+                                                      item.tag,
+                                                      isDark,
+                                                    ),
                                               ),
                                             ),
                                           ),
@@ -326,25 +380,36 @@ class PackingItemTile extends StatelessWidget {
                                     ),
                                   ),
                                 ],
-                                if (item.assignedTo != null && item.assignedTo!.isNotEmpty) ...[
+                                if (item.assignedTo != null &&
+                                    item.assignedTo!.isNotEmpty) ...[
                                   Text(
                                     ' • ',
                                     style: TextStyle(
                                       fontSize: 10,
-                                      color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                                      color: isDark
+                                          ? AppColors.textMutedDark
+                                          : AppColors.textMutedLight,
                                     ),
                                   ),
                                   Flexible(
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                                        color: theme.colorScheme.primary
+                                            .withValues(alpha: 0.12),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(AppIcons.users, size: 9.5, color: theme.colorScheme.primary),
+                                          Icon(
+                                            AppIcons.users,
+                                            size: 9.5,
+                                            color: theme.colorScheme.primary,
+                                          ),
                                           const SizedBox(width: 2),
                                           Flexible(
                                             child: Text(
@@ -356,7 +421,8 @@ class PackingItemTile extends StatelessWidget {
                                               style: TextStyle(
                                                 fontSize: 9.0,
                                                 fontWeight: FontWeight.w700,
-                                                color: theme.colorScheme.primary,
+                                                color:
+                                                    theme.colorScheme.primary,
                                               ),
                                             ),
                                           ),
@@ -379,7 +445,9 @@ class PackingItemTile extends StatelessWidget {
                         child: Container(
                           height: 30,
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+                            color: isDark
+                                ? AppColors.surfaceRaisedDark
+                                : AppColors.surfaceRaisedLight,
                             borderRadius: BorderRadius.circular(15),
                             border: Border.all(
                               color: tileBorderColor,
@@ -399,27 +467,38 @@ class PackingItemTile extends StatelessWidget {
                                       }
                                     : null,
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 5,
+                                  ),
                                   child: Icon(
                                     AppIcons.remove,
                                     size: 11.5,
                                     color: item.quantity > 1
-                                        ? (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight)
-                                        : (isDark ? AppColors.textMutedDark : AppColors.textMutedLight),
+                                        ? (isDark
+                                              ? AppColors.textPrimaryDark
+                                              : AppColors.textPrimaryLight)
+                                        : (isDark
+                                              ? AppColors.textMutedDark
+                                              : AppColors.textMutedLight),
                                   ),
                                 ),
                               ),
 
                               // Tabular Monospace Quantity
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
                                 child: Text(
                                   '${item.quantity}',
                                   style: AppTypography.mono(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                     tabularFigures: true,
-                                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                    color: isDark
+                                        ? AppColors.textPrimaryDark
+                                        : AppColors.textPrimaryLight,
                                   ),
                                 ),
                               ),
@@ -432,11 +511,16 @@ class PackingItemTile extends StatelessWidget {
                                   onUpdateQuantity(1);
                                 },
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 5,
+                                  ),
                                   child: Icon(
                                     AppIcons.add,
                                     size: 11.5,
-                                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                    color: isDark
+                                        ? AppColors.textPrimaryDark
+                                        : AppColors.textPrimaryLight,
                                   ),
                                 ),
                               ),

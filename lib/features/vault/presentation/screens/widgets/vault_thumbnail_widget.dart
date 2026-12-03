@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:pdfx/pdfx.dart';
@@ -53,7 +54,8 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
   bool _isLoading = true;
   bool _hasError = false;
 
-  String get _cacheKey => '${widget.document.id}_${widget.document.updatedAt.millisecondsSinceEpoch}';
+  String get _cacheKey =>
+      '${widget.document.id}_${widget.document.updatedAt.millisecondsSinceEpoch}';
 
   @override
   void initState() {
@@ -94,7 +96,8 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
 
     // Cloud payload fallback if local file missing, unreadable, or was not saved yet
     if (rawBytes == null || rawBytes.isEmpty) {
-      if (widget.document.cloudDataBase64 != null && widget.document.cloudDataBase64!.isNotEmpty) {
+      if (widget.document.cloudDataBase64 != null &&
+          widget.document.cloudDataBase64!.isNotEmpty) {
         try {
           var clean = widget.document.cloudDataBase64!.trim();
           if (clean.contains(',')) clean = clean.split(',').last;
@@ -118,7 +121,8 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
         rawBytes,
         userId: widget.document.userId,
       );
-      final isPdf = SecurityService.isPdfBytes(decrypted) || widget.document.isPdf;
+      final isPdf =
+          SecurityService.isPdfBytes(decrypted) || widget.document.isPdf;
 
       if (isPdf) {
         // Render first page of PDF document as thumbnail
@@ -222,7 +226,10 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2.5,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFDC2626).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -247,11 +254,7 @@ class _VaultThumbnailWidgetState extends State<VaultThumbnailWidget> {
     return Container(
       color: widget.categoryColor.withValues(alpha: 0.12),
       child: Center(
-        child: Icon(
-          widget.categoryIcon,
-          size: 38,
-          color: widget.categoryColor,
-        ),
+        child: Icon(widget.categoryIcon, size: 38, color: widget.categoryColor),
       ),
     );
   }

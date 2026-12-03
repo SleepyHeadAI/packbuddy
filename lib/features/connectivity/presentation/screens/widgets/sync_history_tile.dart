@@ -28,18 +28,21 @@ class SyncHistoryTile extends StatelessWidget {
       case 'upToDate':
         statusColor = const Color(0xFF10B981);
         statusIcon = Icons.check_circle_outline_rounded;
-        statusTitle = appL10nFor(languageCode).connSyncStatusTitleForStatus('upToDate');
+        statusTitle = appL10nFor(languageCode)
+            .connSyncStatusTitleForStatus('upToDate');
         break;
       case 'noInternet':
         statusColor = const Color(0xFFF59E0B);
         statusIcon = Icons.wifi_off_rounded;
-        statusTitle = appL10nFor(languageCode).connSyncStatusTitleForStatus('noInternet');
+        statusTitle = appL10nFor(languageCode)
+            .connSyncStatusTitleForStatus('noInternet');
         break;
       case 'failed':
       default:
         statusColor = const Color(0xFFEF4444);
         statusIcon = Icons.error_outline_rounded;
-        statusTitle = appL10nFor(languageCode).connSyncStatusTitleForStatus('failed');
+        statusTitle = appL10nFor(languageCode)
+            .connSyncStatusTitleForStatus('failed');
         break;
     }
 
@@ -50,7 +53,9 @@ class SyncHistoryTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark
               ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              : theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.4,
+                ),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isDark
@@ -102,13 +107,15 @@ class SyncHistoryTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   if (entry.itemsSynced > 0)
                     Text(
-                      appL10nFor(languageCode).connItemsSyncedSuccess(entry.itemsSynced),
+                      appL10nFor(languageCode)
+                          .connItemsSyncedSuccess(entry.itemsSynced),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
-                  if (entry.errorMessage != null && entry.errorMessage!.isNotEmpty)
+                  if (entry.errorMessage != null &&
+                      entry.errorMessage!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(

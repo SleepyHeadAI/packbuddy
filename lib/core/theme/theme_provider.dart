@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../services/preferences_service.dart';
 import '../services/telemetry_service.dart';
 
@@ -11,8 +12,10 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   final PreferencesService _prefs;
 
   ThemeModeNotifier([PreferencesService? prefs])
-      : _prefs = prefs ?? PreferencesService.instance,
-        super(prefs?.getThemeMode() ?? PreferencesService.instance.getThemeMode());
+    : _prefs = prefs ?? PreferencesService.instance,
+      super(
+        prefs?.getThemeMode() ?? PreferencesService.instance.getThemeMode(),
+      );
 
   void setThemeMode(ThemeMode mode) {
     if (state != mode) {
@@ -38,7 +41,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 }
 
 /// Provider exposing current ThemeMode for dynamic UI switching
-final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((
+  ref,
+) {
   return ThemeModeNotifier();
 });
-

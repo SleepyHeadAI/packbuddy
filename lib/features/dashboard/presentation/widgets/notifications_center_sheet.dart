@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -21,7 +22,8 @@ class InAppNotificationRecord {
   final String title;
   final String body;
   final DateTime timestamp;
-  final String type; // 'reminder', 'test', 'system', 'admin_warning', 'discount', 'campaign'
+  final String
+  type; // 'reminder', 'test', 'system', 'admin_warning', 'discount', 'campaign'
   final String? targetAction;
   final int? discountPercent;
 
@@ -36,21 +38,23 @@ class InAppNotificationRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'body': body,
-        'timestamp': timestamp.millisecondsSinceEpoch,
-        'type': type,
-        if (targetAction != null) 'targetAction': targetAction,
-        if (discountPercent != null) 'discountPercent': discountPercent,
-      };
+    'id': id,
+    'title': title,
+    'body': body,
+    'timestamp': timestamp.millisecondsSinceEpoch,
+    'type': type,
+    if (targetAction != null) 'targetAction': targetAction,
+    if (discountPercent != null) 'discountPercent': discountPercent,
+  };
 
-  factory InAppNotificationRecord.fromJson(Map<String, dynamic> json) => InAppNotificationRecord(
+  factory InAppNotificationRecord.fromJson(Map<String, dynamic> json) =>
+      InAppNotificationRecord(
         id: json['id'] as String? ?? '',
         title: json['title'] as String? ?? '',
         body: json['body'] as String? ?? '',
         timestamp: DateTime.fromMillisecondsSinceEpoch(
-            (json['timestamp'] as num?)?.toInt() ?? 0),
+          (json['timestamp'] as num?)?.toInt() ?? 0,
+        ),
         type: json['type'] as String? ?? 'reminder',
         targetAction: json['targetAction'] as String?,
         discountPercent: (json['discountPercent'] as num?)?.toInt(),
@@ -73,35 +77,45 @@ class NotificationsCenterSheet extends ConsumerStatefulWidget {
         reverseDuration: Duration(milliseconds: 200),
         reverseCurve: Curves.easeInCubic,
       ),
-      builder: (context) => const RepaintBoundary(child: NotificationsCenterSheet()),
+      builder: (context) =>
+          const RepaintBoundary(child: NotificationsCenterSheet()),
     );
   }
 
   @override
-  ConsumerState<NotificationsCenterSheet> createState() => _NotificationsCenterSheetState();
+  ConsumerState<NotificationsCenterSheet> createState() =>
+      _NotificationsCenterSheetState();
 }
 
-class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSheet> {
+class _NotificationsCenterSheetState
+    extends ConsumerState<NotificationsCenterSheet> {
   int _selectedTab = 0; // 0: Upcoming Reminders, 1: Notification History
   List<InAppNotificationRecord> _history = [];
 
   @override
   void initState() {
     super.initState();
-    PreferencesService.instance.setLastReadNotificationsAt(DateTime.now().millisecondsSinceEpoch);
+    PreferencesService.instance.setLastReadNotificationsAt(
+      DateTime.now().millisecondsSinceEpoch,
+    );
     _loadHistory();
   }
 
   Future<void> _loadHistory() async {
     try {
       final rawList = PreferencesService.instance.getNotificationHistory();
-      final loaded = rawList.map((str) {
-        try {
-          return InAppNotificationRecord.fromJson(jsonDecode(str) as Map<String, dynamic>);
-        } catch (_) {
-          return null;
-        }
-      }).whereType<InAppNotificationRecord>().toList();
+      final loaded = rawList
+          .map((str) {
+            try {
+              return InAppNotificationRecord.fromJson(
+                jsonDecode(str) as Map<String, dynamic>,
+              );
+            } catch (_) {
+              return null;
+            }
+          })
+          .whereType<InAppNotificationRecord>()
+          .toList();
       loaded.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       if (mounted) {
         setState(() => _history = loaded);
@@ -125,7 +139,9 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
             final data = doc.data();
             final id = doc.id;
             if (!existingIds.contains(id)) {
-              final title = data['title'] as String? ?? appL10nFor().notificationDefaultTitle;
+              final title =
+                  data['title'] as String? ??
+                  appL10nFor().notificationDefaultTitle;
               final message = data['message'] as String? ?? '';
               final ts = (data['timestamp'] as num?)?.toInt() ?? 0;
               final type = data['type'] as String? ?? 'admin_warning';
@@ -133,8 +149,12 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                 id: id,
                 title: title,
                 body: message,
-                timestamp: ts > 0 ? DateTime.fromMillisecondsSinceEpoch(ts) : DateTime.now(),
-                type: type == 'reminder' ? 'reminder' : (type == 'test' ? 'test' : 'admin_warning'),
+                timestamp: ts > 0
+                    ? DateTime.fromMillisecondsSinceEpoch(ts)
+                    : DateTime.now(),
+                type: type == 'reminder'
+                    ? 'reminder'
+                    : (type == 'test' ? 'test' : 'admin_warning'),
               );
               loaded.add(cloudRecord);
               existingIds.add(id);
@@ -144,17 +164,27 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
           if (hasNew && mounted) {
             loaded.sort((a, b) => b.timestamp.compareTo(a.timestamp));
             setState(() => _history = loaded);
-            final rawListToSave = loaded.map((r) => jsonEncode(r.toJson())).toList();
-            await PreferencesService.instance.saveNotificationHistory(rawListToSave);
+            final rawListToSave = loaded
+                .map((r) => jsonEncode(r.toJson()))
+                .toList();
+            await PreferencesService.instance.saveNotificationHistory(
+              rawListToSave,
+            );
           }
         } catch (e) {
-          debugPrint('[_NotificationsCenterSheetState] fetch remote notifications notice: $e');
+          debugPrint(
+            '[_NotificationsCenterSheetState] fetch remote notifications notice: $e',
+          );
         }
       }
     } catch (_) {}
   }
 
-  Future<void> _recordNotification(String title, String body, {String type = 'test'}) async {
+  Future<void> _recordNotification(
+    String title,
+    String body, {
+    String type = 'test',
+  }) async {
     final record = InAppNotificationRecord(
       id: '${DateTime.now().millisecondsSinceEpoch}',
       title: title,
@@ -191,7 +221,10 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
         icon: '@drawable/ic_notification',
       );
       const darwinDetails = DarwinNotificationDetails();
-      const details = NotificationDetails(android: androidDetails, iOS: darwinDetails);
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: darwinDetails,
+      );
 
       final title = l10n.appName;
       final body = l10n.allNotificationsUpToDate;
@@ -232,10 +265,17 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
     final l10n = AppLocalizations.of(context)!;
     final tripState = ref.watch(tripControllerProvider);
     final remindersEnabled = ref.watch(packingRemindersProvider);
-    final upcomingTrips = tripState.trips
-        .where((t) => !t.isDeleted && t.startDate.isAfter(DateTime.now().subtract(const Duration(days: 1))))
-        .toList()
-      ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    final upcomingTrips =
+        tripState.trips
+            .where(
+              (t) =>
+                  !t.isDeleted &&
+                  t.startDate.isAfter(
+                    DateTime.now().subtract(const Duration(days: 1)),
+                  ),
+            )
+            .toList()
+          ..sort((a, b) => a.startDate.compareTo(b.startDate));
 
     return SafeArea(
       top: false,
@@ -333,13 +373,19 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                       children: [
                         Text(
                           l10n.packingReminders,
-                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           l10n.packingRemindersSubtitle,
-                          style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -361,7 +407,9 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -375,13 +423,17 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
                             color: _selectedTab == 0
-                                ? (isDark ? theme.colorScheme.surface : Colors.white)
+                                ? (isDark
+                                      ? theme.colorScheme.surface
+                                      : Colors.white)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: _selectedTab == 0
                                 ? [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.08),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.08,
+                                      ),
                                       blurRadius: 4,
                                       offset: const Offset(0, 1),
                                     ),
@@ -417,13 +469,17 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
                             color: _selectedTab == 1
-                                ? (isDark ? theme.colorScheme.surface : Colors.white)
+                                ? (isDark
+                                      ? theme.colorScheme.surface
+                                      : Colors.white)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: _selectedTab == 1
                                 ? [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.08),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.08,
+                                      ),
                                       blurRadius: 4,
                                       offset: const Offset(0, 1),
                                     ),
@@ -455,9 +511,13 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                 if (_history.isNotEmpty) ...[
                                   const SizedBox(width: 4),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1.5,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -484,7 +544,12 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
             // Tab Content
             Flexible(
               child: _selectedTab == 0
-                  ? _buildUpcomingRemindersList(upcomingTrips, theme, isDark, l10n)
+                  ? _buildUpcomingRemindersList(
+                      upcomingTrips,
+                      theme,
+                      isDark,
+                      l10n,
+                    )
                   : _buildHistoryList(theme, isDark, l10n),
             ),
 
@@ -500,11 +565,16 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                         icon: const Icon(Icons.delete_sweep_outlined, size: 16),
                         label: Text(
                           l10n.clearAll,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -516,11 +586,16 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                       icon: const Icon(Icons.send_rounded, size: 16),
                       label: Text(
                         l10n.testNotificationAction,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.5,
+                        ),
                       ),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 11),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ),
@@ -550,18 +625,26 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
               Icon(
                 Icons.notifications_paused_rounded,
                 size: 40,
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.4,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 l10n.allNotificationsUpToDate,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.noUpcomingRemindersDesc,
-                style: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -583,8 +666,12 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: isDark
-                ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
-                : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                ? theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
+                  )
+                : theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.3,
+                  ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: theme.colorScheme.primary.withValues(alpha: 0.15),
@@ -595,24 +682,36 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
             children: [
               Row(
                 children: [
-                  Icon(Icons.flight_takeoff_rounded, size: 16, color: theme.colorScheme.primary),
+                  Icon(
+                    Icons.flight_takeoff_rounded,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       tripTitle,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      daysUntil > 0 ? l10n.daysRemaining(daysUntil) : l10n.today,
+                      daysUntil > 0
+                          ? l10n.daysRemaining(daysUntil)
+                          : l10n.today,
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -625,7 +724,11 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
               const SizedBox(height: 8),
               Text(
                 '• ${l10n.packingRemindersScheduled48h}\n• ${l10n.packingRemindersScheduled24h}',
-                style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant, height: 1.4),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
             ],
           ),
@@ -650,18 +753,26 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
               Icon(
                 Icons.history_rounded,
                 size: 40,
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.4,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 l10n.allNotificationsUpToDate,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.noUpcomingRemindersDesc,
-                style: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -670,7 +781,9 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
       );
     }
 
-    final dateFormat = DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_jm();
+    final dateFormat = DateFormat.yMMMd(
+      Localizations.localeOf(context).languageCode,
+    ).add_jm();
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
@@ -680,10 +793,12 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
         final item = _history[index];
         final isTest = item.type == 'test';
         final isAdminWarning = item.type == 'admin_warning';
-        final isDiscount = item.type == 'discount' ||
+        final isDiscount =
+            item.type == 'discount' ||
             item.type == 'broadcast_discount' ||
             item.discountPercent != null;
-        final isBroadcast = isDiscount ||
+        final isBroadcast =
+            isDiscount ||
             item.type.startsWith('broadcast') ||
             item.type == 'campaign' ||
             item.type == 'feature';
@@ -691,16 +806,18 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
         final iconColor = isAdminWarning
             ? const Color(0xFFEA580C)
             : (isDiscount
-                ? const Color(0xFF8B5CF6)
-                : (isBroadcast
-                    ? const Color(0xFF3B82F6)
-                    : (isTest ? const Color(0xFF10B981) : theme.colorScheme.primary)));
+                  ? const Color(0xFF8B5CF6)
+                  : (isBroadcast
+                        ? const Color(0xFF3B82F6)
+                        : (isTest
+                              ? const Color(0xFF10B981)
+                              : theme.colorScheme.primary)));
         final iconBgColor = iconColor.withValues(alpha: 0.15);
         final borderColor = isAdminWarning
             ? const Color(0xFFEA580C).withValues(alpha: 0.35)
             : (isDiscount
-                ? const Color(0xFF8B5CF6).withValues(alpha: 0.35)
-                : theme.colorScheme.outlineVariant.withValues(alpha: 0.3));
+                  ? const Color(0xFF8B5CF6).withValues(alpha: 0.35)
+                  : theme.colorScheme.outlineVariant.withValues(alpha: 0.3));
 
         final lang = Localizations.localeOf(context).languageCode;
 
@@ -711,9 +828,11 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
             onTap: () {
               if (item.targetAction == 'paywall' || isDiscount) {
                 PaywallSheet.show(context);
-              } else if (item.targetAction != null && item.targetAction!.isNotEmpty) {
+              } else if (item.targetAction != null &&
+                  item.targetAction!.isNotEmpty) {
                 PushNotificationService.handlePayloadRoute(
-                    'broadcast:${item.targetAction}:${item.id}');
+                  'broadcast:${item.targetAction}:${item.id}',
+                );
               }
             },
             child: Container(
@@ -721,15 +840,17 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
               decoration: BoxDecoration(
                 color: isDark
                     ? (isAdminWarning
-                        ? const Color(0xFF2A1B12).withValues(alpha: 0.5)
-                        : (isDiscount
-                            ? const Color(0xFF221638).withValues(alpha: 0.5)
-                            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)))
+                          ? const Color(0xFF2A1B12).withValues(alpha: 0.5)
+                          : (isDiscount
+                                ? const Color(0xFF221638).withValues(alpha: 0.5)
+                                : theme.colorScheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.3)))
                     : (isAdminWarning
-                        ? const Color(0xFFFFF7ED)
-                        : (isDiscount
-                            ? const Color(0xFFF5F3FF)
-                            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.25))),
+                          ? const Color(0xFFFFF7ED)
+                          : (isDiscount
+                                ? const Color(0xFFF5F3FF)
+                                : theme.colorScheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.25))),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: borderColor),
               ),
@@ -746,10 +867,12 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                       isAdminWarning
                           ? Icons.warning_amber_rounded
                           : (isDiscount
-                              ? Icons.local_offer_rounded
-                              : (isBroadcast
-                                  ? Icons.campaign_rounded
-                                  : (isTest ? Icons.verified_rounded : Icons.notifications_rounded))),
+                                ? Icons.local_offer_rounded
+                                : (isBroadcast
+                                      ? Icons.campaign_rounded
+                                      : (isTest
+                                            ? Icons.verified_rounded
+                                            : Icons.notifications_rounded))),
                       size: 16,
                       color: iconColor,
                     ),
@@ -773,7 +896,9 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                         fontSize: 13,
                                         color: isAdminWarning
                                             ? const Color(0xFFC2410C)
-                                            : (isDiscount ? const Color(0xFF7C3AED) : null),
+                                            : (isDiscount
+                                                  ? const Color(0xFF7C3AED)
+                                                  : null),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -782,9 +907,13 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                   if (isAdminWarning) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFEA580C).withValues(alpha: 0.15),
+                                        color: const Color(0xFFEA580C)
+                                            .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -799,13 +928,19 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                   ] else if (item.discountPercent != null) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                                        color: const Color(0xFF8B5CF6)
+                                            .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        appL10nFor(lang).dashDiscountBadge(item.discountPercent!),
+                                        appL10nFor(lang).dashDiscountBadge(
+                                          item.discountPercent!,
+                                        ),
                                         style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -816,9 +951,13 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                   ] else if (isDiscount) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                                        color: const Color(0xFF8B5CF6)
+                                            .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -833,9 +972,13 @@ class _NotificationsCenterSheetState extends ConsumerState<NotificationsCenterSh
                                   ] else if (isBroadcast) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                                        color: const Color(0xFF3B82F6)
+                                            .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(

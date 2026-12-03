@@ -29,7 +29,10 @@ class CanonicalPackingCatalog {
     replacements.forEach((key, val) {
       s = s.replaceAll(key, val);
     });
-    return s.replaceAll(RegExp(r'[\p{P}\p{S}]', unicode: true), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    return s
+        .replaceAll(RegExp(r'[\p{P}\p{S}]', unicode: true), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   /// Generates a strictly deterministic ID for a seeded default item or template item.
@@ -40,8 +43,12 @@ class CanonicalPackingCatalog {
     required String canonicalKey,
     String? tripId,
   }) {
-    final effectiveUser = (userId != null && userId.isNotEmpty) ? userId : 'local';
-    final effectiveTrip = (tripId != null && tripId.isNotEmpty) ? '_$tripId' : '';
+    final effectiveUser = (userId != null && userId.isNotEmpty)
+        ? userId
+        : 'local';
+    final effectiveTrip = (tripId != null && tripId.isNotEmpty)
+        ? '_$tripId'
+        : '';
     return '${prefix}_$effectiveUser${effectiveTrip}_$canonicalKey';
   }
 
@@ -51,35 +58,71 @@ class CanonicalPackingCatalog {
     if (n.isEmpty) return null;
 
     // Passport & Travel documents
-    if (n.contains('pasaport') || n.contains('passport') || (n.contains('vize') && n.contains('bilet')) || n.contains('reisepass') || n.contains('여권')) {
+    if (n.contains('pasaport') ||
+        n.contains('passport') ||
+        (n.contains('vize') && n.contains('bilet')) ||
+        n.contains('reisepass') ||
+        n.contains('여권')) {
       return 'passport';
     }
     // Noise-cancelling headphones
-    if (n.contains('kulaklik') || n.contains('headphone') || n.contains('kopfhorer') || n.contains('casque') || n.contains('auricolari') || n.contains('헤드폰') || n.contains('이어폰')) {
+    if (n.contains('kulaklik') ||
+        n.contains('headphone') ||
+        n.contains('kopfhorer') ||
+        n.contains('casque') ||
+        n.contains('auricolari') ||
+        n.contains('헤드폰') ||
+        n.contains('이어폰')) {
       return 'headphones';
     }
     // Raincoat
-    if (n.contains('yagmurluk') || n.contains('raincoat') || n.contains('regenjacke') || n.contains('impermeable') || n.contains('우비') || n.contains('비옷')) {
+    if (n.contains('yagmurluk') ||
+        n.contains('raincoat') ||
+        n.contains('regenjacke') ||
+        n.contains('impermeable') ||
+        n.contains('우비') ||
+        n.contains('비옷')) {
       return 'raincoat';
     }
     // Universal Charger / Adapter
-    if (n.contains('priz') || (n.contains('sarj') && n.contains('cihazi')) || (n.contains('travel') && n.contains('adapter')) || n.contains('reiseadapter') || n.contains('어댑터') || (n.contains('충전기') && !n.contains('노트북'))) {
+    if (n.contains('priz') ||
+        (n.contains('sarj') && n.contains('cihazi')) ||
+        (n.contains('travel') && n.contains('adapter')) ||
+        n.contains('reiseadapter') ||
+        n.contains('어댑터') ||
+        (n.contains('충전기') && !n.contains('노트북'))) {
       return 'charger';
     }
     // Fast charger / cable
-    if (n.contains('hizli sarj') || (n.contains('sarj') && n.contains('kablosu')) || n.contains('phone cable') || n.contains('케이블') || n.contains('고속 충전')) {
+    if (n.contains('hizli sarj') ||
+        (n.contains('sarj') && n.contains('kablosu')) ||
+        n.contains('phone cable') ||
+        n.contains('케이블') ||
+        n.contains('고속 충전')) {
       return 'phone_cable';
     }
     // Laptop charger
-    if (n.contains('dizustu') || n.contains('laptop') || n.contains('notebook charger') || n.contains('노트북')) {
+    if (n.contains('dizustu') ||
+        n.contains('laptop') ||
+        n.contains('notebook charger') ||
+        n.contains('노트북')) {
       return 'laptop_charger';
     }
     // Powerbank
-    if (n.contains('powerbank') || n.contains('tasinabilir sarj') || n.contains('batterie externe') || n.contains('보조배터리')) {
+    if (n.contains('powerbank') ||
+        n.contains('tasinabilir sarj') ||
+        n.contains('batterie externe') ||
+        n.contains('보조배터리')) {
       return 'powerbank';
     }
     // Toiletry kit
-    if (n.contains('kisisel bakim') || n.contains('kozmetik cantasi') || n.contains('toiletry') || n.contains('kulturbeutel') || n.contains('trousse de toilette') || n.contains('세면도구') || n.contains('화장품')) {
+    if (n.contains('kisisel bakim') ||
+        n.contains('kozmetik cantasi') ||
+        n.contains('toiletry') ||
+        n.contains('kulturbeutel') ||
+        n.contains('trousse de toilette') ||
+        n.contains('세면도구') ||
+        n.contains('화장품')) {
       return 'toiletries';
     }
     // Toothbrush / Dental kit
@@ -96,19 +139,36 @@ class CanonicalPackingCatalog {
       return 'toothbrush';
     }
     // Walking shoes / sneakers
-    if (n.contains('konforlu yuruyus') || n.contains('walking shoes') || n.contains('sneaker') || n.contains('turnschuhe') || n.contains('운동화') || n.contains('스니커즈')) {
+    if (n.contains('konforlu yuruyus') ||
+        n.contains('walking shoes') ||
+        n.contains('sneaker') ||
+        n.contains('turnschuhe') ||
+        n.contains('운동화') ||
+        n.contains('스니커즈')) {
       return 'walking_shoes';
     }
     // Thermal underwear / base layer
-    if (n.contains('termal iclik') || n.contains('thermal underwear') || n.contains('skiunterwaesche') || n.contains('sous vetement thermique') || n.contains('내복') || n.contains('히트텍')) {
+    if (n.contains('termal iclik') ||
+        n.contains('thermal underwear') ||
+        n.contains('skiunterwaesche') ||
+        n.contains('sous vetement thermique') ||
+        n.contains('내복') ||
+        n.contains('히트텍')) {
       return 'thermal_underwear';
     }
     // Swimwear
-    if (n.contains('mayo') || n.contains('swimwear') || n.contains('swimsuit') || n.contains('badehose') || n.contains('maillot') || n.contains('수영복')) {
+    if (n.contains('mayo') ||
+        n.contains('swimwear') ||
+        n.contains('swimsuit') ||
+        n.contains('badehose') ||
+        n.contains('maillot') ||
+        n.contains('수영복')) {
       return 'swimwear';
     }
     // Linen shirts
-    if (n.contains('keten gomlek') || n.contains('linen shirt') || n.contains('leinenhemd')) {
+    if (n.contains('keten gomlek') ||
+        n.contains('linen shirt') ||
+        n.contains('leinenhemd')) {
       return 'linen_shirt';
     }
     // Shorts
@@ -116,7 +176,12 @@ class CanonicalPackingCatalog {
       return 'shorts';
     }
     // Underwear & socks
-    if (n.contains('ic camadiri') || n.contains('ic camagiri') || n.contains('ic camasiri') || (n.contains('underwear') && n.contains('socks')) || n.contains('unterwaesche') || n.contains('속옷')) {
+    if (n.contains('ic camadiri') ||
+        n.contains('ic camagiri') ||
+        n.contains('ic camasiri') ||
+        (n.contains('underwear') && n.contains('socks')) ||
+        n.contains('unterwaesche') ||
+        n.contains('속옷')) {
       return 'underwear_socks';
     }
     // Beach slippers
@@ -134,23 +199,41 @@ class CanonicalPackingCatalog {
       return 'beach_slippers';
     }
     // Sunscreen
-    if (n.contains('gunes kremi') || n.contains('sunscreen') || n.contains('sonnencreme') || n.contains('creme solaire') || n.contains('선크림') || n.contains('자외선')) {
+    if (n.contains('gunes kremi') ||
+        n.contains('sunscreen') ||
+        n.contains('sonnencreme') ||
+        n.contains('creme solaire') ||
+        n.contains('선크림') ||
+        n.contains('자외선')) {
       return 'sunscreen';
     }
     // Aloe vera
-    if (n.contains('aloe vera') || n.contains('gunes sonrasi') || n.contains('after sun') || n.contains('알로에')) {
+    if (n.contains('aloe vera') ||
+        n.contains('gunes sonrasi') ||
+        n.contains('after sun') ||
+        n.contains('알로에')) {
       return 'aloe_vera';
     }
     // Beach towel
-    if (n.contains('plaj havlusu') || n.contains('beach towel') || n.contains('strandtuch') || n.contains('비치 타월')) {
+    if (n.contains('plaj havlusu') ||
+        n.contains('beach towel') ||
+        n.contains('strandtuch') ||
+        n.contains('비치 타월')) {
       return 'beach_towel';
     }
     // Sunglasses
-    if (n.contains('gunes gozlugu') || n.contains('sunglasses') || n.contains('sonnenbrille') || n.contains('lunettes de soleil') || n.contains('선글라스')) {
+    if (n.contains('gunes gozlugu') ||
+        n.contains('sunglasses') ||
+        n.contains('sonnenbrille') ||
+        n.contains('lunettes de soleil') ||
+        n.contains('선글라스')) {
       return 'sunglasses';
     }
     // Sun hat
-    if (n.contains('gunes sapkasi') || n.contains('sun hat') || n.contains('sonnenhut') || n.contains('챙모자')) {
+    if (n.contains('gunes sapkasi') ||
+        n.contains('sun hat') ||
+        n.contains('sonnenhut') ||
+        n.contains('챙모자')) {
       return 'sun_hat';
     }
     // Waterproof pouch
@@ -193,7 +276,13 @@ class CanonicalPackingCatalog {
       return 'leather_jacket';
     }
     // Ski jacket / parka
-    if (n.contains('mont') || n.contains('parka') || n.contains('ski jacket') || n.contains('skijacke') || n.contains('anorak') || n.contains('패딩') || n.contains('스키 재킷')) {
+    if (n.contains('mont') ||
+        n.contains('parka') ||
+        n.contains('ski jacket') ||
+        n.contains('skijacke') ||
+        n.contains('anorak') ||
+        n.contains('패딩') ||
+        n.contains('스키 재킷')) {
       return 'ski_jacket';
     }
     // General Jacket / Outerwear
@@ -213,75 +302,130 @@ class CanonicalPackingCatalog {
       return 'jacket';
     }
     // Winter coat / Overcoat
-    if (n.contains('kaban') || n.contains('palto') || n.contains('overcoat') || (n.contains('coat') && !n.contains('raincoat')) || n.contains('manteau') || n.contains('mantel') || n.contains('코트')) {
+    if (n.contains('kaban') ||
+        n.contains('palto') ||
+        n.contains('overcoat') ||
+        (n.contains('coat') && !n.contains('raincoat')) ||
+        n.contains('manteau') ||
+        n.contains('mantel') ||
+        n.contains('코트')) {
       return 'coat';
     }
     // Ski pants
-    if (n.contains('kayak pantolonu') || n.contains('kar pantolonu') || n.contains('ski pants') || n.contains('skihose') || n.contains('스키 바지')) {
+    if (n.contains('kayak pantolonu') ||
+        n.contains('kar pantolonu') ||
+        n.contains('ski pants') ||
+        n.contains('skihose') ||
+        n.contains('스키 바지')) {
       return 'ski_pants';
     }
     // Sweaters / Fleece
-    if (n.contains('kazak') || n.contains('sweatshirt') || n.contains('pullover') || n.contains('fleece')) {
+    if (n.contains('kazak') ||
+        n.contains('sweatshirt') ||
+        n.contains('pullover') ||
+        n.contains('fleece')) {
       return 'sweater';
     }
     // Thermal socks
-    if (n.contains('termal') && n.contains('corap') || n.contains('thermal socks') || n.contains('thermosocken')) {
+    if (n.contains('termal') && n.contains('corap') ||
+        n.contains('thermal socks') ||
+        n.contains('thermosocken')) {
       return 'thermal_socks';
     }
     // Snow / winter boots
-    if (n.contains('kar ayakkabisi') || n.contains('kislik bot') || n.contains('snow boots') || n.contains('winterstiefel')) {
+    if (n.contains('kar ayakkabisi') ||
+        n.contains('kislik bot') ||
+        n.contains('snow boots') ||
+        n.contains('winterstiefel')) {
       return 'snow_boots';
     }
     // Beanie & scarf
-    if (n.contains('bere') || n.contains('boyunluk') || n.contains('atki') || n.contains('beanie') || n.contains('scarf') || n.contains('muetze')) {
+    if (n.contains('bere') ||
+        n.contains('boyunluk') ||
+        n.contains('atki') ||
+        n.contains('beanie') ||
+        n.contains('scarf') ||
+        n.contains('muetze')) {
       return 'beanie_scarf';
     }
     // Ski gloves
-    if (n.contains('eldiven') || n.contains('ski gloves') || n.contains('handschuhe') || n.contains('gants de ski')) {
+    if (n.contains('eldiven') ||
+        n.contains('ski gloves') ||
+        n.contains('handschuhe') ||
+        n.contains('gants de ski')) {
       return 'ski_gloves';
     }
     // Hand cream & lip balm
-    if (n.contains('el kremi') || n.contains('dudak') || n.contains('lip balm') || n.contains('lippenbalsam')) {
+    if (n.contains('el kremi') ||
+        n.contains('dudak') ||
+        n.contains('lip balm') ||
+        n.contains('lippenbalsam')) {
       return 'lip_balm';
     }
     // Ski goggles
-    if (n.contains('kayak gozlugu') || n.contains('ski goggles') || n.contains('skibrille')) {
+    if (n.contains('kayak gozlugu') ||
+        n.contains('ski goggles') ||
+        n.contains('skibrille')) {
       return 'ski_goggles';
     }
     // Thermos
-    if (n.contains('matara') || n.contains('termos') || n.contains('thermos') || n.contains('flask')) {
+    if (n.contains('matara') ||
+        n.contains('termos') ||
+        n.contains('thermos') ||
+        n.contains('flask')) {
       return 'thermos';
     }
     // Suit / Blazer
-    if (n.contains('takim elbise') || n.contains('blazer') || n.contains('suit') || n.contains('anzug') || n.contains('costume')) {
+    if (n.contains('takim elbise') ||
+        n.contains('blazer') ||
+        n.contains('suit') ||
+        n.contains('anzug') ||
+        n.contains('costume')) {
       return 'suit';
     }
     // Dress shirt
-    if (n.contains('utulu gomlek') || n.contains('bluz') || n.contains('dress shirt') || n.contains('hemd')) {
+    if (n.contains('utulu gomlek') ||
+        n.contains('bluz') ||
+        n.contains('dress shirt') ||
+        n.contains('hemd')) {
       return 'dress_shirt';
     }
     // Chino / dress pants
-    if (n.contains('chino') || n.contains('kumas pantolon') || n.contains('dress pants') || n.contains('stoffhose')) {
+    if (n.contains('chino') ||
+        n.contains('kumas pantolon') ||
+        n.contains('dress pants') ||
+        n.contains('stoffhose')) {
       return 'chino_pants';
     }
     // Business shoes
-    if (n.contains('is ayakkabisi') || n.contains('klasik ayakkabi') || n.contains('business shoes') || n.contains('anzugschuhe')) {
+    if (n.contains('is ayakkabisi') ||
+        n.contains('klasik ayakkabi') ||
+        n.contains('business shoes') ||
+        n.contains('anzugschuhe')) {
       return 'business_shoes';
     }
     // Wireless mouse
-    if (n.contains('mouse') || n.contains('kumanda') || n.contains('presenter')) {
+    if (n.contains('mouse') ||
+        n.contains('kumanda') ||
+        n.contains('presenter')) {
       return 'wireless_mouse';
     }
     // Business cards
-    if (n.contains('kartvizit') || n.contains('not defteri') || n.contains('business card')) {
+    if (n.contains('kartvizit') ||
+        n.contains('not defteri') ||
+        n.contains('business card')) {
       return 'business_cards';
     }
     // Travel tickets
-    if (n.contains('biletleri') || n.contains('rezervasyon') || (n.contains('tickets') && n.contains('hotel'))) {
+    if (n.contains('biletleri') ||
+        n.contains('rezervasyon') ||
+        (n.contains('tickets') && n.contains('hotel'))) {
       return 'travel_tickets';
     }
     // Perfume / Deodorant
-    if (n.contains('parfum') || n.contains('deodorant') || n.contains('perfume')) {
+    if (n.contains('parfum') ||
+        n.contains('deodorant') ||
+        n.contains('perfume')) {
       return 'perfume_deodorant';
     }
     // Shaving kit
@@ -289,47 +433,88 @@ class CanonicalPackingCatalog {
       return 'shaving_kit';
     }
     // Trekking pants
-    if (n.contains('trekking pantolonu') || n.contains('hiking pants') || n.contains('trekkinghose')) {
+    if (n.contains('trekking pantolonu') ||
+        n.contains('hiking pants') ||
+        n.contains('trekkinghose')) {
       return 'trekking_pants';
     }
     // Trekking boots
-    if (n.contains('trekking botu') || n.contains('hiking boots') || n.contains('wanderschuhe')) {
+    if (n.contains('trekking botu') ||
+        n.contains('hiking boots') ||
+        n.contains('wanderschuhe')) {
       return 'trekking_boots';
     }
     // Tent
-    if (n.contains('cadir') || n.contains('tent') || n.contains('zelt') || n.contains('tente')) {
+    if (n.contains('cadir') ||
+        n.contains('tent') ||
+        n.contains('zelt') ||
+        n.contains('tente')) {
       return 'tent';
     }
     // Sleeping bag
-    if (n.contains('uyku tulumu') || n.contains('sleeping bag') || n.contains('schlafsack')) {
+    if (n.contains('uyku tulumu') ||
+        n.contains('sleeping bag') ||
+        n.contains('schlafsack')) {
       return 'sleeping_bag';
     }
     // Headlamp
-    if (n.contains('kafa feneri') || n.contains('headlamp') || n.contains('stirnlampe')) {
+    if (n.contains('kafa feneri') ||
+        n.contains('headlamp') ||
+        n.contains('stirnlampe')) {
       return 'headlamp';
     }
     // Pocket knife
-    if (n.contains('caki') || n.contains('pensesi') || n.contains('pocket knife') || n.contains('taschenmesser')) {
+    if (n.contains('caki') ||
+        n.contains('pensesi') ||
+        n.contains('pocket knife') ||
+        n.contains('taschenmesser')) {
       return 'pocket_knife';
     }
     // First aid kit & medications
-    if (n.contains('ilk yardim') || n.contains('first aid') || n.contains('erste hilfe') || n.contains('premiers secours') || n.contains('ilac') || n.contains('medication') || n.contains('medicine') || n.contains('vitamin') || n.contains('상비약') || n.contains('약')) {
+    if (n.contains('ilk yardim') ||
+        n.contains('first aid') ||
+        n.contains('erste hilfe') ||
+        n.contains('premiers secours') ||
+        n.contains('ilac') ||
+        n.contains('medication') ||
+        n.contains('medicine') ||
+        n.contains('vitamin') ||
+        n.contains('상비약') ||
+        n.contains('약')) {
       return 'medication';
     }
     // Insect spray
-    if (n.contains('hasere') || n.contains('sinek') || n.contains('insect') || n.contains('repellent') || n.contains('mueckenspray')) {
+    if (n.contains('hasere') ||
+        n.contains('sinek') ||
+        n.contains('insect') ||
+        n.contains('repellent') ||
+        n.contains('mueckenspray')) {
       return 'insect_spray';
     }
     // Water bottle / flask
-    if (n.contains('su sisesi') || (n.contains('matara') && !n.contains('termos')) || n.contains('water bottle') || n.contains('trinkflasche') || n.contains('gourde') || n.contains('borraccia') || n.contains('물병') || n.contains('텀블러')) {
+    if (n.contains('su sisesi') ||
+        (n.contains('matara') && !n.contains('termos')) ||
+        n.contains('water bottle') ||
+        n.contains('trinkflasche') ||
+        n.contains('gourde') ||
+        n.contains('borraccia') ||
+        n.contains('물병') ||
+        n.contains('텀블러')) {
       return 'water_bottle';
     }
     // Water filter bottle
-    if (n.contains('su aritma') || n.contains('water filter') || n.contains('purification')) {
+    if (n.contains('su aritma') ||
+        n.contains('water filter') ||
+        n.contains('purification')) {
       return 'water_filter';
     }
     // Jeans & Joggers
-    if (n.contains('kot pantolon') || n.contains('esofman') || n.contains('jeans') || n.contains('jogger') || n.contains('청바지') || n.contains('조거')) {
+    if (n.contains('kot pantolon') ||
+        n.contains('esofman') ||
+        n.contains('jeans') ||
+        n.contains('jogger') ||
+        n.contains('청바지') ||
+        n.contains('조거')) {
       return 'jeans_joggers';
     }
     // Casual t-shirts
@@ -337,15 +522,27 @@ class CanonicalPackingCatalog {
       return 'casual_tshirts';
     }
     // Umbrella
-    if (n.contains('semsiye') || n.contains('umbrella') || n.contains('regenschirm') || n.contains('parapluie') || n.contains('우산')) {
+    if (n.contains('semsiye') ||
+        n.contains('umbrella') ||
+        n.contains('regenschirm') ||
+        n.contains('parapluie') ||
+        n.contains('우산')) {
       return 'umbrella';
     }
     // Wallet & Cash
-    if (n.contains('cuzdan') || n.contains('wallet') || n.contains('brieftasche') || n.contains('portefeuille') || n.contains('portafoglio') || n.contains('지갑')) {
+    if (n.contains('cuzdan') ||
+        n.contains('wallet') ||
+        n.contains('brieftasche') ||
+        n.contains('portefeuille') ||
+        n.contains('portafoglio') ||
+        n.contains('지갑')) {
       return 'wallet';
     }
     // Transit & ID cards
-    if (n.contains('kimlik') || n.contains('ulasim kart') || n.contains('transit cards') || n.contains('교통카드')) {
+    if (n.contains('kimlik') ||
+        n.contains('ulasim kart') ||
+        n.contains('transit cards') ||
+        n.contains('교통카드')) {
       return 'id_cards';
     }
 
@@ -1691,6 +1888,9 @@ class CanonicalPackingCatalog {
     }
 
     final lang = languageCode.toLowerCase().split('_').first;
-    return keyTranslations[lang] ?? keyTranslations['en'] ?? keyTranslations['tr'] ?? storedName;
+    return keyTranslations[lang] ??
+        keyTranslations['en'] ??
+        keyTranslations['tr'] ??
+        storedName;
   }
 }

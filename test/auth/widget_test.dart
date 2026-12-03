@@ -30,10 +30,7 @@ class _FakeUser extends Fake implements User {
   @override
   final List<UserInfo> providerData;
 
-  _FakeUser({
-    this.emailVerified = true,
-    this.providerData = const [],
-  });
+  _FakeUser({this.emailVerified = true, this.providerData = const []});
 }
 
 void main() {
@@ -43,64 +40,72 @@ void main() {
     await PreferencesService.instance.setOnboardingCompleted(true);
   });
 
-  testWidgets('PackBuddy smoke test - unauthenticated user strictly lands on Auth Wall', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: PackBuddyApp(),
-      ),
-    );
+  testWidgets(
+    'PackBuddy smoke test - unauthenticated user strictly lands on Auth Wall',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const ProviderScope(child: PackBuddyApp()));
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Verify that PackBuddy Auth Wall renders
-    expect(find.byType(AuthScreen), findsOneWidget);
-    expect(find.text('PackBuddy'), findsWidgets);
-    expect(find.text('Google ile Devam Et'), findsOneWidget);
-  });
+      // Verify that PackBuddy Auth Wall renders
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(find.text('PackBuddy'), findsWidgets);
+      expect(find.text('Google ile Devam Et'), findsOneWidget);
+    },
+  );
 
-  testWidgets('PackBuddy smoke test - unverified email user lands on EmailVerificationScreen', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authUserProvider.overrideWithValue(
-            _FakeUser(
-              emailVerified: false,
-              providerData: [_FakeUserInfo(providerId: 'password')],
+  testWidgets(
+    'PackBuddy smoke test - unverified email user lands on EmailVerificationScreen',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authUserProvider.overrideWithValue(
+              _FakeUser(
+                emailVerified: false,
+                providerData: [_FakeUserInfo(providerId: 'password')],
+              ),
             ),
-          ),
-        ],
-        child: const PackBuddyApp(),
-      ),
-    );
+          ],
+          child: const PackBuddyApp(),
+        ),
+      );
 
-    await tester.pump();
+      await tester.pump();
 
-    // Verify that EmailVerificationScreen renders
-    expect(find.byType(EmailVerificationScreen), findsOneWidget);
-    expect(find.text('E-postanızı Doğrulayın'), findsOneWidget);
-  });
+      // Verify that EmailVerificationScreen renders
+      expect(find.byType(EmailVerificationScreen), findsOneWidget);
+      expect(find.text('E-postanızı Doğrulayın'), findsOneWidget);
+    },
+  );
 
-  testWidgets('PackBuddy smoke test - authenticated and verified user accesses Dashboard', (WidgetTester tester) async {
-    await PreferencesService.instance.setLegalConsentAccepted(true, uid: 'test-smoke-uid');
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authUserProvider.overrideWithValue(
-            _FakeUser(
-              emailVerified: true,
-              providerData: [_FakeUserInfo(providerId: 'password')],
+  testWidgets(
+    'PackBuddy smoke test - authenticated and verified user accesses Dashboard',
+    (WidgetTester tester) async {
+      await PreferencesService.instance.setLegalConsentAccepted(
+        true,
+        uid: 'test-smoke-uid',
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authUserProvider.overrideWithValue(
+              _FakeUser(
+                emailVerified: true,
+                providerData: [_FakeUserInfo(providerId: 'password')],
+              ),
             ),
-          ),
-        ],
-        child: const PackBuddyApp(),
-      ),
-    );
+          ],
+          child: const PackBuddyApp(),
+        ),
+      );
 
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Verify that DashboardScreen renders
-    expect(find.byType(DashboardScreen), findsOneWidget);
-    expect(find.text('PackBuddy'), findsWidgets);
-  });
+      // Verify that DashboardScreen renders
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.text('PackBuddy'), findsWidgets);
+    },
+  );
 }

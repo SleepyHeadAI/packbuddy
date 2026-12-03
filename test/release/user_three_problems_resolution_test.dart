@@ -23,9 +23,21 @@ void main() {
       const uid = 'test_user_persistence_456';
 
       // 1. User marks countries
-      await service.setStatus(code: 'TR', status: CountryStatus.lived, uid: uid);
-      await service.setStatus(code: 'US', status: CountryStatus.visited, uid: uid);
-      await service.setStatus(code: 'JP', status: CountryStatus.wishlist, uid: uid);
+      await service.setStatus(
+        code: 'TR',
+        status: CountryStatus.lived,
+        uid: uid,
+      );
+      await service.setStatus(
+        code: 'US',
+        status: CountryStatus.visited,
+        uid: uid,
+      );
+      await service.setStatus(
+        code: 'JP',
+        status: CountryStatus.wishlist,
+        uid: uid,
+      );
 
       final countriesBefore = await service.getCountries(uid: uid);
       final rawSaved = await service.getRawSavedMap(uid: uid);
@@ -61,8 +73,16 @@ void main() {
       const uid = 'test_user_trips_789';
 
       // Set manual countries
-      await service.setStatus(code: 'FR', status: CountryStatus.visited, uid: uid);
-      await service.setStatus(code: 'DE', status: CountryStatus.lived, uid: uid);
+      await service.setStatus(
+        code: 'FR',
+        status: CountryStatus.visited,
+        uid: uid,
+      );
+      await service.setStatus(
+        code: 'DE',
+        status: CountryStatus.lived,
+        uid: uid,
+      );
 
       // Simulate a completed trip to Italy
       final trip = Trip(
@@ -94,7 +114,11 @@ void main() {
       const uid = 'test_user_empty_sync';
 
       // Remote cloud map has 1 country
-      await service.setStatus(code: 'ES', status: CountryStatus.visited, uid: uid);
+      await service.setStatus(
+        code: 'ES',
+        status: CountryStatus.visited,
+        uid: uid,
+      );
       final cloudData = await service.getRawSavedMap(uid: uid);
 
       // Reinstall: wipe prefs
@@ -103,13 +127,19 @@ void main() {
 
       // Controller initialized
       final controller = TravelMapController(service);
-      expect(controller.state.countries.every((c) => c.status == CountryStatus.none), isTrue);
+      expect(
+        controller.state.countries.every((c) => c.status == CountryStatus.none),
+        isTrue,
+      );
 
       // Restore payload and load
       await service.restoreFromCloud(cloudData, uid: uid);
       await controller.loadCountries(userId: uid);
 
-      expect(controller.state.countries.firstWhere((c) => c.code == 'ES').isVisited, isTrue);
+      expect(
+        controller.state.countries.firstWhere((c) => c.code == 'ES').isVisited,
+        isTrue,
+      );
       expect(controller.state.totalVisited, 1);
     });
   });
@@ -120,18 +150,21 @@ void main() {
       await PreferencesService.init();
     });
 
-    test('PreferencesService tracks hasClearedChecklist per user and globally', () async {
-      final prefs = PreferencesService.instance;
-      expect(prefs.hasClearedChecklist(), isFalse);
-      expect(prefs.hasClearedChecklist(uid: 'user_abc'), isFalse);
+    test(
+      'PreferencesService tracks hasClearedChecklist per user and globally',
+      () async {
+        final prefs = PreferencesService.instance;
+        expect(prefs.hasClearedChecklist(), isFalse);
+        expect(prefs.hasClearedChecklist(uid: 'user_abc'), isFalse);
 
-      await prefs.setClearedChecklist(true, uid: 'user_abc');
-      expect(prefs.hasClearedChecklist(uid: 'user_abc'), isTrue);
-      expect(prefs.hasClearedChecklist(uid: 'user_xyz'), isFalse);
+        await prefs.setClearedChecklist(true, uid: 'user_abc');
+        expect(prefs.hasClearedChecklist(uid: 'user_abc'), isTrue);
+        expect(prefs.hasClearedChecklist(uid: 'user_xyz'), isFalse);
 
-      await prefs.setClearedChecklist(false, uid: 'user_abc');
-      expect(prefs.hasClearedChecklist(uid: 'user_abc'), isFalse);
-    });
+        await prefs.setClearedChecklist(false, uid: 'user_abc');
+        expect(prefs.hasClearedChecklist(uid: 'user_abc'), isFalse);
+      },
+    );
 
     test('When checklist is cleared, subsequent loads recognize user intentionally has 0 items', () async {
       final prefs = PreferencesService.instance;
@@ -154,45 +187,51 @@ void main() {
   });
 
   group('Problem 3: Comprehensive 20-Language Localization Resolution', () {
-    test('CountryNames covers all countries across multiple non-Latin alphabets', () {
-      // 1. Turkish (TR)
-      expect(CountryNames.getCountryName('TR', 'tr'), 'Türkiye');
-      expect(CountryNames.getCountryName('TR', 'en'), 'Turkey');
-      expect(CountryNames.getCountryName('TR', 'ja'), 'トルコ'); // Katakana
-      expect(CountryNames.getCountryName('TR', 'zh'), '土耳其'); // Simplified Chinese
-      expect(CountryNames.getCountryName('TR', 'ko'), '튀르키예'); // Hangul
-      expect(CountryNames.getCountryName('TR', 'ru'), 'Турция'); // Cyrillic
-      expect(CountryNames.getCountryName('TR', 'ar'), 'تركيا'); // Arabic
-      expect(CountryNames.getCountryName('TR', 'hi'), 'तुर्की'); // Devanagari
-      expect(CountryNames.getCountryName('TR', 'el'), 'Τουρκία'); // Greek
-      expect(CountryNames.getCountryName('TR', 'th'), 'ตุรกี'); // Thai
+    test(
+      'CountryNames covers all countries across multiple non-Latin alphabets',
+      () {
+        // 1. Turkish (TR)
+        expect(CountryNames.getCountryName('TR', 'tr'), 'Türkiye');
+        expect(CountryNames.getCountryName('TR', 'en'), 'Turkey');
+        expect(CountryNames.getCountryName('TR', 'ja'), 'トルコ'); // Katakana
+        expect(
+          CountryNames.getCountryName('TR', 'zh'),
+          '土耳其',
+        ); // Simplified Chinese
+        expect(CountryNames.getCountryName('TR', 'ko'), '튀르키예'); // Hangul
+        expect(CountryNames.getCountryName('TR', 'ru'), 'Турция'); // Cyrillic
+        expect(CountryNames.getCountryName('TR', 'ar'), 'تركيا'); // Arabic
+        expect(CountryNames.getCountryName('TR', 'hi'), 'तुर्की'); // Devanagari
+        expect(CountryNames.getCountryName('TR', 'el'), 'Τουρκία'); // Greek
+        expect(CountryNames.getCountryName('TR', 'th'), 'ตุรกี'); // Thai
 
-      // 2. Japan (JP)
-      expect(CountryNames.getCountryName('JP', 'ja'), '日本');
-      expect(CountryNames.getCountryName('JP', 'zh'), '日本');
-      expect(CountryNames.getCountryName('JP', 'ko'), '일본');
-      expect(CountryNames.getCountryName('JP', 'ru'), 'Япония');
-      expect(CountryNames.getCountryName('JP', 'ar'), 'اليابان');
-      expect(CountryNames.getCountryName('JP', 'hi'), 'जापान');
-      expect(CountryNames.getCountryName('JP', 'th'), 'ญี่ปุ่น');
-      expect(CountryNames.getCountryName('JP', 'el'), 'Ιαπωνία');
-      expect(CountryNames.getCountryName('JP', 'fr'), 'Japon');
-      expect(CountryNames.getCountryName('JP', 'de'), 'Japan');
+        // 2. Japan (JP)
+        expect(CountryNames.getCountryName('JP', 'ja'), '日本');
+        expect(CountryNames.getCountryName('JP', 'zh'), '日本');
+        expect(CountryNames.getCountryName('JP', 'ko'), '일본');
+        expect(CountryNames.getCountryName('JP', 'ru'), 'Япония');
+        expect(CountryNames.getCountryName('JP', 'ar'), 'اليابان');
+        expect(CountryNames.getCountryName('JP', 'hi'), 'जापान');
+        expect(CountryNames.getCountryName('JP', 'th'), 'ญี่ปุ่น');
+        expect(CountryNames.getCountryName('JP', 'el'), 'Ιαπωνία');
+        expect(CountryNames.getCountryName('JP', 'fr'), 'Japon');
+        expect(CountryNames.getCountryName('JP', 'de'), 'Japan');
 
-      // 3. United States (US)
-      expect(CountryNames.getCountryName('US', 'zh'), '美国');
-      expect(CountryNames.getCountryName('US', 'ru'), 'Соединенные Штаты');
-      expect(CountryNames.getCountryName('US', 'ar'), 'الولايات المتحدة');
-      expect(CountryNames.getCountryName('US', 'ja'), 'アメリカ合衆国');
-      expect(CountryNames.getCountryName('US', 'ko'), '미국');
+        // 3. United States (US)
+        expect(CountryNames.getCountryName('US', 'zh'), '美国');
+        expect(CountryNames.getCountryName('US', 'ru'), 'Соединенные Штаты');
+        expect(CountryNames.getCountryName('US', 'ar'), 'الولايات المتحدة');
+        expect(CountryNames.getCountryName('US', 'ja'), 'アメリカ合衆国');
+        expect(CountryNames.getCountryName('US', 'ko'), '미국');
 
-      // 4. Germany (DE)
-      expect(CountryNames.getCountryName('DE', 'de'), 'Deutschland');
-      expect(CountryNames.getCountryName('DE', 'fr'), 'Allemagne');
-      expect(CountryNames.getCountryName('DE', 'ru'), 'Германия');
-      expect(CountryNames.getCountryName('DE', 'zh'), '德国');
-      expect(CountryNames.getCountryName('DE', 'ar'), 'ألمانيا');
-    });
+        // 4. Germany (DE)
+        expect(CountryNames.getCountryName('DE', 'de'), 'Deutschland');
+        expect(CountryNames.getCountryName('DE', 'fr'), 'Allemagne');
+        expect(CountryNames.getCountryName('DE', 'ru'), 'Германия');
+        expect(CountryNames.getCountryName('DE', 'zh'), '德国');
+        expect(CountryNames.getCountryName('DE', 'ar'), 'ألمانيا');
+      },
+    );
 
     test('CountryNames normalizes regional language codes seamlessly', () {
       // zh-CN, zh-Hans, zh_TW should all resolve to Chinese
@@ -266,11 +305,31 @@ void main() {
         final jaName = CountryNames.getCountryName(c.code, 'ja');
         final ruName = CountryNames.getCountryName(c.code, 'ru');
 
-        expect(trName, isNotNull, reason: 'Missing TR translation for ${c.code}');
-        expect(enName, isNotNull, reason: 'Missing EN translation for ${c.code}');
-        expect(zhName, isNotNull, reason: 'Missing ZH translation for ${c.code}');
-        expect(jaName, isNotNull, reason: 'Missing JA translation for ${c.code}');
-        expect(ruName, isNotNull, reason: 'Missing RU translation for ${c.code}');
+        expect(
+          trName,
+          isNotNull,
+          reason: 'Missing TR translation for ${c.code}',
+        );
+        expect(
+          enName,
+          isNotNull,
+          reason: 'Missing EN translation for ${c.code}',
+        );
+        expect(
+          zhName,
+          isNotNull,
+          reason: 'Missing ZH translation for ${c.code}',
+        );
+        expect(
+          jaName,
+          isNotNull,
+          reason: 'Missing JA translation for ${c.code}',
+        );
+        expect(
+          ruName,
+          isNotNull,
+          reason: 'Missing RU translation for ${c.code}',
+        );
       }
     });
   });

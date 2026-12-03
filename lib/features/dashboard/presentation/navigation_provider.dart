@@ -7,4 +7,3 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// - 3: Secure Vault (Güvenli Kasa)
 /// - 4: Settings (Ayarlar & Tercihler)
 final mainNavigationIndexProvider = StateProvider<int>((ref) => 0);
-

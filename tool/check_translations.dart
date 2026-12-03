@@ -8,7 +8,11 @@ void main() {
   final enKeys = enJson.keys.where((k) => !k.startsWith('@')).toList();
 
   final arbDir = Directory('lib/l10n');
-  final arbFiles = arbDir.listSync().whereType<File>().where((f) => f.path.endsWith('.arb')).toList();
+  final arbFiles = arbDir
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.arb'))
+      .toList();
 
   print('Total keys in template: ${enKeys.length}');
   print('Total ARB files found: ${arbFiles.length}');
@@ -55,7 +59,9 @@ void main() {
     });
   }
 
-  print('\n--- Identical to English (potentially untranslated) count per language ---');
+  print(
+    '\n--- Identical to English (potentially untranslated) count per language ---',
+  );
   identicalToEnglish.forEach((lang, keys) {
     print('$lang has ${keys.length} keys identical to English: $keys');
   });

@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../data/local_db/database_helper.dart';
 import '../../../../data/sync_engine/sync_engine.dart';
 import '../../../../core/services/app_widget_service.dart';
@@ -15,12 +17,7 @@ import '../../../auth/auth_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Baggage allowance selection mode: All bags, Cabin only, Checked only, or None
-enum BaggageAllowanceMode {
-  all,
-  cabinOnly,
-  checkedOnly,
-  none,
-}
+enum BaggageAllowanceMode { all, cabinOnly, checkedOnly, none }
 
 /// State of the Checklist & Luggage system
 class ChecklistState {
@@ -149,7 +146,8 @@ class ChecklistState {
             }
           } else {
             if (itemToken != selectedToken &&
-                item.category.toLowerCase() != selectedCategory!.toLowerCase()) {
+                item.category.toLowerCase() !=
+                    selectedCategory!.toLowerCase()) {
               return false;
             }
           }
@@ -198,11 +196,15 @@ class ChecklistState {
       items: items ?? this.items,
       isLoading: isLoading ?? this.isLoading,
       searchQuery: searchQuery ?? this.searchQuery,
-      selectedCategory: clearSelectedCategory ? null : (selectedCategory ?? this.selectedCategory),
+      selectedCategory: clearSelectedCategory
+          ? null
+          : (selectedCategory ?? this.selectedCategory),
       isSearchExpanded: isSearchExpanded ?? this.isSearchExpanded,
       errorMessage: errorMessage,
       activeTripId: activeTripId ?? this.activeTripId,
-      selectedAirline: clearSelectedAirline ? null : (selectedAirline ?? this.selectedAirline),
+      selectedAirline: clearSelectedAirline
+          ? null
+          : (selectedAirline ?? this.selectedAirline),
       baggageAllowanceMode: baggageAllowanceMode ?? this.baggageAllowanceMode,
     );
   }
@@ -213,9 +215,12 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
   final DatabaseHelper _db;
   final Ref? _ref;
 
-  ChecklistNotifier([DatabaseHelper? db, ChecklistState? initialState, this._ref])
-      : _db = db ?? DatabaseHelper.instance,
-        super(initialState ?? const ChecklistState()) {
+  ChecklistNotifier([
+    DatabaseHelper? db,
+    ChecklistState? initialState,
+    this._ref,
+  ]) : _db = db ?? DatabaseHelper.instance,
+       super(initialState ?? const ChecklistState()) {
     if (initialState == null) {
       final initialUid = _ref?.read(authUserProvider)?.uid;
       loadItems(userId: initialUid);
@@ -244,128 +249,127 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
 
   /// Seed initial representative travel items with deterministic IDs
   static List<PackingItem> _buildSeedItems(String? userId) => [
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'headphones',
-          ),
-          name: 'Noise-Cancelling Headphones & Case',
-          category: 'Elektronik',
-          quantity: 1,
-          isPacked: true,
-          tag: 'CABIN ONLY',
-          compartment: 'Sırt Çantası',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 50)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 50)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'passport',
-          ),
-          name: 'Pasaport, Vize & Uçuş Biletleri',
-          category: 'Belgeler',
-          quantity: 1,
-          isPacked: true,
-          tag: 'ESSENTIAL',
-          compartment: 'Ön Cep',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 45)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 45)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'raincoat',
-          ),
-          name: 'Hafif Su Geçirmez Yağmurluk',
-          category: 'Kıyafet',
-          quantity: 1,
-          isPacked: false,
-          tag: 'CARRY-ON',
-          compartment: 'Ana Bölme',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 40)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 40)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'charger',
-          ),
-          name: 'Evrensel Seyahat Prizi & Hızlı Şarj Cihazı',
-          category: 'Elektronik',
-          quantity: 2,
-          isPacked: true,
-          tag: 'CABIN ONLY',
-          compartment: 'Sırt Çantası',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 35)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 35)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'toiletries',
-          ),
-          name: 'Kişisel Bakım & Kozmetik Çantası (100ml TSA)',
-          category: 'Kişisel Bakım',
-          quantity: 1,
-          isPacked: false,
-          tag: 'CARRY-ON',
-          compartment: 'Kozmetik Bölmesi',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 30)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'walking_shoes',
-          ),
-          name: 'Konforlu Yürüyüş Ayakkabısı',
-          category: 'Kıyafet',
-          quantity: 1,
-          isPacked: false,
-          tag: 'CHECK-IN',
-          compartment: 'Ana Bölme',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 25)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 25)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'thermal_underwear',
-          ),
-          name: 'Merino Yün Termal İçlik & Çoraplar',
-          category: 'Kıyafet',
-          quantity: 3,
-          isPacked: true,
-          tag: 'CARRY-ON',
-          compartment: 'Ana Bölme',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 20)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 20)),
-        ),
-        PackingItem(
-          id: CanonicalPackingCatalog.generateDeterministicId(
-            prefix: 'default',
-            userId: userId,
-            canonicalKey: 'powerbank',
-          ),
-          name: 'Powerbank 20.000 mAh (Uçuş Onaylı)',
-          category: 'Elektronik',
-          quantity: 1,
-          isPacked: false,
-          tag: 'CABIN ONLY',
-          compartment: 'Ön Cep',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 15)),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 15)),
-        ),
-      ];
-
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'headphones',
+      ),
+      name: 'Noise-Cancelling Headphones & Case',
+      category: 'Elektronik',
+      quantity: 1,
+      isPacked: true,
+      tag: 'CABIN ONLY',
+      compartment: 'Sırt Çantası',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 50)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 50)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'passport',
+      ),
+      name: 'Pasaport, Vize & Uçuş Biletleri',
+      category: 'Belgeler',
+      quantity: 1,
+      isPacked: true,
+      tag: 'ESSENTIAL',
+      compartment: 'Ön Cep',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 45)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 45)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'raincoat',
+      ),
+      name: 'Hafif Su Geçirmez Yağmurluk',
+      category: 'Kıyafet',
+      quantity: 1,
+      isPacked: false,
+      tag: 'CARRY-ON',
+      compartment: 'Ana Bölme',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 40)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 40)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'charger',
+      ),
+      name: 'Evrensel Seyahat Prizi & Hızlı Şarj Cihazı',
+      category: 'Elektronik',
+      quantity: 2,
+      isPacked: true,
+      tag: 'CABIN ONLY',
+      compartment: 'Sırt Çantası',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 35)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 35)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'toiletries',
+      ),
+      name: 'Kişisel Bakım & Kozmetik Çantası (100ml TSA)',
+      category: 'Kişisel Bakım',
+      quantity: 1,
+      isPacked: false,
+      tag: 'CARRY-ON',
+      compartment: 'Kozmetik Bölmesi',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 30)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'walking_shoes',
+      ),
+      name: 'Konforlu Yürüyüş Ayakkabısı',
+      category: 'Kıyafet',
+      quantity: 1,
+      isPacked: false,
+      tag: 'CHECK-IN',
+      compartment: 'Ana Bölme',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 25)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 25)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'thermal_underwear',
+      ),
+      name: 'Merino Yün Termal İçlik & Çoraplar',
+      category: 'Kıyafet',
+      quantity: 3,
+      isPacked: true,
+      tag: 'CARRY-ON',
+      compartment: 'Ana Bölme',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 20)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 20)),
+    ),
+    PackingItem(
+      id: CanonicalPackingCatalog.generateDeterministicId(
+        prefix: 'default',
+        userId: userId,
+        canonicalKey: 'powerbank',
+      ),
+      name: 'Powerbank 20.000 mAh (Uçuş Onaylı)',
+      category: 'Elektronik',
+      quantity: 1,
+      isPacked: false,
+      tag: 'CABIN ONLY',
+      compartment: 'Ön Cep',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 15)),
+      updatedAt: DateTime.now().subtract(const Duration(minutes: 15)),
+    ),
+  ];
 
   /// Resets controller state on logout or account switch
   void resetState() {
@@ -383,15 +387,23 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
 
       // Deduplicate existing checklist items in SQLite for clean state
       await _db.deduplicateChecklistItems(userId: effectiveUid, tripId: tripId);
-      var items = await _db.getChecklistItems(tripId: tripId, userId: effectiveUid);
+      var items = await _db.getChecklistItems(
+        tripId: tripId,
+        userId: effectiveUid,
+      );
       if (!mounted) return;
 
       // If user intentionally cleared checklist, purge any rogue default items
       if (effectiveUid != null && effectiveUid.isNotEmpty) {
-        final isCleared = PreferencesService.instance.hasClearedChecklist(uid: effectiveUid);
+        final isCleared = PreferencesService.instance.hasClearedChecklist(
+          uid: effectiveUid,
+        );
         if (isCleared && items.any((i) => i.id.startsWith('default_'))) {
           await _db.deleteDefaultSeedItems(effectiveUid);
-          items = await _db.getChecklistItems(tripId: tripId, userId: effectiveUid);
+          items = await _db.getChecklistItems(
+            tripId: tripId,
+            userId: effectiveUid,
+          );
         }
       }
 
@@ -399,39 +411,63 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
       // 1. We are viewing the general checklist (tripId == null)
       // 2. We have an authenticated user (never auto-seed into guest storage before login)
       // 3. User hasn't already seeded or cleared the checklist
-      if (items.isEmpty && tripId == null && effectiveUid != null && effectiveUid.isNotEmpty) {
-        var alreadySeeded = PreferencesService.instance.hasSeededChecklist(uid: effectiveUid);
-        var alreadyCleared = PreferencesService.instance.hasClearedChecklist(uid: effectiveUid);
+      if (items.isEmpty &&
+          tripId == null &&
+          effectiveUid != null &&
+          effectiveUid.isNotEmpty) {
+        var alreadySeeded = PreferencesService.instance.hasSeededChecklist(
+          uid: effectiveUid,
+        );
+        var alreadyCleared = PreferencesService.instance.hasClearedChecklist(
+          uid: effectiveUid,
+        );
 
         // If local prefs have no record (e.g. fresh install / reinstall), verify with Firestore first!
         if (!alreadySeeded && !alreadyCleared) {
           try {
-            final userDoc = await FirebaseFirestore.instance.collection('users').doc(effectiveUid).get();
+            final userDoc = await FirebaseFirestore.instance
+                .collection('users')
+                .doc(effectiveUid)
+                .get();
             if (userDoc.exists && userDoc.data() != null) {
               final data = userDoc.data()!;
               if (data['hasClearedChecklist'] == true) {
                 alreadyCleared = true;
-                await PreferencesService.instance.setClearedChecklist(true, uid: effectiveUid);
+                await PreferencesService.instance.setClearedChecklist(
+                  true,
+                  uid: effectiveUid,
+                );
               }
               if (data['hasSeededChecklist'] == true) {
                 alreadySeeded = true;
-                await PreferencesService.instance.setSeededChecklist(true, uid: effectiveUid);
+                await PreferencesService.instance.setSeededChecklist(
+                  true,
+                  uid: effectiveUid,
+                );
               }
             }
           } catch (_) {}
         }
 
-        final deletedItems = await _db.getDeletedChecklistItems(userId: effectiveUid);
+        final deletedItems = await _db.getDeletedChecklistItems(
+          userId: effectiveUid,
+        );
         if (!alreadySeeded && !alreadyCleared && deletedItems.isEmpty) {
           // Seed default items for a rich first-run experience with deterministic IDs ONLY ONCE
           for (final item in _buildSeedItems(effectiveUid)) {
             await _db.insertChecklistItem(item, userId: effectiveUid);
           }
-          await PreferencesService.instance.setSeededChecklist(true, uid: effectiveUid);
+          await PreferencesService.instance.setSeededChecklist(
+            true,
+            uid: effectiveUid,
+          );
           try {
-            unawaited(FirebaseFirestore.instance.collection('users').doc(effectiveUid).set({
-              'hasSeededChecklist': true,
-            }, SetOptions(merge: true)));
+            unawaited(
+              FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(effectiveUid)
+                  .set({'hasSeededChecklist': true}, SetOptions(merge: true)),
+            );
           } catch (_) {}
           if (!mounted) return;
           items = await _db.getChecklistItems(userId: effectiveUid);
@@ -478,7 +514,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
       debugPrint('[ChecklistController] operation failed: $e');
       // Revert on error
       newItems[index] = current;
-      state = state.copyWith(items: newItems, errorMessage: 'checklist_status_update_failed');
+      state = state.copyWith(
+        items: newItems,
+        errorMessage: 'checklist_status_update_failed',
+      );
     }
   }
 
@@ -528,7 +567,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
     } catch (e) {
       debugPrint('[ChecklistController] operation failed: $e');
       newItems[index] = current;
-      state = state.copyWith(items: newItems, errorMessage: 'checklist_quantity_update_failed');
+      state = state.copyWith(
+        items: newItems,
+        errorMessage: 'checklist_quantity_update_failed',
+      );
     }
   }
 
@@ -550,7 +592,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
     } catch (e) {
       debugPrint('[ChecklistController] operation failed: $e');
       newItems[index] = current;
-      state = state.copyWith(items: newItems, errorMessage: 'checklist_item_update_failed');
+      state = state.copyWith(
+        items: newItems,
+        errorMessage: 'checklist_item_update_failed',
+      );
     }
   }
 
@@ -572,10 +617,12 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
         PreferencesService.instance.setSeededChecklist(true, uid: uid);
         if (uid != null && uid.isNotEmpty) {
           try {
-            unawaited(FirebaseFirestore.instance.collection('users').doc(uid).set({
-              'hasClearedChecklist': true,
-              'hasSeededChecklist': true,
-            }, SetOptions(merge: true)));
+            unawaited(
+              FirebaseFirestore.instance.collection('users').doc(uid).set({
+                'hasClearedChecklist': true,
+                'hasSeededChecklist': true,
+              }, SetOptions(merge: true)),
+            );
           } catch (_) {}
         }
       }
@@ -585,7 +632,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
       debugPrint('[ChecklistController] operation failed: $e');
       // Revert
       newItems.insert(index, deleted);
-      state = state.copyWith(items: newItems, errorMessage: 'checklist_item_delete_failed');
+      state = state.copyWith(
+        items: newItems,
+        errorMessage: 'checklist_item_delete_failed',
+      );
       return null;
     }
   }
@@ -601,9 +651,11 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
       PreferencesService.instance.setClearedChecklist(false, uid: uid);
       if (uid != null && uid.isNotEmpty) {
         try {
-          unawaited(FirebaseFirestore.instance.collection('users').doc(uid).set({
-            'hasClearedChecklist': false,
-          }, SetOptions(merge: true)));
+          unawaited(
+            FirebaseFirestore.instance.collection('users').doc(uid).set({
+              'hasClearedChecklist': false,
+            }, SetOptions(merge: true)),
+          );
         } catch (_) {}
       }
       _triggerSync();
@@ -628,10 +680,12 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
       PreferencesService.instance.setSeededChecklist(true, uid: currentUid);
       if (currentUid.isNotEmpty) {
         try {
-          unawaited(FirebaseFirestore.instance.collection('users').doc(currentUid).set({
-            'hasClearedChecklist': false,
-            'hasSeededChecklist': true,
-          }, SetOptions(merge: true)));
+          unawaited(
+            FirebaseFirestore.instance.collection('users').doc(currentUid).set({
+              'hasClearedChecklist': false,
+              'hasSeededChecklist': true,
+            }, SetOptions(merge: true)),
+          );
         } catch (_) {}
       }
       _triggerSync();
@@ -643,7 +697,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
     } catch (e) {
       debugPrint('[ChecklistController] operation failed: $e');
       newItems.removeWhere((i) => i.id == itemToSave.id);
-      state = state.copyWith(items: newItems, errorMessage: 'checklist_item_add_failed');
+      state = state.copyWith(
+        items: newItems,
+        errorMessage: 'checklist_item_add_failed',
+      );
     }
   }
 
@@ -693,17 +750,31 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
     // 2. Retain all checked/packed items
     final preservedPackedItems = state.items.where((i) => i.isPacked).toList();
     final existingPackedCanonicalKeys = preservedPackedItems
-        .map((i) => CanonicalPackingCatalog.resolveCanonicalKey(i.name) ?? CanonicalPackingCatalog.normalize(i.name))
+        .map(
+          (i) =>
+              CanonicalPackingCatalog.resolveCanonicalKey(i.name) ??
+              CanonicalPackingCatalog.normalize(i.name),
+        )
         .toSet();
 
     // 3. Instantiate new template items (avoid duplicating already packed items)
-    final effectiveUserId = preservedPackedItems.isNotEmpty ? preservedPackedItems.first.userId : null;
+    final effectiveUserId = preservedPackedItems.isNotEmpty
+        ? preservedPackedItems.first.userId
+        : null;
     final newPackingItems = template.items
         .where((t) {
-          final tKey = CanonicalPackingCatalog.resolveCanonicalKey(t.name) ?? CanonicalPackingCatalog.normalize(t.name);
+          final tKey =
+              CanonicalPackingCatalog.resolveCanonicalKey(t.name) ??
+              CanonicalPackingCatalog.normalize(t.name);
           return !existingPackedCanonicalKeys.contains(tKey);
         })
-        .map((t) => t.toPackingItem(tripId: state.activeTripId, userId: effectiveUserId, templateId: template.id))
+        .map(
+          (t) => t.toPackingItem(
+            tripId: state.activeTripId,
+            userId: effectiveUserId,
+            templateId: template.id,
+          ),
+        )
         .toList();
 
     for (final item in newPackingItems) {
@@ -716,7 +787,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
     state = state.copyWith(items: combined);
 
     try {
-      await _db.deduplicateChecklistItems(userId: effectiveUserId, tripId: state.activeTripId);
+      await _db.deduplicateChecklistItems(
+        userId: effectiveUserId,
+        tripId: state.activeTripId,
+      );
       final refreshedItems = await _db.getChecklistItems(
         tripId: state.activeTripId,
         userId: effectiveUserId,
@@ -780,7 +854,9 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
   /// Selects a fare package for the active airline (e.g. EcoFly, ExtraFly, Süper Eko, Avantaj, Saver, Flexi)
   void selectPackage(String packageId) {
     if (state.selectedAirline != null) {
-      final updated = state.selectedAirline!.copyWith(selectedPackageId: packageId);
+      final updated = state.selectedAirline!.copyWith(
+        selectedPackageId: packageId,
+      );
       state = state.copyWith(selectedAirline: updated);
     }
   }
@@ -808,5 +884,5 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
 /// Global provider for Checklist StateNotifier
 final checklistControllerProvider =
     StateNotifierProvider<ChecklistNotifier, ChecklistState>((ref) {
-  return ChecklistNotifier(null, null, ref);
-});
+      return ChecklistNotifier(null, null, ref);
+    });

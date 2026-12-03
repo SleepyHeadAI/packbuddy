@@ -13,33 +13,51 @@ class DocumentExpiryBadge extends StatelessWidget {
   /// Clock override for tests.
   final DateTime? now;
 
-  const DocumentExpiryBadge({super.key, required this.document, this.showValid = true, this.now});
+  const DocumentExpiryBadge({
+    super.key,
+    required this.document,
+    this.showValid = true,
+    this.now,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final today = now ?? DateTime.now();
     final status = document.expiryStatus(today);
-    if (status == DocumentExpiryStatus.none || (status == DocumentExpiryStatus.valid && !showValid)) {
+    if (status == DocumentExpiryStatus.none ||
+        (status == DocumentExpiryStatus.valid && !showValid)) {
       return const SizedBox.shrink();
     }
     final (icon, color, label) = switch (status) {
-      DocumentExpiryStatus.expired => (Icons.event_busy_rounded, const Color(0xFFB91C1C), l10n.documentExpired),
+      DocumentExpiryStatus.expired => (
+        Icons.event_busy_rounded,
+        const Color(0xFFB91C1C),
+        l10n.documentExpired,
+      ),
       DocumentExpiryStatus.expiringSoon => (
-          Icons.schedule_rounded,
-          const Color(0xFFB45309),
-          l10n.documentExpiresIn(document.daysUntilExpiry(today)!),
-        ),
+        Icons.schedule_rounded,
+        const Color(0xFFB45309),
+        l10n.documentExpiresIn(document.daysUntilExpiry(today)!),
+      ),
       _ => (
-          Icons.verified_outlined,
-          const Color(0xFF047857),
-          l10n.documentValidUntil(AppDateFormatter.formatYMMMd(document.expiryDate!, locale: l10n.localeName)),
+        Icons.verified_outlined,
+        const Color(0xFF047857),
+        l10n.documentValidUntil(
+          AppDateFormatter.formatYMMMd(
+            document.expiryDate!,
+            locale: l10n.localeName,
+          ),
         ),
+      ),
     };
     return Container(
       key: ValueKey('document_expiry_badge_${status.name}'),
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -50,7 +68,11 @@ class DocumentExpiryBadge extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -64,7 +86,11 @@ class DocumentExpiryField extends StatelessWidget {
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
 
-  const DocumentExpiryField({super.key, required this.value, required this.onChanged});
+  const DocumentExpiryField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
@@ -100,10 +126,14 @@ class DocumentExpiryField extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: Text(
-          date == null ? l10n.documentExpiryDateAdd : AppDateFormatter.formatYMMMd(date, locale: l10n.localeName),
+          date == null
+              ? l10n.documentExpiryDateAdd
+              : AppDateFormatter.formatYMMMd(date, locale: l10n.localeName),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: date == null ? TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant) : null,
+          style: date == null
+              ? TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)
+              : null,
         ),
       ),
     );

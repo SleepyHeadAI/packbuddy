@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
+
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/app_colors.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Interactive modal sheet allowing users to drag-and-drop reorder and toggle
@@ -36,9 +38,7 @@ class DashboardCustomizeSheet extends StatefulWidget {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
           decoration: BoxDecoration(
             color: Theme.of(ctx).scaffoldBackgroundColor,
@@ -61,7 +61,8 @@ class DashboardCustomizeSheet extends StatefulWidget {
   }
 
   @override
-  State<DashboardCustomizeSheet> createState() => _DashboardCustomizeSheetState();
+  State<DashboardCustomizeSheet> createState() =>
+      _DashboardCustomizeSheetState();
 }
 
 class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
@@ -96,7 +97,9 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
 
   void _reset() {
     setState(() {
-      _order = List<String>.from(PreferencesService.defaultDashboardSectionOrder);
+      _order = List<String>.from(
+        PreferencesService.defaultDashboardSectionOrder,
+      );
       _hidden.clear();
     });
     widget.onResetToDefault();
@@ -217,7 +220,10 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
               icon: const Icon(Icons.restart_alt_rounded, size: 16),
               label: Text(
                 appL10nFor(lang).dashResetDefault,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
@@ -234,8 +240,12 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
             constraints: const BoxConstraints(maxHeight: 420),
             decoration: BoxDecoration(
               color: isDark
-                  ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                  : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                  ? theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.3,
+                    )
+                  : theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.35,
+                    ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: theme.colorScheme.outline.withValues(alpha: 0.3),
@@ -255,16 +265,24 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
 
                   return Container(
                     key: ValueKey('section-reorder-$sectionId'),
-                    margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? (isHidden
-                              ? theme.colorScheme.surface.withValues(alpha: 0.3)
-                              : theme.colorScheme.surface)
+                                ? theme.colorScheme.surface.withValues(
+                                    alpha: 0.3,
+                                  )
+                                : theme.colorScheme.surface)
                           : (isHidden
-                              ? Colors.white.withValues(alpha: 0.4)
-                              : Colors.white),
+                                ? Colors.white.withValues(alpha: 0.4)
+                                : Colors.white),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: theme.colorScheme.outline.withValues(
@@ -277,7 +295,9 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                         // Drag Handle
                         Icon(
                           Icons.drag_indicator_rounded,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.6,
+                          ),
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -286,7 +306,9 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                         Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: meta.iconColor.withValues(alpha: isHidden ? 0.08 : 0.16),
+                            color: meta.iconColor.withValues(
+                              alpha: isHidden ? 0.08 : 0.16,
+                            ),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -310,7 +332,8 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: isHidden
-                                      ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
+                                      ? theme.colorScheme.onSurfaceVariant
+                                            .withValues(alpha: 0.5)
                                       : theme.colorScheme.onSurface,
                                 ),
                                 maxLines: 1,
@@ -318,10 +341,15 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                               ),
                               const SizedBox(height: 2),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1.5,
+                                ),
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? theme.colorScheme.surfaceContainerHighest
+                                      ? theme
+                                            .colorScheme
+                                            .surfaceContainerHighest
                                       : const Color(0xFFF1F5F9),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
@@ -342,7 +370,8 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
                         Switch.adaptive(
                           value: !isHidden,
                           activeThumbColor: theme.colorScheme.primary,
-                          activeTrackColor: theme.colorScheme.primary.withValues(alpha: 0.5),
+                          activeTrackColor: theme.colorScheme.primary
+                              .withValues(alpha: 0.5),
                           onChanged: (_) => _toggleVisibility(sectionId),
                         ),
                       ],
@@ -362,7 +391,9 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
             backgroundColor: theme.colorScheme.primary,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
           child: Text(
             MaterialLocalizations.of(context).okButtonLabel,
@@ -387,4 +418,3 @@ class _SectionMeta {
     required this.iconColor,
   });
 }
-

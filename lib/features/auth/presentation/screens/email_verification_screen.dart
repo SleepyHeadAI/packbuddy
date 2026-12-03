@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/bouncy_pressable.dart';
@@ -41,8 +43,9 @@ class _EmailVerificationScreenState
     _autoCheckTimer?.cancel();
     _autoCheckTimer = Timer.periodic(const Duration(seconds: 3), (_) async {
       if (!mounted) return;
-      final isVerified =
-          await ref.read(authControllerProvider.notifier).reloadUser();
+      final isVerified = await ref
+          .read(authControllerProvider.notifier)
+          .reloadUser();
       if (isVerified) {
         _autoCheckTimer?.cancel();
       }
@@ -53,8 +56,9 @@ class _EmailVerificationScreenState
     if (_isChecking) return;
     setState(() => _isChecking = true);
 
-    final isVerified =
-        await ref.read(authControllerProvider.notifier).reloadUser();
+    final isVerified = await ref
+        .read(authControllerProvider.notifier)
+        .reloadUser();
 
     if (!mounted) return;
     setState(() => _isChecking = false);
@@ -64,12 +68,17 @@ class _EmailVerificationScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           backgroundColor: AppColors.primaryLight,
           content: Row(
             children: [
-              const Icon(Icons.info_outline_rounded,
-                  color: Colors.white, size: 20),
+              const Icon(
+                Icons.info_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -88,8 +97,9 @@ class _EmailVerificationScreenState
   Future<void> _handleResendLink() async {
     if (_resendCooldownSeconds > 0) return;
 
-    final success =
-        await ref.read(authControllerProvider.notifier).sendEmailVerification();
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .sendEmailVerification();
 
     if (!mounted) return;
 
@@ -113,12 +123,17 @@ class _EmailVerificationScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           backgroundColor: AppColors.successPastel,
           content: Row(
             children: [
-              const Icon(Icons.mark_email_read_rounded,
-                  color: Colors.white, size: 20),
+              const Icon(
+                Icons.mark_email_read_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -149,8 +164,9 @@ class _EmailVerificationScreenState
     final email = user?.email ?? 'traveler@packbuddy.com';
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+      backgroundColor: isDark
+          ? AppColors.backgroundDark
+          : AppColors.backgroundLight,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -187,11 +203,15 @@ class _EmailVerificationScreenState
                   Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: isDark
                             ? AppColors.surfaceVariantDark
-                            : AppColors.primaryContainerLight.withValues(alpha: 0.6),
+                            : AppColors.primaryContainerLight.withValues(
+                                alpha: 0.6,
+                              ),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isDark
@@ -253,17 +273,21 @@ class _EmailVerificationScreenState
                         gradient: LinearGradient(
                           colors: isDark
                               ? const [AppColors.primaryDark, Color(0xFFD4A054)]
-                              : const [AppColors.primaryLight, Color(0xFF6E5203)],
+                              : const [
+                                  AppColors.primaryLight,
+                                  Color(0xFF6E5203),
+                                ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(22),
                         boxShadow: [
                           BoxShadow(
-                            color: (isDark
-                                    ? AppColors.primaryDark
-                                    : AppColors.primaryLight)
-                                .withValues(alpha: 0.28),
+                            color:
+                                (isDark
+                                        ? AppColors.primaryDark
+                                        : AppColors.primaryLight)
+                                    .withValues(alpha: 0.28),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
                           ),
@@ -276,7 +300,9 @@ class _EmailVerificationScreenState
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.5,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                  isDark ? AppColors.onPrimaryDark : Colors.white,
+                                  isDark
+                                      ? AppColors.onPrimaryDark
+                                      : Colors.white,
                                 ),
                               ),
                             )
@@ -331,8 +357,9 @@ class _EmailVerificationScreenState
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black
-                                .withValues(alpha: isDark ? 0.25 : 0.03),
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.25 : 0.03,
+                            ),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -346,17 +373,19 @@ class _EmailVerificationScreenState
                             size: 18,
                             color: _resendCooldownSeconds > 0
                                 ? (isDark
-                                    ? AppColors.onSurfaceVariantDark
-                                    : AppColors.onSurfaceVariantLight)
+                                      ? AppColors.onSurfaceVariantDark
+                                      : AppColors.onSurfaceVariantLight)
                                 : (isDark
-                                    ? AppColors.primaryDark
-                                    : AppColors.primaryLight),
+                                      ? AppColors.primaryDark
+                                      : AppColors.primaryLight),
                           ),
                           const SizedBox(width: 10),
                           Flexible(
                             child: Text(
                               _resendCooldownSeconds > 0
-                                  ? l10n.emailVerifyResendCooldown(_resendCooldownSeconds)
+                                  ? l10n.emailVerifyResendCooldown(
+                                      _resendCooldownSeconds,
+                                    )
                                   : l10n.emailVerifyResendLink,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
@@ -366,11 +395,11 @@ class _EmailVerificationScreenState
                                 letterSpacing: -0.2,
                                 color: _resendCooldownSeconds > 0
                                     ? (isDark
-                                        ? AppColors.onSurfaceVariantDark
-                                        : AppColors.onSurfaceVariantLight)
+                                          ? AppColors.onSurfaceVariantDark
+                                          : AppColors.onSurfaceVariantLight)
                                     : (isDark
-                                        ? AppColors.onSurfaceDark
-                                        : AppColors.primaryLight),
+                                          ? AppColors.onSurfaceDark
+                                          : AppColors.primaryLight),
                               ),
                             ),
                           ),
@@ -468,10 +497,9 @@ class _EmailVerificationScreenState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: (isDark
-                          ? AppColors.primaryDark
-                          : AppColors.primaryLight)
-                      .withValues(alpha: 0.12),
+                  color:
+                      (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+                          .withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

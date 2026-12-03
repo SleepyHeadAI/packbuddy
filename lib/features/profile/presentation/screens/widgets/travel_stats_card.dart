@@ -60,7 +60,8 @@ class TravelStatsCard extends StatelessWidget {
                 iconColor: const Color(0xFF10B981),
                 value: '$totalCountries',
                 label: appL10nFor(languageCode).profileCountriesVisited,
-                subtitle: appL10nFor(languageCode).profileWorldShareSubtitle(worldPercent),
+                subtitle: appL10nFor(languageCode)
+                    .profileWorldShareSubtitle(worldPercent),
                 theme: theme,
                 isDark: isDark,
               ),

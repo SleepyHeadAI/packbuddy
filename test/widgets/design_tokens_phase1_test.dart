@@ -43,7 +43,10 @@ void main() {
       expect(AppRadius.full, 999.0);
 
       expect(AppRadius.cardRadius, BorderRadius.circular(22.0));
-      expect(AppRadius.sheetRadius, const BorderRadius.vertical(top: Radius.circular(28.0)));
+      expect(
+        AppRadius.sheetRadius,
+        const BorderRadius.vertical(top: Radius.circular(28.0)),
+      );
     });
 
     test('3. AppColors Semantic Layer & Rule 4 WCAG Contrast Verification', () {
@@ -68,8 +71,12 @@ void main() {
       // Mathematical WCAG 2.1 Contrast Calculation:
       // (L1 + 0.05) / (L2 + 0.05) >= 4.5:1 for normal text
       double relativeLuminance(Color c) {
-        double channel(double v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) * ((v + 0.055) / 1.055);
-        return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+        double channel(double v) => v <= 0.03928
+            ? v / 12.92
+            : ((v + 0.055) / 1.055) * ((v + 0.055) / 1.055);
+        return 0.2126 * channel(c.r) +
+            0.7152 * channel(c.g) +
+            0.0722 * channel(c.b);
       }
 
       final lWhite = relativeLuminance(AppColors.surfaceBaseLight);
@@ -81,9 +88,18 @@ void main() {
     });
 
     test('4. AppTypography 3-Font Hierarchy & Fallback Integrity', () {
-      final title = AppTypography.title(fontSize: 20, fontWeight: FontWeight.w700);
-      final body = AppTypography.body(fontSize: 14, fontWeight: FontWeight.normal);
-      final mono = AppTypography.mono(fontSize: 12, fontWeight: FontWeight.w600);
+      final title = AppTypography.title(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+      );
+      final body = AppTypography.body(
+        fontSize: 14,
+        fontWeight: FontWeight.normal,
+      );
+      final mono = AppTypography.mono(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      );
 
       expect(title.fontFamily, 'Figtree');
       expect(body.fontFamily, 'Noto Sans');
@@ -96,10 +112,16 @@ void main() {
       expect(AppTypography.kFontFallbacks.contains('Noto Sans JP'), isTrue);
       expect(AppTypography.kFontFallbacks.contains('Noto Sans KR'), isTrue);
       expect(AppTypography.kFontFallbacks.contains('Noto Sans Thai'), isTrue);
-      expect(AppTypography.kFontFallbacks.contains('Noto Sans Devanagari'), isTrue);
+      expect(
+        AppTypography.kFontFallbacks.contains('Noto Sans Devanagari'),
+        isTrue,
+      );
 
       // Verify tabular figures are embedded on mono typography
-      expect(mono.fontFeatures?.contains(const FontFeature.tabularFigures()), isTrue);
+      expect(
+        mono.fontFeatures?.contains(const FontFeature.tabularFigures()),
+        isTrue,
+      );
     });
 
     test('5. AppMotion & AppIcons Unified Tokens', () {
@@ -114,7 +136,9 @@ void main() {
       expect(AppIcons.settings, isNotNull);
     });
 
-    testWidgets('6. AppButton renders all variants with >=44pt touch target', (tester) async {
+    testWidgets('6. AppButton renders all variants with >=44pt touch target', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
@@ -122,12 +146,36 @@ void main() {
             body: Center(
               child: Column(
                 children: [
-                  AppButton(label: 'Primary', onPressed: () {}, variant: AppButtonVariant.primary),
-                  AppButton(label: 'Secondary', onPressed: () {}, variant: AppButtonVariant.secondary),
-                  AppButton(label: 'Outline', onPressed: () {}, variant: AppButtonVariant.outline),
-                  AppButton(label: 'Ghost', onPressed: () {}, variant: AppButtonVariant.ghost),
-                  AppButton(label: 'Destructive', onPressed: () {}, variant: AppButtonVariant.destructive),
-                  AppButton(label: 'Loading', onPressed: () {}, isLoading: true),
+                  AppButton(
+                    label: 'Primary',
+                    onPressed: () {},
+                    variant: AppButtonVariant.primary,
+                  ),
+                  AppButton(
+                    label: 'Secondary',
+                    onPressed: () {},
+                    variant: AppButtonVariant.secondary,
+                  ),
+                  AppButton(
+                    label: 'Outline',
+                    onPressed: () {},
+                    variant: AppButtonVariant.outline,
+                  ),
+                  AppButton(
+                    label: 'Ghost',
+                    onPressed: () {},
+                    variant: AppButtonVariant.ghost,
+                  ),
+                  AppButton(
+                    label: 'Destructive',
+                    onPressed: () {},
+                    variant: AppButtonVariant.destructive,
+                  ),
+                  AppButton(
+                    label: 'Loading',
+                    onPressed: () {},
+                    isLoading: true,
+                  ),
                 ],
               ),
             ),
@@ -143,7 +191,9 @@ void main() {
       expect(firstButtonSize.height, greaterThanOrEqualTo(44.0));
     });
 
-    testWidgets('7. AppDivider & AppCard render seamlessly with new tokens', (tester) async {
+    testWidgets('7. AppDivider & AppCard render seamlessly with new tokens', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,

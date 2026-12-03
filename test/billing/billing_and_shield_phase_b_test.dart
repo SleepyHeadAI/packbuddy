@@ -6,6 +6,8 @@ import 'package:packbuddy/data/local_db/database_helper.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 
+import '../support/unwrapped_source.dart';
+
 Trip _trip({
   required String owner,
   List<String> collaborators = const [],
@@ -28,7 +30,7 @@ Trip _trip({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final sync = File('lib/data/sync_engine/sync_engine.dart').readAsStringSync();
+  final sync = readUnwrappedSource('lib/data/sync_engine/sync_engine.dart');
   final db = File('lib/data/local_db/database_helper.dart').readAsStringSync();
 
   group('#1 Firebase billing: delta sync, indexes, heartbeat', () {

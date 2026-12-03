@@ -346,7 +346,8 @@ void main() {
       'budgetAlert100': 'Υπέρβαση προϋπολογισμού!',
     },
     'vi': {
-      'storeUnavailableMessage': 'Kết nối cửa hàng hiện không khả dụng. Vui lòng thử lại sau.',
+      'storeUnavailableMessage':
+          'Kết nối cửa hàng hiện không khả dụng. Vui lòng thử lại sau.',
       'emergencyGuideTitle': 'Khẩn Cấp & Hướng Dẫn Bản Địa (SOS)',
       'emergencyPolice': 'Cảnh sát',
       'emergencyAmbulance': 'Cấp cứu',
@@ -366,7 +367,8 @@ void main() {
       'budgetAlert100': 'Vượt quá ngân sách!',
     },
     'th': {
-      'storeUnavailableMessage': 'ไม่สามารถเชื่อมต่อร้านค้าได้ในขณะนี้ โปรดลองใหม่อีกครั้ง',
+      'storeUnavailableMessage':
+          'ไม่สามารถเชื่อมต่อร้านค้าได้ในขณะนี้ โปรดลองใหม่อีกครั้ง',
       'emergencyGuideTitle': 'คู่มือเหตุฉุกเฉินและข้อมูลท้องถิ่น (SOS)',
       'emergencyPolice': 'ตำรวจ',
       'emergencyAmbulance': 'รถพยาบาลฉุกเฉิน',
@@ -408,7 +410,9 @@ void main() {
   };
 
   final l10nDir = Directory('lib/l10n');
-  final files = l10nDir.listSync().whereType<File>().where((f) => f.path.endsWith('.arb'));
+  final files = l10nDir.listSync().whereType<File>().where(
+    (f) => f.path.endsWith('.arb'),
+  );
 
   for (final file in files) {
     final fileName = file.uri.pathSegments.last;

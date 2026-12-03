@@ -42,8 +42,16 @@ class AppRadius {
   static const BorderRadius smRadius = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius mdRadius = BorderRadius.all(Radius.circular(md));
   static const BorderRadius lgRadius = BorderRadius.all(Radius.circular(lg));
-  static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(card));
-  static const BorderRadius navBarRadius = BorderRadius.all(Radius.circular(navBar));
-  static const BorderRadius sheetRadius = BorderRadius.vertical(top: Radius.circular(sheet));
-  static const BorderRadius fullRadius = BorderRadius.all(Radius.circular(full));
+  static const BorderRadius cardRadius = BorderRadius.all(
+    Radius.circular(card),
+  );
+  static const BorderRadius navBarRadius = BorderRadius.all(
+    Radius.circular(navBar),
+  );
+  static const BorderRadius sheetRadius = BorderRadius.vertical(
+    top: Radius.circular(sheet),
+  );
+  static const BorderRadius fullRadius = BorderRadius.all(
+    Radius.circular(full),
+  );
 }

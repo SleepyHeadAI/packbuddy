@@ -49,16 +49,14 @@ class _BouncyPressableState extends State<BouncyPressable>
       lowerBound: 0.0,
       upperBound: 1.0,
     );
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: widget.scaleFactor,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller!,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeOutBack,
-      ),
-    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: widget.scaleFactor)
+        .animate(
+          CurvedAnimation(
+            parent: _controller!,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeOutBack,
+          ),
+        );
   }
 
   @override
@@ -113,10 +111,7 @@ class _BouncyPressableState extends State<BouncyPressable>
       child: AnimatedBuilder(
         animation: _scaleAnimation!,
         builder: (context, child) {
-          return Transform.scale(
-            scale: _scaleAnimation!.value,
-            child: child,
-          );
+          return Transform.scale(scale: _scaleAnimation!.value, child: child);
         },
         child: widget.child,
       ),

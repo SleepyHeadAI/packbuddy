@@ -10,9 +10,10 @@ import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_lock
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class FakeVaultController extends StateNotifier<VaultState> implements VaultController {
+class FakeVaultController extends StateNotifier<VaultState>
+    implements VaultController {
   FakeVaultController([VaultState? state])
-      : super(state ?? const VaultState(isLoading: false, documents: []));
+    : super(state ?? const VaultState(isLoading: false, documents: []));
 
   int _failedAttempts = 0;
 
@@ -79,212 +80,229 @@ void main() {
       updatedAt: DateTime.now(),
     );
 
-    testWidgets('1. Vault title renders as "Güvenli Kasa" (not "Belge Kasası")', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-            vaultControllerProvider.overrideWith(
-              (ref) => FakeVaultController(
-                VaultState(
-                  isLocked: false,
-                  hasPin: true,
-                  documents: [regularDoc],
+    testWidgets(
+      '1. Vault title renders as "Güvenli Kasa" (not "Belge Kasası")',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+              vaultControllerProvider.overrideWith(
+                (ref) => FakeVaultController(
+                  VaultState(
+                    isLocked: false,
+                    hasPin: true,
+                    documents: [regularDoc],
+                  ),
                 ),
               ),
+            ],
+            child: const MaterialApp(
+              locale: Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: VaultScreen(isTabMode: true),
             ),
-          ],
-          child: const MaterialApp(
-            locale: Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: VaultScreen(isTabMode: true),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Güvenli Kasa'), findsWidgets);
-      expect(find.text('Belge Kasası'), findsNothing);
-    });
+        expect(find.text('Güvenli Kasa'), findsWidgets);
+        expect(find.text('Belge Kasası'), findsNothing);
+      },
+    );
 
-    testWidgets('2. Opening vault with PIN locks it immediately, unlocking reveals regular docs but hides private photos', (tester) async {
-      final controller = FakeVaultController(
-        VaultState(
-          isLocked: true,
-          hasPin: true,
-          documents: [regularDoc, privatePhoto],
-        ),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-            vaultControllerProvider.overrideWith((ref) => controller),
-          ],
-          child: const MaterialApp(
-            locale: Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: VaultScreen(isTabMode: true),
+    testWidgets(
+      '2. Opening vault with PIN locks it immediately, unlocking reveals regular docs but hides private photos',
+      (tester) async {
+        final controller = FakeVaultController(
+          VaultState(
+            isLocked: true,
+            hasPin: true,
+            documents: [regularDoc, privatePhoto],
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
-
-      // Vault is initially locked
-      expect(find.byType(VaultLockView), findsOneWidget);
-
-      // User unlocks vault by entering 4-digit PIN
-      await tester.tap(find.text('1').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
-
-      // Lock view is gone
-      expect(find.byType(VaultLockView), findsNothing);
-
-      // Regular document must be visible
-      expect(find.text('Uçak Bileti IST-JFK'), findsOneWidget);
-
-      // Private photo MUST NOT appear on the safe main page
-      expect(find.text('Gizli Aile Resmi'), findsNothing);
-
-      // Public count in hero card and chip must only show 1 (excluding private photo)
-      expect(find.text('Tüm Belgeler (1)'), findsOneWidget);
-    });
-
-    testWidgets('3. Tapping "Özel Kasa" opens authentication sheet when locked, unlocking shows private photos', (tester) async {
-      final controller = FakeVaultController(
-        VaultState(
-          isLocked: true,
-          hasPin: true,
-          documents: [regularDoc, privatePhoto],
-        ),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-            vaultControllerProvider.overrideWith((ref) => controller),
-          ],
-          child: const MaterialApp(
-            locale: Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: VaultScreen(isTabMode: true),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+              vaultControllerProvider.overrideWith((ref) => controller),
+            ],
+            child: const MaterialApp(
+              locale: Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: VaultScreen(isTabMode: true),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // First unlock the main vault
-      await tester.tap(find.text('1').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
+        // Vault is initially locked
+        expect(find.byType(VaultLockView), findsOneWidget);
 
-      // Find and tap the "Özel Kasa" portal card
-      final privateChip = find.byKey(const Key('private_photos_chip'));
-      expect(privateChip, findsOneWidget);
-      expect(find.text('Özel Kasa'), findsOneWidget);
+        // User unlocks vault by entering 4-digit PIN
+        await tester.tap(find.text('1').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4').last);
+        await tester.pumpAndSettle();
 
-      await tester.tap(privateChip);
-      await tester.pumpAndSettle();
+        // Lock view is gone
+        expect(find.byType(VaultLockView), findsNothing);
 
-      // PIN keypad bottom sheet must appear prompting for PIN/Biometric verification
-      expect(find.text('Pasaport ve seyahat belgelerinizi açmak için PIN kodunu girin'), findsOneWidget);
+        // Regular document must be visible
+        expect(find.text('Uçak Bileti IST-JFK'), findsOneWidget);
 
-      // Type 4 digits in modal sheet: 1, 2, 3, 4
-      await tester.tap(find.text('1').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
+        // Private photo MUST NOT appear on the safe main page
+        expect(find.text('Gizli Aile Resmi'), findsNothing);
 
-      // Bottom sheet closes and Private Photos view is now revealed!
-      expect(find.text('Gizli Aile Resmi'), findsOneWidget);
-      expect(find.text('Kilitle ve Çık'), findsOneWidget);
+        // Public count in hero card and chip must only show 1 (excluding private photo)
+        expect(find.text('Tüm Belgeler (1)'), findsOneWidget);
+      },
+    );
 
-      // Regular documents should now be excluded from this private category view
-      expect(find.text('Uçak Bileti IST-JFK'), findsNothing);
-    });
-
-    testWidgets('4. "Kilitle ve Çık" locks private photos and returns to main view', (tester) async {
-      final controller = FakeVaultController(
-        VaultState(
-          isLocked: true,
-          hasPin: true,
-          documents: [regularDoc, privatePhoto],
-        ),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-            vaultControllerProvider.overrideWith((ref) => controller),
-          ],
-          child: const MaterialApp(
-            locale: Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: VaultScreen(isTabMode: true),
+    testWidgets(
+      '3. Tapping "Özel Kasa" opens authentication sheet when locked, unlocking shows private photos',
+      (tester) async {
+        final controller = FakeVaultController(
+          VaultState(
+            isLocked: true,
+            hasPin: true,
+            documents: [regularDoc, privatePhoto],
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+              vaultControllerProvider.overrideWith((ref) => controller),
+            ],
+            child: const MaterialApp(
+              locale: Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: VaultScreen(isTabMode: true),
+            ),
+          ),
+        );
 
-      // Unlock main vault
-      await tester.tap(find.text('1').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Tap Özel Kasa portal card and authenticate
-      await tester.tap(find.byKey(const Key('private_photos_chip')));
-      await tester.pumpAndSettle();
+        // First unlock the main vault
+        await tester.tap(find.text('1').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4').last);
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('1').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
+        // Find and tap the "Özel Kasa" portal card
+        final privateChip = find.byKey(const Key('private_photos_chip'));
+        expect(privateChip, findsOneWidget);
+        expect(find.text('Özel Kasa'), findsOneWidget);
 
-      expect(find.text('Gizli Aile Resmi'), findsOneWidget);
+        await tester.tap(privateChip);
+        await tester.pumpAndSettle();
 
-      // Now tap "Kilitle ve Çık"
-      await tester.tap(find.text('Kilitle ve Çık'));
-      await tester.pumpAndSettle();
+        // PIN keypad bottom sheet must appear prompting for PIN/Biometric verification
+        expect(
+          find.text(
+            'Pasaport ve seyahat belgelerinizi açmak için PIN kodunu girin',
+          ),
+          findsOneWidget,
+        );
 
-      // Private photo is hidden again!
-      expect(find.text('Gizli Aile Resmi'), findsNothing);
-      expect(find.text('Uçak Bileti IST-JFK'), findsOneWidget);
-    });
+        // Type 4 digits in modal sheet: 1, 2, 3, 4
+        await tester.tap(find.text('1').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4').last);
+        await tester.pumpAndSettle();
+
+        // Bottom sheet closes and Private Photos view is now revealed!
+        expect(find.text('Gizli Aile Resmi'), findsOneWidget);
+        expect(find.text('Kilitle ve Çık'), findsOneWidget);
+
+        // Regular documents should now be excluded from this private category view
+        expect(find.text('Uçak Bileti IST-JFK'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      '4. "Kilitle ve Çık" locks private photos and returns to main view',
+      (tester) async {
+        final controller = FakeVaultController(
+          VaultState(
+            isLocked: true,
+            hasPin: true,
+            documents: [regularDoc, privatePhoto],
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+              vaultControllerProvider.overrideWith((ref) => controller),
+            ],
+            child: const MaterialApp(
+              locale: Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: VaultScreen(isTabMode: true),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // Unlock main vault
+        await tester.tap(find.text('1').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4').last);
+        await tester.pumpAndSettle();
+
+        // Tap Özel Kasa portal card and authenticate
+        await tester.tap(find.byKey(const Key('private_photos_chip')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('1').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4').last);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Gizli Aile Resmi'), findsOneWidget);
+
+        // Now tap "Kilitle ve Çık"
+        await tester.tap(find.text('Kilitle ve Çık'));
+        await tester.pumpAndSettle();
+
+        // Private photo is hidden again!
+        expect(find.text('Gizli Aile Resmi'), findsNothing);
+        expect(find.text('Uçak Bileti IST-JFK'), findsOneWidget);
+      },
+    );
 
     test('5. Document with category "Ticket" but titled "Private Photos" evaluates isPrivate == true', () {
       final docTitledPrivate = Document(
@@ -329,58 +347,64 @@ void main() {
       expect(fromMap.isPrivate, isTrue);
     });
 
-    testWidgets('7. Incorrect PIN in Private Photos modal displays visible remaining attempts counter (4/5) and notification', (tester) async {
-      final controller = FakeVaultController(
-        VaultState(
-          isLocked: true,
-          hasPin: true,
-          documents: [regularDoc, privatePhoto],
-        ),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-            vaultControllerProvider.overrideWith((ref) => controller),
-          ],
-          child: const MaterialApp(
-            locale: Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: VaultScreen(isTabMode: true),
+    testWidgets(
+      '7. Incorrect PIN in Private Photos modal displays visible remaining attempts counter (4/5) and notification',
+      (tester) async {
+        final controller = FakeVaultController(
+          VaultState(
+            isLocked: true,
+            hasPin: true,
+            documents: [regularDoc, privatePhoto],
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+              vaultControllerProvider.overrideWith((ref) => controller),
+            ],
+            child: const MaterialApp(
+              locale: Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: VaultScreen(isTabMode: true),
+            ),
+          ),
+        );
 
-      // Unlock main vault with correct PIN: 1, 2, 3, 4
-      await tester.tap(find.text('1').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Tap "Özel Kasa" chip to open Private Photos authentication modal
-      await tester.tap(find.byKey(const Key('private_photos_chip')));
-      await tester.pumpAndSettle();
+        // Unlock main vault with correct PIN: 1, 2, 3, 4
+        await tester.tap(find.text('1').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4').last);
+        await tester.pumpAndSettle();
 
-      // Modal is open, enter WRONG PIN: 9, 9, 9, 9
-      await tester.tap(find.text('9').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('9').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('9').last);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('9').last);
-      await tester.pumpAndSettle();
+        // Tap "Özel Kasa" chip to open Private Photos authentication modal
+        await tester.tap(find.byKey(const Key('private_photos_chip')));
+        await tester.pumpAndSettle();
 
-      // Visible in-place attempt limit text must appear on the modal!
-      expect(find.textContaining('Hatalı PIN kodu! Kalan deneme hakkı: 4/5'), findsWidgets);
-    });
+        // Modal is open, enter WRONG PIN: 9, 9, 9, 9
+        await tester.tap(find.text('9').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('9').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('9').last);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('9').last);
+        await tester.pumpAndSettle();
+
+        // Visible in-place attempt limit text must appear on the modal!
+        expect(
+          find.textContaining('Hatalı PIN kodu! Kalan deneme hakkı: 4/5'),
+          findsWidgets,
+        );
+      },
+    );
   });
 }

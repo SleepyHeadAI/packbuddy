@@ -9,8 +9,26 @@ void main() {
     final failedTranslations = <String, List<String>>{};
 
     const all20Languages = [
-      'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
-      'ko', 'hi', 'ar', 'nl', 'el', 'sv', 'pl', 'id', 'th', 'vi'
+      'en',
+      'tr',
+      'de',
+      'es',
+      'fr',
+      'it',
+      'pt',
+      'ru',
+      'zh',
+      'ja',
+      'ko',
+      'hi',
+      'ar',
+      'nl',
+      'el',
+      'sv',
+      'pl',
+      'id',
+      'th',
+      'vi',
     ];
 
     for (final template in templates) {
@@ -20,19 +38,34 @@ void main() {
           unmapped.add('[${template.id}] "${item.name}"');
         } else {
           for (final lang in all20Languages) {
-            final localized = CanonicalPackingCatalog.getLocalizedItemName(item.name, lang);
+            final localized = CanonicalPackingCatalog.getLocalizedItemName(
+              item.name,
+              lang,
+            );
             if (localized.isEmpty) {
-              failedTranslations.putIfAbsent(lang, () => []).add('${item.name} is empty for $lang');
+              failedTranslations
+                  .putIfAbsent(lang, () => [])
+                  .add('${item.name} is empty for $lang');
             }
             if (lang != 'tr' && localized == item.name) {
-              failedTranslations.putIfAbsent(lang, () => []).add('${item.name} fell back to Turkish for $lang');
+              failedTranslations
+                  .putIfAbsent(lang, () => [])
+                  .add('${item.name} fell back to Turkish for $lang');
             }
           }
         }
       }
     }
 
-    expect(unmapped, isEmpty, reason: 'Every template item must map to a canonical key');
-    expect(failedTranslations, isEmpty, reason: 'Every template item must have non-Turkish localized names for non-TR languages');
+    expect(
+      unmapped,
+      isEmpty,
+      reason: 'Every template item must map to a canonical key',
+    );
+    expect(
+      failedTranslations,
+      isEmpty,
+      reason: 'Every template item must have non-Turkish localized names for non-TR languages',
+    );
   });
 }

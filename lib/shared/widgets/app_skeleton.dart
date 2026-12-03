@@ -25,8 +25,10 @@ class _AppSkeletonState extends State<AppSkeleton>
     duration: const Duration(milliseconds: 1100),
     value: 1.0,
   );
-  late final Animation<double> _opacity = Tween<double>(begin: 0.55, end: 1.0)
-      .animate(CurvedAnimation(parent: _controller, curve: AppMotion.gentle));
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.55,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.gentle));
 
   @override
   void didChangeDependencies() {
@@ -77,7 +79,9 @@ class AppSkeletonBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceOverlayDark : AppColors.surfaceOverlayLight,
+        color: isDark
+            ? AppColors.surfaceOverlayDark
+            : AppColors.surfaceOverlayLight,
         borderRadius: borderRadius,
       ),
     );
@@ -104,40 +108,54 @@ class AppSkeletonList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final cardColor = isDark ? AppColors.surfaceBaseDark : AppColors.surfaceBaseLight;
-    final borderColor = isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight;
+    final cardColor = isDark
+        ? AppColors.surfaceBaseDark
+        : AppColors.surfaceBaseLight;
+    final borderColor = isDark
+        ? AppColors.borderSubtleDark
+        : AppColors.borderSubtleLight;
 
     Widget row() => Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: borderColor, width: 0.5),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: AppRadius.cardRadius,
+        border: Border.all(color: borderColor, width: 0.5),
+      ),
+      child: const Row(
+        children: [
+          AppSkeletonBox(
+            width: 44,
+            height: 44,
+            borderRadius: AppRadius.lgRadius,
           ),
-          child: const Row(
-            children: [
-              AppSkeletonBox(width: 44, height: 44, borderRadius: AppRadius.lgRadius),
-              SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FractionallySizedBox(
-                      widthFactor: 0.62,
-                      child: AppSkeletonBox(height: 12, borderRadius: AppRadius.xsRadius),
-                    ),
-                    SizedBox(height: 10),
-                    FractionallySizedBox(
-                      widthFactor: 0.38,
-                      child: AppSkeletonBox(height: 10, borderRadius: AppRadius.xsRadius),
-                    ),
-                  ],
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(
+                  widthFactor: 0.62,
+                  child: AppSkeletonBox(
+                    height: 12,
+                    borderRadius: AppRadius.xsRadius,
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(height: 10),
+                FractionallySizedBox(
+                  widthFactor: 0.38,
+                  child: AppSkeletonBox(
+                    height: 10,
+                    borderRadius: AppRadius.xsRadius,
+                  ),
+                ),
+              ],
+            ),
           ),
-        );
+        ],
+      ),
+    );
 
     return AppSkeleton(
       child: ClipRect(
@@ -150,7 +168,10 @@ class AppSkeletonList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (showHeader) ...[
-                  const AppSkeletonBox(height: 120, borderRadius: AppRadius.cardRadius),
+                  const AppSkeletonBox(
+                    height: 120,
+                    borderRadius: AppRadius.cardRadius,
+                  ),
                   const SizedBox(height: 16),
                 ],
                 for (var i = 0; i < itemCount; i++) row(),
@@ -191,10 +212,7 @@ class AppStateSwitcher extends StatelessWidget {
         // passthrough: children receive exactly the constraints the switcher got,
         // so wrapping a Scaffold body never changes its layout.
         fit: StackFit.passthrough,
-        children: [
-          ...previousChildren,
-          ?currentChild,
-        ],
+        children: [...previousChildren, ?currentChild],
       ),
       child: KeyedSubtree(key: ValueKey<Object>(stateKey), child: child),
     );

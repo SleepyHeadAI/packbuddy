@@ -13,8 +13,10 @@ import 'package:packbuddy/features/vault/presentation/screens/vault_screen.dart'
 import 'package:packbuddy/features/checklist/domain/packing_templates.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
-class FakeVaultController extends StateNotifier<VaultState> implements VaultController {
-  FakeVaultController([VaultState? state]) : super(state ?? const VaultState(isLoading: false, documents: []));
+class FakeVaultController extends StateNotifier<VaultState>
+    implements VaultController {
+  FakeVaultController([VaultState? state])
+    : super(state ?? const VaultState(isLoading: false, documents: []));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -68,36 +70,37 @@ void main() {
   });
 
   group('ChecklistState & Reactive Item Completion Calculations', () {
-    test('Calculates item completion counts and ratio without weight dependencies', () {
-      final item1 = PackingItem(
-        id: '1',
-        name: 'Universal Adapter',
-        category: 'Elektronik',
-        quantity: 2,
-        isPacked: true,
-        compartment: 'Sırt Çantası',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
-      final item2 = PackingItem(
-        id: '2',
-        name: 'Heavy Boots',
-        category: 'Kıyafet',
-        quantity: 1,
-        isPacked: false,
-        compartment: 'Ana Bölme',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+    test(
+      'Calculates item completion counts and ratio without weight dependencies',
+      () {
+        final item1 = PackingItem(
+          id: '1',
+          name: 'Universal Adapter',
+          category: 'Elektronik',
+          quantity: 2,
+          isPacked: true,
+          compartment: 'Sırt Çantası',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+        final item2 = PackingItem(
+          id: '2',
+          name: 'Heavy Boots',
+          category: 'Kıyafet',
+          quantity: 1,
+          isPacked: false,
+          compartment: 'Ana Bölme',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      final state = ChecklistState(
-        items: [item1, item2],
-      );
+        final state = ChecklistState(items: [item1, item2]);
 
-      expect(state.packedCount, 1);
-      expect(state.totalCount, 2);
-      expect(state.completionRatio, 0.5);
-    });
+        expect(state.packedCount, 1);
+        expect(state.totalCount, 2);
+        expect(state.completionRatio, 0.5);
+      },
+    );
 
     test('Calculates 100% completion ratio when all items are packed', () {
       final item1 = PackingItem(
@@ -141,11 +144,17 @@ void main() {
         updatedAt: DateTime.now(),
       );
 
-      final state = ChecklistState(items: [item1, item2], searchQuery: 'headphones');
+      final state = ChecklistState(
+        items: [item1, item2],
+        searchQuery: 'headphones',
+      );
       expect(state.filteredItems.length, 1);
       expect(state.filteredItems.first.name, contains('Headphones'));
 
-      final tagSearch = ChecklistState(items: [item1, item2], searchQuery: 'carry');
+      final tagSearch = ChecklistState(
+        items: [item1, item2],
+        searchQuery: 'carry',
+      );
       expect(tagSearch.filteredItems.length, 1);
       expect(tagSearch.filteredItems.first.tag, 'CARRY-ON');
     });
@@ -183,17 +192,29 @@ void main() {
       final allItems = [itemClothing, itemOther1, itemOther2, itemCustom];
 
       // 1. Filter by Clothing -> only itemClothing
-      final stateClothing = ChecklistState(items: allItems, selectedCategory: 'Kıyafet');
+      final stateClothing = ChecklistState(
+        items: allItems,
+        selectedCategory: 'Kıyafet',
+      );
       expect(stateClothing.filteredItems.length, 1);
       expect(stateClothing.filteredItems.first.name, 'T-Shirt');
 
       // 2. Filter by Diğer / Other / Others -> includes Guitar Picks, Board Game, and Yoga Mat
-      final stateOther = ChecklistState(items: allItems, selectedCategory: 'Diğer');
+      final stateOther = ChecklistState(
+        items: allItems,
+        selectedCategory: 'Diğer',
+      );
       expect(stateOther.filteredItems.length, 3);
-      expect(stateOther.filteredItems.map((i) => i.name).toList(), containsAll(['Guitar Picks', 'Board Game', 'Yoga Mat']));
+      expect(
+        stateOther.filteredItems.map((i) => i.name).toList(),
+        containsAll(['Guitar Picks', 'Board Game', 'Yoga Mat']),
+      );
 
       // 3. Filter by English "Others"
-      final stateOthersEn = ChecklistState(items: allItems, selectedCategory: 'Others');
+      final stateOthersEn = ChecklistState(
+        items: allItems,
+        selectedCategory: 'Others',
+      );
       expect(stateOthersEn.filteredItems.length, 3);
 
       // 4. Filter by All (null) -> all 4 items
@@ -232,8 +253,16 @@ void main() {
         description: 'Soğuk hava tatili',
         emoji: '❄️',
         items: [
-          PackingItemTemplate(name: 'Termal Mont', category: 'Kıyafet', quantity: 1),
-          PackingItemTemplate(name: 'Yün Bere', category: 'Aksesuar', quantity: 1),
+          PackingItemTemplate(
+            name: 'Termal Mont',
+            category: 'Kıyafet',
+            quantity: 1,
+          ),
+          PackingItemTemplate(
+            name: 'Yün Bere',
+            category: 'Aksesuar',
+            quantity: 1,
+          ),
         ],
       );
 
@@ -243,7 +272,12 @@ void main() {
 
       // Packed item must be preserved
       expect(itemNames, contains('Güneş Gözlüğü'));
-      expect(notifier.state.items.firstWhere((i) => i.name == 'Güneş Gözlüğü').isPacked, isTrue);
+      expect(
+        notifier.state.items
+            .firstWhere((i) => i.name == 'Güneş Gözlüğü')
+            .isPacked,
+        isTrue,
+      );
 
       // Unpacked item from previous template must be cleared
       expect(itemNames, isNot(contains('Mayo')));
@@ -255,204 +289,218 @@ void main() {
   });
 
   group('Widget & Accessibility Tests', () {
-    testWidgets('PackingItemTile stepper buttons satisfy minimum 44x44 dp accessibility touch target', (tester) async {
-      final item = PackingItem(
-        id: 'test-stepper',
-        name: 'Noise-Cancelling Headphones with Long Product Title That Wraps Nicely',
-        category: 'Elektronik',
-        quantity: 1,
-        isPacked: false,
-        tag: 'CABIN ONLY',
-        compartment: 'Sırt Çantası',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+    testWidgets(
+      'PackingItemTile stepper buttons satisfy minimum 44x44 dp accessibility touch target',
+      (tester) async {
+        final item = PackingItem(
+          id: 'test-stepper',
+          name: 'Noise-Cancelling Headphones with Long Product Title That Wraps Nicely',
+          category: 'Elektronik',
+          quantity: 1,
+          isPacked: false,
+          tag: 'CABIN ONLY',
+          compartment: 'Sırt Çantası',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('tr'),
-          home: Scaffold(
-            body: PackingItemTile(
-              item: item,
-              onTogglePacked: () {},
-              onUpdateQuantity: (_) {},
-              onDelete: () {},
-            ),
-          ),
-        ),
-      );
-
-      // Find decrement and increment buttons
-      final removeIcon = find.byIcon(AppIcons.remove);
-      final addIcon = find.byIcon(AppIcons.add);
-
-      expect(removeIcon, findsOneWidget);
-      expect(addIcon, findsOneWidget);
-
-      // Verify category is displayed as subtitle while carry tags and compartments are absent
-      expect(find.text('Elektronik'), findsOneWidget);
-      expect(find.text('CABIN ONLY'), findsNothing);
-      expect(find.text('Sırt Çantası'), findsNothing);
-    });
-
-    testWidgets('ChecklistScreen renders Packing Progress and search bar without overflow', (tester) async {
-      final sampleItem = PackingItem(
-        id: 'c1',
-        name: 'Noise-Cancelling Headphones',
-        category: 'Elektronik',
-        quantity: 1,
-        isPacked: false,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            checklistControllerProvider.overrideWith(
-              (ref) => ChecklistNotifier(
-                null,
-                ChecklistState(
-                  isLoading: false,
-                  items: [sampleItem],
-                ),
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('tr'),
+            home: Scaffold(
+              body: PackingItemTile(
+                item: item,
+                onTogglePacked: () {},
+                onUpdateQuantity: (_) {},
+                onDelete: () {},
               ),
             ),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: ChecklistScreen(),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
+        // Find decrement and increment buttons
+        final removeIcon = find.byIcon(AppIcons.remove);
+        final addIcon = find.byIcon(AppIcons.add);
 
-      // Verify header, dynamic luggage guide, and item are present
-      expect(find.text('Bavul & Kontrol Listesi'), findsWidgets);
-      expect(find.text('HAZIRLANIYOR'), findsOneWidget);
-      expect(find.text('Gürültü Engelleyici Kulaklık & Kılıfı'), findsOneWidget);
+        expect(removeIcon, findsOneWidget);
+        expect(addIcon, findsOneWidget);
 
-      // Verify top-right add button is removed while bottom-right FAB remains
-      expect(find.byIcon(Icons.add_circle_outline_rounded), findsNothing);
-      expect(find.byType(FloatingActionButton), findsOneWidget);
+        // Verify category is displayed as subtitle while carry tags and compartments are absent
+        expect(find.text('Elektronik'), findsOneWidget);
+        expect(find.text('CABIN ONLY'), findsNothing);
+        expect(find.text('Sırt Çantası'), findsNothing);
+      },
+    );
 
-      // Verify compartment breakdown bar is completely removed
-      expect(find.textContaining('Bölme Dağılımı'), findsNothing);
+    testWidgets(
+      'ChecklistScreen renders Packing Progress and search bar without overflow',
+      (tester) async {
+        final sampleItem = PackingItem(
+          id: 'c1',
+          name: 'Noise-Cancelling Headphones',
+          category: 'Elektronik',
+          quantity: 1,
+          isPacked: false,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      // Verify category selector bar includes Diğer / Others (in horizontal ListView, check without offstage constraint)
-      expect(find.text('Diğer', skipOffstage: false), findsOneWidget);
-    });
-
-    testWidgets('ChecklistScreen renders "Others" category chip in English locale', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            checklistControllerProvider.overrideWith(
-              (ref) => ChecklistNotifier(
-                null,
-                ChecklistState(
-                  isLoading: false,
-                  items: [],
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              checklistControllerProvider.overrideWith(
+                (ref) => ChecklistNotifier(
+                  null,
+                  ChecklistState(isLoading: false, items: [sampleItem]),
                 ),
               ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: ChecklistScreen(),
             ),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: ChecklistScreen(),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      expect(find.text('Others', skipOffstage: false), findsOneWidget);
-      expect(find.text('Clothing'), findsOneWidget);
-      expect(find.text('Electronics'), findsOneWidget);
-    });
+        await tester.pump();
 
-    testWidgets('DashboardScreen renders live luggage card and profile top bar without overflow', (tester) async {
-      final sampleItem = PackingItem(
-        id: 'd1',
-        name: 'Passports & Flight Tickets',
-        category: 'Belgeler',
-        quantity: 1,
-        isPacked: true,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+        // Verify header, dynamic luggage guide, and item are present
+        expect(find.text('Bavul & Kontrol Listesi'), findsWidgets);
+        expect(find.text('HAZIRLANIYOR'), findsOneWidget);
+        expect(
+          find.text('Gürültü Engelleyici Kulaklık & Kılıfı'),
+          findsOneWidget,
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            checklistControllerProvider.overrideWith(
-              (ref) => ChecklistNotifier(
-                null,
-                ChecklistState(
-                  isLoading: false,
-                  items: [sampleItem],
+        // Verify top-right add button is removed while bottom-right FAB remains
+        expect(find.byIcon(Icons.add_circle_outline_rounded), findsNothing);
+        expect(find.byType(FloatingActionButton), findsOneWidget);
+
+        // Verify compartment breakdown bar is completely removed
+        expect(find.textContaining('Bölme Dağılımı'), findsNothing);
+
+        // Verify category selector bar includes Diğer / Others (in horizontal ListView, check without offstage constraint)
+        expect(find.text('Diğer', skipOffstage: false), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ChecklistScreen renders "Others" category chip in English locale',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              checklistControllerProvider.overrideWith(
+                (ref) => ChecklistNotifier(
+                  null,
+                  ChecklistState(isLoading: false, items: []),
                 ),
               ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('en'),
+              home: ChecklistScreen(),
             ),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: DashboardScreen(),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
+        await tester.pump();
+        expect(find.text('Others', skipOffstage: false), findsOneWidget);
+        expect(find.text('Clothing'), findsOneWidget);
+        expect(find.text('Electronics'), findsOneWidget);
+      },
+    );
 
-      // Verify top bar elements: settings icon removed, notifications bell present
-      expect(find.byIcon(Icons.settings_outlined), findsNothing);
-      expect(find.byIcon(AppIcons.bell), findsOneWidget);
+    testWidgets(
+      'DashboardScreen renders live luggage card and profile top bar without overflow',
+      (tester) async {
+        final sampleItem = PackingItem(
+          id: 'd1',
+          name: 'Passports & Flight Tickets',
+          category: 'Belgeler',
+          quantity: 1,
+          isPacked: true,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      // Verify luggage bento card renders
-      expect(find.text('Bavul & Kontrol Listesi', skipOffstage: false), findsWidgets);
-    });
-
-    testWidgets('VaultScreen renders and displays ticket documents as standard files without removed native wallet simulation', (tester) async {
-      final ticketDoc = Document(
-        id: 'ticket-1',
-        title: 'Istanbul - Paris Flight Pass',
-        category: 'Ticket',
-        localImagePath: '/dummy/ticket.pdf',
-        fileType: 'pdf',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            vaultControllerProvider.overrideWith(
-              (ref) => FakeVaultController(VaultState(isLoading: false, documents: [ticketDoc])),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              checklistControllerProvider.overrideWith(
+                (ref) => ChecklistNotifier(
+                  null,
+                  ChecklistState(isLoading: false, items: [sampleItem]),
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: DashboardScreen(),
             ),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: VaultScreen(),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
+        await tester.pump();
 
-      // Verify Vault screen renders the ticket document cleanly
-      expect(find.byType(VaultScreen), findsOneWidget);
-      expect(find.text('Istanbul - Paris Flight Pass'), findsOneWidget);
-      // Verify simulated native wallet button is completely removed
-      expect(find.byIcon(Icons.wallet_rounded), findsNothing);
-    });
+        // Verify top bar elements: settings icon removed, notifications bell present
+        expect(find.byIcon(Icons.settings_outlined), findsNothing);
+        expect(find.byIcon(AppIcons.bell), findsOneWidget);
+
+        // Verify luggage bento card renders
+        expect(
+          find.text('Bavul & Kontrol Listesi', skipOffstage: false),
+          findsWidgets,
+        );
+      },
+    );
+
+    testWidgets(
+      'VaultScreen renders and displays ticket documents as standard files without removed native wallet simulation',
+      (tester) async {
+        final ticketDoc = Document(
+          id: 'ticket-1',
+          title: 'Istanbul - Paris Flight Pass',
+          category: 'Ticket',
+          localImagePath: '/dummy/ticket.pdf',
+          fileType: 'pdf',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              vaultControllerProvider.overrideWith(
+                (ref) => FakeVaultController(
+                  VaultState(isLoading: false, documents: [ticketDoc]),
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: VaultScreen(),
+            ),
+          ),
+        );
+
+        await tester.pump();
+
+        // Verify Vault screen renders the ticket document cleanly
+        expect(find.byType(VaultScreen), findsOneWidget);
+        expect(find.text('Istanbul - Paris Flight Pass'), findsOneWidget);
+        // Verify simulated native wallet button is completely removed
+        expect(find.byIcon(Icons.wallet_rounded), findsNothing);
+      },
+    );
   });
 }

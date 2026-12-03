@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/services/server_functions.dart';
@@ -17,10 +19,7 @@ import '../../../../core/services/telemetry_service.dart';
 import '../../../../core/services/pro_entitlement_service.dart';
 
 /// Package subscription types for PackBuddy Pro
-enum SubscriptionPlan {
-  monthly,
-  annual,
-}
+enum SubscriptionPlan { monthly, annual }
 
 /// State representation for PackBuddy Pro membership
 class ProSubscriptionState {
@@ -40,8 +39,10 @@ class ProSubscriptionState {
     this.isAvailable = false,
   });
 
-  ProductDetails? get monthlyProduct => products[MockRevenueCatNotifier.productMonthly];
-  ProductDetails? get annualProduct => products[MockRevenueCatNotifier.productAnnual];
+  ProductDetails? get monthlyProduct =>
+      products[MockRevenueCatNotifier.productMonthly];
+  ProductDetails? get annualProduct =>
+      products[MockRevenueCatNotifier.productAnnual];
 
   ProSubscriptionState copyWith({
     bool? isPro,
@@ -66,7 +67,10 @@ class ProSubscriptionState {
 /// Decouples the UI layer (PaywallSheet, Settings, Dashboard) from the billing SDK.
 abstract class SubscriptionService {
   void selectPlan(SubscriptionPlan plan);
-  Future<bool> purchasePlan(String productId, {bool isTestOrAdminConfirmation = false});
+  Future<bool> purchasePlan(
+    String productId, {
+    bool isTestOrAdminConfirmation = false,
+  });
   Future<bool> purchaseActivePlan({bool isTestOrAdminConfirmation = false});
   Future<bool> restorePurchases({bool isTestOrAdminConfirmation = false});
   Future<void> resetProStatus({String? uid});
@@ -105,7 +109,8 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   @visibleForTesting
   static Future<bool> Function() isOnline = () async {
     try {
-      final result = await InternetAddress.lookup('play.googleapis.com').timeout(const Duration(seconds: 5));
+      final result = await InternetAddress.lookup('play.googleapis.com')
+          .timeout(const Duration(seconds: 5));
       return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
     } catch (_) {
       return false;
@@ -172,14 +177,18 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   }
 
   BillingSubscriptionNotifier([PreferencesService? prefs, InAppPurchase? iap])
-      : _prefs = prefs ?? PreferencesService.instance,
-        _customIap = iap,
-        super(ProSubscriptionState(
+    : _prefs = prefs ?? PreferencesService.instance,
+      _customIap = iap,
+      super(
+        ProSubscriptionState(
           isPro: (prefs ?? PreferencesService.instance).isProUser(),
-          activePlan: (prefs ?? PreferencesService.instance).getSubscriptionPlan() == 'monthly'
+          activePlan:
+              (prefs ?? PreferencesService.instance).getSubscriptionPlan() ==
+                  'monthly'
               ? SubscriptionPlan.monthly
               : SubscriptionPlan.annual,
-        )) {
+        ),
+      ) {
     if (!enableTestPurchasesForUnitTests && isStoreBillingConfigured) {
       _initBilling();
     }
@@ -190,7 +199,8 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
 
   Future<void> _initSecureEntitlement() async {
     final uid = _auth?.currentUser?.uid;
-    final isSecurePro = await ProEntitlementService.instance.resolveEffectivePro(uid: uid);
+    final isSecurePro = await ProEntitlementService.instance
+        .resolveEffectivePro(uid: uid);
     if (!mounted) return;
     if (isSecurePro != state.isPro) {
       state = state.copyWith(isPro: isSecurePro);
@@ -221,18 +231,28 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     final firestore = _firestore;
     if (firestore == null) return;
 
-    firestore.collection('users').doc(uid).get().then((doc) async {
-      if (!mounted) return;
-      final data = doc.data();
-      if (!doc.exists || data == null || !ProEntitlementService.hasRemoteProKey(data)) return;
-      final isPro = await ProEntitlementService.instance.applyRemoteEntitlement(
-        remoteIsPro: ProEntitlementService.remoteProValue(data),
-        expiresAt: ProEntitlementService.remoteExpiresAt(data),
-        source: 'firestore_startup',
-        uid: uid,
-      );
-      setResolvedProStatus(isPro);
-    }).catchError((_) {});
+    firestore
+        .collection('users')
+        .doc(uid)
+        .get()
+        .then((doc) async {
+          if (!mounted) return;
+          final data = doc.data();
+          if (!doc.exists ||
+              data == null ||
+              !ProEntitlementService.hasRemoteProKey(data)) {
+            return;
+          }
+          final isPro = await ProEntitlementService.instance
+              .applyRemoteEntitlement(
+                remoteIsPro: ProEntitlementService.remoteProValue(data),
+                expiresAt: ProEntitlementService.remoteExpiresAt(data),
+                source: 'firestore_startup',
+                uid: uid,
+              );
+          setResolvedProStatus(isPro);
+        })
+        .catchError((_) {});
   }
 
   Future<void> _initBilling() async {
@@ -252,7 +272,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         onDone: () => _purchaseSubscription?.cancel(),
         onError: (error) {
           debugPrint('[SubscriptionService] purchaseStream error: $error');
-          state = state.copyWith(isLoading: false, errorMessage: 'billing_error');
+          state = state.copyWith(
+            isLoading: false,
+            errorMessage: 'billing_error',
+          );
           _completeRestore(false);
         },
       );
@@ -262,7 +285,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       // Silent store re-verification on startup: active subscriptions arrive as `restored`
       // events and refresh `expiresAt` / `lastVerifiedAt` from the store itself.
       try {
-        await _iap.restorePurchases(applicationUserName: _currentObfuscatedAccountId());
+        await _iap.restorePurchases(
+          applicationUserName: _currentObfuscatedAccountId(),
+        );
       } catch (e) {
         debugPrint('[SubscriptionService] Silent store refresh notice: $e');
       }
@@ -283,9 +308,13 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     try {
       final response = await _iap.queryProductDetails(productIds);
       if (response.error != null) {
-        debugPrint('[SubscriptionService] queryProductDetails error: ${response.error}');
+        debugPrint(
+          '[SubscriptionService] queryProductDetails error: ${response.error}',
+        );
       }
-      state = state.copyWith(products: selectStoreProducts(response.productDetails));
+      state = state.copyWith(
+        products: selectStoreProducts(response.productDetails),
+      );
     } catch (e) {
       debugPrint('[SubscriptionService] queryProductDetails error: $e');
     }
@@ -296,11 +325,15 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   /// so the paywall could show the trial price and buy with the trial's offerToken. Keep the
   /// auto-renewing base plan instead: its offerToken charges, and its price shows, the real price.
   @visibleForTesting
-  static Map<String, ProductDetails> selectStoreProducts(List<ProductDetails> details) {
+  static Map<String, ProductDetails> selectStoreProducts(
+    List<ProductDetails> details,
+  ) {
     final map = <String, ProductDetails>{};
     for (final p in details) {
       final current = map[p.id];
-      if (current == null || _storeOfferRank(p) < _storeOfferRank(current)) map[p.id] = p;
+      if (current == null || _storeOfferRank(p) < _storeOfferRank(current)) {
+        map[p.id] = p;
+      }
     }
     return map;
   }
@@ -308,10 +341,12 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   /// 0: auto-renewing base plan (no offer id), 1: other base plan (e.g. prepaid), 2: offer.
   static int _storeOfferRank(ProductDetails p) {
     if (p is! GooglePlayProductDetails || p.subscriptionIndex == null) return 0;
-    final offer = p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
+    final offer =
+        p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
     if (offer.offerId != null) return 2;
     return offer.pricingPhases.length == 1 &&
-            offer.pricingPhases.single.recurrenceMode == RecurrenceMode.infiniteRecurring
+            offer.pricingPhases.single.recurrenceMode ==
+                RecurrenceMode.infiniteRecurring
         ? 0
         : 1;
   }
@@ -327,16 +362,21 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   bool _belongsToAnotherAccount(PurchaseDetails details) {
     if (details is! GooglePlayPurchaseDetails) return false;
     final purchaseAccountId = details.billingClientPurchase.obfuscatedAccountId;
-    if (purchaseAccountId == null || purchaseAccountId.isEmpty) return false; // legacy purchase
+    if (purchaseAccountId == null || purchaseAccountId.isEmpty) {
+      return false; // legacy purchase
+    }
     final current = _currentObfuscatedAccountId();
     return current != null && purchaseAccountId != current;
   }
 
   @visibleForTesting
-  Future<void> handlePurchaseUpdates(List<PurchaseDetails> purchaseDetailsList) =>
-      _onPurchaseStreamUpdated(purchaseDetailsList);
+  Future<void> handlePurchaseUpdates(
+    List<PurchaseDetails> purchaseDetailsList,
+  ) => _onPurchaseStreamUpdated(purchaseDetailsList);
 
-  Future<void> _onPurchaseStreamUpdated(List<PurchaseDetails> purchaseDetailsList) async {
+  Future<void> _onPurchaseStreamUpdated(
+    List<PurchaseDetails> purchaseDetailsList,
+  ) async {
     // Android emits an empty list when a restore finds no purchases.
     if (purchaseDetailsList.isEmpty) {
       _completeRestore(false);
@@ -351,16 +391,24 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
           state = state.copyWith(isLoading: true, errorMessage: null);
           break;
         case PurchaseStatus.error:
-          debugPrint('[SubscriptionService] purchase error: ${purchaseDetails.error?.message}');
+          debugPrint(
+            '[SubscriptionService] purchase error: ${purchaseDetails.error?.message}',
+          );
           state = state.copyWith(
             isLoading: false,
             errorMessage: 'purchase_failed',
           );
-          TelemetryService.instance.logProStatusChanged(isPro: false, source: 'google_play_error');
+          TelemetryService.instance.logProStatusChanged(
+            isPro: false,
+            source: 'google_play_error',
+          );
           break;
         case PurchaseStatus.canceled:
           state = state.copyWith(isLoading: false, errorMessage: null);
-          TelemetryService.instance.logProStatusChanged(isPro: false, source: 'google_play_canceled');
+          TelemetryService.instance.logProStatusChanged(
+            isPro: false,
+            source: 'google_play_canceled',
+          );
           break;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
@@ -377,28 +425,38 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
 
           // A purchase bound to a different app account must not unlock Pro here.
           if (_belongsToAnotherAccount(purchaseDetails)) {
-            debugPrint('[SubscriptionService] Ignoring purchase bound to another account.');
+            debugPrint(
+              '[SubscriptionService] Ignoring purchase bound to another account.',
+            );
             break;
           }
 
           // 2. Persist securely with a plan-length expiry (A3). Restored events on Android
           // only include active subscriptions, so the period is counted from now.
-          final currentUid = currentUidOverride?.call() ?? _auth?.currentUser?.uid;
+          final currentUid =
+              currentUidOverride?.call() ?? _auth?.currentUser?.uid;
           var source = 'google_play_${purchaseDetails.productID}';
-          var expiresAt = ProEntitlementService.expiryForProduct(purchaseDetails.productID);
+          var expiresAt = ProEntitlementService.expiryForProduct(
+            purchaseDetails.productID,
+          );
 
           // Phase 3: the server verifies the token with Google Play and binds it to this account.
           if (serverVerificationEnabled && currentUid != null) {
             final verdict = await _verifyOnServer(purchaseDetails);
             if (verdict.rejected) {
               if (purchaseDetails.status == PurchaseStatus.purchased) {
-                state = state.copyWith(isLoading: false, errorMessage: 'purchase_failed');
+                state = state.copyWith(
+                  isLoading: false,
+                  errorMessage: 'purchase_failed',
+                );
               }
               break;
             }
             if (verdict.expiresAt != null) {
               source = ProEntitlementService.serverVerifiedSource;
-              expiresAt = verdict.expiresAt!.add(ProEntitlementService.renewalGrace);
+              expiresAt = verdict.expiresAt!.add(
+                ProEntitlementService.renewalGrace,
+              );
             }
           }
 
@@ -423,13 +481,18 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
 
           if (purchaseDetails.status != PurchaseStatus.purchased) {
             if (!wasPro) {
-              TelemetryService.instance.logProStatusChanged(isPro: true, source: source);
+              TelemetryService.instance.logProStatusChanged(
+                isPro: true,
+                source: source,
+              );
             }
             break;
           }
 
           // 3. Update Firestore users/{uid} with subscription metadata (no Pro fields: rules block self-elevation)
-          final firestore = _firestore ?? (Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null);
+          final firestore =
+              _firestore ??
+              (Firebase.apps.isNotEmpty ? FirebaseFirestore.instance : null);
           if (currentUid != null && firestore != null) {
             try {
               await firestore.collection('users').doc(currentUid).set({
@@ -438,28 +501,40 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
                 'subscriptionUpdatedAt': FieldValue.serverTimestamp(),
               }, SetOptions(merge: true));
             } catch (e) {
-              debugPrint('[SubscriptionService] Firestore subscription update notice: $e');
+              debugPrint(
+                '[SubscriptionService] Firestore subscription update notice: $e',
+              );
             }
           }
 
           // 4. Telemetry & conversion funnel
           TelemetryService.instance.logPurchaseCompleted(
             productId: purchaseDetails.productID,
-            plan: purchaseDetails.productID == productMonthly ? 'monthly' : 'annual',
+            plan: purchaseDetails.productID == productMonthly
+                ? 'monthly'
+                : 'annual',
             purchaseId: purchaseDetails.purchaseID,
           );
-          TelemetryService.instance.logProStatusChanged(isPro: true, source: source);
+          TelemetryService.instance.logProStatusChanged(
+            isPro: true,
+            source: source,
+          );
           break;
       }
     }
 
     if (grantedInBatch) {
       _completeRestore(true);
-    } else if (purchaseDetailsList.every((p) =>
-        p.status == PurchaseStatus.restored || p.status == PurchaseStatus.error)) {
+    } else if (purchaseDetailsList.every(
+      (p) =>
+          p.status == PurchaseStatus.restored ||
+          p.status == PurchaseStatus.error,
+    )) {
       // A restore answered, but nothing usable for this account was found.
       _completeRestore(false);
-      if (purchaseDetailsList.every((p) => p.status == PurchaseStatus.restored)) {
+      if (purchaseDetailsList.every(
+        (p) => p.status == PurchaseStatus.restored,
+      )) {
         await _onStoreReportedNoSubscription();
       }
     }
@@ -468,15 +543,22 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   /// Asks the `verifyPurchase` Cloud Function. `rejected`: the server refused the purchase
   /// (inactive, refunded, bound to another account …). Neither rejected nor an expiry: the
   /// server was unreachable, so the offline store grant applies and the next restore retries.
-  Future<({bool rejected, DateTime? expiresAt})> _verifyOnServer(PurchaseDetails details) async {
+  Future<({bool rejected, DateTime? expiresAt})> _verifyOnServer(
+    PurchaseDetails details,
+  ) async {
     try {
       final res = await ServerFunctions.call('verifyPurchase', {
         'productId': details.productID,
         'purchaseToken': details.verificationData.serverVerificationData,
       });
       final ms = res['expiresAtMillis'];
-      if (res['active'] != true || ms is! num) return (rejected: true, expiresAt: null);
-      return (rejected: false, expiresAt: DateTime.fromMillisecondsSinceEpoch(ms.toInt()));
+      if (res['active'] != true || ms is! num) {
+        return (rejected: true, expiresAt: null);
+      }
+      return (
+        rejected: false,
+        expiresAt: DateTime.fromMillisecondsSinceEpoch(ms.toInt()),
+      );
     } catch (e) {
       final reason = ServerFunctions.reasonOf(e);
       if (ServerFunctions.isUnavailable(e) || reason == 'rate_limited') {
@@ -493,7 +575,11 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     final uid = _auth?.currentUser?.uid;
     final service = ProEntitlementService.instance;
     // Only store-sourced Pro is revocable here; skip the network probe for everyone else.
-    if (!ProEntitlementService.isStoreSource(await service.currentSource(uid: uid))) return;
+    if (!ProEntitlementService.isStoreSource(
+      await service.currentSource(uid: uid),
+    )) {
+      return;
+    }
     if (!await isOnline()) return;
     final isPro = await service.recordStoreNoActiveSubscription(uid: uid);
     if (isPro || !mounted) return;
@@ -506,14 +592,21 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   @override
   void selectPlan(SubscriptionPlan plan) {
     state = state.copyWith(activePlan: plan);
-    _prefs.setSubscriptionPlan(plan == SubscriptionPlan.monthly ? 'monthly' : 'annual');
+    _prefs.setSubscriptionPlan(
+      plan == SubscriptionPlan.monthly ? 'monthly' : 'annual',
+    );
   }
 
   /// Purchase subscription via active plan
   @override
   Future<bool> purchaseActivePlan({bool isTestOrAdminConfirmation = false}) {
-    final productId = state.activePlan == SubscriptionPlan.monthly ? productMonthly : productAnnual;
-    return purchasePlan(productId, isTestOrAdminConfirmation: isTestOrAdminConfirmation);
+    final productId = state.activePlan == SubscriptionPlan.monthly
+        ? productMonthly
+        : productAnnual;
+    return purchasePlan(
+      productId,
+      isTestOrAdminConfirmation: isTestOrAdminConfirmation,
+    );
   }
 
   /// Builds the store purchase param: binds the purchase to sha256(uid) and, when the user
@@ -538,17 +631,25 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         changeSubscriptionParam: ChangeSubscriptionParam(
           oldPurchaseDetails: oldPurchase,
           // Upgrade takes effect now with credit; downgrade waits for the current period to end.
-          replacementMode: isUpgrade ? ReplacementMode.withTimeProration : ReplacementMode.deferred,
+          replacementMode: isUpgrade
+              ? ReplacementMode.withTimeProration
+              : ReplacementMode.deferred,
         ),
       );
     }
 
-    return PurchaseParam(productDetails: details, applicationUserName: accountId);
+    return PurchaseParam(
+      productDetails: details,
+      applicationUserName: accountId,
+    );
   }
 
   /// Purchase subscription with strict store billing readiness and admin confirmation protection.
   @override
-  Future<bool> purchasePlan(String productId, {bool isTestOrAdminConfirmation = false}) async {
+  Future<bool> purchasePlan(
+    String productId, {
+    bool isTestOrAdminConfirmation = false,
+  }) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     TelemetryService.instance.logPurchaseStarted(
@@ -576,11 +677,15 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         productId: productId,
         plan: productId == productMonthly ? 'monthly' : 'annual',
       );
-      TelemetryService.instance.logProStatusChanged(isPro: true, source: 'purchase');
+      TelemetryService.instance.logProStatusChanged(
+        isPro: true,
+        source: 'purchase',
+      );
       return true;
     }
 
-    if (!isStoreBillingConfigured && !_allowDebugSandbox(isTestOrAdminConfirmation)) {
+    if (!isStoreBillingConfigured &&
+        !_allowDebugSandbox(isTestOrAdminConfirmation)) {
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'store_unavailable',
@@ -589,7 +694,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     }
 
     // Automatically trigger fresh queryProductDetails if not yet cached in state
-    if (state.products[productId] == null && isStoreBillingConfigured && !enableTestPurchasesForUnitTests) {
+    if (state.products[productId] == null &&
+        isStoreBillingConfigured &&
+        !enableTestPurchasesForUnitTests) {
       await queryProductDetails();
     }
 
@@ -597,7 +704,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     final details = state.products[productId];
     if (details != null) {
       try {
-        final initiated = await _iap.buyNonConsumable(purchaseParam: buildPurchaseParam(details));
+        final initiated = await _iap.buyNonConsumable(
+          purchaseParam: buildPurchaseParam(details),
+        );
         return initiated;
       } catch (e) {
         debugPrint('[SubscriptionService] InAppPurchase buy error: $e');
@@ -623,13 +732,18 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       uid: currentUid,
     );
     state = state.copyWith(isPro: true, isLoading: false, errorMessage: null);
-    TelemetryService.instance.logProStatusChanged(isPro: true, source: 'debug_sandbox_purchase');
+    TelemetryService.instance.logProStatusChanged(
+      isPro: true,
+      source: 'debug_sandbox_purchase',
+    );
     return true;
   }
 
   /// Restore purchases with verification protection and cross-device Firestore sync
   @override
-  Future<bool> restorePurchases({bool isTestOrAdminConfirmation = false}) async {
+  Future<bool> restorePurchases({
+    bool isTestOrAdminConfirmation = false,
+  }) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     if (enableTestPurchasesForUnitTests) {
@@ -644,17 +758,23 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       await ProEntitlementService.instance.setProEntitlement(
         isPro: true,
         expiresAt: ProEntitlementService.expiryForProduct(
-          state.activePlan == SubscriptionPlan.monthly ? productMonthly : productAnnual,
+          state.activePlan == SubscriptionPlan.monthly
+              ? productMonthly
+              : productAnnual,
         ),
         source: 'unit_test_purchase',
         uid: currentUid,
       );
       state = state.copyWith(isPro: true, isLoading: false, errorMessage: null);
-      TelemetryService.instance.logProStatusChanged(isPro: true, source: 'restore');
+      TelemetryService.instance.logProStatusChanged(
+        isPro: true,
+        source: 'restore',
+      );
       return true;
     }
 
-    if (!isStoreBillingConfigured && !_allowDebugSandbox(isTestOrAdminConfirmation)) {
+    if (!isStoreBillingConfigured &&
+        !_allowDebugSandbox(isTestOrAdminConfirmation)) {
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'products_not_configured',
@@ -666,18 +786,32 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     final currentUid = _auth?.currentUser?.uid;
     if (currentUid != null && _firestore != null) {
       try {
-        final userDoc = await _firestore!.collection('users').doc(currentUid).get();
+        final userDoc = await _firestore!
+            .collection('users')
+            .doc(currentUid)
+            .get();
         final data = userDoc.data();
-        if (userDoc.exists && data != null && ProEntitlementService.remoteProValue(data)) {
+        if (userDoc.exists &&
+            data != null &&
+            ProEntitlementService.remoteProValue(data)) {
           await ProEntitlementService.instance.setProEntitlement(
             isPro: true,
             expiresAt: ProEntitlementService.remoteExpiresAt(data),
             source: 'firestore_restore',
             uid: currentUid,
           );
-          state = state.copyWith(isPro: true, isLoading: false, errorMessage: null);
-          TelemetryService.instance.logPurchaseRestored(source: 'firestore_restore');
-          TelemetryService.instance.logProStatusChanged(isPro: true, source: 'firestore_restore');
+          state = state.copyWith(
+            isPro: true,
+            isLoading: false,
+            errorMessage: null,
+          );
+          TelemetryService.instance.logPurchaseRestored(
+            source: 'firestore_restore',
+          );
+          TelemetryService.instance.logProStatusChanged(
+            isPro: true,
+            source: 'firestore_restore',
+          );
           return true;
         }
       } catch (e) {
@@ -693,7 +827,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
           final restored = await _awaitStoreRestore();
           if (restored) {
             state = state.copyWith(isLoading: false);
-            TelemetryService.instance.logPurchaseRestored(source: 'google_play_restore');
+            TelemetryService.instance.logPurchaseRestored(
+              source: 'google_play_restore',
+            );
             return true;
           }
         }
@@ -710,8 +846,13 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         uid: currentUid,
       );
       state = state.copyWith(isPro: true, isLoading: false, errorMessage: null);
-      TelemetryService.instance.logPurchaseRestored(source: 'debug_sandbox_restore');
-      TelemetryService.instance.logProStatusChanged(isPro: true, source: 'debug_sandbox_purchase');
+      TelemetryService.instance.logPurchaseRestored(
+        source: 'debug_sandbox_restore',
+      );
+      TelemetryService.instance.logProStatusChanged(
+        isPro: true,
+        source: 'debug_sandbox_purchase',
+      );
       return true;
     }
 
@@ -733,8 +874,13 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     final completer = Completer<bool>();
     _restoreCompleter = completer;
     try {
-      await _iap.restorePurchases(applicationUserName: _currentObfuscatedAccountId());
-      return await completer.future.timeout(restoreTimeout, onTimeout: () => false);
+      await _iap.restorePurchases(
+        applicationUserName: _currentObfuscatedAccountId(),
+      );
+      return await completer.future.timeout(
+        restoreTimeout,
+        onTimeout: () => false,
+      );
     } finally {
       if (identical(_restoreCompleter, completer)) {
         _restoreCompleter = null;
@@ -747,7 +893,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   Future<void> resetProStatus({String? uid}) async {
     await ProEntitlementService.instance.clearProEntitlement(uid: uid);
     state = state.copyWith(isPro: false);
-    TelemetryService.instance.logProStatusChanged(isPro: false, source: 'reset');
+    TelemetryService.instance.logProStatusChanged(
+      isPro: false,
+      source: 'reset',
+    );
   }
 
   /// Sets Pro status directly. Used by admin tooling; callers must have a verified source.
@@ -767,14 +916,19 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     if (!mounted) return;
     if (state.isPro != isPro) {
       state = state.copyWith(isPro: isPro);
-      TelemetryService.instance.logProStatusChanged(isPro: isPro, source: 'sync');
+      TelemetryService.instance.logProStatusChanged(
+        isPro: isPro,
+        source: 'sync',
+      );
     }
   }
 
   /// Reloads Pro status for a specific or current user from user-scoped storage
   void reloadForUser({String? uid}) {
     final effectiveUid = uid ?? _auth?.currentUser?.uid;
-    ProEntitlementService.instance.resolveEffectivePro(uid: effectiveUid).then((isPro) {
+    ProEntitlementService.instance.resolveEffectivePro(uid: effectiveUid).then((
+      isPro,
+    ) {
       setResolvedProStatus(isPro);
     });
   }
@@ -794,6 +948,8 @@ typedef MockRevenueCatNotifier = BillingSubscriptionNotifier;
 
 /// Global Riverpod Provider exposing the decoupled subscription service
 final proSubscriptionProvider =
-    StateNotifierProvider<BillingSubscriptionNotifier, ProSubscriptionState>((ref) {
-  return BillingSubscriptionNotifier();
-});
+    StateNotifierProvider<BillingSubscriptionNotifier, ProSubscriptionState>((
+      ref,
+    ) {
+      return BillingSubscriptionNotifier();
+    });

@@ -51,7 +51,10 @@ void main() {
         ),
       ];
 
-      final total = expenses.fold<double>(0.0, (sum, item) => sum + item.amount);
+      final total = expenses.fold<double>(
+        0.0,
+        (sum, item) => sum + item.amount,
+      );
       expect(total, 100.0);
 
       const budgetLimit = 1500.0;
@@ -61,7 +64,9 @@ void main() {
   });
 
   group('BudgetProgressCard Widget Tests', () {
-    testWidgets('Renders budget, spent and remaining correctly', (tester) async {
+    testWidgets('Renders budget, spent and remaining correctly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

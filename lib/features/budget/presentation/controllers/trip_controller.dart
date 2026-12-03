@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/services/travel_reminders.dart';
 import '../../../../core/services/app_widget_service.dart';
@@ -23,6 +24,7 @@ import '../../../itinerary/presentation/controllers/itinerary_controller.dart';
 import '../../../checklist/domain/packing_item.dart';
 import '../../../auth/auth_controller.dart';
 import '../../../profile/domain/friendship.dart';
+
 import 'package:packbuddy/core/constants/app_constants.dart';
 
 /// State representation for trips list
@@ -61,10 +63,10 @@ class TripController extends StateNotifier<TripState> {
     this._ref, {
     DatabaseHelper? dbHelper,
     INotificationService? notificationService,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        // ignore: prefer_initializing_formals
-        _notificationService = notificationService,
-        super(const TripState()) {
+  }) : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+       // ignore: prefer_initializing_formals
+       _notificationService = notificationService,
+       super(const TripState()) {
     loadTrips();
   }
 
@@ -95,12 +97,12 @@ class TripController extends StateNotifier<TripState> {
   Future<void> loadTrips({String? userId}) async {
     state = state.copyWith(isLoading: true);
     try {
-      final trips = await _dbHelper.getTrips(userId: userId, includeDeleted: false);
-      if (!mounted) return;
-      state = state.copyWith(
-        isLoading: false,
-        trips: trips,
+      final trips = await _dbHelper.getTrips(
+        userId: userId,
+        includeDeleted: false,
       );
+      if (!mounted) return;
+      state = state.copyWith(isLoading: false, trips: trips);
 
       // Sync active reminders for upcoming trips
       try {
@@ -120,10 +122,7 @@ class TripController extends StateNotifier<TripState> {
       AppWidgetService.syncCurrentState();
     } catch (e) {
       if (!mounted) return;
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -140,7 +139,9 @@ class TripController extends StateNotifier<TripState> {
     String? notes,
   }) async {
     // Feature restriction guard (Phase 3)
-    if (PreferencesService.instance.getRestrictedFeatures().contains('trip_create')) {
+    if (PreferencesService.instance.getRestrictedFeatures().contains(
+      'trip_create',
+    )) {
       state = state.copyWith(errorMessage: 'restricted_trip_create');
       return null;
     }
@@ -149,9 +150,19 @@ class TripController extends StateNotifier<TripState> {
     final isPro = _ref.read(proSubscriptionProvider).isPro;
     final totalTrips = state.trips.where((t) => !t.isDeleted).length;
     final now = DateTime.now();
-    final activeTrips = state.trips.where((t) => !t.isDeleted && t.endDate.isAfter(now.subtract(const Duration(days: 1)))).length;
+    final activeTrips = state.trips
+        .where(
+          (t) =>
+              !t.isDeleted &&
+              t.endDate.isAfter(now.subtract(const Duration(days: 1))),
+        )
+        .length;
 
-    if (!ProFeatureGate.canCreateTrip(isPro: isPro, totalTrips: totalTrips, activeTrips: activeTrips)) {
+    if (!ProFeatureGate.canCreateTrip(
+      isPro: isPro,
+      totalTrips: totalTrips,
+      activeTrips: activeTrips,
+    )) {
       TelemetryService.instance.logProGateHit(
         featureKey: 'trip_limit',
         context: 'total_$totalTrips-active_$activeTrips',
@@ -183,9 +194,7 @@ class TripController extends StateNotifier<TripState> {
       await _dbHelper.insertTrip(newTrip);
 
       // Update state locally first (Offline-First immediate feedback)
-      state = state.copyWith(
-        trips: [newTrip, ...state.trips],
-      );
+      state = state.copyWith(trips: [newTrip, ...state.trips]);
 
       // Log telemetry event
       TelemetryService.instance.logTripCreated(
@@ -233,7 +242,9 @@ class TripController extends StateNotifier<TripState> {
       // Start real-time live listener if this trip is collaborative
       if (tripToSave.isShared || tripToSave.collaborators.isNotEmpty) {
         try {
-          _ref.read(syncEngineProvider.notifier).listenToSharedTrip(tripToSave.id);
+          _ref
+              .read(syncEngineProvider.notifier)
+              .listenToSharedTrip(tripToSave.id);
         } catch (_) {}
       }
 
@@ -297,15 +308,25 @@ class TripController extends StateNotifier<TripState> {
     final trip = state.trips[index];
     if (AppConstants.kServerFunctionsEnabled) {
       try {
-        final res = await ServerFunctions.call('createTripInvite', {'tripId': tripId});
+        final res = await ServerFunctions.call('createTripInvite', {
+          'tripId': tripId,
+        });
         final code = res['code'] as String?;
         if (code == null) return null;
         if (code != trip.inviteCode) {
-          await updateTrip(trip.copyWith(isShared: true, inviteCode: code, sharedRole: 'owner'));
+          await updateTrip(
+            trip.copyWith(
+              isShared: true,
+              inviteCode: code,
+              sharedRole: 'owner',
+            ),
+          );
         }
         return code;
       } catch (e) {
-        debugPrint('[TripController] createTripInvite failed: ${ServerFunctions.reasonOf(e)}');
+        debugPrint(
+          '[TripController] createTripInvite failed: ${ServerFunctions.reasonOf(e)}',
+        );
         return null;
       }
     }
@@ -313,7 +334,8 @@ class TripController extends StateNotifier<TripState> {
       return trip.inviteCode;
     }
 
-    final code = 'PB-${DateTime.now().millisecondsSinceEpoch.toRadixString(36).toUpperCase().padRight(5, '0').substring(0, 5)}';
+    final code =
+        'PB-${DateTime.now().millisecondsSinceEpoch.toRadixString(36).toUpperCase().padRight(5, '0').substring(0, 5)}';
     final updated = trip.copyWith(
       isShared: true,
       inviteCode: code,
@@ -327,21 +349,30 @@ class TripController extends StateNotifier<TripState> {
   /// Function: it checks the code (expiry, uses left, ban) and adds this uid to `collaborators`,
   /// which the rules let only the owner change. Null = invalid/expired code or backend unreachable.
   Future<Trip?> joinTripByInviteCode(String rawCode) async {
-    if (!AppConstants.kInviteCodeJoinEnabled || Firebase.apps.isEmpty) return null;
+    if (!AppConstants.kInviteCodeJoinEnabled || Firebase.apps.isEmpty) {
+      return null;
+    }
     final code = rawCode.trim();
     if (code.isEmpty) return null;
 
     final Trip joinedTrip;
     try {
-      final res = await ServerFunctions.call('joinTripByInvite', {'code': code});
+      final res = await ServerFunctions.call('joinTripByInvite', {
+        'code': code,
+      });
       final tripId = res['tripId'] as String?;
       if (tripId == null) return null;
-      final doc = await FirebaseFirestore.instance.collection('trips').doc(tripId).get();
+      final doc = await FirebaseFirestore.instance
+          .collection('trips')
+          .doc(tripId)
+          .get();
       final data = doc.data();
       if (data == null) return null;
       joinedTrip = Trip.fromJson({...data, 'id': doc.id});
     } catch (e) {
-      debugPrint('[TripController] joinTripByInvite failed: ${ServerFunctions.reasonOf(e)}');
+      debugPrint(
+        '[TripController] joinTripByInvite failed: ${ServerFunctions.reasonOf(e)}',
+      );
       return null;
     }
 
@@ -384,7 +415,9 @@ class TripController extends StateNotifier<TripState> {
           try {
             final data = Map<String, dynamic>.from(d.data());
             data['id'] = d.id;
-            await _dbHelper.insertItineraryItem(ItineraryItem.fromMap(data).toMap());
+            await _dbHelper.insertItineraryItem(
+              ItineraryItem.fromMap(data).toMap(),
+            );
           } catch (_) {}
         }
 
@@ -396,7 +429,9 @@ class TripController extends StateNotifier<TripState> {
         for (final d in settlementSnap.docs) {
           try {
             final settlement = Settlement.fromMap({...d.data(), 'id': d.id});
-            if (!settlement.isDeleted) await _dbHelper.upsertSettlement(settlement);
+            if (!settlement.isDeleted) {
+              await _dbHelper.upsertSettlement(settlement);
+            }
           } catch (_) {}
         }
       } catch (_) {}
@@ -414,8 +449,12 @@ class TripController extends StateNotifier<TripState> {
 
     // Refresh sub-controllers so newly joined trip details show immediately
     try {
-      _ref.read(expenseControllerProvider(joinedTrip.id).notifier).loadExpenses();
-      _ref.read(itineraryControllerFamily(joinedTrip.id).notifier).loadItinerary();
+      _ref
+          .read(expenseControllerProvider(joinedTrip.id).notifier)
+          .loadExpenses();
+      _ref
+          .read(itineraryControllerFamily(joinedTrip.id).notifier)
+          .loadItinerary();
     } catch (_) {}
 
     // Start real-time live listener for this newly joined shared trip
@@ -464,7 +503,9 @@ class TripController extends StateNotifier<TripState> {
     }
 
     if (mounted) {
-      state = state.copyWith(trips: state.trips.where((t) => t.id != tripId).toList());
+      state = state.copyWith(
+        trips: state.trips.where((t) => t.id != tripId).toList(),
+      );
     }
     try {
       await _notifications.cancelReminder(tripId);
@@ -486,7 +527,11 @@ class TripController extends StateNotifier<TripState> {
         verified = claims['email_verified'] == true;
       }
     } catch (_) {}
-    return leaveIdentities(uid: user.uid, email: email, emailVerified: verified);
+    return leaveIdentities(
+      uid: user.uid,
+      email: email,
+      emailVerified: verified,
+    );
   }
 
   /// Exactly the identities `isTripCollaborator()` grants access by: the uid, plus the token
@@ -499,7 +544,10 @@ class TripController extends StateNotifier<TripState> {
     required bool emailVerified,
   }) {
     final hasEmail = emailVerified && email != null && email.isNotEmpty;
-    return {uid, if (hasEmail) ...[email, email.toLowerCase()]}.toList();
+    return {
+      uid,
+      if (hasEmail) ...[email, email.toLowerCase()],
+    }.toList();
   }
 
   /// Removes a collaborator from the trip (Feature F-1)
@@ -524,11 +572,21 @@ class TripController extends StateNotifier<TripState> {
   }
 
   /// Owner-only: makes a collaborator an editor or a viewer (enforced by firestore.rules).
-  Future<bool> setMemberRole(String tripId, String collaborator, TripRole role) async {
+  Future<bool> setMemberRole(
+    String tripId,
+    String collaborator,
+    TripRole role,
+  ) async {
     final trip = state.trips.where((t) => t.id == tripId).firstOrNull;
-    if (trip == null || role == TripRole.owner || !trip.collaborators.contains(collaborator)) return false;
+    if (trip == null ||
+        role == TripRole.owner ||
+        !trip.collaborators.contains(collaborator)) {
+      return false;
+    }
     if (!trip.isOwnedBy(_ref.read(authUserProvider)?.uid)) return false;
-    final updated = trip.copyWith(memberRoles: {...trip.memberRoles, collaborator: role.name});
+    final updated = trip.copyWith(
+      memberRoles: {...trip.memberRoles, collaborator: role.name},
+    );
     await updateTrip(updated);
     try {
       await _ref.read(syncEngineProvider.notifier).pushTrip(updated);
@@ -538,16 +596,25 @@ class TripController extends StateNotifier<TripState> {
 
   /// The friend's uid for a `@username` entry, else null. Only `@handle` entries resolve:
   /// display names are not unique, so mapping them could grant access to the wrong person.
-  static String? friendUidForHandle(String entry, List<FriendUserSummary> friends) {
+  static String? friendUidForHandle(
+    String entry,
+    List<FriendUserSummary> friends,
+  ) {
     final clean = entry.trim();
     if (clean.length < 2 || !clean.startsWith('@')) return null;
     final handle = clean.substring(1).toLowerCase();
-    return friends.where((f) => f.username?.toLowerCase() == handle).firstOrNull?.uid;
+    return friends
+        .where((f) => f.username?.toLowerCase() == handle)
+        .firstOrNull
+        ?.uid;
   }
 
   /// firestore.rules `isTripCollaborator` matches uid (or verified e-mail). Older share sheets
   /// stored `@username`; this maps those entries to the friend's uid, keeping order, deduped.
-  static List<String> collaboratorsWithFriendUids(List<String> collaborators, List<FriendUserSummary> friends) {
+  static List<String> collaboratorsWithFriendUids(
+    List<String> collaborators,
+    List<FriendUserSummary> friends,
+  ) {
     final result = <String>[];
     for (final c in collaborators) {
       final entry = friendUidForHandle(c, friends) ?? c;
@@ -557,14 +624,22 @@ class TripController extends StateNotifier<TripState> {
   }
 
   /// Owner-only, idempotent rewrite of legacy `@handle` collaborators to uids (see above).
-  Future<void> migrateLegacyCollaboratorHandles(String tripId, List<FriendUserSummary> friends) async {
+  Future<void> migrateLegacyCollaboratorHandles(
+    String tripId,
+    List<FriendUserSummary> friends,
+  ) async {
     final trip = state.trips.where((t) => t.id == tripId).firstOrNull;
-    if (trip == null || friends.isEmpty || !trip.isOwnedBy(_ref.read(authUserProvider)?.uid)) return;
+    if (trip == null ||
+        friends.isEmpty ||
+        !trip.isOwnedBy(_ref.read(authUserProvider)?.uid)) {
+      return;
+    }
     final migrated = collaboratorsWithFriendUids(trip.collaborators, friends);
     if (listEquals(migrated, trip.collaborators)) return;
     // A role follows its entry from the `@handle` to the uid.
     final roles = <String, String>{
-      for (final e in trip.memberRoles.entries) (friendUidForHandle(e.key, friends) ?? e.key): e.value,
+      for (final e in trip.memberRoles.entries)
+        (friendUidForHandle(e.key, friends) ?? e.key): e.value,
     };
     final updated = trip.copyWith(collaborators: migrated, memberRoles: roles);
     await updateTrip(updated);
@@ -575,7 +650,8 @@ class TripController extends StateNotifier<TripState> {
 }
 
 /// Global provider for TripController
-final tripControllerProvider =
-    StateNotifierProvider<TripController, TripState>((ref) {
-  return TripController(ref);
-});
+final tripControllerProvider = StateNotifierProvider<TripController, TripState>(
+  (ref) {
+    return TripController(ref);
+  },
+);

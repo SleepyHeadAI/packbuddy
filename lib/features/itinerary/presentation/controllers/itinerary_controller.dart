@@ -55,24 +55,24 @@ class ItineraryState {
 
   int get completedCount => items.where((i) => i.isCompleted).length;
   int get totalCount => items.length;
-  double get progressRatio => totalCount > 0 ? (completedCount / totalCount) : 0.0;
+  double get progressRatio =>
+      totalCount > 0 ? (completedCount / totalCount) : 0.0;
 }
 
 class ItineraryController extends StateNotifier<ItineraryState> {
   final Ref _ref;
   final DatabaseHelper _dbHelper;
 
-  ItineraryController(
-    this._ref,
-    String tripId, {
-    DatabaseHelper? dbHelper,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        super(ItineraryState(tripId: tripId)) {
+  ItineraryController(this._ref, String tripId, {DatabaseHelper? dbHelper})
+    : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+      super(ItineraryState(tripId: tripId)) {
     loadItinerary();
   }
 
   /// Activity reminders are a side effect: a notification failure never fails the plan write.
-  Future<void> _reminders(Future<void> Function(TravelReminders r) action) async {
+  Future<void> _reminders(
+    Future<void> Function(TravelReminders r) action,
+  ) async {
     try {
       await action(TravelReminders(_ref.read(notificationServiceProvider)));
     } catch (e) {
@@ -83,7 +83,10 @@ class ItineraryController extends StateNotifier<ItineraryState> {
   /// Stores the per-activity lead time ([TravelReminders.activityLeadOptions]) and reschedules.
   Future<void> _remindAbout(ItineraryItem item, int? reminderMinutes) async {
     if (reminderMinutes != null) {
-      await PreferencesService.instance.setActivityReminderMinutes(item.id, reminderMinutes);
+      await PreferencesService.instance.setActivityReminderMinutes(
+        item.id,
+        reminderMinutes,
+      );
     }
     await _reminders((r) => r.syncActivities([item]));
   }
@@ -113,8 +116,12 @@ class ItineraryController extends StateNotifier<ItineraryState> {
 
       final items = raw.map((m) => ItineraryItem.fromMap(m)).toList();
       items.sort((a, b) {
-        if (a.dayNumber != b.dayNumber) return a.dayNumber.compareTo(b.dayNumber);
-        if (a.orderIndex != b.orderIndex) return a.orderIndex.compareTo(b.orderIndex);
+        if (a.dayNumber != b.dayNumber) {
+          return a.dayNumber.compareTo(b.dayNumber);
+        }
+        if (a.orderIndex != b.orderIndex) {
+          return a.orderIndex.compareTo(b.orderIndex);
+        }
         if (a.time != null && b.time != null) return a.time!.compareTo(b.time!);
         if (a.time != null) return -1;
         if (b.time != null) return 1;
@@ -129,10 +136,7 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       // Picks up time changes collaborators synced in.
       await _reminders((r) => r.syncActivities(items));
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -157,8 +161,13 @@ class ItineraryController extends StateNotifier<ItineraryState> {
   }) async {
     // Pro Feature Gate: Free tier limited to 3 activities per day
     final isPro = _ref.read(proSubscriptionProvider).isPro;
-    final currentDayActivities = state.items.where((i) => i.dayNumber == dayNumber).length;
-    if (!ProFeatureGate.canAddItineraryActivity(isPro: isPro, currentActivitiesInDay: currentDayActivities)) {
+    final currentDayActivities = state.items
+        .where((i) => i.dayNumber == dayNumber)
+        .length;
+    if (!ProFeatureGate.canAddItineraryActivity(
+      isPro: isPro,
+      currentActivitiesInDay: currentDayActivities,
+    )) {
       TelemetryService.instance.logProGateHit(
         featureKey: 'itinerary_limit',
         context: 'day_${dayNumber}_count_$currentDayActivities',
@@ -170,21 +179,27 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     try {
       final user = _ref.read(authUserProvider);
       final profile = _ref.read(profileControllerProvider).profile;
-      final authorName = (profile?.displayName != null && profile!.displayName!.trim().isNotEmpty)
+      final authorName =
+          (profile?.displayName != null &&
+              profile!.displayName!.trim().isNotEmpty)
           ? profile.displayName!.trim()
           : (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
-              ? user.displayName!.trim()
-              : (user?.email != null && user!.email!.trim().isNotEmpty)
-                  ? user.email!.trim().split('@').first
-                  : null;
+          ? user.displayName!.trim()
+          : (user?.email != null && user!.email!.trim().isNotEmpty)
+          ? user.email!.trim().split('@').first
+          : null;
 
       final now = DateTime.now();
       final id = 'itin_${now.millisecondsSinceEpoch}_${state.tripId}';
 
-      final currentDayItems = state.items.where((i) => i.dayNumber == dayNumber).toList();
+      final currentDayItems = state.items
+          .where((i) => i.dayNumber == dayNumber)
+          .toList();
       final maxOrder = currentDayItems.isEmpty
           ? -1
-          : currentDayItems.map((e) => e.orderIndex).reduce((a, b) => a > b ? a : b);
+          : currentDayItems
+                .map((e) => e.orderIndex)
+                .reduce((a, b) => a > b ? a : b);
       final newOrderIndex = maxOrder + 1;
 
       final newItem = ItineraryItem(
@@ -222,8 +237,12 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       final updatedList = List<ItineraryItem>.from(state.items)..add(newItem);
       // Sort
       updatedList.sort((a, b) {
-        if (a.dayNumber != b.dayNumber) return a.dayNumber.compareTo(b.dayNumber);
-        if (a.orderIndex != b.orderIndex) return a.orderIndex.compareTo(b.orderIndex);
+        if (a.dayNumber != b.dayNumber) {
+          return a.dayNumber.compareTo(b.dayNumber);
+        }
+        if (a.orderIndex != b.orderIndex) {
+          return a.orderIndex.compareTo(b.orderIndex);
+        }
         if (a.time != null && b.time != null) return a.time!.compareTo(b.time!);
         if (a.time != null) return -1;
         if (b.time != null) return 1;
@@ -260,11 +279,13 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       final now = DateTime.now();
       final user = _ref.read(authUserProvider);
       final profile = _ref.read(profileControllerProvider).profile;
-      final updaterName = (profile?.displayName != null && profile!.displayName!.trim().isNotEmpty)
+      final updaterName =
+          (profile?.displayName != null &&
+              profile!.displayName!.trim().isNotEmpty)
           ? profile.displayName!.trim()
           : (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
-              ? user.displayName!.trim()
-              : null;
+          ? user.displayName!.trim()
+          : null;
 
       final updatedItem = existing.copyWith(
         dayNumber: dayNumber,
@@ -299,8 +320,12 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       updatedList[index] = updatedItem;
       // Sort
       updatedList.sort((a, b) {
-        if (a.dayNumber != b.dayNumber) return a.dayNumber.compareTo(b.dayNumber);
-        if (a.orderIndex != b.orderIndex) return a.orderIndex.compareTo(b.orderIndex);
+        if (a.dayNumber != b.dayNumber) {
+          return a.dayNumber.compareTo(b.dayNumber);
+        }
+        if (a.orderIndex != b.orderIndex) {
+          return a.orderIndex.compareTo(b.orderIndex);
+        }
         if (a.time != null && b.time != null) return a.time!.compareTo(b.time!);
         if (a.time != null) return -1;
         if (b.time != null) return 1;
@@ -316,8 +341,14 @@ class ItineraryController extends StateNotifier<ItineraryState> {
   }
 
   /// Reorders activities for a specific day, persists new indices to local SQLite, and syncs
-  Future<void> reorderActivities(int dayNumber, int oldIndex, int newIndex) async {
-    final currentDayItems = state.items.where((i) => i.dayNumber == dayNumber).toList();
+  Future<void> reorderActivities(
+    int dayNumber,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    final currentDayItems = state.items
+        .where((i) => i.dayNumber == dayNumber)
+        .toList();
     if (oldIndex < 0 || oldIndex >= currentDayItems.length) return;
     if (newIndex > currentDayItems.length) newIndex = currentDayItems.length;
     if (oldIndex < newIndex) {
@@ -332,11 +363,15 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       updatedDayItems.add(currentDayItems[i].copyWith(orderIndex: i));
     }
 
-    final otherItems = state.items.where((i) => i.dayNumber != dayNumber).toList();
+    final otherItems = state.items
+        .where((i) => i.dayNumber != dayNumber)
+        .toList();
     final allUpdated = [...otherItems, ...updatedDayItems];
     allUpdated.sort((a, b) {
       if (a.dayNumber != b.dayNumber) return a.dayNumber.compareTo(b.dayNumber);
-      if (a.orderIndex != b.orderIndex) return a.orderIndex.compareTo(b.orderIndex);
+      if (a.orderIndex != b.orderIndex) {
+        return a.orderIndex.compareTo(b.orderIndex);
+      }
       if (a.time != null && b.time != null) return a.time!.compareTo(b.time!);
       return a.createdAt.compareTo(b.createdAt);
     });
@@ -372,7 +407,10 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     state = state.copyWith(items: updatedList);
 
     try {
-      await _dbHelper.toggleItineraryItemCompletion(itemId, updated.isCompleted);
+      await _dbHelper.toggleItineraryItemCompletion(
+        itemId,
+        updated.isCompleted,
+      );
       // A done activity needs no reminder; un-ticking it brings the reminder back.
       await _reminders((r) => r.syncActivities([updated]));
 
@@ -398,7 +436,10 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     try {
       await _dbHelper.deleteItineraryItem(itemId);
       await _reminders((r) => r.cancelActivity(itemId));
-      await PreferencesService.instance.setActivityReminderMinutes(itemId, null);
+      await PreferencesService.instance.setActivityReminderMinutes(
+        itemId,
+        null,
+      );
       final updatedList = state.items.where((i) => i.id != itemId).toList();
       state = state.copyWith(items: updatedList);
 
@@ -407,7 +448,9 @@ class ItineraryController extends StateNotifier<ItineraryState> {
       final trip = trips.where((t) => t.id == state.tripId).firstOrNull;
       if (trip != null && trip.isCollaborative) {
         try {
-          _ref.read(syncEngineProvider.notifier).deleteRemoteItineraryItem(itemId);
+          _ref
+              .read(syncEngineProvider.notifier)
+              .deleteRemoteItineraryItem(itemId);
         } catch (_) {}
       }
 
@@ -420,7 +463,9 @@ class ItineraryController extends StateNotifier<ItineraryState> {
 }
 
 final itineraryControllerFamily =
-    StateNotifierProvider.family<ItineraryController, ItineraryState, String>(
-        (ref, tripId) {
-  return ItineraryController(ref, tripId);
-});
+    StateNotifierProvider.family<ItineraryController, ItineraryState, String>((
+      ref,
+      tripId,
+    ) {
+      return ItineraryController(ref, tripId);
+    });

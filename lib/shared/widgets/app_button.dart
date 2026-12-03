@@ -1,23 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import 'bouncy_pressable.dart';
 
-enum AppButtonVariant {
-  primary,
-  secondary,
-  outline,
-  ghost,
-  destructive,
-}
+enum AppButtonVariant { primary, secondary, outline, ghost, destructive }
 
-enum AppButtonSize {
-  small,
-  medium,
-  large,
-}
+enum AppButtonSize { small, medium, large }
 
 /// Modern tactile button with Apple/Linear-inspired tactile feedback,
 /// minimum 44pt touch target, loading spinner, and accessibility traits.
@@ -119,9 +110,18 @@ class AppButton extends StatelessWidget {
     };
 
     final EdgeInsetsGeometry padding = switch (size) {
-      AppButtonSize.small => const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      AppButtonSize.medium => const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-      AppButtonSize.large => const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      AppButtonSize.small => const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 8,
+      ),
+      AppButtonSize.medium => const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 13,
+      ),
+      AppButtonSize.large => const EdgeInsets.symmetric(
+        horizontal: 24,
+        vertical: 16,
+      ),
     };
 
     final double fontSize = switch (size) {
@@ -147,10 +147,14 @@ class AppButton extends StatelessWidget {
         fg = isDark ? AppColors.deepObsidian : Colors.white;
         break;
       case AppButtonVariant.secondary:
-        bg = isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight;
+        bg = isDark
+            ? AppColors.surfaceRaisedDark
+            : AppColors.surfaceRaisedLight;
         fg = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
         border = Border.all(
-          color: isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight,
+          color: isDark
+              ? AppColors.borderSubtleDark
+              : AppColors.borderSubtleLight,
           width: 1,
         );
         break;
@@ -158,7 +162,9 @@ class AppButton extends StatelessWidget {
         bg = Colors.transparent;
         fg = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
         border = Border.all(
-          color: isDark ? AppColors.borderStrongDark : AppColors.borderStrongLight,
+          color: isDark
+              ? AppColors.borderStrongDark
+              : AppColors.borderStrongLight,
           width: 1.2,
         );
         break;
@@ -167,7 +173,9 @@ class AppButton extends StatelessWidget {
         fg = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
         break;
       case AppButtonVariant.destructive:
-        bg = isDark ? AppColors.errorContainerDark : AppColors.errorContainerLight;
+        bg = isDark
+            ? AppColors.errorContainerDark
+            : AppColors.errorContainerLight;
         fg = isDark ? const Color(0xFFFCA5A5) : AppColors.errorPastel;
         border = Border.all(
           color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFECACA),

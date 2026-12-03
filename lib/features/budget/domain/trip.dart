@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'country.dart';
 
 /// Member role on a shared trip, enforced by firestore.rules (`memberRoles`).
@@ -26,7 +27,8 @@ class Trip {
   final bool isShared;
   final String? inviteCode;
   final List<String> collaborators;
-  final String sharedRole; // legacy, unreliable: collaborators receive the owner's value
+  final String
+  sharedRole; // legacy, unreliable: collaborators receive the owner's value
 
   /// Collaborator entry (uid or e-mail) → 'editor' | 'viewer' (v17). A listed collaborator
   /// without an entry is an editor, which keeps pre-v17 trips working unchanged.
@@ -120,11 +122,14 @@ class Trip {
   /// user's collaborator entries is marked 'viewer'; otherwise an editor.
   TripRole roleOf(String? uid, {String? email}) {
     if (isOwnedBy(uid)) return TripRole.owner;
-    return identitiesOf(uid, email).any((id) => memberRoles[id] == 'viewer') ? TripRole.viewer : TripRole.editor;
+    return identitiesOf(uid, email).any((id) => memberRoles[id] == 'viewer')
+        ? TripRole.viewer
+        : TripRole.editor;
   }
 
   /// Whether the user may add, edit or delete trip content (everyone but viewers).
-  bool canEditBy(String? uid, {String? email}) => roleOf(uid, email: email) != TripRole.viewer;
+  bool canEditBy(String? uid, {String? email}) =>
+      roleOf(uid, email: email) != TripRole.viewer;
 
   /// Role of one member entry, for the owner's crew sheet.
   TripRole roleOfEntry(String entry) => entry == userId
@@ -133,9 +138,9 @@ class Trip {
 
   /// Expense-split members: the owner's uid, then every collaborator entry (uid or e-mail).
   List<String> get memberIds => {
-        if (userId.isNotEmpty) userId,
-        ...collaborators.map((c) => c.trim()).where((c) => c.isNotEmpty),
-      }.toList();
+    if (userId.isNotEmpty) userId,
+    ...collaborators.map((c) => c.trim()).where((c) => c.isNotEmpty),
+  }.toList();
 
   /// The member id standing for the signed-in user: the owner uid, else their collaborator
   /// entry (an e-mail invite keeps the e-mail), else the bare uid.
@@ -168,7 +173,10 @@ class Trip {
 
     // Fallback: ONLY if destination is completely empty and countryCode is set
     // (for legacy trips that didn't have destination text)
-    if (list.isEmpty && destination.trim().isEmpty && countryCode != null && countryCode!.trim().isNotEmpty) {
+    if (list.isEmpty &&
+        destination.trim().isEmpty &&
+        countryCode != null &&
+        countryCode!.trim().isNotEmpty) {
       final c = Country.findByCode(countryCode);
       if (c != null) {
         list.add(c);
@@ -195,7 +203,8 @@ class Trip {
 
   /// Primary country code for the trip.
   String? get primaryCountryCode {
-    return primaryCountry?.code ?? (destination.trim().isEmpty ? countryCode : null);
+    return primaryCountry?.code ??
+        (destination.trim().isEmpty ? countryCode : null);
   }
 
   /// Decodes the pre-v17 `<!--PB_COLLAB:json-->` block that used to be appended to `notes`.
@@ -206,13 +215,15 @@ class Trip {
     String? inviteCode,
     List<String> collaborators,
     String sharedRole,
-  ) _decodeNotes(String? rawNotes) {
+  )
+  _decodeNotes(String? rawNotes) {
     if (rawNotes == null || !rawNotes.contains('<!--PB_COLLAB:')) {
       return (rawNotes, false, null, const <String>[], 'owner');
     }
 
     try {
-      final startIndex = rawNotes.indexOf('<!--PB_COLLAB:') + '<!--PB_COLLAB:'.length;
+      final startIndex =
+          rawNotes.indexOf('<!--PB_COLLAB:') + '<!--PB_COLLAB:'.length;
       final endIndex = rawNotes.indexOf('-->', startIndex);
       if (endIndex > startIndex) {
         final jsonStr = rawNotes.substring(startIndex, endIndex);
@@ -230,7 +241,13 @@ class Trip {
             : const <String>[];
         final role = decoded['sharedRole'] as String? ?? 'owner';
 
-        return (clean.isEmpty ? null : clean, isShared, inviteCode, collaborators, role);
+        return (
+          clean.isEmpty ? null : clean,
+          isShared,
+          inviteCode,
+          collaborators,
+          role,
+        );
       }
     } catch (_) {}
 
@@ -238,9 +255,16 @@ class Trip {
   }
 
   /// Splits a legacy notes value into the user's clean notes and the collaboration fields.
-  static ({String? notes, bool isShared, String? inviteCode, List<String> collaborators, String sharedRole})
-      decodeLegacyNotes(String? rawNotes) {
-    final (notes, isShared, inviteCode, collaborators, sharedRole) = _decodeNotes(rawNotes);
+  static ({
+    String? notes,
+    bool isShared,
+    String? inviteCode,
+    List<String> collaborators,
+    String sharedRole,
+  })
+  decodeLegacyNotes(String? rawNotes) {
+    final (notes, isShared, inviteCode, collaborators, sharedRole) =
+        _decodeNotes(rawNotes);
     return (
       notes: notes,
       isShared: isShared,
@@ -261,12 +285,16 @@ class Trip {
 
   static List<String> _stringList(dynamic raw) {
     final value = _jsonOrRaw(raw);
-    return value is List ? value.map((e) => e.toString()).toList() : const <String>[];
+    return value is List
+        ? value.map((e) => e.toString()).toList()
+        : const <String>[];
   }
 
   static Map<String, String> _stringMap(dynamic raw) {
     final value = _jsonOrRaw(raw);
-    return value is Map ? {for (final e in value.entries) e.key.toString(): e.value.toString()} : const {};
+    return value is Map
+        ? {for (final e in value.entries) e.key.toString(): e.value.toString()}
+        : const {};
   }
 
   /// Serialization for Cloud Firestore / JSON APIs
@@ -312,12 +340,21 @@ class Trip {
     }
 
     final rawNotes = json['notes'] as String?;
-    final (cleanNotes, decodedShared, decodedCode, decodedCollabs, decodedRole) =
-        _decodeNotes(rawNotes);
+    final (
+      cleanNotes,
+      decodedShared,
+      decodedCode,
+      decodedCollabs,
+      decodedRole,
+    ) = _decodeNotes(
+      rawNotes,
+    );
 
-    final isShared = json['isShared'] as bool? ??
+    final isShared =
+        json['isShared'] as bool? ??
         (json['is_shared'] == true || json['is_shared'] == 1 || decodedShared);
-    final inviteCode = (json['inviteCode'] ?? json['invite_code'] ?? decodedCode) as String?;
+    final inviteCode =
+        (json['inviteCode'] ?? json['invite_code'] ?? decodedCode) as String?;
     final rawCollab = json['collaborators'];
     final List<String> collaborators;
     if (rawCollab is List) {
@@ -326,7 +363,8 @@ class Trip {
       collaborators = decodedCollabs;
     }
     final sharedRole =
-        (json['sharedRole'] ?? json['shared_role'] ?? decodedRole) as String? ?? 'owner';
+        (json['sharedRole'] ?? json['shared_role'] ?? decodedRole) as String? ??
+        'owner';
     final memberRoles = _stringMap(json['memberRoles'] ?? json['member_roles']);
 
     return Trip(
@@ -336,7 +374,9 @@ class Trip {
       destination: (json['destination'] ?? '') as String,
       startDate: parseDate(json['startDate'] ?? json['start_date']),
       endDate: parseDate(json['endDate'] ?? json['end_date']),
-      defaultCurrency: (json['defaultCurrency'] ?? json['default_currency'] ?? 'USD') as String,
+      defaultCurrency:
+          (json['defaultCurrency'] ?? json['default_currency'] ?? 'USD')
+              as String,
       budgetLimit: (json['budgetLimit'] as num?)?.toDouble(),
       countryCode: json['countryCode'] as String?,
       transportMode: json['transportMode'] as String?,
@@ -347,7 +387,9 @@ class Trip {
       updatedAt: json['updatedAt'] != null || json['updated_at'] != null
           ? parseDate(json['updatedAt'] ?? json['updated_at'])
           : DateTime.now(),
-      isDeleted: json['isDeleted'] as bool? ?? json['is_deleted'] == true || json['is_deleted'] == 1,
+      isDeleted:
+          json['isDeleted'] as bool? ??
+          json['is_deleted'] == true || json['is_deleted'] == 1,
       isShared: isShared,
       inviteCode: inviteCode,
       collaborators: collaborators,
@@ -403,29 +445,38 @@ class Trip {
       destination: (map['destination'] ?? '') as String,
       startDate: parseDate(map['start_date'] ?? map['startDate']),
       endDate: parseDate(map['end_date'] ?? map['endDate']),
-      defaultCurrency: (map['default_currency'] ?? map['defaultCurrency'] ?? 'USD') as String,
-      budgetLimit: ((map['budget_limit'] ?? map['budgetLimit']) as num?)?.toDouble(),
+      defaultCurrency:
+          (map['default_currency'] ?? map['defaultCurrency'] ?? 'USD')
+              as String,
+      budgetLimit: ((map['budget_limit'] ?? map['budgetLimit']) as num?)
+          ?.toDouble(),
       countryCode: (map['country_code'] ?? map['countryCode']) as String?,
       transportMode: (map['transport_mode'] ?? map['transportMode']) as String?,
       notes: legacy.notes,
       createdAt: parseDate(map['created_at'] ?? map['createdAt']),
       updatedAt: parseDate(map['updated_at'] ?? map['updatedAt']),
-      isDeleted: map['is_deleted'] == 1 || map['isDeleted'] == 1 || map['isDeleted'] == true,
-      isShared: map['is_shared'] == 1 || map['isShared'] == true || legacy.isShared,
-      inviteCode: (map['invite_code'] ?? map['inviteCode']) as String? ?? legacy.inviteCode,
-      collaborators: columnCollaborators.isNotEmpty ? columnCollaborators : legacy.collaborators,
-      sharedRole: (map['shared_role'] ?? map['sharedRole']) as String? ?? legacy.sharedRole,
+      isDeleted:
+          map['is_deleted'] == 1 ||
+          map['isDeleted'] == 1 ||
+          map['isDeleted'] == true,
+      isShared:
+          map['is_shared'] == 1 || map['isShared'] == true || legacy.isShared,
+      inviteCode:
+          (map['invite_code'] ?? map['inviteCode']) as String? ??
+          legacy.inviteCode,
+      collaborators: columnCollaborators.isNotEmpty
+          ? columnCollaborators
+          : legacy.collaborators,
+      sharedRole:
+          (map['shared_role'] ?? map['sharedRole']) as String? ??
+          legacy.sharedRole,
       memberRoles: _stringMap(map['member_roles'] ?? map['memberRoles']),
     );
   }
 }
 
 /// Operational state of a trip relative to the current local calendar date
-enum TripStatus {
-  ongoing,
-  upcoming,
-  past,
-}
+enum TripStatus { ongoing, upcoming, past }
 
 /// Extension providing clear temporal status and day counts for Trips
 extension TripStatusX on Trip {
@@ -461,4 +512,3 @@ extension TripStatusX on Trip {
     return diff <= 0 ? 1 : diff + 1;
   }
 }
-

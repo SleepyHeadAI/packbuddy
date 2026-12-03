@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
+
 export 'bouncy_pressable.dart';
 
 /// Staggered Fade & Slide-up entrance animation for cards and list items
@@ -58,26 +60,19 @@ class _AppFadeSlideState extends State<AppFadeSlide>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: widget.curve,
-    );
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: widget.curve);
 
     _slideAnimation = Tween<Offset>(
       begin: Offset(0, widget.slideOffset),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: widget.curve,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: widget.curve));
 
     _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted && !_isAnimationCompleted) {
+      if (status == AnimationStatus.completed &&
+          mounted &&
+          !_isAnimationCompleted) {
         setState(() {
           _isAnimationCompleted = true;
         });
@@ -167,19 +162,12 @@ class _AppPulseState extends State<AppPulse>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
-    _scaleAnimation = Tween<double>(
-      begin: widget.minScale,
-      end: widget.maxScale,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutSine,
-    ));
-
+    _scaleAnimation =
+        Tween<double>(begin: widget.minScale, end: widget.maxScale).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+        );
   }
 
   @override
@@ -207,10 +195,7 @@ class _AppPulseState extends State<AppPulse>
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: widget.child,
-      ),
+      child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
     );
   }
 }
@@ -306,7 +291,8 @@ class AnimatedStrikethroughText extends StatefulWidget {
   });
 
   @override
-  State<AnimatedStrikethroughText> createState() => _AnimatedStrikethroughTextState();
+  State<AnimatedStrikethroughText> createState() =>
+      _AnimatedStrikethroughTextState();
 }
 
 class _AnimatedStrikethroughTextState extends State<AnimatedStrikethroughText>
@@ -356,9 +342,11 @@ class _AnimatedStrikethroughTextState extends State<AnimatedStrikethroughText>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final defaultLineColor = widget.strikethroughColor ??
+    final defaultLineColor =
+        widget.strikethroughColor ??
         (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B));
-    final effectiveStyle = widget.style ?? theme.textTheme.bodyMedium ?? const TextStyle();
+    final effectiveStyle =
+        widget.style ?? theme.textTheme.bodyMedium ?? const TextStyle();
     final direction = Directionality.of(context);
 
     return AnimatedBuilder(
@@ -383,9 +371,7 @@ class _AnimatedStrikethroughTextState extends State<AnimatedStrikethroughText>
               widget.text,
               maxLines: widget.maxLines,
               overflow: widget.overflow,
-              style: effectiveStyle.copyWith(
-                decoration: TextDecoration.none,
-              ),
+              style: effectiveStyle.copyWith(decoration: TextDecoration.none),
             ),
           ),
         );
@@ -441,7 +427,8 @@ class _StrikethroughCustomPainter extends CustomPainter {
       final lineEnd = (i + 1) / totalLines;
       if (progress < lineStart) continue;
 
-      final lineFraction = ((progress - lineStart) / (lineEnd - lineStart)).clamp(0.0, 1.0);
+      final lineFraction = ((progress - lineStart) / (lineEnd - lineStart))
+          .clamp(0.0, 1.0);
       if (lineFraction <= 0.0) continue;
 
       final y = metric.baseline - (metric.ascent * 0.32);
@@ -505,12 +492,12 @@ class AnimatedCurrencyCounter extends StatelessWidget {
       duration: reduceMotion ? Duration.zero : duration,
       curve: curve,
       builder: (context, animatedVal, _) {
-        final formatted = CurrencyFormatter.format(animatedVal, currency: currency);
-        final fullText = '${prefix ?? ''}$formatted${suffix ?? ''}';
-        return Text(
-          fullText,
-          style: style,
+        final formatted = CurrencyFormatter.format(
+          animatedVal,
+          currency: currency,
         );
+        final fullText = '${prefix ?? ''}$formatted${suffix ?? ''}';
+        return Text(fullText, style: style);
       },
     );
   }
@@ -545,10 +532,7 @@ class _AppShakeTransitionState extends State<AppShakeTransition>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
         _controller.reset();
@@ -583,9 +567,8 @@ class _AppShakeTransitionState extends State<AppShakeTransition>
         final progress = _controller.value;
         if (progress == 0.0) return child!;
         // Damped sine wave oscillation: 3 gentle cycles decaying to 0
-        final translation = widget.offset *
-            math.sin(progress * math.pi * 6) *
-            (1.0 - progress);
+        final translation =
+            widget.offset * math.sin(progress * math.pi * 6) * (1.0 - progress);
         return Transform.translate(
           offset: Offset(translation, 0),
           child: child,
@@ -613,7 +596,8 @@ class AppFloatingIllustration extends StatefulWidget {
   });
 
   @override
-  State<AppFloatingIllustration> createState() => _AppFloatingIllustrationState();
+  State<AppFloatingIllustration> createState() =>
+      _AppFloatingIllustrationState();
 }
 
 class _AppFloatingIllustrationState extends State<AppFloatingIllustration>
@@ -625,27 +609,19 @@ class _AppFloatingIllustrationState extends State<AppFloatingIllustration>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+
+    _translateAnimation =
+        Tween<double>(
+          begin: -widget.floatDistance,
+          end: widget.floatDistance,
+        ).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+        );
+
+    _scaleAnimation = Tween<double>(begin: 0.98, end: 1.02).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
     );
-
-    _translateAnimation = Tween<double>(
-      begin: -widget.floatDistance,
-      end: widget.floatDistance,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutSine,
-    ));
-
-    _scaleAnimation = Tween<double>(
-      begin: 0.98,
-      end: 1.02,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutSine,
-    ));
-
   }
 
   @override
@@ -676,10 +652,7 @@ class _AppFloatingIllustrationState extends State<AppFloatingIllustration>
           final scale = widget.enableScale ? _scaleAnimation.value : 1.0;
           return Transform.translate(
             offset: Offset(0, dy),
-            child: Transform.scale(
-              scale: scale,
-              child: child,
-            ),
+            child: Transform.scale(scale: scale, child: child),
           );
         },
         child: widget.child,

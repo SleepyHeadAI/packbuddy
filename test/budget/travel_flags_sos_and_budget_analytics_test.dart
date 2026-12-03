@@ -110,7 +110,13 @@ void main() {
 
       final guides = EmergencyGuide.forTrip(trip5);
       expect(guides.length, 5);
-      expect(guides.map((g) => g.countryCode).toList(), ['TR', 'DE', 'FR', 'IT', 'JP']);
+      expect(guides.map((g) => g.countryCode).toList(), [
+        'TR',
+        'DE',
+        'FR',
+        'IT',
+        'JP',
+      ]);
 
       // Turkey numbers
       final trGuide = guides.firstWhere((g) => g.countryCode == 'TR');
@@ -131,45 +137,46 @@ void main() {
       expect(guides4.any((g) => g.countryCode == 'FR'), isFalse);
     });
 
-    testWidgets('EmergencyGuideSheet renders tabs for each country and switches active info', (tester) async {
-      final trip = Trip(
-        id: 'trip-sos-ui',
-        title: 'Çoklu Ülke Seyahati',
-        destination: '🇹🇷 Türkiye ➔ 🇩🇪 Almanya ➔ 🇯🇵 Japonya',
-        startDate: DateTime.now(),
-        endDate: DateTime.now().add(const Duration(days: 14)),
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+    testWidgets(
+      'EmergencyGuideSheet renders tabs for each country and switches active info',
+      (tester) async {
+        final trip = Trip(
+          id: 'trip-sos-ui',
+          title: 'Çoklu Ülke Seyahati',
+          destination: '🇹🇷 Türkiye ➔ 🇩🇪 Almanya ➔ 🇯🇵 Japonya',
+          startDate: DateTime.now(),
+          endDate: DateTime.now().add(const Duration(days: 14)),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('tr'),
-          home: Scaffold(
-            body: EmergencyGuideSheet(trip: trip),
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('tr'),
+            home: Scaffold(body: EmergencyGuideSheet(trip: trip)),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Verify all 3 countries have their tabs rendered
-      expect(find.textContaining('Türkiye (TR)'), findsWidgets);
-      expect(find.textContaining('Almanya (DE)'), findsWidgets);
-      expect(find.textContaining('Japonya (JP)'), findsWidgets);
+        // Verify all 3 countries have their tabs rendered
+        expect(find.textContaining('Türkiye (TR)'), findsWidgets);
+        expect(find.textContaining('Almanya (DE)'), findsWidgets);
+        expect(find.textContaining('Japonya (JP)'), findsWidgets);
 
-      // Initially Turkey is selected (unified emergency 112)
-      expect(find.text('112'), findsWidgets);
+        // Initially Turkey is selected (unified emergency 112)
+        expect(find.text('112'), findsWidgets);
 
-      // Tap on Japan tab
-      await tester.tap(find.textContaining('Japonya (JP)').first);
-      await tester.pumpAndSettle();
+        // Tap on Japan tab
+        await tester.tap(find.textContaining('Japonya (JP)').first);
+        await tester.pumpAndSettle();
 
-      // Now Japan emergency numbers (110 for police, 119 for ambulance) must be displayed
-      expect(find.text('110'), findsWidgets);
-      expect(find.text('119'), findsWidgets);
-    });
+        // Now Japan emergency numbers (110 for police, 119 for ambulance) must be displayed
+        expect(find.text('110'), findsWidgets);
+        expect(find.text('119'), findsWidgets);
+      },
+    );
   });
 
   group('3. Budget Analytics: Multi-Chart Types & Deep Insights Tests', () {
@@ -224,98 +231,14 @@ void main() {
       updatedAt: DateTime.now(),
     );
 
-    testWidgets('Renders Category chart by default, toggles to Payment Method and Daily Trend', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('tr'),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BudgetAnalyticsCard(
-                expenses: testExpenses,
-                tripCurrency: 'EUR',
-                totalSpent: 150.0,
-                trip: sampleTrip,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // 1. Default View: Category
-      expect(find.text('Harcama Türü'), findsOneWidget);
-      expect(find.text('Ödeme Yöntemi'), findsOneWidget);
-      expect(find.text('Günlük Dağılım'), findsOneWidget);
-      expect(find.text('Yemek'), findsOneWidget);
-      expect(find.text('Ulaşım'), findsOneWidget);
-      expect(find.text('Eğlence'), findsOneWidget);
-
-      // 2. Switch to Payment Method
-      await tester.tap(find.text('Ödeme Yöntemi'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Kredi Kartı'), findsOneWidget);
-      expect(find.text('Nakit'), findsOneWidget);
-      expect(find.text('Online Ödeme'), findsOneWidget);
-
-      // 3. Switch to Daily Trend
-      await tester.tap(find.text('Günlük Dağılım'));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Günlük Dağılım (2 gün)'), findsOneWidget);
-      expect(find.textContaining('Zirve:'), findsOneWidget);
-      expect(find.textContaining('€80'), findsWidgets);
-    });
-
-    testWidgets('Expands Detaylı İstatistikler & Analiz section and displays micro-metrics', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('tr'),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BudgetAnalyticsCard(
-                expenses: testExpenses,
-                tripCurrency: 'EUR',
-                totalSpent: 150.0,
-                trip: sampleTrip,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Deep Analytics accordion is collapsed by default (minimalist look)
-      expect(find.text('Detaylı İstatistikler & Analiz'), findsOneWidget);
-      expect(find.text('Ortalama İşlem'), findsNothing);
-
-      // Tap to expand
-      await tester.tap(find.text('Detaylı İstatistikler & Analiz'));
-      await tester.pumpAndSettle();
-
-      // Deep metrics are now visible
-      expect(find.text('Ortalama İşlem'), findsOneWidget);
-      expect(find.text('En Yüksek Harcama'), findsOneWidget);
-      expect(find.text('En Yoğun Harcama Günü'), findsOneWidget);
-      expect(find.text('Nakit / Kart Dengesi'), findsOneWidget);
-      expect(find.text('Kategori Çeşitliliği'), findsOneWidget);
-    });
-
-    testWidgets('BudgetAnalyticsCard renders on small 320x568 screen across languages with zero overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
-
-      for (final localeCode in ['tr', 'en', 'de', 'ru', 'ar', 'ja']) {
+    testWidgets(
+      'Renders Category chart by default, toggles to Payment Method and Daily Trend',
+      (tester) async {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale(localeCode),
+            locale: const Locale('tr'),
             home: Scaffold(
               body: SingleChildScrollView(
                 child: BudgetAnalyticsCard(
@@ -329,8 +252,105 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'Zero overflow on 320x568 for $localeCode');
-      }
-    });
+
+        // 1. Default View: Category
+        expect(find.text('Harcama Türü'), findsOneWidget);
+        expect(find.text('Ödeme Yöntemi'), findsOneWidget);
+        expect(find.text('Günlük Dağılım'), findsOneWidget);
+        expect(find.text('Yemek'), findsOneWidget);
+        expect(find.text('Ulaşım'), findsOneWidget);
+        expect(find.text('Eğlence'), findsOneWidget);
+
+        // 2. Switch to Payment Method
+        await tester.tap(find.text('Ödeme Yöntemi'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Kredi Kartı'), findsOneWidget);
+        expect(find.text('Nakit'), findsOneWidget);
+        expect(find.text('Online Ödeme'), findsOneWidget);
+
+        // 3. Switch to Daily Trend
+        await tester.tap(find.text('Günlük Dağılım'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Günlük Dağılım (2 gün)'), findsOneWidget);
+        expect(find.textContaining('Zirve:'), findsOneWidget);
+        expect(find.textContaining('€80'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'Expands Detaylı İstatistikler & Analiz section and displays micro-metrics',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('tr'),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BudgetAnalyticsCard(
+                  expenses: testExpenses,
+                  tripCurrency: 'EUR',
+                  totalSpent: 150.0,
+                  trip: sampleTrip,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Deep Analytics accordion is collapsed by default (minimalist look)
+        expect(find.text('Detaylı İstatistikler & Analiz'), findsOneWidget);
+        expect(find.text('Ortalama İşlem'), findsNothing);
+
+        // Tap to expand
+        await tester.tap(find.text('Detaylı İstatistikler & Analiz'));
+        await tester.pumpAndSettle();
+
+        // Deep metrics are now visible
+        expect(find.text('Ortalama İşlem'), findsOneWidget);
+        expect(find.text('En Yüksek Harcama'), findsOneWidget);
+        expect(find.text('En Yoğun Harcama Günü'), findsOneWidget);
+        expect(find.text('Nakit / Kart Dengesi'), findsOneWidget);
+        expect(find.text('Kategori Çeşitliliği'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'BudgetAnalyticsCard renders on small 320x568 screen across languages with zero overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        for (final localeCode in ['tr', 'en', 'de', 'ru', 'ar', 'ja']) {
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale(localeCode),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: BudgetAnalyticsCard(
+                    expenses: testExpenses,
+                    tripCurrency: 'EUR',
+                    totalSpent: 150.0,
+                    trip: sampleTrip,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'Zero overflow on 320x568 for $localeCode',
+          );
+        }
+      },
+    );
   });
 }

@@ -20,19 +20,23 @@ class _FakeTrips extends StateNotifier<TripState> implements TripController {
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakeFriends extends StateNotifier<FriendsState> implements FriendsController {
+class _FakeFriends extends StateNotifier<FriendsState>
+    implements FriendsController {
   _FakeFriends() : super(const FriendsState());
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakeExpenses extends StateNotifier<ExpenseState> implements ExpenseController {
-  _FakeExpenses(List<Expense> expenses) : super(ExpenseState(expenses: expenses));
+class _FakeExpenses extends StateNotifier<ExpenseState>
+    implements ExpenseController {
+  _FakeExpenses(List<Expense> expenses)
+    : super(ExpenseState(expenses: expenses));
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakePro extends StateNotifier<ProSubscriptionState> implements BillingSubscriptionNotifier {
+class _FakePro extends StateNotifier<ProSubscriptionState>
+    implements BillingSubscriptionNotifier {
   _FakePro(bool isPro) : super(ProSubscriptionState(isPro: isPro));
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -65,24 +69,30 @@ final _expense = Expense(
 const _shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
 const _pathChannel = MethodChannel('plugins.flutter.io/path_provider');
 
-Widget _app({required bool isPro, Locale locale = const Locale('tr')}) => ProviderScope(
+Widget _app({required bool isPro, Locale locale = const Locale('tr')}) =>
+    ProviderScope(
       overrides: [
         tripControllerProvider.overrideWith((ref) => _FakeTrips(_trip)),
         friendsControllerProvider.overrideWith((ref) => _FakeFriends()),
-        expenseControllerProvider.overrideWith((ref, tripId) => _FakeExpenses([_expense])),
+        expenseControllerProvider.overrideWith(
+          (ref, tripId) => _FakeExpenses([_expense]),
+        ),
         proSubscriptionProvider.overrideWith((ref) => _FakePro(isPro)),
       ],
       child: MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SingleChildScrollView(child: ShareTripSheet(trip: _trip))),
+        home: Scaffold(
+          body: SingleChildScrollView(child: ShareTripSheet(trip: _trip)),
+        ),
       ),
     );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final tr = lookupAppLocalizations(const Locale('tr'));
   final csvButton = find.byKey(const ValueKey('share_expense_csv'));
 
@@ -105,13 +115,17 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  testWidgets('Pro: writes a BOM-prefixed ; CSV and shares it as text/csv', (tester) async {
+  testWidgets('Pro: writes a BOM-prefixed ; CSV and shares it as text/csv', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(isPro: true));
     await tester.ensureVisible(csvButton);
     await tester.tap(csvButton);
     // Real file IO: let the event loop run, then flush the test zone's continuations.
     for (var i = 0; i < 100 && shares.isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump();
     }
 
@@ -123,14 +137,26 @@ void main() {
     expect(args['subject'], tr.csvExportSubject(_trip.title));
 
     final bytes = File(path).readAsBytesSync();
-    expect(bytes.sublist(0, 3), [0xEF, 0xBB, 0xBF], reason: 'UTF-8 BOM for Excel');
+    expect(bytes.sublist(0, 3), [
+      0xEF,
+      0xBB,
+      0xBF,
+    ], reason: 'UTF-8 BOM for Excel');
     final text = File(path).readAsStringSync();
-    expect(text, contains("2026-07-01;'=Pizza;${tr.food};Ali;250,00;TRY;1;250,00\r\n"));
+    expect(
+      text,
+      contains("2026-07-01;'=Pizza;${tr.food};Ali;250,00;TRY;1;250,00\r\n"),
+    );
     expect(find.text(tr.csvExportFailed), findsNothing);
   });
 
-  testWidgets('Pro: a write/share failure shows a localized SnackBar', (tester) async {
-    messenger.setMockMethodCallHandler(_pathChannel, (call) async => throw PlatformException(code: 'io'));
+  testWidgets('Pro: a write/share failure shows a localized SnackBar', (
+    tester,
+  ) async {
+    messenger.setMockMethodCallHandler(
+      _pathChannel,
+      (call) async => throw PlatformException(code: 'io'),
+    );
     await tester.pumpWidget(_app(isPro: true));
     await tester.ensureVisible(csvButton);
     await tester.tap(csvButton);
@@ -140,18 +166,23 @@ void main() {
     expect(find.text(tr.csvExportFailed), findsOneWidget);
   });
 
-  testWidgets('free user: the CSV button opens the paywall and shares nothing', (tester) async {
-    await tester.pumpWidget(_app(isPro: false));
-    await tester.ensureVisible(csvButton);
-    await tester.tap(csvButton);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+  testWidgets(
+    'free user: the CSV button opens the paywall and shares nothing',
+    (tester) async {
+      await tester.pumpWidget(_app(isPro: false));
+      await tester.ensureVisible(csvButton);
+      await tester.tap(csvButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(PaywallSheet), findsOneWidget);
-    expect(shares, isEmpty);
-  });
+      expect(find.byType(PaywallSheet), findsOneWidget);
+      expect(shares, isEmpty);
+    },
+  );
 
-  testWidgets('CSV button fits 320x568 in all 20 languages (ar is RTL)', (tester) async {
+  testWidgets('CSV button fits 320x568 in all 20 languages (ar is RTL)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -160,8 +191,11 @@ void main() {
       await tester.pumpWidget(_app(isPro: true, locale: locale));
       await tester.pump();
       final l = lookupAppLocalizations(locale);
-      expect(find.descendant(of: csvButton, matching: find.text(l.csvExportButton)), findsOneWidget,
-          reason: locale.languageCode);
+      expect(
+        find.descendant(of: csvButton, matching: find.text(l.csvExportButton)),
+        findsOneWidget,
+        reason: locale.languageCode,
+      );
       expect(
         Directionality.of(tester.element(csvButton)),
         locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,

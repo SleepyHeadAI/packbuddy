@@ -41,7 +41,10 @@ class PackingTagHelper {
 
     final normalized = rawTag.trim().toUpperCase();
 
-    if (normalized == tagCarryOn || normalized == 'CARRY_ON' || normalized == 'CABIN' || normalized == 'KABIN') {
+    if (normalized == tagCarryOn ||
+        normalized == 'CARRY_ON' ||
+        normalized == 'CABIN' ||
+        normalized == 'KABIN') {
       if (isTr) return 'Kabin Bagajı';
       if (isDe) return 'Handgepäck';
       if (isFr) return 'Bagage Cabine';
@@ -64,7 +67,10 @@ class PackingTagHelper {
       return 'Carry-On (Cabin)';
     }
 
-    if (normalized == tagCabinOnly || normalized == 'PERSONAL' || normalized == 'KIŞISEL' || normalized == 'KISISEL') {
+    if (normalized == tagCabinOnly ||
+        normalized == 'PERSONAL' ||
+        normalized == 'KIŞISEL' ||
+        normalized == 'KISISEL') {
       if (isTr) return 'Kişisel Eşya';
       if (isDe) return 'Persönlicher Gegenstand';
       if (isFr) return 'Accessoire Personnel';
@@ -87,7 +93,11 @@ class PackingTagHelper {
       return 'Personal Item';
     }
 
-    if (normalized == tagCheckIn || normalized == 'CHECK_IN' || normalized == 'CHECKED' || normalized == 'CARGO' || normalized == 'UÇAK ALTI') {
+    if (normalized == tagCheckIn ||
+        normalized == 'CHECK_IN' ||
+        normalized == 'CHECKED' ||
+        normalized == 'CARGO' ||
+        normalized == 'UÇAK ALTI') {
       if (isTr) return 'Uçak Altı (Kargo Bagajı)';
       if (isDe) return 'Aufgabegepäck (Kargo)';
       if (isFr) return 'Bagage en Soute';
@@ -110,7 +120,9 @@ class PackingTagHelper {
       return 'Checked Baggage (Cargo)';
     }
 
-    if (normalized == tagEssential || normalized == 'ÖNEMLI' || normalized == 'ONEMLI') {
+    if (normalized == tagEssential ||
+        normalized == 'ÖNEMLI' ||
+        normalized == 'ONEMLI') {
       if (isTr) return 'Önemli / Yanına Al';
       if (isDe) return 'Wichtig / Immer dabei';
       if (isFr) return 'Essentiel / Sur soi';
@@ -161,7 +173,10 @@ class PackingTagHelper {
 
     final normalized = rawTag.trim().toUpperCase();
 
-    if (normalized == tagCarryOn || normalized == 'CARRY_ON' || normalized == 'CABIN' || normalized == 'KABIN') {
+    if (normalized == tagCarryOn ||
+        normalized == 'CARRY_ON' ||
+        normalized == 'CABIN' ||
+        normalized == 'KABIN') {
       if (isTr) return 'Kabin';
       if (isDe) return 'Kabine';
       if (isFr) return 'Cabine';
@@ -184,7 +199,10 @@ class PackingTagHelper {
       return 'Cabin';
     }
 
-    if (normalized == tagCabinOnly || normalized == 'PERSONAL' || normalized == 'KIŞISEL' || normalized == 'KISISEL') {
+    if (normalized == tagCabinOnly ||
+        normalized == 'PERSONAL' ||
+        normalized == 'KIŞISEL' ||
+        normalized == 'KISISEL') {
       if (isTr) return 'Kişisel';
       if (isDe) return 'Persönlich';
       if (isFr) return 'Personnel';
@@ -207,7 +225,11 @@ class PackingTagHelper {
       return 'Personal';
     }
 
-    if (normalized == tagCheckIn || normalized == 'CHECK_IN' || normalized == 'CHECKED' || normalized == 'CARGO' || normalized == 'UÇAK ALTI') {
+    if (normalized == tagCheckIn ||
+        normalized == 'CHECK_IN' ||
+        normalized == 'CHECKED' ||
+        normalized == 'CARGO' ||
+        normalized == 'UÇAK ALTI') {
       if (isTr) return 'Uçak Altı';
       if (isDe) return 'Aufgabe';
       if (isFr) return 'En Soute';
@@ -230,7 +252,9 @@ class PackingTagHelper {
       return 'Checked';
     }
 
-    if (normalized == tagEssential || normalized == 'ÖNEMLI' || normalized == 'ONEMLI') {
+    if (normalized == tagEssential ||
+        normalized == 'ÖNEMLI' ||
+        normalized == 'ONEMLI') {
       if (isTr) return 'Önemli';
       if (isDe) return 'Wichtig';
       if (isFr) return 'Essentiel';
@@ -258,16 +282,28 @@ class PackingTagHelper {
 
   static IconData getTagIcon(String rawTag) {
     final normalized = rawTag.trim().toUpperCase();
-    if (normalized == tagCarryOn || normalized == 'CARRY_ON' || normalized == 'CABIN' || normalized == 'KABIN') {
+    if (normalized == tagCarryOn ||
+        normalized == 'CARRY_ON' ||
+        normalized == 'CABIN' ||
+        normalized == 'KABIN') {
       return AppIcons.luggage;
     }
-    if (normalized == tagCabinOnly || normalized == 'PERSONAL' || normalized == 'KIŞISEL' || normalized == 'KISISEL') {
+    if (normalized == tagCabinOnly ||
+        normalized == 'PERSONAL' ||
+        normalized == 'KIŞISEL' ||
+        normalized == 'KISISEL') {
       return AppIcons.backpack;
     }
-    if (normalized == tagCheckIn || normalized == 'CHECK_IN' || normalized == 'CHECKED' || normalized == 'CARGO' || normalized == 'UÇAK ALTI') {
+    if (normalized == tagCheckIn ||
+        normalized == 'CHECK_IN' ||
+        normalized == 'CHECKED' ||
+        normalized == 'CARGO' ||
+        normalized == 'UÇAK ALTI') {
       return AppIcons.flightTakeoff;
     }
-    if (normalized == tagEssential || normalized == 'ÖNEMLI' || normalized == 'ONEMLI') {
+    if (normalized == tagEssential ||
+        normalized == 'ÖNEMLI' ||
+        normalized == 'ONEMLI') {
       return AppIcons.star;
     }
     return AppIcons.checklist;
@@ -275,16 +311,28 @@ class PackingTagHelper {
 
   static Color getTagColor(String rawTag, bool isDark) {
     final normalized = rawTag.trim().toUpperCase();
-    if (normalized == tagCarryOn || normalized == 'CARRY_ON' || normalized == 'CABIN' || normalized == 'KABIN') {
+    if (normalized == tagCarryOn ||
+        normalized == 'CARRY_ON' ||
+        normalized == 'CABIN' ||
+        normalized == 'KABIN') {
       return isDark ? AppColors.primaryAmber : AppColors.primaryLight;
     }
-    if (normalized == tagCabinOnly || normalized == 'PERSONAL' || normalized == 'KIŞISEL' || normalized == 'KISISEL') {
+    if (normalized == tagCabinOnly ||
+        normalized == 'PERSONAL' ||
+        normalized == 'KIŞISEL' ||
+        normalized == 'KISISEL') {
       return isDark ? const Color(0xFF94A3B8) : AppColors.tertiaryLight;
     }
-    if (normalized == tagCheckIn || normalized == 'CHECK_IN' || normalized == 'CHECKED' || normalized == 'CARGO' || normalized == 'UÇAK ALTI') {
+    if (normalized == tagCheckIn ||
+        normalized == 'CHECK_IN' ||
+        normalized == 'CHECKED' ||
+        normalized == 'CARGO' ||
+        normalized == 'UÇAK ALTI') {
       return isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
     }
-    if (normalized == tagEssential || normalized == 'ÖNEMLI' || normalized == 'ONEMLI') {
+    if (normalized == tagEssential ||
+        normalized == 'ÖNEMLI' ||
+        normalized == 'ONEMLI') {
       return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
     }
     return isDark ? AppColors.primaryAmber : AppColors.primaryLight;
@@ -292,47 +340,71 @@ class PackingTagHelper {
 
   static Color getTagBgColor(String rawTag, bool isDark) {
     final normalized = rawTag.trim().toUpperCase();
-    if (normalized == tagCarryOn || normalized == 'CARRY_ON' || normalized == 'CABIN' || normalized == 'KABIN') {
+    if (normalized == tagCarryOn ||
+        normalized == 'CARRY_ON' ||
+        normalized == 'CABIN' ||
+        normalized == 'KABIN') {
       return isDark
           ? AppColors.primaryContainerDark.withValues(alpha: 0.35)
           : AppColors.primaryContainerLight.withValues(alpha: 0.35);
     }
-    if (normalized == tagCabinOnly || normalized == 'PERSONAL' || normalized == 'KIŞISEL' || normalized == 'KISISEL') {
+    if (normalized == tagCabinOnly ||
+        normalized == 'PERSONAL' ||
+        normalized == 'KIŞISEL' ||
+        normalized == 'KISISEL') {
       return isDark
           ? Colors.white.withValues(alpha: 0.05)
           : const Color(0xFFF1F5F9);
     }
-    if (normalized == tagCheckIn || normalized == 'CHECK_IN' || normalized == 'CHECKED' || normalized == 'CARGO' || normalized == 'UÇAK ALTI') {
+    if (normalized == tagCheckIn ||
+        normalized == 'CHECK_IN' ||
+        normalized == 'CHECKED' ||
+        normalized == 'CARGO' ||
+        normalized == 'UÇAK ALTI') {
       return isDark
           ? const Color(0xFF0369A1).withValues(alpha: 0.22)
           : const Color(0xFFF0F9FF);
     }
-    if (normalized == tagEssential || normalized == 'ÖNEMLI' || normalized == 'ONEMLI') {
+    if (normalized == tagEssential ||
+        normalized == 'ÖNEMLI' ||
+        normalized == 'ONEMLI') {
       return isDark
           ? const Color(0xFFDC2626).withValues(alpha: 0.15)
           : const Color(0xFFFEE2E2);
     }
-    return isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight;
+    return isDark
+        ? AppColors.surfaceVariantDark
+        : AppColors.surfaceVariantLight;
   }
 
   static Color getTagBorderColor(String rawTag, bool isDark) {
     final normalized = rawTag.trim().toUpperCase();
-    if (normalized == tagCarryOn || normalized == 'CARRY_ON' || normalized == 'CABIN' || normalized == 'KABIN') {
+    if (normalized == tagCarryOn ||
+        normalized == 'CARRY_ON' ||
+        normalized == 'CABIN' ||
+        normalized == 'KABIN') {
       return isDark
           ? AppColors.primaryDark.withValues(alpha: 0.5)
           : AppColors.primaryLight.withValues(alpha: 0.35);
     }
-    if (normalized == tagCabinOnly || normalized == 'PERSONAL' || normalized == 'KIŞISEL' || normalized == 'KISISEL') {
-      return isDark
-          ? AppColors.outlineDark
-          : AppColors.outlineLight;
+    if (normalized == tagCabinOnly ||
+        normalized == 'PERSONAL' ||
+        normalized == 'KIŞISEL' ||
+        normalized == 'KISISEL') {
+      return isDark ? AppColors.outlineDark : AppColors.outlineLight;
     }
-    if (normalized == tagCheckIn || normalized == 'CHECK_IN' || normalized == 'CHECKED' || normalized == 'CARGO' || normalized == 'UÇAK ALTI') {
+    if (normalized == tagCheckIn ||
+        normalized == 'CHECK_IN' ||
+        normalized == 'CHECKED' ||
+        normalized == 'CARGO' ||
+        normalized == 'UÇAK ALTI') {
       return isDark
           ? const Color(0xFF38BDF8).withValues(alpha: 0.4)
           : const Color(0xFFBAE6FD);
     }
-    if (normalized == tagEssential || normalized == 'ÖNEMLI' || normalized == 'ONEMLI') {
+    if (normalized == tagEssential ||
+        normalized == 'ÖNEMLI' ||
+        normalized == 'ONEMLI') {
       return isDark
           ? const Color(0xFFDC2626).withValues(alpha: 0.5)
           : const Color(0xFFDC2626).withValues(alpha: 0.35);
@@ -340,4 +412,3 @@ class PackingTagHelper {
     return isDark ? AppColors.outlineDark : AppColors.outlineLight;
   }
 }
-

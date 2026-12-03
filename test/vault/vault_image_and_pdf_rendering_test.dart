@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/security_service.dart';
@@ -16,7 +17,16 @@ void main() {
 
   group('Vault Image & PDF Security and Rendering Tests', () {
     test('1. Detects PDF magic bytes (%PDF) accurately', () {
-      final validPdf = Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34]); // %PDF-1.4
+      final validPdf = Uint8List.fromList([
+        0x25,
+        0x50,
+        0x44,
+        0x46,
+        0x2D,
+        0x31,
+        0x2E,
+        0x34,
+      ]); // %PDF-1.4
       final invalidPdf = Uint8List.fromList([0x00, 0x01, 0x02, 0x03]);
       final empty = Uint8List(0);
 
@@ -26,8 +36,24 @@ void main() {
     });
 
     test('2. Detects JPEG and PNG magic bytes accurately', () {
-      final validJpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]);
-      final validPng = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+      final validJpeg = Uint8List.fromList([
+        0xFF,
+        0xD8,
+        0xFF,
+        0xE0,
+        0x00,
+        0x10,
+      ]);
+      final validPng = Uint8List.fromList([
+        0x89,
+        0x50,
+        0x4E,
+        0x47,
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+      ]);
       final nonImage = Uint8List.fromList([0x12, 0x34, 0x56, 0x78]);
 
       expect(SecurityService.isImageBytes(validJpeg), isTrue);
@@ -69,11 +95,15 @@ void main() {
       ]);
 
       // Encrypt with device key
-      final encryptedWithDevice = await SecurityService.instance.encryptBytes(samplePdfBytes);
+      final encryptedWithDevice = await SecurityService.instance.encryptBytes(
+        samplePdfBytes,
+      );
       expect(SecurityService.instance.isEncrypted(encryptedWithDevice), isTrue);
 
       // Successfully decrypts
-      final decrypted = await SecurityService.instance.decryptBytes(encryptedWithDevice);
+      final decrypted = await SecurityService.instance.decryptBytes(
+        encryptedWithDevice,
+      );
       expect(decrypted, equals(samplePdfBytes));
       expect(SecurityService.isPdfBytes(decrypted), isTrue);
     });
@@ -95,24 +125,41 @@ void main() {
       expect(doc.fileSize, 1363148);
     });
 
-    test('6. Base64 payload decoding recovers unencrypted file bytes safely', () {
-      final sampleBytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE1, 1, 2, 3, 4, 5]);
-      final b64String = base64Encode(sampleBytes);
-      final decoded = base64Decode(b64String);
+    test(
+      '6. Base64 payload decoding recovers unencrypted file bytes safely',
+      () {
+        final sampleBytes = Uint8List.fromList([
+          0xFF,
+          0xD8,
+          0xFF,
+          0xE1,
+          1,
+          2,
+          3,
+          4,
+          5,
+        ]);
+        final b64String = base64Encode(sampleBytes);
+        final decoded = base64Decode(b64String);
 
-      expect(decoded, equals(sampleBytes));
-      expect(SecurityService.isImageBytes(decoded), isTrue);
-    });
+        expect(decoded, equals(sampleBytes));
+        expect(SecurityService.isImageBytes(decoded), isTrue);
+      },
+    );
 
     test('7. Multiple chunk concatenation reconstructs exact original bytes without corruption', () {
-      final originalLargeBytes = Uint8List.fromList(List.generate(50000, (i) => i % 256));
+      final originalLargeBytes = Uint8List.fromList(
+        List.generate(50000, (i) => i % 256),
+      );
       final originalB64 = base64Encode(originalLargeBytes);
 
       // Split into 3 chunks of 20,000 characters
       const chunkSize = 20000;
       final chunks = <String>[];
       for (int i = 0; i < originalB64.length; i += chunkSize) {
-        final end = (i + chunkSize < originalB64.length) ? i + chunkSize : originalB64.length;
+        final end = (i + chunkSize < originalB64.length)
+            ? i + chunkSize
+            : originalB64.length;
         chunks.add(originalB64.substring(i, end));
       }
 
@@ -145,7 +192,9 @@ void main() {
 
       for (int i = 0; i < totalChunks; i++) {
         final start = i * chunkSize;
-        final end = (start + chunkSize < payload.length) ? start + chunkSize : payload.length;
+        final end = (start + chunkSize < payload.length)
+            ? start + chunkSize
+            : payload.length;
         chunksList.add({
           'index': i,
           'total': totalChunks,
@@ -155,7 +204,11 @@ void main() {
 
       // Reverse list to simulate un-ordered or scrambled Firestore delivery
       final scrambled = chunksList.reversed.toList();
-      scrambled.sort((a, b) => ((a['index'] as num?)?.toInt() ?? 0).compareTo((b['index'] as num?)?.toInt() ?? 0));
+      scrambled.sort(
+        (a, b) => ((a['index'] as num?)?.toInt() ?? 0).compareTo(
+          (b['index'] as num?)?.toInt() ?? 0,
+        ),
+      );
 
       final buffer = StringBuffer();
       for (final c in scrambled) {

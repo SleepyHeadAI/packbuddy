@@ -9,7 +9,8 @@ import 'package:packbuddy/features/settings/presentation/screens/settings_screen
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
-class FakeProNotifier extends StateNotifier<ProSubscriptionState> implements MockRevenueCatNotifier {
+class FakeProNotifier extends StateNotifier<ProSubscriptionState>
+    implements MockRevenueCatNotifier {
   FakeProNotifier(super.state);
 
   @override
@@ -22,9 +23,26 @@ void main() {
       expect(L10n.all.length, 20);
 
       const expectedCodes = [
-        'tr', 'en', 'es', 'fr', 'de', 'it', 'pt', 'ru',
-        'zh', 'ja', 'ko', 'hi', 'ar', 'nl', 'el', 'sv',
-        'pl', 'id', 'th', 'vi',
+        'tr',
+        'en',
+        'es',
+        'fr',
+        'de',
+        'it',
+        'pt',
+        'ru',
+        'zh',
+        'ja',
+        'ko',
+        'hi',
+        'ar',
+        'nl',
+        'el',
+        'sv',
+        'pl',
+        'id',
+        'th',
+        'vi',
       ];
 
       for (final code in expectedCodes) {
@@ -57,37 +75,46 @@ void main() {
   });
 
   group('Phase 5 - Theme Management', () {
-    test('ThemeModeNotifier switches between system, light, and dark modes', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'ThemeModeNotifier switches between system, light, and dark modes',
+      () {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      final notifier = container.read(themeModeProvider.notifier);
-      expect(container.read(themeModeProvider), ThemeMode.light);
+        final notifier = container.read(themeModeProvider.notifier);
+        expect(container.read(themeModeProvider), ThemeMode.light);
 
-      notifier.setThemeMode(ThemeMode.dark);
-      expect(container.read(themeModeProvider), ThemeMode.dark);
+        notifier.setThemeMode(ThemeMode.dark);
+        expect(container.read(themeModeProvider), ThemeMode.dark);
 
-      notifier.setThemeMode(ThemeMode.light);
-      expect(container.read(themeModeProvider), ThemeMode.light);
-    });
+        notifier.setThemeMode(ThemeMode.light);
+        expect(container.read(themeModeProvider), ThemeMode.light);
+      },
+    );
   });
 
   group('Phase 5 - Mock RevenueCat Service & Entitlements', () {
-    test('MockRevenueCatNotifier purchases and activates PackBuddy Pro', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'MockRevenueCatNotifier purchases and activates PackBuddy Pro',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      final notifier = container.read(proSubscriptionProvider.notifier);
-      expect(container.read(proSubscriptionProvider).isPro, isFalse);
+        final notifier = container.read(proSubscriptionProvider.notifier);
+        expect(container.read(proSubscriptionProvider).isPro, isFalse);
 
-      notifier.selectPlan(SubscriptionPlan.monthly);
-      expect(container.read(proSubscriptionProvider).activePlan, SubscriptionPlan.monthly);
+        notifier.selectPlan(SubscriptionPlan.monthly);
+        expect(
+          container.read(proSubscriptionProvider).activePlan,
+          SubscriptionPlan.monthly,
+        );
 
-      final success = await notifier.purchaseActivePlan();
-      expect(success, isTrue);
-      expect(container.read(proSubscriptionProvider).isPro, isTrue);
-      expect(container.read(proSubscriptionProvider).isLoading, isFalse);
-    });
+        final success = await notifier.purchaseActivePlan();
+        expect(success, isTrue);
+        expect(container.read(proSubscriptionProvider).isPro, isTrue);
+        expect(container.read(proSubscriptionProvider).isLoading, isFalse);
+      },
+    );
 
     test('MockRevenueCatNotifier restores previous purchases', () async {
       final container = ProviderContainer();
@@ -103,74 +130,81 @@ void main() {
   });
 
   group('Phase 5 - Settings & Paywall UI Widget Tests', () {
-    testWidgets('SettingsScreen renders language, theme, sync, and Pro banner', (tester) async {
-      tester.view.physicalSize = const Size(390, 1200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'SettingsScreen renders language, theme, sync, and Pro banner',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      final localeNotifier = LocaleNotifier()..setLocale(const Locale('en'));
+        final localeNotifier = LocaleNotifier()..setLocale(const Locale('en'));
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            localeProvider.overrideWith((ref) => localeNotifier),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: SettingsScreen(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [localeProvider.overrideWith((ref) => localeNotifier)],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('en'),
+              home: SettingsScreen(),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('PackBuddy Pro'), findsOneWidget);
-      expect(find.text('Language'), findsWidgets);
-      expect(find.textContaining('English'), findsOneWidget);
-      expect(find.text('Theme'), findsWidgets);
-      expect(find.text('Sync Now'), findsOneWidget);
-    });
+        expect(find.text('Settings'), findsOneWidget);
+        expect(find.text('PackBuddy Pro'), findsOneWidget);
+        expect(find.text('Language'), findsWidgets);
+        expect(find.textContaining('English'), findsOneWidget);
+        expect(find.text('Theme'), findsWidgets);
+        expect(find.text('Sync Now'), findsOneWidget);
+      },
+    );
 
-    testWidgets('SettingsScreen displays localized active status badge when Pro is active', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            proSubscriptionProvider.overrideWith(
-              (ref) => FakeProNotifier(
-                const ProSubscriptionState(
-                  isPro: true,
-                  activePlan: SubscriptionPlan.annual,
+    testWidgets(
+      'SettingsScreen displays localized active status badge when Pro is active',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              proSubscriptionProvider.overrideWith(
+                (ref) => FakeProNotifier(
+                  const ProSubscriptionState(
+                    isPro: true,
+                    activePlan: SubscriptionPlan.annual,
+                  ),
                 ),
               ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: SettingsScreen(),
             ),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: SettingsScreen(),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('PackBuddy Pro'), findsOneWidget);
-      expect(find.text('AKTİF'), findsOneWidget);
-      expect(find.text('ACTIVE'), findsNothing);
-    });
+        expect(find.text('PackBuddy Pro'), findsOneWidget);
+        expect(find.text('AKTİF'), findsOneWidget);
+        expect(find.text('ACTIVE'), findsNothing);
+      },
+    );
 
-    testWidgets('PaywallSheet displays Pro features and plan options', (tester) async {
+    testWidgets('PaywallSheet displays Pro features and plan options', (
+      tester,
+    ) async {
       // Earlier tests in this file purchase Pro and persist it to prefs; pin a
       // free user so the sheet shows the plan picker instead of the Pro state.
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             proSubscriptionProvider.overrideWith(
-              (ref) => FakeProNotifier(const ProSubscriptionState(isPro: false)),
+              (ref) =>
+                  FakeProNotifier(const ProSubscriptionState(isPro: false)),
             ),
           ],
           child: const MaterialApp(

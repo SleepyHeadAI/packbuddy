@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +30,11 @@ class AppTypography {
   }
 
   /// Families bundled in `assets/fonts/` as `<Family>-<Weight>.ttf` (google_fonts asset naming).
-  static const List<String> kBundledFontFamilies = ['Figtree', 'NotoSans', 'JetBrainsMono'];
+  static const List<String> kBundledFontFamilies = [
+    'Figtree',
+    'NotoSans',
+    'JetBrainsMono',
+  ];
 
   /// Never download fonts: every family/weight we render ships in `assets/fonts/`,
   /// so a first launch in airplane mode still gets Figtree / Noto Sans / JetBrains Mono.
@@ -38,7 +43,9 @@ class AppTypography {
     GoogleFonts.config.allowRuntimeFetching = false;
     LicenseRegistry.addLicense(() async* {
       for (final family in kBundledFontFamilies) {
-        final license = await rootBundle.loadString('assets/fonts/$family-OFL.txt');
+        final license = await rootBundle.loadString(
+          'assets/fonts/$family-OFL.txt',
+        );
         yield LicenseEntryWithLineBreaks(['google_fonts', family], license);
       }
     });
@@ -131,7 +138,9 @@ class AppTypography {
     Color? color,
     bool tabularFigures = true,
   }) {
-    final features = tabularFigures ? [const FontFeature.tabularFigures()] : <FontFeature>[];
+    final features = tabularFigures
+        ? [const FontFeature.tabularFigures()]
+        : <FontFeature>[];
     if (_isTesting) {
       return TextStyle(
         fontFamily: 'JetBrains Mono',
@@ -160,29 +169,38 @@ class AppTypography {
   // --- Standard Semantic Presets ---
 
   /// Headline medium for section headers, card titles (Figtree)
-  static TextStyle get titleLarge => title(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3);
+  static TextStyle get titleLarge =>
+      title(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3);
 
   /// Title medium for bottom sheets, modal headers, list headers (Figtree)
-  static TextStyle get titleMedium => title(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.2);
+  static TextStyle get titleMedium =>
+      title(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.2);
 
   /// Title small for subtitles, card subheaders (Figtree)
-  static TextStyle get titleSmall => title(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: -0.1);
+  static TextStyle get titleSmall =>
+      title(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: -0.1);
 
   /// Body large for long-form reading (Noto Sans)
-  static TextStyle get bodyLarge => body(fontSize: 16, fontWeight: FontWeight.w400);
+  static TextStyle get bodyLarge =>
+      body(fontSize: 16, fontWeight: FontWeight.w400);
 
   /// Body medium for standard interface text (Noto Sans)
-  static TextStyle get bodyMedium => body(fontSize: 14, fontWeight: FontWeight.w400);
+  static TextStyle get bodyMedium =>
+      body(fontSize: 14, fontWeight: FontWeight.w400);
 
   /// Body small for secondary text, metadata (Noto Sans)
-  static TextStyle get bodySmall => body(fontSize: 12, fontWeight: FontWeight.w400);
+  static TextStyle get bodySmall =>
+      body(fontSize: 12, fontWeight: FontWeight.w400);
 
   /// Caption for micro labels, timestamps, tags (Noto Sans)
-  static TextStyle get caption => body(fontSize: 11, fontWeight: FontWeight.w400);
+  static TextStyle get caption =>
+      body(fontSize: 11, fontWeight: FontWeight.w400);
 
   /// Label large for action buttons, sheet rows (Noto Sans)
-  static TextStyle get labelLarge => body(fontSize: 14, fontWeight: FontWeight.w600);
+  static TextStyle get labelLarge =>
+      body(fontSize: 14, fontWeight: FontWeight.w600);
 
   /// Label small for navigation items, micro badges (Noto Sans)
-  static TextStyle get labelSmall => body(fontSize: 10, fontWeight: FontWeight.w500);
+  static TextStyle get labelSmall =>
+      body(fontSize: 10, fontWeight: FontWeight.w500);
 }

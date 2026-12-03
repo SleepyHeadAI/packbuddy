@@ -86,7 +86,9 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
 
   Future<void> _sendRequest(String targetUid) async {
     setState(() => _isSending = true);
-    final success = await ref.read(friendsControllerProvider.notifier).sendRequest(targetUid);
+    final success = await ref
+        .read(friendsControllerProvider.notifier)
+        .sendRequest(targetUid);
     if (mounted) {
       setState(() => _isSending = false);
       if (success) {
@@ -105,7 +107,8 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final friendsState = ref.watch(friendsControllerProvider);
-    final currentUid = ref.watch(authUserProvider)?.uid ?? widget.currentProfile.uid;
+    final currentUid =
+        ref.watch(authUserProvider)?.uid ?? widget.currentProfile.uid;
     final lang = widget.languageCode;
 
     return Container(
@@ -158,14 +161,18 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                         icon: const Icon(Icons.clear_rounded, size: 18),
                         onPressed: () {
                           _searchController.clear();
-                          ref.read(friendsControllerProvider.notifier).clearSearch();
+                          ref
+                              .read(friendsControllerProvider.notifier)
+                              .clearSearch();
                         },
                       )
                     : null,
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
-                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    : theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.35,
+                      ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -184,7 +191,12 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               )
             // Search Result Card
             else if (friendsState.searchResult != null)
-              _buildSearchResultCard(context, friendsState.searchResult!, currentUid, friendsState)
+              _buildSearchResultCard(
+                context,
+                friendsState.searchResult!,
+                currentUid,
+                friendsState,
+              )
             // No result found message
             else if (_searchController.text.trim().isNotEmpty)
               Center(
@@ -192,7 +204,13 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Column(
                     children: [
-                      Icon(Icons.person_search_rounded, size: 40, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
+                      Icon(
+                        Icons.person_search_rounded,
+                        size: 40,
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.5,
+                        ),
+                      ),
                       const SizedBox(height: 10),
                       Text(
                         appL10nFor(lang).friendUserNotFound,
@@ -282,7 +300,10 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -313,15 +334,21 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
 
     final isSelf = target.uid == currentUid;
     final isAlreadyFriend = state.friends.any((f) => f.uid == target.uid);
-    final isPendingOutgoing = state.outgoingRequests.any((r) => r.user.uid == target.uid);
-    final isPendingIncoming = state.incomingRequests.any((r) => r.user.uid == target.uid);
+    final isPendingOutgoing = state.outgoingRequests.any(
+      (r) => r.user.uid == target.uid,
+    );
+    final isPendingIncoming = state.incomingRequests.any(
+      (r) => r.user.uid == target.uid,
+    );
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.15)),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.15),
+        ),
       ),
       child: Row(
         children: [
@@ -337,8 +364,13 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  target.displayName?.isNotEmpty == true ? target.displayName! : 'Traveler',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  target.displayName?.isNotEmpty == true
+                      ? target.displayName!
+                      : 'Traveler',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -353,11 +385,15 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                     ),
                   ),
                 ],
-                if (target.travelStatus != null && target.travelStatus!.isNotEmpty) ...[
+                if (target.travelStatus != null &&
+                    target.travelStatus!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     target.travelStatus!,
-                    style: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -380,7 +416,11 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 alignment: Alignment.center,
                 child: Text(
                   appL10nFor(lang).friendYou,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
@@ -394,7 +434,11 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF10B981)),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 14,
+                    color: Color(0xFF10B981),
+                  ),
                   const SizedBox(width: 4),
                   Flexible(
                     child: FittedBox(
@@ -402,7 +446,11 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                       alignment: Alignment.center,
                       child: Text(
                         appL10nFor(lang).friendBuddy,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF10B981)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF10B981),
+                        ),
                       ),
                     ),
                   ),
@@ -421,19 +469,30 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
                 alignment: Alignment.center,
                 child: Text(
                   '${appL10nFor(lang).friendRequestSent} ⏳',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFF59E0B)),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFF59E0B),
+                  ),
                 ),
               ),
             )
           else if (isPendingIncoming)
             FilledButton.tonal(
               onPressed: () {
-                final req = state.incomingRequests.firstWhere((r) => r.user.uid == target.uid);
-                ref.read(friendsControllerProvider.notifier).acceptRequest(req.friendshipId);
+                final req = state.incomingRequests.firstWhere(
+                  (r) => r.user.uid == target.uid,
+                );
+                ref
+                    .read(friendsControllerProvider.notifier)
+                    .acceptRequest(req.friendshipId);
               },
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -445,19 +504,32 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
             FilledButton.icon(
               onPressed: _isSending ? null : () => _sendRequest(target.uid),
               icon: _isSending
-                  ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.person_add_rounded, size: 15),
               label: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.center,
                 child: Text(
                   appL10nFor(lang).friendSendRequest,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
                 ),
               ),
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
             ),
         ],

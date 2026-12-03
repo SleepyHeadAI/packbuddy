@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum SearchResultType {
-  trip,
-  packingItem,
-  document,
-  expense,
-  itinerary,
-}
+enum SearchResultType { trip, packingItem, document, expense, itinerary }
 
 /// Unified domain entity representing a search result from any app domain
 class SearchResult {
@@ -47,7 +41,9 @@ class SearchResult {
   factory SearchResult.fromMap(Map<String, dynamic> map) {
     final searchTypeStr = map['search_type'] as String? ?? 'trip';
     final updatedAtMs = (map['updated_at'] as num?)?.toInt();
-    final updated = updatedAtMs != null ? DateTime.fromMillisecondsSinceEpoch(updatedAtMs) : null;
+    final updated = updatedAtMs != null
+        ? DateTime.fromMillisecondsSinceEpoch(updatedAtMs)
+        : null;
 
     switch (searchTypeStr) {
       case 'packingItem':
@@ -73,7 +69,9 @@ class SearchResult {
         return SearchResult(
           id: map['id'] as String? ?? '',
           title: map['title'] as String? ?? '',
-          subtitle: cat.isNotEmpty ? (fileType.isNotEmpty ? '$cat • $fileType' : cat) : fileType,
+          subtitle: cat.isNotEmpty
+              ? (fileType.isNotEmpty ? '$cat • $fileType' : cat)
+              : fileType,
           type: SearchResultType.document,
           tripId: map['trip_id'] as String?,
           category: cat,
@@ -89,7 +87,8 @@ class SearchResult {
         return SearchResult(
           id: map['id'] as String? ?? '',
           title: map['title'] as String? ?? '',
-          subtitle: '$cat • ${amt.toStringAsFixed(2)} $curr ${date.isNotEmpty ? "• $date" : ""}',
+          subtitle:
+              '$cat • ${amt.toStringAsFixed(2)} $curr ${date.isNotEmpty ? "• $date" : ""}',
           type: SearchResultType.expense,
           tripId: map['trip_id'] as String?,
           category: cat,
@@ -128,7 +127,9 @@ class SearchResult {
         return SearchResult(
           id: map['id'] as String? ?? '',
           title: map['title'] as String? ?? '',
-          subtitle: dest.isNotEmpty ? (dateSpan.isNotEmpty ? '$dest • $dateSpan' : dest) : dateSpan,
+          subtitle: dest.isNotEmpty
+              ? (dateSpan.isNotEmpty ? '$dest • $dateSpan' : dest)
+              : dateSpan,
           type: SearchResultType.trip,
           tripId: map['id'] as String?,
           date: startDate,
@@ -142,7 +143,9 @@ class SearchResult {
       case SearchResultType.trip:
         return Icons.flight_takeoff_rounded;
       case SearchResultType.packingItem:
-        return isPacked ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded;
+        return isPacked
+            ? Icons.check_circle_rounded
+            : Icons.radio_button_unchecked_rounded;
       case SearchResultType.document:
         return Icons.description_rounded;
       case SearchResultType.expense:
@@ -167,4 +170,3 @@ class SearchResult {
     }
   }
 }
-

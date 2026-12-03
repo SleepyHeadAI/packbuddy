@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:countries_world_map/countries_world_map.dart';
 import 'package:countries_world_map/data/maps/world_map.dart';
+
 import '../../features/travel_map/domain/travel_country.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/currency_formatter.dart';
@@ -10,6 +11,7 @@ import 'currency_service.dart';
 import 'preferences_service.dart';
 import 'widget_map_renderer.dart';
 import '../theme/app_theme.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
@@ -91,11 +93,11 @@ class WidgetCardRenderer {
         : (widgetData?.wishlistCountriesCount ?? 0);
     int continentsCount = countries.isNotEmpty
         ? countries
-            .where((c) => c.isVisited || c.isLived)
-            .map((c) => c.continent)
-            .where((c) => c.isNotEmpty)
-            .toSet()
-            .length
+              .where((c) => c.isVisited || c.isLived)
+              .map((c) => c.continent)
+              .where((c) => c.isNotEmpty)
+              .toSet()
+              .length
         : (widgetData?.continentsCount ?? 0);
 
     // Provide attractive preview fallback if user hasn't marked countries yet
@@ -117,8 +119,11 @@ class WidgetCardRenderer {
       }
     }
 
-    final String rawPct = (widgetData?.worldPercentage ?? '0.0').replaceAll('%', '').trim();
-    final double worldPercent = double.tryParse(rawPct) ??
+    final String rawPct = (widgetData?.worldPercentage ?? '0.0')
+        .replaceAll('%', '')
+        .trim();
+    final double worldPercent =
+        double.tryParse(rawPct) ??
         (visitedCount > 0 ? (visitedCount / 229.0 * 100.0) : 12.3);
 
     return Container(
@@ -128,55 +133,52 @@ class WidgetCardRenderer {
       decoration: BoxDecoration(
         color: themeConfig.cardBgColor,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: themeConfig.cardBorderColor,
-          width: 1.5,
-        ),
+        border: Border.all(color: themeConfig.cardBorderColor, width: 1.5),
       ),
       child: switch (mode) {
         'world_map' => _buildWorldMapContent(
-            sizeIndex: sizeIndex,
-            isDark: isDark,
-            lang: lang,
-            themeConfig: themeConfig,
-            visitedCount: visitedCount,
-            livedCount: livedCount,
-            wishlistCount: wishlistCount,
-            continentsCount: continentsCount,
-            worldPercent: worldPercent,
-            colorMap: colorMap,
-            showContinents: showContinents,
-            showWishlist: showWishlist,
-          ),
+          sizeIndex: sizeIndex,
+          isDark: isDark,
+          lang: lang,
+          themeConfig: themeConfig,
+          visitedCount: visitedCount,
+          livedCount: livedCount,
+          wishlistCount: wishlistCount,
+          continentsCount: continentsCount,
+          worldPercent: worldPercent,
+          colorMap: colorMap,
+          showContinents: showContinents,
+          showWishlist: showWishlist,
+        ),
         'currency_converter' => _buildCurrencyContent(
-            sizeIndex: sizeIndex,
-            isDark: isDark,
-            lang: lang,
-            themeConfig: themeConfig,
-            widgetData: widgetData,
-            showLiveRate: showLiveRate,
-            showReverseRate: showReverseRate,
-          ),
+          sizeIndex: sizeIndex,
+          isDark: isDark,
+          lang: lang,
+          themeConfig: themeConfig,
+          widgetData: widgetData,
+          showLiveRate: showLiveRate,
+          showReverseRate: showReverseRate,
+        ),
         'quick_expense' => _buildQuickExpenseContent(
-            sizeIndex: sizeIndex,
-            isDark: isDark,
-            lang: lang,
-            themeConfig: themeConfig,
-            widgetData: widgetData,
-            showRemainingBudget: showRemainingBudget,
-            showLastExpense: showLastExpense,
-          ),
+          sizeIndex: sizeIndex,
+          isDark: isDark,
+          lang: lang,
+          themeConfig: themeConfig,
+          widgetData: widgetData,
+          showRemainingBudget: showRemainingBudget,
+          showLastExpense: showLastExpense,
+        ),
         _ => _buildTripContent(
-            sizeIndex: sizeIndex,
-            isDark: isDark,
-            lang: lang,
-            l10n: l10n,
-            themeConfig: themeConfig,
-            widgetData: widgetData,
-            showCountdown: showCountdown,
-            showPacking: showPacking,
-            showBudget: showBudget,
-          ),
+          sizeIndex: sizeIndex,
+          isDark: isDark,
+          lang: lang,
+          l10n: l10n,
+          themeConfig: themeConfig,
+          widgetData: widgetData,
+          showCountdown: showCountdown,
+          showPacking: showPacking,
+          showBudget: showBudget,
+        ),
       },
     );
   }
@@ -255,7 +257,8 @@ class WidgetCardRenderer {
     required bool showWishlist,
   }) {
     final visitedTitle = appL10nFor(lang).widgetVisitedTitle(visitedCount);
-    final continentsSub = appL10nFor(lang).widgetContinentsSubtitle(continentsCount);
+    final continentsSub = appL10nFor(lang)
+        .widgetContinentsSubtitle(continentsCount);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +267,11 @@ class WidgetCardRenderer {
         // Header
         Row(
           children: [
-            Icon(Icons.public_rounded, size: 13, color: themeConfig.accentColor),
+            Icon(
+              Icons.public_rounded,
+              size: 13,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 3),
             Expanded(
               child: Text(
@@ -280,7 +287,10 @@ class WidgetCardRenderer {
             ),
             const SizedBox(width: 4),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1.5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 4.5,
+                vertical: 1.5,
+              ),
               decoration: BoxDecoration(
                 color: themeConfig.badgeBgColor,
                 borderRadius: BorderRadius.circular(6),
@@ -343,8 +353,12 @@ class WidgetCardRenderer {
               child: LinearProgressIndicator(
                 value: (worldPercent / 100.0).clamp(0.0, 1.0),
                 minHeight: 3.5,
-                backgroundColor: themeConfig.unvisitedLandColor.withValues(alpha: 0.3),
-                valueColor: AlwaysStoppedAnimation<Color>(themeConfig.accentColor),
+                backgroundColor: themeConfig.unvisitedLandColor.withValues(
+                  alpha: 0.3,
+                ),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  themeConfig.accentColor,
+                ),
               ),
             ),
             const SizedBox(height: 5),
@@ -353,12 +367,20 @@ class WidgetCardRenderer {
               children: [
                 Text(
                   '✈️ $visitedCount',
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: themeConfig.subtitleTextColor),
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: themeConfig.subtitleTextColor,
+                  ),
                 ),
                 if (showWishlist)
                   Text(
                     '🌟 $wishlistCount',
-                    style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: themeConfig.subtitleTextColor),
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: themeConfig.subtitleTextColor,
+                    ),
                   ),
               ],
             ),
@@ -383,9 +405,12 @@ class WidgetCardRenderer {
     final worldHeader = appL10nFor(lang).widgetWorldHeader;
     final visitedTitle = appL10nFor(lang).widgetVisitedTitle(visitedCount);
     final explorationRateLabel = appL10nFor(lang).widgetExplorationRateLabel;
-    final visitedStatLabel = appL10nFor(lang).widgetVisitedStatLabel(visitedCount);
-    final wishlistStatLabel = appL10nFor(lang).widgetWishlistStatLabel(wishlistCount);
-    final continentsStatLabel = appL10nFor(lang).widgetContinentsStatLabel(continentsCount);
+    final visitedStatLabel = appL10nFor(lang)
+        .widgetVisitedStatLabel(visitedCount);
+    final wishlistStatLabel = appL10nFor(lang)
+        .widgetWishlistStatLabel(wishlistCount);
+    final continentsStatLabel = appL10nFor(lang)
+        .widgetContinentsStatLabel(continentsCount);
 
     final unvisitedLandColor = themeConfig.unvisitedLandColor;
     final countryBorderColor = themeConfig.countryBorderColor;
@@ -408,7 +433,11 @@ class WidgetCardRenderer {
                   Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.public_rounded, size: 14, color: themeConfig.accentColor),
+                        Icon(
+                          Icons.public_rounded,
+                          size: 14,
+                          color: themeConfig.accentColor,
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -427,7 +456,10 @@ class WidgetCardRenderer {
                   ),
                   const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: themeConfig.badgeBgColor,
                       borderRadius: BorderRadius.circular(6),
@@ -447,7 +479,11 @@ class WidgetCardRenderer {
               // Title
               Text(
                 visitedTitle,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: themeConfig.titleTextColor),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w900,
+                  color: themeConfig.titleTextColor,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -458,7 +494,11 @@ class WidgetCardRenderer {
                 children: [
                   Text(
                     explorationRateLabel,
-                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: themeConfig.subtitleTextColor),
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      color: themeConfig.subtitleTextColor,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -468,8 +508,11 @@ class WidgetCardRenderer {
                     child: LinearProgressIndicator(
                       value: (worldPercent / 100.0).clamp(0.0, 1.0),
                       minHeight: 3.5,
-                      backgroundColor: themeConfig.unvisitedLandColor.withValues(alpha: 0.3),
-                      valueColor: AlwaysStoppedAnimation<Color>(themeConfig.accentColor),
+                      backgroundColor: themeConfig.unvisitedLandColor
+                          .withValues(alpha: 0.3),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        themeConfig.accentColor,
+                      ),
                     ),
                   ),
                 ],
@@ -482,7 +525,10 @@ class WidgetCardRenderer {
                   Flexible(
                     child: Text(
                       visitedStatLabel,
-                      style: TextStyle(fontSize: 9.5, color: themeConfig.subtitleTextColor),
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        color: themeConfig.subtitleTextColor,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -492,7 +538,10 @@ class WidgetCardRenderer {
                     Flexible(
                       child: Text(
                         wishlistStatLabel,
-                        style: TextStyle(fontSize: 9.5, color: themeConfig.subtitleTextColor),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          color: themeConfig.subtitleTextColor,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -513,10 +562,7 @@ class WidgetCardRenderer {
             decoration: BoxDecoration(
               color: oceanColor,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: themeConfig.mapBorderColor,
-                width: 1.0,
-              ),
+              border: Border.all(color: themeConfig.mapBorderColor, width: 1.0),
             ),
             padding: const EdgeInsets.all(4),
             child: Column(
@@ -545,7 +591,10 @@ class WidgetCardRenderer {
                 if (showContinents) ...[
                   const SizedBox(height: 2),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1.5,
+                    ),
                     decoration: BoxDecoration(
                       color: themeConfig.statBgColor,
                       borderRadius: BorderRadius.circular(6),
@@ -584,7 +633,8 @@ class WidgetCardRenderer {
     required bool showWishlist,
   }) {
     final worldHeader = appL10nFor(lang).widgetWorldHeader;
-    final continentsStatLabel = appL10nFor(lang).widgetContinentsStatLabel(continentsCount);
+    final continentsStatLabel = appL10nFor(lang)
+        .widgetContinentsStatLabel(continentsCount);
 
     final legendLived = appL10nFor(lang).widgetLegendLived;
     final legendVisited = appL10nFor(lang).widgetLegendVisited;
@@ -600,7 +650,11 @@ class WidgetCardRenderer {
         // Top Header
         Row(
           children: [
-            Icon(Icons.public_rounded, size: 16, color: themeConfig.accentColor),
+            Icon(
+              Icons.public_rounded,
+              size: 16,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
@@ -642,10 +696,7 @@ class WidgetCardRenderer {
             decoration: BoxDecoration(
               color: oceanColor,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: themeConfig.mapBorderColor,
-                width: 1.0,
-              ),
+              border: Border.all(color: themeConfig.mapBorderColor, width: 1.0),
             ),
             padding: const EdgeInsets.all(6),
             child: Stack(
@@ -675,7 +726,10 @@ class WidgetCardRenderer {
                   right: 0,
                   child: Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: themeConfig.legendBgColor,
                         borderRadius: BorderRadius.circular(20),
@@ -696,12 +750,24 @@ class WidgetCardRenderer {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            _buildLegendIndicator(themeConfig.livedColor, '$legendLived ($livedCount)', themeConfig.legendTextColor),
+                            _buildLegendIndicator(
+                              themeConfig.livedColor,
+                              '$legendLived ($livedCount)',
+                              themeConfig.legendTextColor,
+                            ),
                             const SizedBox(width: 8),
-                            _buildLegendIndicator(themeConfig.visitedColor, '$legendVisited ($visitedCount)', themeConfig.legendTextColor),
+                            _buildLegendIndicator(
+                              themeConfig.visitedColor,
+                              '$legendVisited ($visitedCount)',
+                              themeConfig.legendTextColor,
+                            ),
                             if (showWishlist) ...[
                               const SizedBox(width: 8),
-                              _buildLegendIndicator(themeConfig.wishlistColor, '$legendWishlist ($wishlistCount)', themeConfig.legendTextColor),
+                              _buildLegendIndicator(
+                                themeConfig.wishlistColor,
+                                '$legendWishlist ($wishlistCount)',
+                                themeConfig.legendTextColor,
+                              ),
                             ],
                             if (showContinents && continentsCount > 0) ...[
                               const SizedBox(width: 8),
@@ -728,17 +794,18 @@ class WidgetCardRenderer {
     );
   }
 
-  static Widget _buildLegendIndicator(Color color, String text, Color textColor) {
+  static Widget _buildLegendIndicator(
+    Color color,
+    String text,
+    Color textColor,
+  ) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 7,
           height: 7,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 3.5),
         Text(
@@ -818,17 +885,22 @@ class WidgetCardRenderer {
   }) {
     final hasTrip = widgetData?.hasUpcomingTrip ?? false;
     final defaultDestination = appL10nFor(lang).widgetDefaultDestination;
-    final tripTitle = widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
-    final destination = (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
+    final tripTitle =
+        widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
+    final destination =
+        (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
         ? widgetData.destination!
         : defaultDestination;
     final int days = hasTrip ? (widgetData?.daysUntil ?? 0) : 14;
     final String daysText = appL10nFor(lang).daysUntil(days);
     final int totalItems = hasTrip ? (widgetData?.totalItems ?? 0) : 24;
     final int packedItems = hasTrip ? (widgetData?.packedItems ?? 0) : 18;
-    final double packingProgress = totalItems > 0 ? (packedItems / totalItems).clamp(0.0, 1.0) : 0.75;
+    final double packingProgress = totalItems > 0
+        ? (packedItems / totalItems).clamp(0.0, 1.0)
+        : 0.75;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
-    final String budgetSpent = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
+    final String budgetSpent =
+        (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺3,450.00' : '\$450.00');
 
@@ -839,7 +911,11 @@ class WidgetCardRenderer {
         // Header
         Row(
           children: [
-            Icon(Icons.flight_takeoff_rounded, size: 13, color: themeConfig.accentColor),
+            Icon(
+              Icons.flight_takeoff_rounded,
+              size: 13,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 3),
             Expanded(
               child: Text(
@@ -857,7 +933,10 @@ class WidgetCardRenderer {
               const SizedBox(width: 4),
               Flexible(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1.5,
+                  ),
                   decoration: BoxDecoration(
                     color: themeConfig.badgeBgColor,
                     borderRadius: BorderRadius.circular(6),
@@ -949,8 +1028,11 @@ class WidgetCardRenderer {
                     child: LinearProgressIndicator(
                       value: packingProgress,
                       minHeight: 3.5,
-                      backgroundColor: themeConfig.unvisitedLandColor.withValues(alpha: 0.3),
-                      valueColor: AlwaysStoppedAnimation<Color>(themeConfig.accentColor),
+                      backgroundColor: themeConfig.unvisitedLandColor
+                          .withValues(alpha: 0.3),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        themeConfig.accentColor,
+                      ),
                     ),
                   ),
                 ],
@@ -981,18 +1063,23 @@ class WidgetCardRenderer {
     required bool showBudget,
   }) {
     final hasTrip = widgetData?.hasUpcomingTrip ?? false;
-    final tripTitle = widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
+    final tripTitle =
+        widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
     final defaultDestination = appL10nFor(lang).widgetDefaultDestination;
-    final destination = (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
+    final destination =
+        (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
         ? widgetData.destination!
         : defaultDestination;
     final int days = hasTrip ? (widgetData?.daysUntil ?? 0) : 14;
     final String daysText = appL10nFor(lang).daysUntil(days);
     final int totalItems = hasTrip ? (widgetData?.totalItems ?? 0) : 24;
     final int packedItems = hasTrip ? (widgetData?.packedItems ?? 0) : 18;
-    final double packingProgress = totalItems > 0 ? (packedItems / totalItems).clamp(0.0, 1.0) : 0.75;
+    final double packingProgress = totalItems > 0
+        ? (packedItems / totalItems).clamp(0.0, 1.0)
+        : 0.75;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
-    final String budgetSpent = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
+    final String budgetSpent =
+        (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺3,450.00' : '\$450.00');
 
@@ -1009,7 +1096,11 @@ class WidgetCardRenderer {
               // Header
               Row(
                 children: [
-                  Icon(Icons.flight_takeoff_rounded, size: 14, color: themeConfig.accentColor),
+                  Icon(
+                    Icons.flight_takeoff_rounded,
+                    size: 14,
+                    color: themeConfig.accentColor,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -1055,7 +1146,10 @@ class WidgetCardRenderer {
 
               if (showCountdown)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: themeConfig.badgeBgColor,
                     borderRadius: BorderRadius.circular(6),
@@ -1123,8 +1217,11 @@ class WidgetCardRenderer {
                         child: LinearProgressIndicator(
                           value: packingProgress,
                           minHeight: 3.5,
-                          backgroundColor: themeConfig.unvisitedLandColor.withValues(alpha: 0.3),
-                          valueColor: AlwaysStoppedAnimation<Color>(themeConfig.accentColor),
+                          backgroundColor: themeConfig.unvisitedLandColor
+                              .withValues(alpha: 0.3),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            themeConfig.accentColor,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1190,18 +1287,23 @@ class WidgetCardRenderer {
     required bool showBudget,
   }) {
     final hasTrip = widgetData?.hasUpcomingTrip ?? false;
-    final tripTitle = widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
+    final tripTitle =
+        widgetData?.tripTitle ?? appL10nFor(lang).widgetDefaultTripTitle;
     final defaultDestination = appL10nFor(lang).widgetDefaultDestination;
-    final destination = (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
+    final destination =
+        (widgetData?.destination != null && widgetData!.destination!.isNotEmpty)
         ? widgetData.destination!
         : defaultDestination;
     final int days = hasTrip ? (widgetData?.daysUntil ?? 0) : 14;
     final String daysText = appL10nFor(lang).daysUntil(days);
     final int totalItems = hasTrip ? (widgetData?.totalItems ?? 0) : 24;
     final int packedItems = hasTrip ? (widgetData?.packedItems ?? 0) : 18;
-    final double packingProgress = totalItems > 0 ? (packedItems / totalItems).clamp(0.0, 1.0) : 0.75;
+    final double packingProgress = totalItems > 0
+        ? (packedItems / totalItems).clamp(0.0, 1.0)
+        : 0.75;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
-    final String budgetSpent = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
+    final String budgetSpent =
+        (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺3,450.00' : '\$450.00');
 
@@ -1211,7 +1313,11 @@ class WidgetCardRenderer {
         // Top Header
         Row(
           children: [
-            Icon(Icons.flight_takeoff_rounded, size: 16, color: themeConfig.accentColor),
+            Icon(
+              Icons.flight_takeoff_rounded,
+              size: 16,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
@@ -1331,8 +1437,12 @@ class WidgetCardRenderer {
                   child: LinearProgressIndicator(
                     value: packingProgress,
                     minHeight: 4.5,
-                    backgroundColor: themeConfig.unvisitedLandColor.withValues(alpha: 0.3),
-                    valueColor: AlwaysStoppedAnimation<Color>(themeConfig.accentColor),
+                    backgroundColor: themeConfig.unvisitedLandColor.withValues(
+                      alpha: 0.3,
+                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      themeConfig.accentColor,
+                    ),
                   ),
                 ),
               ],
@@ -1432,15 +1542,27 @@ class WidgetCardRenderer {
     final fromCurr = widgetData?.converterFromCurrency ?? 'USD';
     final toCurr = widgetData?.converterToCurrency ?? userCurrency;
     final amt = widgetData?.converterAmount ?? 100.0;
-    final amtStr = (amt % 1 == 0) ? amt.toInt().toString() : amt.toStringAsFixed(2);
-    final resultStr = widgetData?.converterResult ??
+    final amtStr = (amt % 1 == 0)
+        ? amt.toInt().toString()
+        : amt.toStringAsFixed(2);
+    final resultStr =
+        widgetData?.converterResult ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: amt, fromCurrency: fromCurr, toCurrency: toCurr),
+          CurrencyService.convert(
+            amount: amt,
+            fromCurrency: fromCurr,
+            toCurrency: toCurr,
+          ),
           currency: toCurr,
         );
-    final unitRateStr = widgetData?.converterRate ??
+    final unitRateStr =
+        widgetData?.converterRate ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: 1.0, fromCurrency: fromCurr, toCurrency: toCurr),
+          CurrencyService.convert(
+            amount: 1.0,
+            fromCurrency: fromCurr,
+            toCurrency: toCurr,
+          ),
           currency: toCurr,
         );
 
@@ -1451,7 +1573,11 @@ class WidgetCardRenderer {
         // Top header
         Row(
           children: [
-            Icon(Icons.currency_exchange_rounded, size: 13, color: themeConfig.accentColor),
+            Icon(
+              Icons.currency_exchange_rounded,
+              size: 13,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
@@ -1507,7 +1633,11 @@ class WidgetCardRenderer {
             children: [
               Text(
                 '${CurrencyFormatter.getFlag(fromCurr)} $amtStr $fromCurr',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: themeConfig.subtitleTextColor),
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: themeConfig.subtitleTextColor,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1540,7 +1670,11 @@ class WidgetCardRenderer {
             children: [
               Text(
                 '1 $fromCurr',
-                style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: themeConfig.subtitleTextColor),
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  color: themeConfig.subtitleTextColor,
+                ),
               ),
               Text(
                 unitRateStr,
@@ -1570,20 +1704,37 @@ class WidgetCardRenderer {
     final fromCurr = widgetData?.converterFromCurrency ?? 'USD';
     final toCurr = widgetData?.converterToCurrency ?? userCurrency;
     final amt = widgetData?.converterAmount ?? 100.0;
-    final amtStr = (amt % 1 == 0) ? amt.toInt().toString() : amt.toStringAsFixed(2);
-    final resultStr = widgetData?.converterResult ??
+    final amtStr = (amt % 1 == 0)
+        ? amt.toInt().toString()
+        : amt.toStringAsFixed(2);
+    final resultStr =
+        widgetData?.converterResult ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: amt, fromCurrency: fromCurr, toCurrency: toCurr),
+          CurrencyService.convert(
+            amount: amt,
+            fromCurrency: fromCurr,
+            toCurrency: toCurr,
+          ),
           currency: toCurr,
         );
-    final unitRateStr = widgetData?.converterRate ??
+    final unitRateStr =
+        widgetData?.converterRate ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: 1.0, fromCurrency: fromCurr, toCurrency: toCurr),
+          CurrencyService.convert(
+            amount: 1.0,
+            fromCurrency: fromCurr,
+            toCurrency: toCurr,
+          ),
           currency: toCurr,
         );
-    final reverseRateStr = widgetData?.converterReverseRate ??
+    final reverseRateStr =
+        widgetData?.converterReverseRate ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: 1.0, fromCurrency: toCurr, toCurrency: fromCurr),
+          CurrencyService.convert(
+            amount: 1.0,
+            fromCurrency: toCurr,
+            toCurrency: fromCurr,
+          ),
           currency: fromCurr,
         );
 
@@ -1834,26 +1985,64 @@ class WidgetCardRenderer {
     final fromCurr = widgetData?.converterFromCurrency ?? 'USD';
     final toCurr = widgetData?.converterToCurrency ?? userCurrency;
     final amt = widgetData?.converterAmount ?? 100.0;
-    final amtStr = (amt % 1 == 0) ? amt.toInt().toString() : amt.toStringAsFixed(2);
-    final resultStr = widgetData?.converterResult ??
+    final amtStr = (amt % 1 == 0)
+        ? amt.toInt().toString()
+        : amt.toStringAsFixed(2);
+    final resultStr =
+        widgetData?.converterResult ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: amt, fromCurrency: fromCurr, toCurrency: toCurr),
+          CurrencyService.convert(
+            amount: amt,
+            fromCurrency: fromCurr,
+            toCurrency: toCurr,
+          ),
           currency: toCurr,
         );
-    final unitRateStr = widgetData?.converterRate ??
+    final unitRateStr =
+        widgetData?.converterRate ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: 1.0, fromCurrency: fromCurr, toCurrency: toCurr),
+          CurrencyService.convert(
+            amount: 1.0,
+            fromCurrency: fromCurr,
+            toCurrency: toCurr,
+          ),
           currency: toCurr,
         );
-    final reverseRateStr = widgetData?.converterReverseRate ??
+    final reverseRateStr =
+        widgetData?.converterReverseRate ??
         CurrencyFormatter.format(
-          CurrencyService.convert(amount: 1.0, fromCurrency: toCurr, toCurrency: fromCurr),
+          CurrencyService.convert(
+            amount: 1.0,
+            fromCurrency: toCurr,
+            toCurrency: fromCurr,
+          ),
           currency: fromCurr,
         );
 
-    final conv10 = CurrencyFormatter.format(CurrencyService.convert(amount: 10, fromCurrency: fromCurr, toCurrency: toCurr), currency: toCurr);
-    final conv50 = CurrencyFormatter.format(CurrencyService.convert(amount: 50, fromCurrency: fromCurr, toCurrency: toCurr), currency: toCurr);
-    final conv100 = CurrencyFormatter.format(CurrencyService.convert(amount: 100, fromCurrency: fromCurr, toCurrency: toCurr), currency: toCurr);
+    final conv10 = CurrencyFormatter.format(
+      CurrencyService.convert(
+        amount: 10,
+        fromCurrency: fromCurr,
+        toCurrency: toCurr,
+      ),
+      currency: toCurr,
+    );
+    final conv50 = CurrencyFormatter.format(
+      CurrencyService.convert(
+        amount: 50,
+        fromCurrency: fromCurr,
+        toCurrency: toCurr,
+      ),
+      currency: toCurr,
+    );
+    final conv100 = CurrencyFormatter.format(
+      CurrencyService.convert(
+        amount: 100,
+        fromCurrency: fromCurr,
+        toCurrency: toCurr,
+      ),
+      currency: toCurr,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1864,7 +2053,11 @@ class WidgetCardRenderer {
             Expanded(
               child: Row(
                 children: [
-                  Icon(Icons.currency_exchange_rounded, size: 16, color: themeConfig.accentColor),
+                  Icon(
+                    Icons.currency_exchange_rounded,
+                    size: 16,
+                    color: themeConfig.accentColor,
+                  ),
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
@@ -1942,22 +2135,39 @@ class WidgetCardRenderer {
                 decoration: BoxDecoration(
                   color: themeConfig.statBgColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: themeConfig.cardBorderColor.withValues(alpha: 0.35), width: 0.8),
+                  border: Border.all(
+                    color: themeConfig.cardBorderColor.withValues(alpha: 0.35),
+                    width: 0.8,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Text(CurrencyFormatter.getFlag(fromCurr), style: const TextStyle(fontSize: 13)),
+                        Text(
+                          CurrencyFormatter.getFlag(fromCurr),
+                          style: const TextStyle(fontSize: 13),
+                        ),
                         const SizedBox(width: 4),
-                        Text(fromCurr, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: themeConfig.titleTextColor)),
+                        Text(
+                          fromCurr,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: themeConfig.titleTextColor,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${CurrencyFormatter.getSymbol(fromCurr)} $amtStr',
-                      style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900, color: themeConfig.titleTextColor),
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w900,
+                        color: themeConfig.titleTextColor,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1973,7 +2183,11 @@ class WidgetCardRenderer {
                   color: themeConfig.accentColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.swap_horiz_rounded, size: 18, color: themeConfig.accentColor),
+                child: Icon(
+                  Icons.swap_horiz_rounded,
+                  size: 18,
+                  color: themeConfig.accentColor,
+                ),
               ),
             ),
             Expanded(
@@ -1982,22 +2196,39 @@ class WidgetCardRenderer {
                 decoration: BoxDecoration(
                   color: themeConfig.statBgColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: themeConfig.cardBorderColor.withValues(alpha: 0.35), width: 0.8),
+                  border: Border.all(
+                    color: themeConfig.cardBorderColor.withValues(alpha: 0.35),
+                    width: 0.8,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Text(CurrencyFormatter.getFlag(toCurr), style: const TextStyle(fontSize: 13)),
+                        Text(
+                          CurrencyFormatter.getFlag(toCurr),
+                          style: const TextStyle(fontSize: 13),
+                        ),
                         const SizedBox(width: 4),
-                        Text(toCurr, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: themeConfig.titleTextColor)),
+                        Text(
+                          toCurr,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: themeConfig.titleTextColor,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
                       resultStr,
-                      style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900, color: themeConfig.accentColor),
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w900,
+                        color: themeConfig.accentColor,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -2015,7 +2246,10 @@ class WidgetCardRenderer {
           children: [
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: themeConfig.statBgColor,
                   borderRadius: BorderRadius.circular(10),
@@ -2026,7 +2260,10 @@ class WidgetCardRenderer {
                     Flexible(
                       child: Text(
                         '1 $fromCurr',
-                        style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: themeConfig.subtitleTextColor,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2035,7 +2272,11 @@ class WidgetCardRenderer {
                     Flexible(
                       child: Text(
                         unitRateStr,
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: themeConfig.titleTextColor),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: themeConfig.titleTextColor,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
@@ -2049,7 +2290,10 @@ class WidgetCardRenderer {
               const SizedBox(width: 8),
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: themeConfig.statBgColor,
                     borderRadius: BorderRadius.circular(10),
@@ -2060,7 +2304,10 @@ class WidgetCardRenderer {
                       Flexible(
                         child: Text(
                           '1 $toCurr',
-                          style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: themeConfig.subtitleTextColor,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2069,7 +2316,11 @@ class WidgetCardRenderer {
                       Flexible(
                         child: Text(
                           reverseRateStr,
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: themeConfig.titleTextColor),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: themeConfig.titleTextColor,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.end,
@@ -2111,7 +2362,10 @@ class WidgetCardRenderer {
                   Flexible(
                     child: Text(
                       '${CurrencyFormatter.getSymbol(fromCurr)}10 ≈ $conv10',
-                      style: TextStyle(fontSize: 9.5, color: themeConfig.subtitleTextColor),
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        color: themeConfig.subtitleTextColor,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -2120,7 +2374,10 @@ class WidgetCardRenderer {
                   Flexible(
                     child: Text(
                       '${CurrencyFormatter.getSymbol(fromCurr)}50 ≈ $conv50',
-                      style: TextStyle(fontSize: 9.5, color: themeConfig.subtitleTextColor),
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        color: themeConfig.subtitleTextColor,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -2129,7 +2386,11 @@ class WidgetCardRenderer {
                   Flexible(
                     child: Text(
                       '${CurrencyFormatter.getSymbol(fromCurr)}100 ≈ $conv100',
-                      style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: themeConfig.accentColor),
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: themeConfig.accentColor,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -2149,7 +2410,10 @@ class WidgetCardRenderer {
             Flexible(
               child: Text(
                 appL10nFor(lang).widgetAutoSyncLabel,
-                style: TextStyle(fontSize: 9, color: themeConfig.subtitleTextColor),
+                style: TextStyle(
+                  fontSize: 9,
+                  color: themeConfig.subtitleTextColor,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -2158,7 +2422,11 @@ class WidgetCardRenderer {
             Flexible(
               child: Text(
                 appL10nFor(lang).widgetOfflineReadyLabel,
-                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Color(0xFF10B981)),
+                style: const TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF10B981),
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
@@ -2221,7 +2489,8 @@ class WidgetCardRenderer {
   }) {
     final expenseHeader = appL10nFor(lang).widgetExpenseHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
-    final spentStr = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
+    final spentStr =
+        (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺0.00' : '\$0.00');
 
@@ -2232,7 +2501,11 @@ class WidgetCardRenderer {
         // Header
         Row(
           children: [
-            Icon(Icons.account_balance_wallet_rounded, size: 13, color: themeConfig.accentColor),
+            Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 13,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
@@ -2270,7 +2543,10 @@ class WidgetCardRenderer {
           children: [
             Text(
               appL10nFor(lang).widgetSpentLabel,
-              style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
+              style: TextStyle(
+                fontSize: 10,
+                color: themeConfig.subtitleTextColor,
+              ),
             ),
             const SizedBox(height: 1),
             Text(
@@ -2300,13 +2576,21 @@ class WidgetCardRenderer {
               Expanded(
                 child: Text(
                   appL10nFor(lang).widgetAddExpenseActionLabel,
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: themeConfig.accentColor),
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: themeConfig.accentColor,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(Icons.add_circle_outline_rounded, size: 14, color: themeConfig.accentColor),
+              Icon(
+                Icons.add_circle_outline_rounded,
+                size: 14,
+                color: themeConfig.accentColor,
+              ),
             ],
           ),
         ),
@@ -2324,7 +2608,8 @@ class WidgetCardRenderer {
   }) {
     final expenseHeader = appL10nFor(lang).widgetExpenseHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
-    final spentStr = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
+    final spentStr =
+        (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺0.00' : '\$0.00');
 
@@ -2356,7 +2641,10 @@ class WidgetCardRenderer {
                   ),
                   const SizedBox(width: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: themeConfig.badgeBgColor,
                       borderRadius: BorderRadius.circular(6),
@@ -2386,7 +2674,10 @@ class WidgetCardRenderer {
                   children: [
                     Text(
                       appL10nFor(lang).widgetSpentBudgetLabel,
-                      style: TextStyle(fontSize: 9, color: themeConfig.subtitleTextColor),
+                      style: TextStyle(
+                        fontSize: 9,
+                        color: themeConfig.subtitleTextColor,
+                      ),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -2406,7 +2697,10 @@ class WidgetCardRenderer {
               if (showRemainingBudget && widgetData?.remainingBudget != null)
                 Text(
                   '${appL10nFor(lang).widgetRemainingBudgetTitle}: ${widgetData!.remainingBudget}',
-                  style: TextStyle(fontSize: 9.5, color: themeConfig.subtitleTextColor),
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    color: themeConfig.subtitleTextColor,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2414,7 +2708,10 @@ class WidgetCardRenderer {
               if (showLastExpense && widgetData?.lastExpenseText != null)
                 Text(
                   '${appL10nFor(lang).widgetLastExpenseLabel}: ${widgetData!.lastExpenseText}',
-                  style: TextStyle(fontSize: 9, color: themeConfig.subtitleTextColor),
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: themeConfig.subtitleTextColor,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2444,7 +2741,11 @@ class WidgetCardRenderer {
                     shape: BoxShape.circle,
                   ),
                   child: Center(
-                    child: Icon(Icons.add_rounded, size: 20, color: themeConfig.badgeBgColor),
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 20,
+                      color: themeConfig.badgeBgColor,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -2475,11 +2776,16 @@ class WidgetCardRenderer {
   }) {
     final expenseHeader = appL10nFor(lang).widgetExpenseHeader;
     final userCurrency = widgetData?.userCurrency ?? 'TRY';
-    final spentStr = (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
+    final spentStr =
+        (widgetData?.budgetSpent != null && widgetData!.budgetSpent!.isNotEmpty)
         ? widgetData.budgetSpent!
         : (userCurrency == 'TRY' ? '₺0.00' : '\$0.00');
-    final remainingStr = widgetData?.remainingBudget ?? (userCurrency == 'TRY' ? '₺12,500.00' : '\$1,500.00');
-    final lastExpenseStr = widgetData?.lastExpenseText ?? appL10nFor(lang).widgetNoExpensesLoggedLabel;
+    final remainingStr =
+        widgetData?.remainingBudget ??
+        (userCurrency == 'TRY' ? '₺12,500.00' : '\$1,500.00');
+    final lastExpenseStr =
+        widgetData?.lastExpenseText ??
+        appL10nFor(lang).widgetNoExpensesLoggedLabel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2487,7 +2793,11 @@ class WidgetCardRenderer {
         // Header
         Row(
           children: [
-            Icon(Icons.account_balance_wallet_rounded, size: 16, color: themeConfig.accentColor),
+            Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 16,
+              color: themeConfig.accentColor,
+            ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
@@ -2536,7 +2846,10 @@ class WidgetCardRenderer {
                   children: [
                     Text(
                       appL10nFor(lang).widgetSpentBudgetLabel,
-                      style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: themeConfig.subtitleTextColor,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -2567,7 +2880,10 @@ class WidgetCardRenderer {
                     children: [
                       Text(
                         appL10nFor(lang).widgetRemainingBudgetTitle,
-                        style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: themeConfig.subtitleTextColor,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -2604,7 +2920,10 @@ class WidgetCardRenderer {
               children: [
                 Text(
                   appL10nFor(lang).widgetLastExpenseLabel,
-                  style: TextStyle(fontSize: 10, color: themeConfig.subtitleTextColor),
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: themeConfig.subtitleTextColor,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -2710,15 +3029,14 @@ class WidgetCardRenderer {
         showLastExpense: showLastExpense,
       );
 
-      final appThemeData = themeConfig.isDark ? AppTheme.darkTheme : AppTheme.lightTheme;
+      final appThemeData = themeConfig.isDark
+          ? AppTheme.darkTheme
+          : AppTheme.lightTheme;
       final renderRoot = Directionality(
         textDirection: TextDirection.ltr,
         child: Theme(
           data: appThemeData,
-          child: Material(
-            color: Colors.transparent,
-            child: cardWidget,
-          ),
+          child: Material(color: Colors.transparent, child: cardWidget),
         ),
       );
 
@@ -2734,13 +3052,18 @@ class WidgetCardRenderer {
         await HomeWidget.saveWidgetData<String>(key, path);
         final activeMode = PreferencesService.instance.getWidgetMode();
         if (mode == activeMode) {
-          await HomeWidget.saveWidgetData<String>('widget_card_$sizeName', path);
+          await HomeWidget.saveWidgetData<String>(
+            'widget_card_$sizeName',
+            path,
+          );
         }
       }
 
       return path;
     } catch (e) {
-      debugPrint('[WidgetCardRenderer] Error rendering $mode size $sizeIndex: $e');
+      debugPrint(
+        '[WidgetCardRenderer] Error rendering $mode size $sizeIndex: $e',
+      );
       return null;
     }
   }
@@ -2824,4 +3147,3 @@ class WidgetCardRenderer {
     }
   }
 }
-

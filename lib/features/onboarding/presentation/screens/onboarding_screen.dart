@@ -32,11 +32,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   final bool isReplay;
   final VoidCallback? onCompleted;
 
-  const OnboardingScreen({
-    super.key,
-    this.isReplay = false,
-    this.onCompleted,
-  });
+  const OnboardingScreen({super.key, this.isReplay = false, this.onCompleted});
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -53,8 +49,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       titleKey: 'onboardingTitle1',
       descKey: 'onboardingDesc1',
       defaultTitle: 'Plan Trips Effortlessly',
-      defaultDesc:
-          'Organize multi-currency travel budgets and track daily expenses anywhere in the world.',
+      defaultDesc: 'Organize multi-currency travel budgets and track daily expenses anywhere in the world.',
     ),
     OnboardingPageData(
       icon: Icons.checklist_rtl_rounded,
@@ -62,8 +57,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       titleKey: 'onboardingTitle2',
       descKey: 'onboardingDesc2',
       defaultTitle: 'Smart Packing Checklists',
-      defaultDesc:
-          'Airline baggage guidelines and smart category templates ensure you never forget essentials.',
+      defaultDesc: 'Airline baggage guidelines and smart category templates ensure you never forget essentials.',
     ),
     OnboardingPageData(
       icon: Icons.groups_rounded,
@@ -71,8 +65,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       titleKey: 'onboardingTitle3',
       descKey: 'onboardingDesc3',
       defaultTitle: 'Collaborate in Real-Time',
-      defaultDesc:
-          'Share your trip plans and checklists with friends and family with simple 6-digit invite codes.',
+      defaultDesc: 'Share your trip plans and checklists with friends and family with simple 6-digit invite codes.',
     ),
     OnboardingPageData(
       icon: Icons.lock_person_rounded,
@@ -80,8 +73,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       titleKey: 'onboardingTitle4',
       descKey: 'onboardingDesc4',
       defaultTitle: 'Offline Travel Vault',
-      defaultDesc:
-          'Keep passports, boarding passes, and vouchers encrypted and accessible without internet.',
+      defaultDesc: 'Keep passports, boarding passes, and vouchers encrypted and accessible without internet.',
     ),
   ];
 
@@ -198,16 +190,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   // Language Selector Pill
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () => showLanguageSelectorSheet(context, ref, activeLocale),
+                    onTap: () =>
+                        showLanguageSelectorSheet(context, ref, activeLocale),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: isDark
                             ? theme.colorScheme.surfaceContainerHighest
-                            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                            : theme.colorScheme.surfaceContainerHighest
+                                  .withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: theme.colorScheme.outline.withValues(alpha: 0.5),
+                          color: theme.colorScheme.outline.withValues(
+                            alpha: 0.5,
+                          ),
                           width: 1,
                         ),
                       ),
@@ -244,7 +243,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: TextButton(
                       onPressed: _completeOnboarding,
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         visualDensity: VisualDensity.compact,
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -288,12 +290,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
                   return LayoutBuilder(
                     builder: (context, constraints) {
-                      final iconSize = (constraints.maxHeight < 400) ? 108.0 : 136.0;
-                      final spacing = (constraints.maxHeight < 400) ? 20.0 : 32.0;
+                      final iconSize = (constraints.maxHeight < 400)
+                          ? 108.0
+                          : 136.0;
+                      final spacing = (constraints.maxHeight < 400)
+                          ? 20.0
+                          : 32.0;
 
                       return SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 8,
+                        ),
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minHeight: constraints.maxHeight - 16,
@@ -316,12 +325,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     end: Alignment.bottomRight,
                                   ),
                                   border: Border.all(
-                                    color: page.iconColor.withValues(alpha: 0.35),
+                                    color: page.iconColor.withValues(
+                                      alpha: 0.35,
+                                    ),
                                     width: 2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: page.iconColor.withValues(alpha: 0.20),
+                                      color: page.iconColor.withValues(
+                                        alpha: 0.20,
+                                      ),
                                       blurRadius: 28,
                                       offset: const Offset(0, 10),
                                     ),
@@ -385,7 +398,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         decoration: BoxDecoration(
                           color: isActive
                               ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+                              : theme.colorScheme.outlineVariant.withValues(
+                                  alpha: 0.5,
+                                ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       );
@@ -397,7 +412,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: FilledButton(
                       onPressed: _nextPage,
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 14,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -407,10 +425,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         children: [
                           Flexible(
                             child: Text(
-                              isLastPage ? (l10n?.getStarted ?? 'Get Started') : (l10n?.next ?? 'Next'),
+                              isLastPage
+                                  ? (l10n?.getStarted ?? 'Get Started')
+                                  : (l10n?.next ?? 'Next'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),

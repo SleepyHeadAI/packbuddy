@@ -33,7 +33,8 @@ class FriendProfileScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<FriendProfileScreen> createState() => _FriendProfileScreenState();
+  ConsumerState<FriendProfileScreen> createState() =>
+      _FriendProfileScreenState();
 }
 
 class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
@@ -51,7 +52,9 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     super.initState();
     _summary = widget.fallbackSummary;
     if (_summary.travelMapCountries != null) {
-      _friendCountries = WorldMapProfileCard.parseCountriesFromRaw(_summary.travelMapCountries);
+      _friendCountries = WorldMapProfileCard.parseCountriesFromRaw(
+        _summary.travelMapCountries,
+      );
       _friendVisitedCodes = _friendCountries
           .where((c) => c.isVisited || c.isLived)
           .map((c) => c.code.toUpperCase())
@@ -69,22 +72,35 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     setState(() => _isLoading = true);
     try {
       if (Firebase.apps.isNotEmpty) {
-        final doc = await FirebaseFirestore.instance.collection('users').doc(widget.friendUid).get();
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(widget.friendUid)
+            .get();
         if (doc.exists && doc.data() != null) {
           final data = doc.data()!;
-          _summary = FriendUserSummary.fromMap(data, fallbackUid: widget.friendUid);
+          _summary = FriendUserSummary.fromMap(
+            data,
+            fallbackUid: widget.friendUid,
+          );
 
           // Extract visited countries map or list
-          final mapRaw = data['travelMapCountries'] ?? data['countries'] ?? data['visitedCountries'];
+          final mapRaw =
+              data['travelMapCountries'] ??
+              data['countries'] ??
+              data['visitedCountries'];
           if (mapRaw != null) {
-            _friendCountries = WorldMapProfileCard.parseCountriesFromRaw(mapRaw);
+            _friendCountries = WorldMapProfileCard.parseCountriesFromRaw(
+              mapRaw,
+            );
             _friendVisitedCodes = _friendCountries
                 .where((c) => c.isVisited || c.isLived)
                 .map((c) => c.code.toUpperCase())
                 .toList();
             _totalCountries = _friendVisitedCodes.length;
           } else if (_summary.travelMapCountries != null) {
-            _friendCountries = WorldMapProfileCard.parseCountriesFromRaw(_summary.travelMapCountries);
+            _friendCountries = WorldMapProfileCard.parseCountriesFromRaw(
+              _summary.travelMapCountries,
+            );
             _friendVisitedCodes = _friendCountries
                 .where((c) => c.isVisited || c.isLived)
                 .map((c) => c.code.toUpperCase())
@@ -93,7 +109,9 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           }
 
           // Extract metrics if stored or calculate approximations
-          _totalTrips = (data['totalTrips'] as int?) ?? (_friendVisitedCodes.isNotEmpty ? _friendVisitedCodes.length : 1);
+          _totalTrips =
+              (data['totalTrips'] as int?) ??
+              (_friendVisitedCodes.isNotEmpty ? _friendVisitedCodes.length : 1);
           _totalItems = (data['totalPackingItems'] as int?) ?? 35;
           _totalDocuments = (data['totalDocuments'] as int?) ?? 1;
         }
@@ -107,7 +125,11 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
 
   void _showInviteSheet() {
     final lang = Localizations.localeOf(context).languageCode;
-    final trips = ref.read(tripControllerProvider).trips.where((t) => !t.isDeleted).toList();
+    final trips = ref
+        .read(tripControllerProvider)
+        .trips
+        .where((t) => !t.isDeleted)
+        .toList();
 
     if (trips.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -135,7 +157,10 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
             children: [
               Text(
                 appL10nFor(lang).selectTripToInvite(_summary.displayName),
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
               ),
               const SizedBox(height: 14),
               Flexible(
@@ -146,10 +171,21 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   itemBuilder: (context, index) {
                     final trip = trips[index];
                     return ListTile(
-                      tileColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      leading: const Icon(Icons.flight_takeoff_rounded, color: Color(0xFF0284C7)),
-                      title: Text(trip.title.isNotEmpty ? trip.title : trip.destination, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      tileColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest
+                          .withValues(alpha: 0.4),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      leading: const Icon(
+                        Icons.flight_takeoff_rounded,
+                        color: Color(0xFF0284C7),
+                      ),
+                      title: Text(
+                        trip.title.isNotEmpty ? trip.title : trip.destination,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       subtitle: Text(trip.destination),
                       trailing: const Icon(Icons.send_rounded, size: 18),
                       onTap: () {
@@ -173,12 +209,16 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     final lang = Localizations.localeOf(context).languageCode;
 
     // Calculate mutual countries
-    final currentUserVisitedCodes = ref.watch(travelMapControllerProvider).countries
+    final currentUserVisitedCodes = ref
+        .watch(travelMapControllerProvider)
+        .countries
         .where((c) => c.isVisited || c.isLived)
         .map((c) => c.code.toUpperCase())
         .toSet();
 
-    final mutualCodes = _friendVisitedCodes.where((code) => currentUserVisitedCodes.contains(code)).toList();
+    final mutualCodes = _friendVisitedCodes
+        .where((code) => currentUserVisitedCodes.contains(code))
+        .toList();
 
     // Badges calculation
     final badges = TravelBadge.calculateBadges(
@@ -203,15 +243,20 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          _summary.displayName?.isNotEmpty == true ? _summary.displayName! : AppLocalizations.of(context)!.friendProfileFallbackTitle,
-          style: theme.appBarTheme.titleTextStyle ??
+          _summary.displayName?.isNotEmpty == true
+              ? _summary.displayName!
+              : AppLocalizations.of(context)!.friendProfileFallbackTitle,
+          style:
+              theme.appBarTheme.titleTextStyle ??
               theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             onSelected: (val) {
               if (val == 'remove') {
                 _confirmRemove(context, lang);
@@ -222,11 +267,19 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                 value: 'remove',
                 child: Row(
                   children: [
-                    const Icon(Icons.person_remove_rounded, color: Colors.red, size: 18),
+                    const Icon(
+                      Icons.person_remove_rounded,
+                      color: Colors.red,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       appL10nFor(lang).friendRemoveFriend,
-                      style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -287,11 +340,16 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                 icon: const Icon(Icons.flight_takeoff_rounded, size: 18),
                 label: Text(
                   appL10nFor(lang).friendInviteToTrip,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
                 ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
               ),
             ),
@@ -304,7 +362,8 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
 
   Widget _buildHeaderCard(BuildContext context, ThemeData theme, String lang) {
     String? countryDisplay;
-    if (_summary.homeCountryCode != null && _summary.homeCountryCode!.isNotEmpty) {
+    if (_summary.homeCountryCode != null &&
+        _summary.homeCountryCode!.isNotEmpty) {
       final c = Country.findByCode(_summary.homeCountryCode!);
       if (c != null) {
         countryDisplay = '${c.flag} ${c.getLocalizedName(lang)}';
@@ -329,8 +388,12 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
 
           // Display Name
           Text(
-            _summary.displayName?.isNotEmpty == true ? _summary.displayName! : 'Traveler',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            _summary.displayName?.isNotEmpty == true
+                ? _summary.displayName!
+                : 'Traveler',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
             textAlign: TextAlign.center,
           ),
 
@@ -338,9 +401,14 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           if (_summary.username != null && _summary.username!.isNotEmpty) ...[
             const SizedBox(height: 3),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2.5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 2.5,
+              ),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.45,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -359,9 +427,13 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.5,
+              ),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+              border: Border.all(
+                color: theme.colorScheme.outline.withValues(alpha: 0.1),
+              ),
             ),
             child: Text(
               appL10nFor(lang).presence(_summary.lastActiveAt),
@@ -374,14 +446,17 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           ),
 
           // Current Travel Status (🧳 Bavul topluyor)
-          if (_summary.travelStatus != null && _summary.travelStatus!.isNotEmpty) ...[
+          if (_summary.travelStatus != null &&
+              _summary.travelStatus!.isNotEmpty) ...[
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: theme.colorScheme.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.2)),
+                border: Border.all(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                ),
               ),
               child: Text(
                 _summary.travelStatus!,
@@ -401,7 +476,11 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.home_rounded, size: 14, color: theme.colorScheme.primary),
+                Icon(
+                  Icons.home_rounded,
+                  size: 14,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -465,13 +544,20 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   color: const Color(0xFF10B981).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.handshake_rounded, size: 16, color: Color(0xFF10B981)),
+                child: const Icon(
+                  Icons.handshake_rounded,
+                  size: 16,
+                  color: Color(0xFF10B981),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   appL10nFor(lang).friendTravelAffinity,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -482,7 +568,11 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           if (count > 0) ...[
             Text(
               appL10nFor(lang).friendMutualCountries(count),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF10B981)),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: Color(0xFF10B981),
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -491,19 +581,30 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               children: mutualCodes.map((code) {
                 final c = Country.findByCode(code);
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(c?.flag ?? '🏳️', style: const TextStyle(fontSize: 14)),
+                      Text(
+                        c?.flag ?? '🏳️',
+                        style: const TextStyle(fontSize: 14),
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         c?.getLocalizedName(lang) ?? code,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -525,7 +626,11 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     );
   }
 
-  Widget _buildTravelStatsCard(BuildContext context, ThemeData theme, String lang) {
+  Widget _buildTravelStatsCard(
+    BuildContext context,
+    ThemeData theme,
+    String lang,
+  ) {
     return AppCard(
       padding: const EdgeInsets.all(18),
       borderRadius: AppRadius.card,
@@ -537,15 +642,24 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                  color: theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.6,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.analytics_rounded, size: 16, color: theme.colorScheme.primary),
+                child: Icon(
+                  Icons.analytics_rounded,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
                 appL10nFor(lang).profileTravelStats,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14.5,
+                ),
               ),
             ],
           ),
@@ -607,7 +721,10 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
         children: [
           Icon(icon, color: color, size: 20),
           const SizedBox(height: 6),
-          Text(count, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          Text(
+            count,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          ),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -629,7 +746,12 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     );
   }
 
-  Widget _buildStylesCard(BuildContext context, ThemeData theme, List<TravelStyle> styles, String lang) {
+  Widget _buildStylesCard(
+    BuildContext context,
+    ThemeData theme,
+    List<TravelStyle> styles,
+    String lang,
+  ) {
     return AppCard(
       padding: const EdgeInsets.all(18),
       borderRadius: AppRadius.card,
@@ -641,15 +763,24 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                  color: theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.6,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.style_rounded, size: 16, color: theme.colorScheme.primary),
+                child: Icon(
+                  Icons.style_rounded,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
                 appL10nFor(lang).profileTravelStyles,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14.5,
+                ),
               ),
             ],
           ),
@@ -659,9 +790,14 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
             runSpacing: 8,
             children: styles.map((style) {
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -671,7 +807,10 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                     const SizedBox(width: 6),
                     Text(
                       style.getLocalizedName(lang),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -683,7 +822,12 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     );
   }
 
-  Widget _buildBadgesCard(BuildContext context, ThemeData theme, List<TravelBadge> badges, String lang) {
+  Widget _buildBadgesCard(
+    BuildContext context,
+    ThemeData theme,
+    List<TravelBadge> badges,
+    String lang,
+  ) {
     return AppCard(
       padding: const EdgeInsets.all(18),
       borderRadius: AppRadius.card,
@@ -698,12 +842,19 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   color: const Color(0xFFFFB300).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.military_tech_rounded, size: 16, color: Color(0xFFFFB300)),
+                child: const Icon(
+                  Icons.military_tech_rounded,
+                  size: 16,
+                  color: Color(0xFFFFB300),
+                ),
               ),
               const SizedBox(width: 8),
               Text(
                 appL10nFor(lang).profileBadgesAndAchievements,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14.5,
+                ),
               ),
             ],
           ),
@@ -722,16 +873,25 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   decoration: BoxDecoration(
                     color: badge.tier.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: badge.tier.primaryColor.withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: badge.tier.primaryColor.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(badge.iconData, color: badge.tier.primaryColor, size: 24),
+                      Icon(
+                        badge.iconData,
+                        color: badge.tier.primaryColor,
+                        size: 24,
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         badge.getLocalizedTitle(lang),
-                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
@@ -773,7 +933,9 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
               Navigator.of(ctx).pop();
-              ref.read(friendsControllerProvider.notifier).removeFriend(_summary.uid);
+              ref
+                  .read(friendsControllerProvider.notifier)
+                  .removeFriend(_summary.uid);
               Navigator.of(context).pop();
             },
             child: Text(appL10nFor(lang).friendRemoveFriend),

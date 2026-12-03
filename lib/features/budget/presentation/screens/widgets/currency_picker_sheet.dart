@@ -74,9 +74,15 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
 
     return all.where((code) {
       final codeMatch = code.toLowerCase().contains(_searchQuery);
-      final symbolMatch = CurrencyFormatter.getSymbol(code).toLowerCase().contains(_searchQuery);
-      final cleanNameMatch = CurrencyFormatter.getCleanName(code).toLowerCase().contains(_searchQuery);
-      final fullNameMatch = CurrencyFormatter.getCurrencyName(code).toLowerCase().contains(_searchQuery);
+      final symbolMatch = CurrencyFormatter.getSymbol(code)
+          .toLowerCase()
+          .contains(_searchQuery);
+      final cleanNameMatch = CurrencyFormatter.getCleanName(code)
+          .toLowerCase()
+          .contains(_searchQuery);
+      final fullNameMatch = CurrencyFormatter.getCurrencyName(code)
+          .toLowerCase()
+          .contains(_searchQuery);
       return codeMatch || symbolMatch || cleanNameMatch || fullNameMatch;
     }).toList();
   }
@@ -100,300 +106,349 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: keyboardInset),
       child: Material(
-      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-      borderRadius: AppRadius.sheetRadius,
-      clipBehavior: Clip.antiAlias,
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: maxSheetHeight,
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-            const SizedBox(height: 12),
-            // Handle Bar
-            Center(
-              child: Container(
-                width: 44,
-                height: 4.5,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Header Title & Currency Count
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        borderRadius: AppRadius.sheetRadius,
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: maxSheetHeight),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 12),
+                // Handle Bar
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 4.5,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(3),
                     ),
-                    child: Center(
-                      child: Icon(
-                        Icons.payments_rounded,
-                        size: 20,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        Text(
-                          AppLocalizations.of(context)!.currencyPickerWorldCount(CurrencyFormatter.supportedCurrencies.length),
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 22),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Search Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                      : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
                   ),
                 ),
-                child: TextField(
-                  controller: _searchController,
-                  autofocus: false,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                  decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context)!.currencyPickerSearchHint,
-                    hintStyle: TextStyle(
-                      fontSize: 13,
-                      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 20,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear_rounded, size: 18),
-                            onPressed: () => _searchController.clear(),
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  ),
-                ),
-              ),
-            ),
+                const SizedBox(height: 12),
 
-            // Optional Quick Reset Chip if custom currency is active
-            if (widget.defaultCurrency != null &&
-                widget.selectedCurrency != null &&
-                widget.selectedCurrency != widget.defaultCurrency) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: InkWell(
-                    onTap: () => Navigator.of(context).pop(widget.defaultCurrency),
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                // Header Title & Currency Count
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.12,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.refresh_rounded,
-                            size: 14,
+                        child: Center(
+                          child: Icon(
+                            Icons.payments_rounded,
+                            size: 20,
                             color: theme.colorScheme.primary,
                           ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              AppLocalizations.of(context)!.currencyPickerResetTo('${widget.defaultCurrency!} (${CurrencyFormatter.getSymbol(widget.defaultCurrency!)})'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 10),
-            const Divider(height: 1),
-
-            // Currency List
-            Expanded(
-              child: filtered.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 44,
-                              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                            ),
-                            const SizedBox(height: 10),
                             Text(
-                              AppLocalizations.of(context)!.currencyPickerNoResults,
+                              AppLocalizations.of(
+                                context,
+                              )!.currencyPickerWorldCount(
+                                CurrencyFormatter.supportedCurrencies.length,
+                              ),
                               style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 11.5,
                                 color: theme.colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, _) => Divider(
-                        height: 1,
-                        indent: 64,
-                        color: isDark ? AppColors.outlineDark.withValues(alpha: 0.5) : AppColors.outlineLight,
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 22),
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
-                      itemBuilder: (context, index) {
-                        final code = filtered[index];
-                        final isSelected = code == widget.selectedCurrency;
-                        final flag = CurrencyFormatter.getFlag(code);
-                        final symbol = CurrencyFormatter.getSymbol(code);
-                        final cleanName = CurrencyFormatter.getCleanName(code);
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
 
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-                          leading: Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                                  : (isDark
-                                      ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
-                                      : const Color(0xFFF1F5F9)),
-                              borderRadius: BorderRadius.circular(12),
+                // Search Bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? theme.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: 0.5)
+                          : theme.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark
+                            ? AppColors.outlineDark
+                            : AppColors.outlineLight,
+                      ),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      autofocus: false,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context)!
+                            .currencyPickerSearchHint,
+                        hintStyle: TextStyle(
+                          fontSize: 13,
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                onPressed: () => _searchController.clear(),
+                              )
+                            : null,
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Optional Quick Reset Chip if custom currency is active
+                if (widget.defaultCurrency != null &&
+                    widget.selectedCurrency != null &&
+                    widget.selectedCurrency != widget.defaultCurrency) ...[
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: InkWell(
+                        onTap: () =>
+                            Navigator.of(context).pop(widget.defaultCurrency),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.1,
                             ),
-                            child: Center(
-                              child: Text(
-                                flag,
-                                style: const TextStyle(fontSize: 22),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.3,
                               ),
                             ),
                           ),
-                          title: Row(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                code,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 15,
-                                  color: isSelected ? theme.colorScheme.primary : null,
-                                ),
+                              Icon(
+                                Icons.refresh_rounded,
+                                size: 14,
+                                color: theme.colorScheme.primary,
                               ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
+                              const SizedBox(width: 5),
+                              Flexible(
                                 child: Text(
-                                  symbol,
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.currencyPickerResetTo(
+                                    '${widget.defaultCurrency!} (${CurrencyFormatter.getSymbol(widget.defaultCurrency!)})',
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w700,
                                     fontSize: 12,
+                                    fontWeight: FontWeight.w700,
                                     color: theme.colorScheme.primary,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          subtitle: Text(
-                            cleanName,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 10),
+                const Divider(height: 1),
+
+                // Currency List
+                Expanded(
+                  child: filtered.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  size: 44,
+                                  color: theme.colorScheme.onSurfaceVariant
+                                      .withValues(alpha: 0.5),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  AppLocalizations.of(context)!
+                                      .currencyPickerNoResults,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          trailing: isSelected
-                              ? Container(
-                                  width: 26,
-                                  height: 26,
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primary,
-                                    shape: BoxShape.circle,
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) => Divider(
+                            height: 1,
+                            indent: 64,
+                            color: isDark
+                                ? AppColors.outlineDark.withValues(alpha: 0.5)
+                                : AppColors.outlineLight,
+                          ),
+                          itemBuilder: (context, index) {
+                            final code = filtered[index];
+                            final isSelected = code == widget.selectedCurrency;
+                            final flag = CurrencyFormatter.getFlag(code);
+                            final symbol = CurrencyFormatter.getSymbol(code);
+                            final cleanName = CurrencyFormatter.getCleanName(
+                              code,
+                            );
+
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 2,
+                              ),
+                              leading: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? theme.colorScheme.primary.withValues(
+                                          alpha: 0.15,
+                                        )
+                                      : (isDark
+                                            ? theme
+                                                  .colorScheme
+                                                  .surfaceContainerHighest
+                                                  .withValues(alpha: 0.4)
+                                            : const Color(0xFFF1F5F9)),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    flag,
+                                    style: const TextStyle(fontSize: 22),
                                   ),
-                                  child: const Icon(
-                                    Icons.check_rounded,
-                                    size: 16,
-                                    color: Colors.white,
+                                ),
+                              ),
+                              title: Row(
+                                children: [
+                                  Text(
+                                    code,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                      color: isSelected
+                                          ? theme.colorScheme.primary
+                                          : null,
+                                    ),
                                   ),
-                                )
-                              : null,
-                          onTap: () => Navigator.of(context).pop(code),
-                        );
-                      },
-                    ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      symbol,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              subtitle: Text(
+                                cleanName,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              trailing: isSelected
+                                  ? Container(
+                                      width: 26,
+                                      height: 26,
+                                      decoration: BoxDecoration(
+                                        color: theme.colorScheme.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.check_rounded,
+                                        size: 16,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : null,
+                              onTap: () => Navigator.of(context).pop(code),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    ),
       ),
     );
   }

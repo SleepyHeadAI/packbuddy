@@ -21,7 +21,8 @@ import 'package:packbuddy/features/settings/presentation/screens/widgets/home_wi
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MockTripNotifier extends StateNotifier<TripState> implements TripController {
+class MockTripNotifier extends StateNotifier<TripState>
+    implements TripController {
   MockTripNotifier(List<Trip> trips) : super(TripState(trips: trips));
 
   @override
@@ -56,22 +57,36 @@ class MockTripNotifier extends StateNotifier<TripState> implements TripControlle
   Future<String?> generateInviteCode(String tripId) async => 'INV123';
 
   @override
-  Future<Trip?> joinTripByInviteCode(String code, {String? userIdentifier}) async => null;
+  Future<Trip?> joinTripByInviteCode(
+    String code, {
+    String? userIdentifier,
+  }) async => null;
 
   @override
-  Future<bool> addCollaborator(String tripId, String collaboratorEmail) async => true;
+  Future<bool> addCollaborator(String tripId, String collaboratorEmail) async =>
+      true;
 
   @override
-  Future<bool> setMemberRole(String tripId, String collaborator, TripRole role) async => true;
+  Future<bool> setMemberRole(
+    String tripId,
+    String collaborator,
+    TripRole role,
+  ) async => true;
 
   @override
-  Future<bool> removeCollaborator(String tripId, String collaboratorEmail) async => true;
+  Future<bool> removeCollaborator(
+    String tripId,
+    String collaboratorEmail,
+  ) async => true;
 
   @override
   Future<bool> leaveTrip(String tripId) async => false;
 
   @override
-  Future<void> migrateLegacyCollaboratorHandles(String tripId, List<FriendUserSummary> friends) async {}
+  Future<void> migrateLegacyCollaboratorHandles(
+    String tripId,
+    List<FriendUserSummary> friends,
+  ) async {}
 }
 
 void main() {
@@ -84,67 +99,93 @@ void main() {
   });
 
   group('F-11 Instant Currency Converter Tests (All 30 Currencies)', () {
-    test('All 30 currencies have active exchange rates defined in CurrencyService', () {
-      final currencies = CurrencyService.supportedCurrencies;
-      expect(currencies.length, greaterThanOrEqualTo(30));
-      for (final currency in currencies) {
-        expect(CurrencyService.ratesAgainstUsd.containsKey(currency), isTrue,
-            reason: 'Rate missing for $currency');
-        final rate = CurrencyService.ratesAgainstUsd[currency]!;
-        expect(rate, greaterThan(0.0), reason: 'Rate for $currency must be > 0');
-      }
-    });
-
-    test('Converts correctly across all 30 currencies without NaN or infinity', () {
-      final currencies = CurrencyService.supportedCurrencies;
-      for (final from in currencies) {
-        for (final to in currencies) {
-          final converted = CurrencyService.convert(
-            amount: 100.0,
-            fromCurrency: from,
-            toCurrency: to,
+    test(
+      'All 30 currencies have active exchange rates defined in CurrencyService',
+      () {
+        final currencies = CurrencyService.supportedCurrencies;
+        expect(currencies.length, greaterThanOrEqualTo(30));
+        for (final currency in currencies) {
+          expect(
+            CurrencyService.ratesAgainstUsd.containsKey(currency),
+            isTrue,
+            reason: 'Rate missing for $currency',
           );
-          expect(converted.isFinite, isTrue, reason: 'Conversion from $from to $to failed');
-          expect(converted, greaterThan(0.0));
+          final rate = CurrencyService.ratesAgainstUsd[currency]!;
+          expect(
+            rate,
+            greaterThan(0.0),
+            reason: 'Rate for $currency must be > 0',
+          );
         }
-      }
-    });
+      },
+    );
+
+    test(
+      'Converts correctly across all 30 currencies without NaN or infinity',
+      () {
+        final currencies = CurrencyService.supportedCurrencies;
+        for (final from in currencies) {
+          for (final to in currencies) {
+            final converted = CurrencyService.convert(
+              amount: 100.0,
+              fromCurrency: from,
+              toCurrency: to,
+            );
+            expect(
+              converted.isFinite,
+              isTrue,
+              reason: 'Conversion from $from to $to failed',
+            );
+            expect(converted, greaterThan(0.0));
+          }
+        }
+      },
+    );
 
     test('Rate inversion identity: A -> B and B -> A are reciprocals', () {
       for (final target in ['TRY', 'EUR', 'JPY', 'GBP']) {
-        final rateForward = CurrencyService.convert(amount: 1.0, fromCurrency: 'USD', toCurrency: target);
-        final rateReverse = CurrencyService.convert(amount: 1.0, fromCurrency: target, toCurrency: 'USD');
+        final rateForward = CurrencyService.convert(
+          amount: 1.0,
+          fromCurrency: 'USD',
+          toCurrency: target,
+        );
+        final rateReverse = CurrencyService.convert(
+          amount: 1.0,
+          fromCurrency: target,
+          toCurrency: 'USD',
+        );
         expect(rateForward * rateReverse, closeTo(1.0, 0.01));
       }
     });
 
-    testWidgets('CurrencyConverterCard renders, swaps currencies and converts', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: const Scaffold(
-              body: SingleChildScrollView(
-                child: CurrencyConverterCard(),
+    testWidgets(
+      'CurrencyConverterCard renders, swaps currencies and converts',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const Scaffold(
+                body: SingleChildScrollView(child: CurrencyConverterCard()),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CurrencyConverterCard), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+        expect(find.byType(CurrencyConverterCard), findsOneWidget);
+        expect(find.byType(TextField), findsOneWidget);
 
-      // Verify preset quick chips
-      expect(find.byType(ChoiceChip), findsWidgets);
+        // Verify preset quick chips
+        expect(find.byType(ChoiceChip), findsWidgets);
 
-      // Tap swap button
-      final swapBtn = find.byIcon(Icons.swap_horiz_rounded);
-      expect(swapBtn, findsOneWidget);
-      await tester.tap(swapBtn);
-      await tester.pumpAndSettle();
-    });
+        // Tap swap button
+        final swapBtn = find.byIcon(Icons.swap_horiz_rounded);
+        expect(swapBtn, findsOneWidget);
+        await tester.tap(swapBtn);
+        await tester.pumpAndSettle();
+      },
+    );
   });
 
   group('F-4 Budget Analytics & Charts Tests', () {
@@ -203,32 +244,35 @@ void main() {
       ),
     ];
 
-    testWidgets('BudgetAnalyticsCard computes category distributions and renders donut chart', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: BudgetAnalyticsCard(
-                  trip: testTrip,
-                  expenses: expenses,
-                  tripCurrency: 'EUR',
-                  totalSpent: 450.0,
+    testWidgets(
+      'BudgetAnalyticsCard computes category distributions and renders donut chart',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: BudgetAnalyticsCard(
+                    trip: testTrip,
+                    expenses: expenses,
+                    tripCurrency: 'EUR',
+                    totalSpent: 450.0,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(BudgetAnalyticsCard), findsOneWidget);
-      expect(find.byType(CustomPaint), findsWidgets);
-      expect(find.text('Budget Analytics'), findsOneWidget);
-    });
+        expect(find.byType(BudgetAnalyticsCard), findsOneWidget);
+        expect(find.byType(CustomPaint), findsWidgets);
+        expect(find.text('Budget Analytics'), findsOneWidget);
+      },
+    );
 
     test('DonutChartPainter paints without throws', () {
       final painter = DonutChartPainter(
@@ -257,17 +301,23 @@ void main() {
       updatedAt: DateTime.now(),
     );
 
-    test('Trip serialization preserves collaboration and inviteCode cleanly', () {
-      final map = trip.toMap();
-      expect(map['notes'], isNull); // v17: collaboration data lives in its own columns
-      expect(map['collaborators'], contains('owner@packbuddy.com'));
+    test(
+      'Trip serialization preserves collaboration and inviteCode cleanly',
+      () {
+        final map = trip.toMap();
+        expect(
+          map['notes'],
+          isNull,
+        ); // v17: collaboration data lives in its own columns
+        expect(map['collaborators'], contains('owner@packbuddy.com'));
 
-      final restored = Trip.fromMap(map);
-      expect(restored.isShared, isTrue);
-      expect(restored.inviteCode, 'BCN123');
-      expect(restored.collaborators.length, 2);
-      expect(restored.collaborators.first, 'owner@packbuddy.com');
-    });
+        final restored = Trip.fromMap(map);
+        expect(restored.isShared, isTrue);
+        expect(restored.inviteCode, 'BCN123');
+        expect(restored.collaborators.length, 2);
+        expect(restored.collaborators.first, 'owner@packbuddy.com');
+      },
+    );
 
     test('PackingItem supports assignee for shared list collaboration', () {
       final item = PackingItem(
@@ -294,53 +344,56 @@ void main() {
       expect(restored.packedBy, 'Alex');
     });
 
-    test('ShareService formats trip summary, checklist and invite cleanly', () async {
-      final expenses = [
-        Expense(
-          id: 'exp-1',
-          tripId: trip.id,
-          userId: 'user-owner',
-          title: 'Tapas Dinner',
-          amount: 120.0,
-          currency: 'EUR',
-          category: 'food',
-          date: DateTime.now(),
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        ),
-      ];
+    test(
+      'ShareService formats trip summary, checklist and invite cleanly',
+      () async {
+        final expenses = [
+          Expense(
+            id: 'exp-1',
+            tripId: trip.id,
+            userId: 'user-owner',
+            title: 'Tapas Dinner',
+            amount: 120.0,
+            currency: 'EUR',
+            category: 'food',
+            date: DateTime.now(),
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        ];
 
-      final items = [
-        PackingItem(
-          id: 'i1',
-          tripId: trip.id,
-          name: 'Passport',
-          category: 'Documents',
-          isPacked: true,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        ),
-      ];
+        final items = [
+          PackingItem(
+            id: 'i1',
+            tripId: trip.id,
+            name: 'Passport',
+            category: 'Documents',
+            isPacked: true,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        ];
 
-      final sharedSummary = await ShareService.shareTripSummary(
-        trip: trip,
-        expenses: expenses,
-        items: items,
-      );
-      expect(sharedSummary, isTrue);
+        final sharedSummary = await ShareService.shareTripSummary(
+          trip: trip,
+          expenses: expenses,
+          items: items,
+        );
+        expect(sharedSummary, isTrue);
 
-      final sharedChecklist = await ShareService.shareChecklist(
-        tripTitle: trip.title,
-        items: items,
-      );
-      expect(sharedChecklist, isTrue);
+        final sharedChecklist = await ShareService.shareChecklist(
+          tripTitle: trip.title,
+          items: items,
+        );
+        expect(sharedChecklist, isTrue);
 
-      final sharedInvite = await ShareService.shareInviteCode(
-        trip: trip,
-        inviteCode: 'BCN123',
-      );
-      expect(sharedInvite, isTrue);
-    });
+        final sharedInvite = await ShareService.shareInviteCode(
+          trip: trip,
+          inviteCode: 'BCN123',
+        );
+        expect(sharedInvite, isTrue);
+      },
+    );
   });
 
   group('F-9 Home Widget Service & Preview Tests', () {
@@ -401,41 +454,44 @@ void main() {
       expect(payload?.budgetSpent, contains('85'));
     });
 
-    testWidgets('HomeWidgetPreviewCard switches small, medium, large with zero overflow', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const Scaffold(
-              body: SingleChildScrollView(
-                child: HomeWidgetPreviewCard(),
+    testWidgets(
+      'HomeWidgetPreviewCard switches small, medium, large with zero overflow',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: const Scaffold(
+                body: SingleChildScrollView(child: HomeWidgetPreviewCard()),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(HomeWidgetPreviewCard), findsOneWidget);
-      expect(find.text('Small'), findsOneWidget);
-      expect(find.text('Medium'), findsOneWidget);
-      expect(find.text('Large'), findsOneWidget);
+        expect(find.byType(HomeWidgetPreviewCard), findsOneWidget);
+        expect(find.text('Small'), findsOneWidget);
+        expect(find.text('Medium'), findsOneWidget);
+        expect(find.text('Large'), findsOneWidget);
 
-      // Tap Medium size segment
-      await tester.tap(find.text('Medium'));
-      await tester.pumpAndSettle();
+        // Tap Medium size segment
+        await tester.tap(find.text('Medium'));
+        await tester.pumpAndSettle();
 
-      // Tap Large size segment
-      await tester.tap(find.text('Large'));
-      await tester.pumpAndSettle();
-    });
+        // Tap Large size segment
+        await tester.tap(find.text('Large'));
+        await tester.pumpAndSettle();
+      },
+    );
   });
 
   group('F-10 Multi-Trip Comparison Tests', () {
-    testWidgets('TripComparisonScreen renders comparison metrics and chips', (tester) async {
+    testWidgets('TripComparisonScreen renders comparison metrics and chips', (
+      tester,
+    ) async {
       final tripA = Trip(
         id: 'trip-comp-a',
         userId: 'u1',
@@ -465,7 +521,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            tripControllerProvider.overrideWith((ref) => MockTripNotifier([tripA, tripB])),
+            tripControllerProvider.overrideWith(
+              (ref) => MockTripNotifier([tripA, tripB]),
+            ),
           ],
           child: MaterialApp(
             theme: AppTheme.lightTheme,
@@ -496,127 +554,176 @@ void main() {
       expect(PreferencesService.instance.isOnboardingCompleted(), isFalse);
     });
 
-    testWidgets('OnboardingScreen navigates 4 tour slides and reaches Get Started', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const OnboardingScreen(isReplay: true),
+    testWidgets(
+      'OnboardingScreen navigates 4 tour slides and reaches Get Started',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: const OnboardingScreen(isReplay: true),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(OnboardingScreen), findsOneWidget);
-      expect(find.text('Plan Trips Effortlessly'), findsOneWidget);
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+        expect(find.text('Plan Trips Effortlessly'), findsOneWidget);
 
-      // Slide 1 to 2
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Smart Packing Checklists'), findsOneWidget);
+        // Slide 1 to 2
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Smart Packing Checklists'), findsOneWidget);
 
-      // Slide 2 to 3
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Collaborate in Real-Time'), findsOneWidget);
+        // Slide 2 to 3
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Collaborate in Real-Time'), findsOneWidget);
 
-      // Slide 3 to 4
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Offline Travel Vault'), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
-    });
+        // Slide 3 to 4
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Offline Travel Vault'), findsOneWidget);
+        expect(find.text('Get Started'), findsOneWidget);
+      },
+    );
   });
 
   group('F-15 Android-First Authentication Tests', () {
-    testWidgets('AuthScreen does not render Apple Sign-In button on Android launch', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const AuthScreen(),
+    testWidgets(
+      'AuthScreen does not render Apple Sign-In button on Android launch',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: const AuthScreen(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(AuthScreen), findsOneWidget);
-      expect(find.text('Continue with Apple'), findsNothing);
-      expect(find.byIcon(Icons.apple), findsNothing);
-    });
+        expect(find.byType(AuthScreen), findsOneWidget);
+        expect(find.text('Continue with Apple'), findsNothing);
+        expect(find.byIcon(Icons.apple), findsNothing);
+      },
+    );
   });
 
   group('Comprehensive 20-Language Localization Tests', () {
     const supportedLocales = [
-      Locale('en'), Locale('tr'), Locale('de'), Locale('fr'), Locale('es'),
-      Locale('it'), Locale('pt'), Locale('nl'), Locale('ru'), Locale('zh'),
-      Locale('ja'), Locale('ko'), Locale('ar'), Locale('hi'), Locale('id'),
-      Locale('pl'), Locale('el'), Locale('vi'), Locale('th'), Locale('sv'),
+      Locale('en'),
+      Locale('tr'),
+      Locale('de'),
+      Locale('fr'),
+      Locale('es'),
+      Locale('it'),
+      Locale('pt'),
+      Locale('nl'),
+      Locale('ru'),
+      Locale('zh'),
+      Locale('ja'),
+      Locale('ko'),
+      Locale('ar'),
+      Locale('hi'),
+      Locale('id'),
+      Locale('pl'),
+      Locale('el'),
+      Locale('vi'),
+      Locale('th'),
+      Locale('sv'),
     ];
 
     for (final loc in supportedLocales) {
-      test('Language ${loc.languageCode} resolves all new feature localization keys without null or missing exception', () async {
-        final l10n = await AppLocalizations.delegate.load(loc);
+      test(
+        'Language ${loc.languageCode} resolves all new feature localization keys without null or missing exception',
+        () async {
+          final l10n = await AppLocalizations.delegate.load(loc);
 
-        // F-11
-        expect(l10n.currencyConverter, isNotEmpty);
-        expect(l10n.exchangeRate, isNotEmpty);
-        expect(l10n.quickConvert, isNotEmpty);
+          // F-11
+          expect(l10n.currencyConverter, isNotEmpty);
+          expect(l10n.exchangeRate, isNotEmpty);
+          expect(l10n.quickConvert, isNotEmpty);
 
-        // F-4
-        expect(l10n.budgetAnalytics, isNotEmpty);
-        expect(l10n.categoryDistribution, isNotEmpty);
-        expect(l10n.dailyBurnRate, isNotEmpty);
-        expect(l10n.total, isNotEmpty);
+          // F-4
+          expect(l10n.budgetAnalytics, isNotEmpty);
+          expect(l10n.categoryDistribution, isNotEmpty);
+          expect(l10n.dailyBurnRate, isNotEmpty);
+          expect(l10n.total, isNotEmpty);
 
-        // F-10
-        expect(l10n.compareTrips, isNotEmpty);
-        expect(l10n.selectTripsToCompare, isNotEmpty);
-        expect(l10n.comparisonSummary, isNotEmpty);
-        expect(l10n.totalSpent, isNotEmpty);
+          // F-10
+          expect(l10n.compareTrips, isNotEmpty);
+          expect(l10n.selectTripsToCompare, isNotEmpty);
+          expect(l10n.comparisonSummary, isNotEmpty);
+          expect(l10n.totalSpent, isNotEmpty);
 
-        // F-1 & F-8
-        expect(l10n.sharedTrip, isNotEmpty);
-        expect(l10n.inviteCode, isNotEmpty);
-        expect(l10n.collaborators, isNotEmpty);
-        expect(l10n.joinSharedTrip, isNotEmpty);
-        expect(l10n.confirm, isNotEmpty);
+          // F-1 & F-8
+          expect(l10n.sharedTrip, isNotEmpty);
+          expect(l10n.inviteCode, isNotEmpty);
+          expect(l10n.collaborators, isNotEmpty);
+          expect(l10n.joinSharedTrip, isNotEmpty);
+          expect(l10n.confirm, isNotEmpty);
 
-        // F-2
-        expect(l10n.tripMap, isNotEmpty);
-        expect(l10n.waypoints, isNotEmpty);
+          // F-2
+          expect(l10n.tripMap, isNotEmpty);
+          expect(l10n.waypoints, isNotEmpty);
 
-        // F-9
-        expect(l10n.widgetSettings, isNotEmpty);
-        expect(l10n.widgetPreview, isNotEmpty);
+          // F-9
+          expect(l10n.widgetSettings, isNotEmpty);
+          expect(l10n.widgetPreview, isNotEmpty);
 
-        // F-13
-        expect(l10n.onboardingTitle1, isNotEmpty);
-        expect(l10n.onboardingTitle2, isNotEmpty);
-        expect(l10n.onboardingTitle3, isNotEmpty);
-        expect(l10n.onboardingTitle4, isNotEmpty);
-        expect(l10n.replayTour, isNotEmpty);
-        expect(l10n.getStarted, isNotEmpty);
+          // F-13
+          expect(l10n.onboardingTitle1, isNotEmpty);
+          expect(l10n.onboardingTitle2, isNotEmpty);
+          expect(l10n.onboardingTitle3, isNotEmpty);
+          expect(l10n.onboardingTitle4, isNotEmpty);
+          expect(l10n.replayTour, isNotEmpty);
+          expect(l10n.getStarted, isNotEmpty);
 
-        // F-15
-        expect(l10n.signInWithApple, isNotEmpty);
-      });
+          // F-15
+          expect(l10n.signInWithApple, isNotEmpty);
+        },
+      );
     }
   });
 
   group('Currency Formatting Across All 30 Currencies', () {
     const all30Currencies = [
-      'USD', 'EUR', 'TRY', 'GBP', 'JPY',
-      'CAD', 'AUD', 'CHF', 'CNY', 'SEK',
-      'NZD', 'MXN', 'SGD', 'HKD', 'NOK',
-      'KRW', 'INR', 'RUB', 'BRL', 'ZAR',
-      'DKK', 'PLN', 'THB', 'IDR', 'HUF',
-      'CZK', 'ILS', 'AED', 'SAR', 'VND',
+      'USD',
+      'EUR',
+      'TRY',
+      'GBP',
+      'JPY',
+      'CAD',
+      'AUD',
+      'CHF',
+      'CNY',
+      'SEK',
+      'NZD',
+      'MXN',
+      'SGD',
+      'HKD',
+      'NOK',
+      'KRW',
+      'INR',
+      'RUB',
+      'BRL',
+      'ZAR',
+      'DKK',
+      'PLN',
+      'THB',
+      'IDR',
+      'HUF',
+      'CZK',
+      'ILS',
+      'AED',
+      'SAR',
+      'VND',
     ];
 
     for (final curr in all30Currencies) {

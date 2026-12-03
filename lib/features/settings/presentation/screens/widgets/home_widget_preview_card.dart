@@ -29,7 +29,8 @@ class HomeWidgetPreviewCard extends ConsumerStatefulWidget {
   const HomeWidgetPreviewCard({super.key});
 
   @override
-  ConsumerState<HomeWidgetPreviewCard> createState() => _HomeWidgetPreviewCardState();
+  ConsumerState<HomeWidgetPreviewCard> createState() =>
+      _HomeWidgetPreviewCardState();
 }
 
 class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
@@ -56,7 +57,8 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
   ];
 
   int _selectedSize = 1; // 0: Small, 1: Medium, 2: Large
-  late String _widgetMode; // 'trip', 'world_map', 'currency_converter', 'quick_expense'
+  late String
+  _widgetMode; // 'trip', 'world_map', 'currency_converter', 'quick_expense'
   late String _widgetTheme;
   int _selectedThemeCategory = 0; // 0: Dark (9), 1: Light (7)
   late bool _showCountdown;
@@ -115,7 +117,10 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
       _selectedThemeCategory = lightWidgetThemes.contains(themeForMode) ? 1 : 0;
     });
     await prefs.setWidgetMode(mode);
-    await AppWidgetService.syncCurrentState(widgetMode: mode, widgetTheme: themeForMode);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: mode,
+      widgetTheme: themeForMode,
+    );
     await _loadPayload();
   }
 
@@ -126,7 +131,11 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
         featureKey: 'widget_theme_locked',
         context: themeKey,
       );
-      PaywallSheet.show(context, triggerSource: 'widget_theme_locked', highlightFeature: 'theme_locked');
+      PaywallSheet.show(
+        context,
+        triggerSource: 'widget_theme_locked',
+        highlightFeature: 'theme_locked',
+      );
       return;
     }
 
@@ -134,8 +143,14 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
     await HomeWidget.saveWidgetData<String>('pending_pin_theme', themeKey);
     await HomeWidget.saveWidgetData<String>('${_widgetMode}_theme', themeKey);
     await HomeWidget.saveWidgetData<String>('widget_theme', themeKey);
-    await PreferencesService.instance.setWidgetThemeForMode(_widgetMode, themeKey);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: themeKey);
+    await PreferencesService.instance.setWidgetThemeForMode(
+      _widgetMode,
+      themeKey,
+    );
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: themeKey,
+    );
     await _loadPayload();
   }
 
@@ -144,14 +159,22 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
       final tripState = ref.read(tripControllerProvider);
       final checklistState = ref.read(checklistControllerProvider);
       final now = DateTime.now();
-      final upcoming = tripState.trips
-          .where((t) => !t.isDeleted && t.startDate.isAfter(now.subtract(const Duration(days: 1))))
-          .toList()
-        ..sort((a, b) => a.startDate.compareTo(b.startDate));
+      final upcoming =
+          tripState.trips
+              .where(
+                (t) =>
+                    !t.isDeleted &&
+                    t.startDate.isAfter(now.subtract(const Duration(days: 1))),
+              )
+              .toList()
+            ..sort((a, b) => a.startDate.compareTo(b.startDate));
 
       final nextTrip = upcoming.isNotEmpty ? upcoming.first : null;
       final List<Expense> expenses = nextTrip != null
-          ? await DatabaseHelper.instance.getExpenses(tripId: nextTrip.id, includeDeleted: false)
+          ? await DatabaseHelper.instance.getExpenses(
+              tripId: nextTrip.id,
+              includeDeleted: false,
+            )
           : const <Expense>[];
 
       await AppWidgetService.updateWidgetPayload(
@@ -164,64 +187,108 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
       );
 
       await HomeWidget.saveWidgetData<String>('pending_pin_mode', _widgetMode);
-      await HomeWidget.saveWidgetData<String>('pending_pin_theme', _widgetTheme);
-      await HomeWidget.saveWidgetData<String>('${_widgetMode}_theme', _widgetTheme);
+      await HomeWidget.saveWidgetData<String>(
+        'pending_pin_theme',
+        _widgetTheme,
+      );
+      await HomeWidget.saveWidgetData<String>(
+        '${_widgetMode}_theme',
+        _widgetTheme,
+      );
       await HomeWidget.saveWidgetData<String>('widget_theme', _widgetTheme);
       await HomeWidget.saveWidgetData<int>('user_selected_size', _selectedSize);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_map_show_continents', _showContinents);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_map_show_wishlist', _showWishlist);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_trip_show_countdown', _showCountdown);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_trip_show_packing', _showPacking);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_trip_show_budget', _showBudget);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_currency_show_live_rate', _showLiveRate);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_currency_show_reverse_rate', _showReverseRate);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_quick_expense_show_remaining', _showRemainingBudget);
-      await HomeWidget.saveWidgetData<bool>('pending_pin_quick_expense_show_last', _showLastExpense);
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_map_show_continents',
+        _showContinents,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_map_show_wishlist',
+        _showWishlist,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_trip_show_countdown',
+        _showCountdown,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_trip_show_packing',
+        _showPacking,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_trip_show_budget',
+        _showBudget,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_currency_show_live_rate',
+        _showLiveRate,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_currency_show_reverse_rate',
+        _showReverseRate,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_quick_expense_show_remaining',
+        _showRemainingBudget,
+      );
+      await HomeWidget.saveWidgetData<bool>(
+        'pending_pin_quick_expense_show_last',
+        _showLastExpense,
+      );
 
-      final isSupported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
+      final isSupported =
+          await HomeWidget.isRequestPinWidgetSupported() ?? false;
       if (isSupported) {
         String providerName;
         switch (_widgetMode) {
           case 'world_map':
             providerName = _selectedSize == 2
                 ? 'PackBuddyMapLargeWidgetProvider'
-                : (_selectedSize == 1 ? 'PackBuddyMapMediumWidgetProvider' : 'PackBuddyMapWidgetProvider');
+                : (_selectedSize == 1
+                      ? 'PackBuddyMapMediumWidgetProvider'
+                      : 'PackBuddyMapWidgetProvider');
             break;
           case 'quick_expense':
             providerName = _selectedSize == 2
                 ? 'PackBuddyExpenseLargeWidgetProvider'
-                : (_selectedSize == 1 ? 'PackBuddyExpenseMediumWidgetProvider' : 'PackBuddyExpenseWidgetProvider');
+                : (_selectedSize == 1
+                      ? 'PackBuddyExpenseMediumWidgetProvider'
+                      : 'PackBuddyExpenseWidgetProvider');
             break;
           case 'currency_converter':
             providerName = _selectedSize == 2
                 ? 'PackBuddyCurrencyLargeWidgetProvider'
-                : (_selectedSize == 1 ? 'PackBuddyCurrencyMediumWidgetProvider' : 'PackBuddyCurrencyWidgetProvider');
+                : (_selectedSize == 1
+                      ? 'PackBuddyCurrencyMediumWidgetProvider'
+                      : 'PackBuddyCurrencyWidgetProvider');
             break;
           case 'trip':
           default:
             providerName = _selectedSize == 2
                 ? 'PackBuddyLargeWidgetProvider'
-                : (_selectedSize == 1 ? 'PackBuddyMediumWidgetProvider' : 'PackBuddyWidgetProvider');
+                : (_selectedSize == 1
+                      ? 'PackBuddyMediumWidgetProvider'
+                      : 'PackBuddyWidgetProvider');
             break;
         }
 
         bool pinnedViaNative = false;
         try {
-          final res = await const MethodChannel('com.sleepyhead.packbuddy/widget_pin').invokeMethod<bool>('pinWidget', {
-            'mode': _widgetMode,
-            'theme': _widgetTheme,
-            'size': _selectedSize,
-            'provider': providerName,
-            'showContinents': _showContinents,
-            'showWishlist': _showWishlist,
-            'showCountdown': _showCountdown,
-            'showPacking': _showPacking,
-            'showBudget': _showBudget,
-            'showLiveRate': _showLiveRate,
-            'showReverseRate': _showReverseRate,
-            'showRemainingBudget': _showRemainingBudget,
-            'showLastExpense': _showLastExpense,
-          });
+          final res =
+              await const MethodChannel('com.sleepyhead.packbuddy/widget_pin')
+                  .invokeMethod<bool>('pinWidget', {
+                    'mode': _widgetMode,
+                    'theme': _widgetTheme,
+                    'size': _selectedSize,
+                    'provider': providerName,
+                    'showContinents': _showContinents,
+                    'showWishlist': _showWishlist,
+                    'showCountdown': _showCountdown,
+                    'showPacking': _showPacking,
+                    'showBudget': _showBudget,
+                    'showLiveRate': _showLiveRate,
+                    'showReverseRate': _showReverseRate,
+                    'showRemainingBudget': _showRemainingBudget,
+                    'showLastExpense': _showLastExpense,
+                  });
           pinnedViaNative = res == true;
         } catch (_) {}
 
@@ -238,7 +305,11 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -259,12 +330,15 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.touch_app_rounded, color: Colors.white, size: 20),
+                  const Icon(
+                    Icons.touch_app_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      l10n?.pinWidgetGuide ??
-                          'Long-press your home screen and choose Widgets > PackBuddy to add.',
+                      l10n?.pinWidgetGuide ?? 'Long-press your home screen and choose Widgets > PackBuddy to add.',
                     ),
                   ),
                 ],
@@ -281,8 +355,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              l10n?.pinWidgetGuide ??
-                  'Long-press your home screen and choose Widgets > PackBuddy to add.',
+              l10n?.pinWidgetGuide ?? 'Long-press your home screen and choose Widgets > PackBuddy to add.',
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -294,55 +367,82 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
   Future<void> _updateCountdown(bool val) async {
     setState(() => _showCountdown = val);
     await PreferencesService.instance.setWidgetShowCountdown(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updatePacking(bool val) async {
     setState(() => _showPacking = val);
     await PreferencesService.instance.setWidgetShowPacking(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateBudget(bool val) async {
     setState(() => _showBudget = val);
     await PreferencesService.instance.setWidgetShowBudget(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateContinents(bool val) async {
     setState(() => _showContinents = val);
     await PreferencesService.instance.setWidgetShowContinents(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateWishlist(bool val) async {
     setState(() => _showWishlist = val);
     await PreferencesService.instance.setWidgetShowWishlist(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateLiveRate(bool val) async {
     setState(() => _showLiveRate = val);
     await PreferencesService.instance.setWidgetShowLiveRate(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateReverseRate(bool val) async {
     setState(() => _showReverseRate = val);
     await PreferencesService.instance.setWidgetShowReverseRate(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateRemainingBudget(bool val) async {
     setState(() => _showRemainingBudget = val);
     await PreferencesService.instance.setWidgetShowRemainingBudget(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   Future<void> _updateLastExpense(bool val) async {
     setState(() => _showLastExpense = val);
     await PreferencesService.instance.setWidgetShowLastExpense(val);
-    await AppWidgetService.syncCurrentState(widgetMode: _widgetMode, widgetTheme: _widgetTheme);
+    await AppWidgetService.syncCurrentState(
+      widgetMode: _widgetMode,
+      widgetTheme: _widgetTheme,
+    );
   }
 
   @override
@@ -350,7 +450,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final activeLocale = ref.watch(localeProvider);
-    final lang = Localizations.maybeLocaleOf(context)?.languageCode ?? activeLocale.languageCode;
+    final lang =
+        Localizations.maybeLocaleOf(context)?.languageCode ??
+        activeLocale.languageCode;
     final l10n = AppLocalizations.of(context);
 
     return Container(
@@ -361,7 +463,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
             : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: isDark ? AppColors.borderSubtle(true) : AppColors.borderSubtle(false),
+          color: isDark
+              ? AppColors.borderSubtle(true)
+              : AppColors.borderSubtle(false),
         ),
       ),
       child: Column(
@@ -378,7 +482,11 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: Icon(Icons.widgets_rounded, color: theme.colorScheme.primary, size: 22),
+                  child: Icon(
+                    Icons.widgets_rounded,
+                    color: theme.colorScheme.primary,
+                    size: 22,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -468,7 +576,10 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  textStyle: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -509,7 +620,8 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                         decoration: BoxDecoration(
                           color: _selectedThemeCategory == 0
                               ? theme.colorScheme.primaryContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: _selectedThemeCategory == 0
@@ -523,7 +635,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                           '🌙 ${appL10nFor(lang).widgetDarkThemesCategory} (${darkWidgetThemes.length})',
                           style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: _selectedThemeCategory == 0 ? FontWeight.w800 : FontWeight.w600,
+                            fontWeight: _selectedThemeCategory == 0
+                                ? FontWeight.w800
+                                : FontWeight.w600,
                             color: _selectedThemeCategory == 0
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.onSurfaceVariant,
@@ -550,7 +664,8 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                         decoration: BoxDecoration(
                           color: _selectedThemeCategory == 1
                               ? theme.colorScheme.primaryContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: _selectedThemeCategory == 1
@@ -564,7 +679,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                           '☀️ ${appL10nFor(lang).widgetLightThemesCategory} (${lightWidgetThemes.length})',
                           style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: _selectedThemeCategory == 1 ? FontWeight.w800 : FontWeight.w600,
+                            fontWeight: _selectedThemeCategory == 1
+                                ? FontWeight.w800
+                                : FontWeight.w600,
                             color: _selectedThemeCategory == 1
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.onSurfaceVariant,
@@ -581,21 +698,25 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: (_selectedThemeCategory == 0 ? darkWidgetThemes : lightWidgetThemes)
-                      .map((key) {
-                    final config = WidgetThemeConfig.fromKey(key);
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _buildThemeChip(
-                        key,
-                        config.cardBgColor,
-                        config.accentColor,
-                        config.emoji,
-                        lang,
-                        theme,
-                      ),
-                    );
-                  }).toList(),
+                  children:
+                      (_selectedThemeCategory == 0
+                              ? darkWidgetThemes
+                              : lightWidgetThemes)
+                          .map((key) {
+                            final config = WidgetThemeConfig.fromKey(key);
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: _buildThemeChip(
+                                key,
+                                config.cardBgColor,
+                                config.accentColor,
+                                config.emoji,
+                                lang,
+                                theme,
+                              ),
+                            );
+                          })
+                          .toList(),
                 ),
               ),
             ],
@@ -603,9 +724,7 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
           const SizedBox(height: 16),
 
           // Widget Preview Canvas (Simulating iOS/Android widget)
-          Center(
-            child: _buildWidgetPreview(theme, isDark, l10n, lang),
-          ),
+          Center(child: _buildWidgetPreview(theme, isDark, l10n, lang)),
           const SizedBox(height: 16),
 
           // Customization switches dynamically matching the selected mode
@@ -669,11 +788,19 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
               icon: const Icon(Icons.add_to_home_screen_rounded, size: 18),
               label: Text(
                 l10n?.addWidgetToHomeScreen ?? 'Add Widget to Home Screen',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button)),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.button),
+                ),
               ),
             ),
           ),
@@ -696,7 +823,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
       labelStyle: TextStyle(
         fontSize: 11.5,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-        color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+        color: isSelected
+            ? theme.colorScheme.primary
+            : theme.colorScheme.onSurface,
       ),
       visualDensity: VisualDensity.compact,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -714,7 +843,10 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
     final isSelected = _widgetTheme == key;
     final label = appL10nFor(lang).widgetThemeName(key);
     final isPro = ref.watch(proSubscriptionProvider).isPro;
-    final isLocked = !ProFeatureGate.canUseWidgetTheme(isPro: isPro, themeKey: key);
+    final isLocked = !ProFeatureGate.canUseWidgetTheme(
+      isPro: isPro,
+      themeKey: key,
+    );
     return InkWell(
       onTap: () => _updateWidgetTheme(key),
       borderRadius: BorderRadius.circular(10),
@@ -724,7 +856,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
         decoration: BoxDecoration(
           color: isSelected
               ? theme.colorScheme.primary.withValues(alpha: 0.15)
-              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              : theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.4,
+                ),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected ? theme.colorScheme.primary : Colors.transparent,
@@ -741,7 +875,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
                 color: swatchColor,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? theme.colorScheme.primary : Colors.grey.withValues(alpha: 0.5),
+                  color: isSelected
+                      ? theme.colorScheme.primary
+                      : Colors.grey.withValues(alpha: 0.5),
                   width: 1.2,
                 ),
               ),
@@ -762,7 +898,9 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface,
               ),
             ),
             if (isLocked) ...[
@@ -795,17 +933,19 @@ class _HomeWidgetPreviewCardState extends ConsumerState<HomeWidgetPreviewCard> {
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
-          Switch.adaptive(
-            value: value,
-            onChanged: onChanged,
-          ),
+          Switch.adaptive(value: value, onChanged: onChanged),
         ],
       ),
     );
   }
 
   /// Master preview router: delegates 1:1 to WidgetCardRenderer
-  Widget _buildWidgetPreview(ThemeData theme, bool isDark, AppLocalizations? l10n, String lang) {
+  Widget _buildWidgetPreview(
+    ThemeData theme,
+    bool isDark,
+    AppLocalizations? l10n,
+    String lang,
+  ) {
     final themeConfig = WidgetThemeConfig.fromKey(_widgetTheme);
 
     return FittedBox(

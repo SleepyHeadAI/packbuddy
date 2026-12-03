@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -83,14 +84,18 @@ class BentoHubGrid extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: isDark
                             ? [const Color(0xFF0D9488), const Color(0xFF065F46)]
-                            : [const Color(0xFF10B981), const Color(0xFF0F766E)],
+                            : [
+                                const Color(0xFF10B981),
+                                const Color(0xFF0F766E),
+                              ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.25 : 0.35),
+                          color: const Color(0xFF10B981)
+                              .withValues(alpha: isDark ? 0.25 : 0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -132,9 +137,13 @@ class BentoHubGrid extends StatelessWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2.5,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                              color: const Color(0xFF10B981)
+                                  .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -171,8 +180,11 @@ class BentoHubGrid extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: (worldPercentage / 100.0).clamp(0.0, 1.0),
                           minHeight: 4,
-                          backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                          backgroundColor: theme.colorScheme.outlineVariant
+                              .withValues(alpha: 0.35),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Color(0xFF10B981),
+                          ),
                         ),
                       ),
                     ],
@@ -182,7 +194,9 @@ class BentoHubGrid extends StatelessWidget {
                 Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 13,
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.45,
+                  ),
                 ),
               ],
             ),
@@ -202,7 +216,9 @@ class BentoHubGrid extends StatelessWidget {
                   child: _BentoCompanionTile(
                     icon: Icons.account_balance_wallet_rounded,
                     iconColor: theme.colorScheme.primary,
-                    iconBgColor: theme.colorScheme.primary.withValues(alpha: 0.14),
+                    iconBgColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.14,
+                    ),
                     title: l10n.budget,
                     subtitle: tripCount == 0
                         ? l10n.budgetDescription
@@ -247,7 +263,9 @@ class BentoHubGrid extends StatelessWidget {
                   child: _BentoCompanionTile(
                     icon: Icons.shield_rounded,
                     iconColor: AppColors.secondaryLight,
-                    iconBgColor: AppColors.secondaryLight.withValues(alpha: 0.14),
+                    iconBgColor: AppColors.secondaryLight.withValues(
+                      alpha: 0.14,
+                    ),
                     title: l10n.vault,
                     subtitle: docCount == 0
                         ? l10n.offlineVault
@@ -269,7 +287,8 @@ class BentoHubGrid extends StatelessWidget {
                   child: _BentoCompanionTile(
                     icon: Icons.compare_arrows_rounded,
                     iconColor: const Color(0xFF6366F1),
-                    iconBgColor: const Color(0xFF6366F1).withValues(alpha: 0.14),
+                    iconBgColor: const Color(0xFF6366F1)
+                        .withValues(alpha: 0.14),
                     title: l10n.compareTrips,
                     subtitle: l10n.comparisonSummary,
                     heroTagBadge: 'compare-trips-hero-badge',
@@ -361,7 +380,10 @@ class _BentoCompanionTile extends StatelessWidget {
               iconWidget,
               if (badgeText != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: (badgeColor ?? iconColor).withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(8),
@@ -405,4 +427,3 @@ class _BentoCompanionTile extends StatelessWidget {
     );
   }
 }
-

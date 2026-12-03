@@ -1,12 +1,7 @@
 import 'package:packbuddy/features/budget/domain/country_names.dart';
 
 /// Status of a country in the user's travel journey
-enum CountryStatus {
-  none,
-  visited,
-  wishlist,
-  lived,
-}
+enum CountryStatus { none, visited, wishlist, lived }
 
 /// Domain model representing a country on the interactive world travel map
 class TravelCountry {
@@ -93,11 +88,11 @@ class TravelCountry {
   }
 
   Map<String, dynamic> toJson() => {
-        'code': code.toUpperCase().trim(),
-        'status': status.name,
-        'visitedDate': visitedDate?.millisecondsSinceEpoch,
-        'notes': notes,
-      };
+    'code': code.toUpperCase().trim(),
+    'status': status.name,
+    'visitedDate': visitedDate?.millisecondsSinceEpoch,
+    'notes': notes,
+  };
 
   static CountryStatus parseStatus(dynamic value) {
     if (value == null) return CountryStatus.none;
@@ -106,16 +101,25 @@ class TravelCountry {
     if (str.contains('lived') || str == 'yasayan' || str == 'yasadigim') {
       return CountryStatus.lived;
     }
-    if (str.contains('visited') || str == 'gezilen' || str == 'gezi' || str == 'gezdim') {
+    if (str.contains('visited') ||
+        str == 'gezilen' ||
+        str == 'gezi' ||
+        str == 'gezdim') {
       return CountryStatus.visited;
     }
-    if (str.contains('wishlist') || str.contains('wish') || str == 'hedef' || str == 'istek') {
+    if (str.contains('wishlist') ||
+        str.contains('wish') ||
+        str == 'hedef' ||
+        str == 'istek') {
       return CountryStatus.wishlist;
     }
     return CountryStatus.none;
   }
 
-  factory TravelCountry.fromJson(Map<String, dynamic> json, TravelCountry base) {
+  factory TravelCountry.fromJson(
+    Map<String, dynamic> json,
+    TravelCountry base,
+  ) {
     final status = parseStatus(json['status']);
     DateTime? parsedDate;
     final visitedMs = json['visitedDate'];

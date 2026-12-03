@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -33,7 +34,8 @@ class StatusBadge extends StatefulWidget {
   State<StatusBadge> createState() => _StatusBadgeState();
 }
 
-class _StatusBadgeState extends State<StatusBadge> with SingleTickerProviderStateMixin {
+class _StatusBadgeState extends State<StatusBadge>
+    with SingleTickerProviderStateMixin {
   AnimationController? _rotationController;
   bool _reduceMotion = false;
 
@@ -92,8 +94,12 @@ class _StatusBadgeState extends State<StatusBadge> with SingleTickerProviderStat
     }
 
     return Container(
-      constraints: widget.maxWidth != null ? BoxConstraints(maxWidth: widget.maxWidth!) : null,
-      padding: widget.padding ?? const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      constraints: widget.maxWidth != null
+          ? BoxConstraints(maxWidth: widget.maxWidth!)
+          : null,
+      padding:
+          widget.padding ??
+          const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
       decoration: BoxDecoration(
         color: widget.backgroundColor,
         borderRadius: BorderRadius.circular(16),
@@ -108,10 +114,7 @@ class _StatusBadgeState extends State<StatusBadge> with SingleTickerProviderStat
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (iconWidget != null) ...[
-            iconWidget,
-            const SizedBox(width: 4),
-          ],
+          if (iconWidget != null) ...[iconWidget, const SizedBox(width: 4)],
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,

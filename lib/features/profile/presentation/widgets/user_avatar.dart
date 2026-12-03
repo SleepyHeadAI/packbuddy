@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
@@ -83,7 +84,8 @@ class UserAvatar extends StatelessWidget {
               fit: BoxFit.cover,
               gaplessPlayback: true,
               frameBuilder: appImageFadeInFrameBuilder,
-              errorBuilder: (context, error, stackTrace) => _buildFallback(theme, isDark),
+              errorBuilder: (context, error, stackTrace) =>
+                  _buildFallback(theme, isDark),
             ),
           );
         } catch (_) {
@@ -99,7 +101,8 @@ class UserAvatar extends StatelessWidget {
             fit: BoxFit.cover,
             gaplessPlayback: true,
             frameBuilder: appImageFadeInFrameBuilder,
-            errorBuilder: (context, error, stackTrace) => _buildFallback(theme, isDark),
+            errorBuilder: (context, error, stackTrace) =>
+                _buildFallback(theme, isDark),
           ),
         );
       } else {
@@ -116,7 +119,8 @@ class UserAvatar extends StatelessWidget {
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 frameBuilder: appImageFadeInFrameBuilder,
-                errorBuilder: (context, error, stackTrace) => _buildFallback(theme, isDark),
+                errorBuilder: (context, error, stackTrace) =>
+                    _buildFallback(theme, isDark),
               ),
             );
           } else {

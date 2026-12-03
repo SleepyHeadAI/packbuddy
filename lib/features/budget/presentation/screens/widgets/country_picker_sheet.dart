@@ -73,7 +73,12 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
 
     // 1. Sort all countries strictly alphabetically based on the user's active locale
     final sortedAllCountries = List<Country>.from(Country.allCountries)
-      ..sort((a, b) => a.getLocalizedName(locale).toLowerCase().compareTo(b.getLocalizedName(locale).toLowerCase()));
+      ..sort(
+        (a, b) => a
+            .getLocalizedName(locale)
+            .toLowerCase()
+            .compareTo(b.getLocalizedName(locale).toLowerCase()),
+      );
 
     // 2. Filter countries based on search query
     final filtered = _searchQuery.isEmpty
@@ -83,8 +88,14 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
             final en = c.name.toLowerCase();
             final tr = c.localName.toLowerCase();
             final code = c.code.toLowerCase();
-            final matchCity = c.popularDestinations.any((d) => d.toLowerCase().contains(_searchQuery));
-            return loc.contains(_searchQuery) || en.contains(_searchQuery) || tr.contains(_searchQuery) || code.contains(_searchQuery) || matchCity;
+            final matchCity = c.popularDestinations.any(
+              (d) => d.toLowerCase().contains(_searchQuery),
+            );
+            return loc.contains(_searchQuery) ||
+                en.contains(_searchQuery) ||
+                tr.contains(_searchQuery) ||
+                code.contains(_searchQuery) ||
+                matchCity;
           }).toList();
 
     // 3. Quick popular countries localized
@@ -151,175 +162,233 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
                 ),
               ],
             ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          // Search Field
-          TextField(
-            controller: _searchController,
-            autofocus: false,
-            decoration: InputDecoration(
-              hintText: l10n.searchCountryOrCity,
-              prefixIcon: const Icon(Icons.search_rounded, size: 20),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, size: 18),
-                      onPressed: () => _searchController.clear(),
-                    )
-                  : null,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Quick Selection Chips for top destinations (Localized)
-          if (_searchController.text.isEmpty) ...[
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: popularQuickCountries.map((country) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ActionChip(
-                      avatar: CountryFlag(code: country.code, fallbackEmoji: country.flag, size: 16),
-                      label: Text(country.getLocalizedName(locale), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                      backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                      side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      onPressed: () => Navigator.of(context).pop(CountryPickerResult(country: country)),
-                    ),
-                  );
-                }).toList(),
+            // Search Field
+            TextField(
+              controller: _searchController,
+              autofocus: false,
+              decoration: InputDecoration(
+                hintText: l10n.searchCountryOrCity,
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        onPressed: () => _searchController.clear(),
+                      )
+                    : null,
               ),
             ),
             const SizedBox(height: 12),
-          ],
 
-          const Divider(height: 1),
-
-          // Country List (Strictly Alphabetical in Active Locale)
-          Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.travel_explore_outlined,
-                          size: 48,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+            // Quick Selection Chips for top destinations (Localized)
+            if (_searchController.text.isEmpty) ...[
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: popularQuickCountries.map((country) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        avatar: CountryFlag(
+                          code: country.code,
+                          fallbackEmoji: country.flag,
+                          size: 16,
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.noMatchingCountry,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                        label: Text(
+                          country.getLocalizedName(locale),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: filtered.length,
-                    separatorBuilder: (context, index) => const Divider(height: 1, indent: 56),
-                    itemBuilder: (context, index) {
-                      final country = filtered[index];
-                      final localizedName = country.getLocalizedName(locale);
-
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        leading: Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: CountryFlag(
-                            code: country.code,
-                            fallbackEmoji: country.flag,
-                            size: 24,
+                        backgroundColor: theme
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.5),
+                        side: BorderSide(
+                          color: theme.colorScheme.outlineVariant.withValues(
+                            alpha: 0.4,
                           ),
                         ),
-                        title: Text.rich(
-                          TextSpan(
-                            text: localizedName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .pop(CountryPickerResult(country: country)),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            const Divider(height: 1),
+
+            // Country List (Strictly Alphabetical in Active Locale)
+            Expanded(
+              child: filtered.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.travel_explore_outlined,
+                            size: 48,
+                            color: theme.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.5),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.noMatchingCountry,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
-                            children: [
-                              if (localizedName.toLowerCase() != country.name.toLowerCase())
-                                TextSpan(
-                                  text: ' (${country.name})',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.normal,
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: filtered.length,
+                      separatorBuilder: (context, index) =>
+                          const Divider(height: 1, indent: 56),
+                      itemBuilder: (context, index) {
+                        final country = filtered[index];
+                        final localizedName = country.getLocalizedName(locale);
+
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surfaceContainerHighest
+                                  .withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: CountryFlag(
+                              code: country.code,
+                              fallbackEmoji: country.flag,
+                              size: 24,
+                            ),
+                          ),
+                          title: Text.rich(
+                            TextSpan(
+                              text: localizedName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                              children: [
+                                if (localizedName.toLowerCase() !=
+                                    country.name.toLowerCase())
+                                  TextSpan(
+                                    text: ' (${country.name})',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.normal,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: country.popularDestinations.isNotEmpty
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Wrap(
-                                  spacing: 6,
-                                  runSpacing: 4,
-                                  children: country.popularDestinations.take(4).map((city) {
-                                    return InkWell(
-                                      onTap: () => Navigator.of(context).pop(
-                                        CountryPickerResult(country: country, selectedCity: city),
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.location_city_rounded, size: 10),
-                                            const SizedBox(width: 3),
-                                            Text(
-                                              city,
-                                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600),
+                          subtitle: country.popularDestinations.isNotEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: country.popularDestinations
+                                        .take(4)
+                                        .map((city) {
+                                          return InkWell(
+                                            onTap: () => Navigator.of(context)
+                                                .pop(
+                                                  CountryPickerResult(
+                                                    country: country,
+                                                    selectedCity: city,
+                                                  ),
+                                                ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
                                             ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              )
-                            : null,
-                        trailing: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            country.defaultCurrency,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: theme
+                                                    .colorScheme
+                                                    .surfaceContainerHighest
+                                                    .withValues(alpha: 0.6),
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(
+                                                    Icons.location_city_rounded,
+                                                    size: 10,
+                                                  ),
+                                                  const SizedBox(width: 3),
+                                                  Text(
+                                                    city,
+                                                    style: const TextStyle(
+                                                      fontSize: 10.5,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        })
+                                        .toList(),
+                                  ),
+                                )
+                              : null,
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primaryContainer
+                                  .withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              country.defaultCurrency,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.primary,
+                              ),
                             ),
                           ),
-                        ),
-                        onTap: () => Navigator.of(context).pop(CountryPickerResult(country: country)),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                          onTap: () =>
+                              Navigator.of(context)
+                                  .pop(CountryPickerResult(country: country)),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

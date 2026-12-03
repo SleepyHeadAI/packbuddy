@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/bouncy_pressable.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Mini Companion Card for World Travel Map with Hero animations
@@ -54,7 +56,10 @@ class DashboardMiniTravelMap extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: isDark
                             ? [const Color(0xFF0D9488), const Color(0xFF065F46)]
-                            : [const Color(0xFF10B981), const Color(0xFF0F766E)],
+                            : [
+                                const Color(0xFF10B981),
+                                const Color(0xFF0F766E),
+                              ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -68,7 +73,10 @@ class DashboardMiniTravelMap extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
@@ -126,8 +134,11 @@ class DashboardMiniTravelMap extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: (worldPercentage / 100.0).clamp(0.0, 1.0),
                     minHeight: 3.5,
-                    backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
-                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                    backgroundColor: theme.colorScheme.outlineVariant
+                        .withValues(alpha: 0.35),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Color(0xFF10B981),
+                    ),
                   ),
                 ),
               ],
@@ -191,7 +202,10 @@ class DashboardMiniVault extends StatelessWidget {
                 ),
                 if (docCount > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
@@ -305,12 +319,17 @@ class DashboardMiniAllTrips extends StatelessWidget {
                 ),
                 if (tripCount > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.primary.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.25,
+                        ),
                         width: 0.6,
                       ),
                     ),
@@ -540,7 +559,10 @@ class DashboardMiniBuddies extends StatelessWidget {
                 ),
                 if (pendingRequestsCount > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEF4444),
                       borderRadius: BorderRadius.circular(10),

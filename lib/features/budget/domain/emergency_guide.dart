@@ -58,7 +58,9 @@ class EmergencyGuide {
     }
 
     // 2. If no countries were resolved from destination, fallback to trip.countryCode
-    if (list.isEmpty && trip.countryCode != null && trip.countryCode!.isNotEmpty) {
+    if (list.isEmpty &&
+        trip.countryCode != null &&
+        trip.countryCode!.isNotEmpty) {
       addGuide(trip.countryCode);
     }
 
@@ -82,7 +84,9 @@ class EmergencyGuide {
       for (final c in Country.allCountries) {
         if (destLower.contains(c.name.toLowerCase()) ||
             destLower.contains(c.localName.toLowerCase()) ||
-            c.popularDestinations.any((p) => destLower.contains(p.toLowerCase()))) {
+            c.popularDestinations.any(
+              (p) => destLower.contains(p.toLowerCase()),
+            )) {
           if (_guides.containsKey(c.code)) {
             return _guides[c.code]!;
           }
@@ -92,7 +96,9 @@ class EmergencyGuide {
     }
 
     if (code != null && code.isNotEmpty) {
-      final match = Country.allCountries.where((c) => c.code == code).firstOrNull;
+      final match = Country.allCountries
+          .where((c) => c.code == code)
+          .firstOrNull;
       return _generateRegionalFallback(code, match?.name ?? code);
     }
 
@@ -102,8 +108,31 @@ class EmergencyGuide {
   static EmergencyGuide _generateRegionalFallback(String code, String name) {
     // European standard
     const euCodes = {
-      'FR', 'IT', 'ES', 'PT', 'NL', 'BE', 'AT', 'CH', 'SE', 'NO', 'DK', 'FI',
-      'PL', 'CZ', 'SK', 'HU', 'RO', 'BG', 'HR', 'GR', 'IE', 'IS', 'EE', 'LV', 'LT'
+      'FR',
+      'IT',
+      'ES',
+      'PT',
+      'NL',
+      'BE',
+      'AT',
+      'CH',
+      'SE',
+      'NO',
+      'DK',
+      'FI',
+      'PL',
+      'CZ',
+      'SK',
+      'HU',
+      'RO',
+      'BG',
+      'HR',
+      'GR',
+      'IE',
+      'IS',
+      'EE',
+      'LV',
+      'LT',
     };
     if (euCodes.contains(code)) {
       return EmergencyGuide(
@@ -120,7 +149,16 @@ class EmergencyGuide {
 
     // Americas
     const americasCodes = {
-      'MX', 'BR', 'AR', 'CL', 'CO', 'PE', 'PA', 'CR', 'UY', 'EC'
+      'MX',
+      'BR',
+      'AR',
+      'CL',
+      'CO',
+      'PE',
+      'PA',
+      'CR',
+      'UY',
+      'EC',
     };
     if (americasCodes.contains(code)) {
       return EmergencyGuide(
@@ -159,102 +197,432 @@ class EmergencyGuide {
   );
 
   static const List<LocalPhrase> _englishPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Hello', pronunciation: 'heh-LOH', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Thank you', pronunciation: 'THANK-yoo', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'How much is this?', pronunciation: 'HOW much iz this', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'Help! Emergency!', pronunciation: 'HELP eh-MUR-juhn-see', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'Where is the hospital?', pronunciation: 'WAIR iz the HOS-pi-tul', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'Do you speak English?', pronunciation: 'DOO yoo speek ING-glish', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Hello',
+      pronunciation: 'heh-LOH',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Thank you',
+      pronunciation: 'THANK-yoo',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'How much is this?',
+      pronunciation: 'HOW much iz this',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'Help! Emergency!',
+      pronunciation: 'HELP eh-MUR-juhn-see',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'Where is the hospital?',
+      pronunciation: 'WAIR iz the HOS-pi-tul',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'Do you speak English?',
+      pronunciation: 'DOO yoo speek ING-glish',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _turkishPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Merhaba', pronunciation: 'mehr-hah-BAH', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Teşekkürler', pronunciation: 'teh-shek-kyur-LER', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'Bu ne kadar?', pronunciation: 'boo neh kah-DAR', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'İmdat! Acil durum!', pronunciation: 'eem-DAHT ah-jeel doo-ROOM', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'Hastane nerede?', pronunciation: 'hahs-tah-NEH neh-reh-deh', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'İngilizce biliyor musunuz?', pronunciation: 'een-gee-leez-JEH bee-lee-YOR moo-soo-nooz', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Merhaba',
+      pronunciation: 'mehr-hah-BAH',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Teşekkürler',
+      pronunciation: 'teh-shek-kyur-LER',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'Bu ne kadar?',
+      pronunciation: 'boo neh kah-DAR',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'İmdat! Acil durum!',
+      pronunciation: 'eem-DAHT ah-jeel doo-ROOM',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'Hastane nerede?',
+      pronunciation: 'hahs-tah-NEH neh-reh-deh',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'İngilizce biliyor musunuz?',
+      pronunciation: 'een-gee-leez-JEH bee-lee-YOR moo-soo-nooz',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _germanPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Hallo / Guten Tag', pronunciation: 'hah-LOH / GOO-ten tahk', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Danke schön', pronunciation: 'DAHN-kuh shurn', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'Wie viel kostet das?', pronunciation: 'vee feel KOS-tet dahs', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'Hilfe! Notfall!', pronunciation: 'HIL-fuh / NOT-fahl', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'Wo ist das Krankenhaus?', pronunciation: 'vo ist dahs KRAHN-ken-hows', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'Sprechen Sie Englisch?', pronunciation: 'SHPREH-khen zee ENG-lish', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Hallo / Guten Tag',
+      pronunciation: 'hah-LOH / GOO-ten tahk',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Danke schön',
+      pronunciation: 'DAHN-kuh shurn',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'Wie viel kostet das?',
+      pronunciation: 'vee feel KOS-tet dahs',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'Hilfe! Notfall!',
+      pronunciation: 'HIL-fuh / NOT-fahl',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'Wo ist das Krankenhaus?',
+      pronunciation: 'vo ist dahs KRAHN-ken-hows',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'Sprechen Sie Englisch?',
+      pronunciation: 'SHPREH-khen zee ENG-lish',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _frenchPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Bonjour', pronunciation: 'bohn-ZHOOR', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Merci beaucoup', pronunciation: 'mair-SEE boh-KOO', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'C\'est combien ?', pronunciation: 'say kohm-BYEN', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'Au secours ! Urgence !', pronunciation: 'oh suh-KOOR / oor-ZHAHNS', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'Où est l\'hôpital ?', pronunciation: 'oo ay loh-pee-TAHL', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'Parlez-vous anglais ?', pronunciation: 'par-lay voo ahn-GLAY', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Bonjour',
+      pronunciation: 'bohn-ZHOOR',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Merci beaucoup',
+      pronunciation: 'mair-SEE boh-KOO',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'C\'est combien ?',
+      pronunciation: 'say kohm-BYEN',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'Au secours ! Urgence !',
+      pronunciation: 'oh suh-KOOR / oor-ZHAHNS',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'Où est l\'hôpital ?',
+      pronunciation: 'oo ay loh-pee-TAHL',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'Parlez-vous anglais ?',
+      pronunciation: 'par-lay voo ahn-GLAY',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _spanishPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Hola', pronunciation: 'OH-lah', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Muchas gracias', pronunciation: 'MOO-chahs GRAH-syahs', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: '¿Cuánto cuesta esto?', pronunciation: 'KWAHN-toh KWEHS-tah EHS-toh', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: '¡Ayuda! ¡Emergencia!', pronunciation: 'ah-YOO-dah / eh-mair-HEN-syah', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: '¿Dónde está el hospital?', pronunciation: 'DON-deh ehs-TAH el ohs-pee-TAHL', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: '¿Habla inglés?', pronunciation: 'AH-blah een-GLEHS', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Hola',
+      pronunciation: 'OH-lah',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Muchas gracias',
+      pronunciation: 'MOO-chahs GRAH-syahs',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: '¿Cuánto cuesta esto?',
+      pronunciation: 'KWAHN-toh KWEHS-tah EHS-toh',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: '¡Ayuda! ¡Emergencia!',
+      pronunciation: 'ah-YOO-dah / eh-mair-HEN-syah',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: '¿Dónde está el hospital?',
+      pronunciation: 'DON-deh ehs-TAH el ohs-pee-TAHL',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: '¿Habla inglés?',
+      pronunciation: 'AH-blah een-GLEHS',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _italianPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Ciao / Buongiorno', pronunciation: 'CHOW / bwon-JOHR-noh', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Grazie mille', pronunciation: 'GRAHT-syeh MEEL-leh', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'Quanto costa questo?', pronunciation: 'KWAHN-toh KOS-tah KWEHS-toh', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'Aiuto! Emergenza!', pronunciation: 'ah-YOO-toh / eh-mair-JEN-tsah', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'Dov\'è l\'ospedale?', pronunciation: 'doh-VEH lohs-peh-DAH-leh', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'Parla inglese?', pronunciation: 'PAR-lah een-GLEH-zeh', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Ciao / Buongiorno',
+      pronunciation: 'CHOW / bwon-JOHR-noh',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Grazie mille',
+      pronunciation: 'GRAHT-syeh MEEL-leh',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'Quanto costa questo?',
+      pronunciation: 'KWAHN-toh KOS-tah KWEHS-toh',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'Aiuto! Emergenza!',
+      pronunciation: 'ah-YOO-toh / eh-mair-JEN-tsah',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'Dov\'è l\'ospedale?',
+      pronunciation: 'doh-VEH lohs-peh-DAH-leh',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'Parla inglese?',
+      pronunciation: 'PAR-lah een-GLEH-zeh',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _japanesePhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'こんにちは (Konnichiwa)', pronunciation: 'kohn-nee-chee-wah', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'ありがとうございます (Arigatou gozaimasu)', pronunciation: 'ah-ree-GAH-toh goh-zye-mahs', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'いくらですか？ (Ikura desu ka?)', pronunciation: 'ee-koo-rah dess kah', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: '助けて！ 緊急です！ (Tasukete! Kinkyuu desu!)', pronunciation: 'tah-soo-KEH-teh keen-kyoo dess', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: '病院はどこですか？ (Byouin wa doko desu ka?)', pronunciation: 'byoh-een wah doh-koh dess kah', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: '英語を話せますか？ (Eigo o hanasemasu ka?)', pronunciation: 'ay-goh oh hah-nah-seh-mahs kah', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'こんにちは (Konnichiwa)',
+      pronunciation: 'kohn-nee-chee-wah',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'ありがとうございます (Arigatou gozaimasu)',
+      pronunciation: 'ah-ree-GAH-toh goh-zye-mahs',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'いくらですか？ (Ikura desu ka?)',
+      pronunciation: 'ee-koo-rah dess kah',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: '助けて！ 緊急です！ (Tasukete! Kinkyuu desu!)',
+      pronunciation: 'tah-soo-KEH-teh keen-kyoo dess',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: '病院はどこですか？ (Byouin wa doko desu ka?)',
+      pronunciation: 'byoh-een wah doh-koh dess kah',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: '英語を話せますか？ (Eigo o hanasemasu ka?)',
+      pronunciation: 'ay-goh oh hah-nah-seh-mahs kah',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _koreanPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: '안녕하세요 (Annyeonghaseyo)', pronunciation: 'ahn-nyong-hah-seh-yoh', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: '감사합니다 (Gamsahamnida)', pronunciation: 'gahm-sah-hahm-nee-dah', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: '얼마예요? (Eolmayeyo?)', pronunciation: 'uhl-mah-yay-yoh', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: '도와주세요! 응급상황입니다! (Dowajuseyo! Eunggeup sanghwang-imnida!)', pronunciation: 'doh-wah-joo-seh-yoh oong-geup', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: '병원이 어디에 있나요? (Byeong-won-i eodie innayo?)', pronunciation: 'byong-won-ee uh-dee-eh een-nah-yoh', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: '영어 할 수 있으세요? (Yeong-eo hal su isseuseyo?)', pronunciation: 'yong-uh hahl soo ees-sooh-seh-yoh', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: '안녕하세요 (Annyeonghaseyo)',
+      pronunciation: 'ahn-nyong-hah-seh-yoh',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: '감사합니다 (Gamsahamnida)',
+      pronunciation: 'gahm-sah-hahm-nee-dah',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: '얼마예요? (Eolmayeyo?)',
+      pronunciation: 'uhl-mah-yay-yoh',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: '도와주세요! 응급상황입니다! (Dowajuseyo! Eunggeup sanghwang-imnida!)',
+      pronunciation: 'doh-wah-joo-seh-yoh oong-geup',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: '병원이 어디에 있나요? (Byeong-won-i eodie innayo?)',
+      pronunciation: 'byong-won-ee uh-dee-eh een-nah-yoh',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: '영어 할 수 있으세요? (Yeong-eo hal su isseuseyo?)',
+      pronunciation: 'yong-uh hahl soo ees-sooh-seh-yoh',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _chinesePhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: '你好 (Nǐ hǎo)', pronunciation: 'nee how', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: '谢谢 (Xièxiè)', pronunciation: 'shyeh-shyeh', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: '这个多少钱？ (Zhège duōshǎo qián?)', pronunciation: 'juh-guh dwoh-shaow chyen', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: '救命！ 紧急情况！ (Jiùmìng! Jǐnjí qíngkuàng!)', pronunciation: 'jyoh-meeng jeen-jee cheeng-kwahng', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: '医院在哪里？ (Yīyuàn zài nǎlǐ?)', pronunciation: 'ee-yoo-en dzye nah-lee', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: '你会说英语吗？ (Nǐ huì shuō yīngyǔ ma?)', pronunciation: 'nee hway shwoh yeeng-yoo mah', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: '你好 (Nǐ hǎo)',
+      pronunciation: 'nee how',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: '谢谢 (Xièxiè)',
+      pronunciation: 'shyeh-shyeh',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: '这个多少钱？ (Zhège duōshǎo qián?)',
+      pronunciation: 'juh-guh dwoh-shaow chyen',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: '救命！ 紧急情况！ (Jiùmìng! Jǐnjí qíngkuàng!)',
+      pronunciation: 'jyoh-meeng jeen-jee cheeng-kwahng',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: '医院在哪里？ (Yīyuàn zài nǎlǐ?)',
+      pronunciation: 'ee-yoo-en dzye nah-lee',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: '你会说英语吗？ (Nǐ huì shuō yīngyǔ ma?)',
+      pronunciation: 'nee hway shwoh yeeng-yoo mah',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _arabicPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'مرحباً (Marhaban)', pronunciation: 'mar-hah-bahn', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'شكراً جزيلاً (Shukran jazeelan)', pronunciation: 'shook-rahn jah-zee-lahn', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'بكم هذا؟ (Bikam hatha?)', pronunciation: 'bee-kahm HAH-thah', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'النجدة! طوارئ! (Al-najdah! Tawari\'!)', pronunciation: 'ahn-nahj-dah tah-wah-ree', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'أين أقرب مستشفى؟ (Ayna aqrab mustashfa?)', pronunciation: 'AY-nah AHK-rahb moos-TASH-fah', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'هل تتحدث الإنجليزية؟ (Hal tatakallam al-ingliziyya?)', pronunciation: 'hahl tah-tah-kah-lahm ahl-eeng-lee-ZEE-yah', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'مرحباً (Marhaban)',
+      pronunciation: 'mar-hah-bahn',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'شكراً جزيلاً (Shukran jazeelan)',
+      pronunciation: 'shook-rahn jah-zee-lahn',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'بكم هذا؟ (Bikam hatha?)',
+      pronunciation: 'bee-kahm HAH-thah',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'النجدة! طوارئ! (Al-najdah! Tawari\'!)',
+      pronunciation: 'ahn-nahj-dah tah-wah-ree',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'أين أقرب مستشفى؟ (Ayna aqrab mustashfa?)',
+      pronunciation: 'AY-nah AHK-rahb moos-TASH-fah',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'هل تتحدث الإنجليزية؟ (Hal tatakallam al-ingliziyya?)',
+      pronunciation: 'hahl tah-tah-kah-lahm ahl-eeng-lee-ZEE-yah',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static const List<LocalPhrase> _albanianPhrases = [
-    LocalPhrase(key: 'phraseHello', phrase: 'Përshëndetje', pronunciation: 'per-shen-DET-yeh', meaningEn: 'Hello'),
-    LocalPhrase(key: 'phraseThankYou', phrase: 'Faleminderit', pronunciation: 'fah-leh-meen-DEH-reet', meaningEn: 'Thank you'),
-    LocalPhrase(key: 'phraseHowMuch', phrase: 'Sa kushton?', pronunciation: 'sah KOOSH-tohn', meaningEn: 'How much is this?'),
-    LocalPhrase(key: 'phraseHelp', phrase: 'Ndihmë! Urgjencë!', pronunciation: 'n-DEE-muh oor-GYEN-tsuh', meaningEn: 'Help / Emergency'),
-    LocalPhrase(key: 'phraseHospital', phrase: 'Ku është spitali?', pronunciation: 'koo USHT spee-TAH-lee', meaningEn: 'Where is the hospital?'),
-    LocalPhrase(key: 'phraseEnglish', phrase: 'A flisni anglisht?', pronunciation: 'ah FLEES-nee ahng-LEESHT', meaningEn: 'Do you speak English?'),
+    LocalPhrase(
+      key: 'phraseHello',
+      phrase: 'Përshëndetje',
+      pronunciation: 'per-shen-DET-yeh',
+      meaningEn: 'Hello',
+    ),
+    LocalPhrase(
+      key: 'phraseThankYou',
+      phrase: 'Faleminderit',
+      pronunciation: 'fah-leh-meen-DEH-reet',
+      meaningEn: 'Thank you',
+    ),
+    LocalPhrase(
+      key: 'phraseHowMuch',
+      phrase: 'Sa kushton?',
+      pronunciation: 'sah KOOSH-tohn',
+      meaningEn: 'How much is this?',
+    ),
+    LocalPhrase(
+      key: 'phraseHelp',
+      phrase: 'Ndihmë! Urgjencë!',
+      pronunciation: 'n-DEE-muh oor-GYEN-tsuh',
+      meaningEn: 'Help / Emergency',
+    ),
+    LocalPhrase(
+      key: 'phraseHospital',
+      phrase: 'Ku është spitali?',
+      pronunciation: 'koo USHT spee-TAH-lee',
+      meaningEn: 'Where is the hospital?',
+    ),
+    LocalPhrase(
+      key: 'phraseEnglish',
+      phrase: 'A flisni anglisht?',
+      pronunciation: 'ah FLEES-nee ahng-LEESHT',
+      meaningEn: 'Do you speak English?',
+    ),
   ];
 
   static final Map<String, EmergencyGuide> _guides = {
@@ -492,12 +860,42 @@ class EmergencyGuide {
       generalSos: '112',
       powerPlugs: 'Type C / F (230V, 50Hz)',
       phrases: [
-        LocalPhrase(key: 'phraseHello', phrase: 'Γειά σας (Geia sas)', pronunciation: 'YAH sahs', meaningEn: 'Hello'),
-        LocalPhrase(key: 'phraseThankYou', phrase: 'Ευχαριστώ (Efcharisto)', pronunciation: 'ef-hah-rees-TOH', meaningEn: 'Thank you'),
-        LocalPhrase(key: 'phraseHowMuch', phrase: 'Πόσο κάνει αυτό; (Poso kani afto?)', pronunciation: 'POH-soh KAH-nee ahf-TOH', meaningEn: 'How much is this?'),
-        LocalPhrase(key: 'phraseHelp', phrase: 'Βοήθεια! Έκτακτη ανάγκη! (Voithia! Ektakti anagki!)', pronunciation: 'voy-THEE-ah EK-tahk-tee ah-NAHNG-kee', meaningEn: 'Help / Emergency'),
-        LocalPhrase(key: 'phraseHospital', phrase: 'Πού είναι το νοσοκομείο; (Pou ine to nosokomio?)', pronunciation: 'POO EE-neh toh noh-soh-koh-MEE-oh', meaningEn: 'Where is the hospital?'),
-        LocalPhrase(key: 'phraseEnglish', phrase: 'Μιλάτε αγγλικά; (Milate agglika?)', pronunciation: 'mee-LAH-teh ahng-glee-KAH', meaningEn: 'Do you speak English?'),
+        LocalPhrase(
+          key: 'phraseHello',
+          phrase: 'Γειά σας (Geia sas)',
+          pronunciation: 'YAH sahs',
+          meaningEn: 'Hello',
+        ),
+        LocalPhrase(
+          key: 'phraseThankYou',
+          phrase: 'Ευχαριστώ (Efcharisto)',
+          pronunciation: 'ef-hah-rees-TOH',
+          meaningEn: 'Thank you',
+        ),
+        LocalPhrase(
+          key: 'phraseHowMuch',
+          phrase: 'Πόσο κάνει αυτό; (Poso kani afto?)',
+          pronunciation: 'POH-soh KAH-nee ahf-TOH',
+          meaningEn: 'How much is this?',
+        ),
+        LocalPhrase(
+          key: 'phraseHelp',
+          phrase: 'Βοήθεια! Έκτακτη ανάγκη! (Voithia! Ektakti anagki!)',
+          pronunciation: 'voy-THEE-ah EK-tahk-tee ah-NAHNG-kee',
+          meaningEn: 'Help / Emergency',
+        ),
+        LocalPhrase(
+          key: 'phraseHospital',
+          phrase: 'Πού είναι το νοσοκομείο; (Pou ine to nosokomio?)',
+          pronunciation: 'POO EE-neh toh noh-soh-koh-MEE-oh',
+          meaningEn: 'Where is the hospital?',
+        ),
+        LocalPhrase(
+          key: 'phraseEnglish',
+          phrase: 'Μιλάτε αγγλικά; (Milate agglika?)',
+          pronunciation: 'mee-LAH-teh ahng-glee-KAH',
+          meaningEn: 'Do you speak English?',
+        ),
       ],
     ),
 
@@ -511,14 +909,43 @@ class EmergencyGuide {
       generalSos: '112',
       powerPlugs: 'Type C / F (230V, 50Hz)',
       phrases: [
-        LocalPhrase(key: 'phraseHello', phrase: 'Hallo / Goedendag', pronunciation: 'HAH-loh / khoo-yuhn-DAHKH', meaningEn: 'Hello'),
-        LocalPhrase(key: 'phraseThankYou', phrase: 'Dank u wel', pronunciation: 'DAHNK oo vel', meaningEn: 'Thank you'),
-        LocalPhrase(key: 'phraseHowMuch', phrase: 'Hoeveel kost dit?', pronunciation: 'hoo-VEEL kohst dit', meaningEn: 'How much is this?'),
-        LocalPhrase(key: 'phraseHelp', phrase: 'Help! Noodgeval!', pronunciation: 'HELP / NOHT-khuh-vahl', meaningEn: 'Help / Emergency'),
-        LocalPhrase(key: 'phraseHospital', phrase: 'Waar is het ziekenhuis?', pronunciation: 'VAHR is het ZEE-kuhn-hoys', meaningEn: 'Where is the hospital?'),
-        LocalPhrase(key: 'phraseEnglish', phrase: 'Spreekt u Engels?', pronunciation: 'SPRAYKT oo ENG-uhls', meaningEn: 'Do you speak English?'),
+        LocalPhrase(
+          key: 'phraseHello',
+          phrase: 'Hallo / Goedendag',
+          pronunciation: 'HAH-loh / khoo-yuhn-DAHKH',
+          meaningEn: 'Hello',
+        ),
+        LocalPhrase(
+          key: 'phraseThankYou',
+          phrase: 'Dank u wel',
+          pronunciation: 'DAHNK oo vel',
+          meaningEn: 'Thank you',
+        ),
+        LocalPhrase(
+          key: 'phraseHowMuch',
+          phrase: 'Hoeveel kost dit?',
+          pronunciation: 'hoo-VEEL kohst dit',
+          meaningEn: 'How much is this?',
+        ),
+        LocalPhrase(
+          key: 'phraseHelp',
+          phrase: 'Help! Noodgeval!',
+          pronunciation: 'HELP / NOHT-khuh-vahl',
+          meaningEn: 'Help / Emergency',
+        ),
+        LocalPhrase(
+          key: 'phraseHospital',
+          phrase: 'Waar is het ziekenhuis?',
+          pronunciation: 'VAHR is het ZEE-kuhn-hoys',
+          meaningEn: 'Where is the hospital?',
+        ),
+        LocalPhrase(
+          key: 'phraseEnglish',
+          phrase: 'Spreekt u Engels?',
+          pronunciation: 'SPRAYKT oo ENG-uhls',
+          meaningEn: 'Do you speak English?',
+        ),
       ],
     ),
   };
 }
-

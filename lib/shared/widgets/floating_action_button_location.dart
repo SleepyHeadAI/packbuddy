@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// A [FloatingActionButtonLocation] that positions the floating action button
@@ -30,7 +31,10 @@ class FloatingActionButtonAboveFloatingBarLocation extends StandardFabLocation
   final double minBottomOffset;
 
   @override
-  double getOffsetY(ScaffoldPrelayoutGeometry scaffoldGeometry, double adjustment) {
+  double getOffsetY(
+    ScaffoldPrelayoutGeometry scaffoldGeometry,
+    double adjustment,
+  ) {
     final double fabHeight = scaffoldGeometry.floatingActionButtonSize.height;
 
     // When extendBody is true, the outer Scaffold strips padding.bottom on the body to 0.
@@ -43,13 +47,17 @@ class FloatingActionButtonAboveFloatingBarLocation extends StandardFabLocation
     // Resting limit above the floating glass bar. The bar itself floats
     // `max(14, safeAreaBottom + 8)` above the screen edge (see MainShellScaffold),
     // so that margin must be included to keep a true [gap] above the bar.
-    final double barBottomMargin = math.max(kFloatingBarMinBottomMargin, safeAreaBottom + 8.0);
+    final double barBottomMargin = math.max(
+      kFloatingBarMinBottomMargin,
+      safeAreaBottom + 8.0,
+    );
     final double calculatedOffset = barBottomMargin + bottomBarHeight + gap;
     final double restingOffset = math.max(minBottomOffset, calculatedOffset);
 
     // Keyboard / content bottom limit (contentBottom automatically shrinks when keyboard appears)
     final double keyboardLimit = scaffoldGeometry.contentBottom - 16.0;
-    final double barLimit = scaffoldGeometry.scaffoldSize.height - restingOffset;
+    final double barLimit =
+        scaffoldGeometry.scaffoldSize.height - restingOffset;
 
     final double bottomLimit = math.min(barLimit, keyboardLimit);
 

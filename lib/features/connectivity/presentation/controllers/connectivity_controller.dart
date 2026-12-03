@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
@@ -48,14 +49,15 @@ class ConnectivityControllerState {
 }
 
 /// Riverpod StateNotifier controlling connectivity telemetry, pending change calculation, and sync logs
-class ConnectivityController extends StateNotifier<ConnectivityControllerState> {
+class ConnectivityController
+    extends StateNotifier<ConnectivityControllerState> {
   final Ref _ref;
   final DatabaseHelper _dbHelper;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
   ConnectivityController(this._ref, {DatabaseHelper? dbHelper})
-      : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        super(const ConnectivityControllerState()) {
+    : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+      super(const ConnectivityControllerState()) {
     _init();
   }
 
@@ -67,7 +69,9 @@ class ConnectivityController extends StateNotifier<ConnectivityControllerState> 
 
   void _initConnectivityListener() {
     try {
-      _connectivitySubscription = Connectivity().onConnectivityChanged.listen((results) {
+      _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
+        results,
+      ) {
         final isConnected = results.any((r) => r != ConnectivityResult.none);
         state = state.copyWith(isOnline: isConnected);
         if (isConnected) {
@@ -90,7 +94,9 @@ class ConnectivityController extends StateNotifier<ConnectivityControllerState> 
   /// Calculates real-time count of locally modified records waiting to be synced to cloud
   Future<void> refreshPendingChanges({String? userId}) async {
     try {
-      final breakdown = await _dbHelper.getPendingChangesBreakdown(userId: userId);
+      final breakdown = await _dbHelper.getPendingChangesBreakdown(
+        userId: userId,
+      );
       final total = breakdown['total'] ?? 0;
       state = state.copyWith(
         pendingChangesCount: total,
@@ -140,9 +146,11 @@ class ConnectivityController extends StateNotifier<ConnectivityControllerState> 
 
 /// Global provider for Connectivity and Sync telemetry
 final connectivityControllerProvider =
-    StateNotifierProvider<ConnectivityController, ConnectivityControllerState>((ref) {
-  final syncState = ref.watch(syncEngineProvider);
-  final controller = ConnectivityController(ref);
-  controller.updateSyncEngineState(syncState);
-  return controller;
-});
+    StateNotifierProvider<ConnectivityController, ConnectivityControllerState>((
+      ref,
+    ) {
+      final syncState = ref.watch(syncEngineProvider);
+      final controller = ConnectivityController(ref);
+      controller.updateSyncEngineState(syncState);
+      return controller;
+    });

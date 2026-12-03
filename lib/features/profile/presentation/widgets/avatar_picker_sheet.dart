@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
@@ -39,10 +40,8 @@ class AvatarPickerSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AvatarPickerSheet(
-        profile: profile,
-        languageCode: languageCode,
-      ),
+      builder: (_) =>
+          AvatarPickerSheet(profile: profile, languageCode: languageCode),
     );
   }
 
@@ -82,7 +81,8 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
           avatarDir.createSync(recursive: true);
         }
 
-        final fileName = 'avatar_${widget.profile.uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        final fileName =
+            'avatar_${widget.profile.uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
         final savedFile = File(p.join(avatarDir.path, fileName));
         await File(pickedFile.path).copy(savedFile.path);
 
@@ -111,10 +111,14 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(appL10nFor(widget.languageCode).profilePhotoUpdated),
+              content: Text(
+                appL10nFor(widget.languageCode).profilePhotoUpdated,
+              ),
               duration: const Duration(seconds: 3),
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           );
         }
@@ -159,7 +163,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
             ),
             duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -182,7 +188,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
             content: Text(appL10nFor(widget.languageCode).profilePhotoUpdated),
             duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -198,9 +206,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
     final currentPhoto = widget.profile.photoUrl;
 
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: mediaQuery.size.height * 0.88,
-      ),
+      constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 0.88),
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
@@ -222,7 +228,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
               height: 4.5,
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.3,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -238,7 +246,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.7),
+                        color: theme.colorScheme.primaryContainer.withValues(
+                          alpha: 0.7,
+                        ),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -280,17 +290,28 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                   onTap: _isLoading ? null : _pickFromGallery,
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: isDark
                             ? [
-                                theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                                theme.colorScheme.primaryContainer.withValues(alpha: 0.25),
+                                theme.colorScheme.primaryContainer.withValues(
+                                  alpha: 0.5,
+                                ),
+                                theme.colorScheme.primaryContainer.withValues(
+                                  alpha: 0.25,
+                                ),
                               ]
                             : [
-                                theme.colorScheme.primary.withValues(alpha: 0.12),
-                                theme.colorScheme.primary.withValues(alpha: 0.05),
+                                theme.colorScheme.primary.withValues(
+                                  alpha: 0.12,
+                                ),
+                                theme.colorScheme.primary.withValues(
+                                  alpha: 0.05,
+                                ),
                               ],
                       ),
                       borderRadius: BorderRadius.circular(16),
@@ -336,8 +357,12 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? theme.colorScheme.errorContainer.withValues(alpha: 0.4)
-                          : theme.colorScheme.errorContainer.withValues(alpha: 0.6),
+                          ? theme.colorScheme.errorContainer.withValues(
+                              alpha: 0.4,
+                            )
+                          : theme.colorScheme.errorContainer.withValues(
+                              alpha: 0.6,
+                            ),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Tooltip(
@@ -362,7 +387,10 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
               Expanded(
                 child: Text(
                   appL10nFor(lang).profileCuteAnimalAvatars,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -393,31 +421,36 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
             child: Row(
               children: [
                 _buildCategoryChip(
-                  label: '${appL10nFor(lang).profileAll} (${AnimalAvatar.all.length})',
+                  label:
+                      '${appL10nFor(lang).profileAll} (${AnimalAvatar.all.length})',
                   category: AnimalCategory.all,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${appL10nFor(lang).profilePets} (${AnimalAvatar.getByCategory(AnimalCategory.pets).length})',
+                  label:
+                      '${appL10nFor(lang).profilePets} (${AnimalAvatar.getByCategory(AnimalCategory.pets).length})',
                   category: AnimalCategory.pets,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${appL10nFor(lang).profileForest} (${AnimalAvatar.getByCategory(AnimalCategory.forest).length})',
+                  label:
+                      '${appL10nFor(lang).profileForest} (${AnimalAvatar.getByCategory(AnimalCategory.forest).length})',
                   category: AnimalCategory.forest,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${appL10nFor(lang).profileWild} (${AnimalAvatar.getByCategory(AnimalCategory.wild).length})',
+                  label:
+                      '${appL10nFor(lang).profileWild} (${AnimalAvatar.getByCategory(AnimalCategory.wild).length})',
                   category: AnimalCategory.wild,
                   theme: theme,
                 ),
                 const SizedBox(width: 6),
                 _buildCategoryChip(
-                  label: '${appL10nFor(lang).profileSpecial} (${AnimalAvatar.getByCategory(AnimalCategory.special).length})',
+                  label:
+                      '${appL10nFor(lang).profileSpecial} (${AnimalAvatar.getByCategory(AnimalCategory.special).length})',
                   category: AnimalCategory.special,
                   theme: theme,
                 ),
@@ -433,8 +466,13 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       final width = constraints.maxWidth;
-                      final crossAxisCount = width < 330 ? 3 : (width > 600 ? 5 : 4);
-                      final avatarSize = (width / crossAxisCount * 0.52).clamp(36.0, 52.0);
+                      final crossAxisCount = width < 330
+                          ? 3
+                          : (width > 600 ? 5 : 4);
+                      final avatarSize = (width / crossAxisCount * 0.52).clamp(
+                        36.0,
+                        52.0,
+                      );
 
                       return GridView.builder(
                         physics: const BouncingScrollPhysics(),
@@ -447,33 +485,44 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                         itemCount: _filteredAnimals.length,
                         itemBuilder: (context, index) {
                           final animal = _filteredAnimals[index];
-                          final isSelected = currentPhoto != null &&
+                          final isSelected =
+                              currentPhoto != null &&
                               (currentPhoto == animal.id ||
-                                  currentPhoto == AnimalAvatar.toUri(animal.id));
+                                  currentPhoto ==
+                                      AnimalAvatar.toUri(animal.id));
 
                           return InkWell(
                             onTap: () => _selectAnimal(animal),
                             borderRadius: BorderRadius.circular(16),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? theme.colorScheme.surfaceContainer
-                                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                                    : theme.colorScheme.surfaceContainerHighest
+                                          .withValues(alpha: 0.4),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: isSelected
                                       ? theme.colorScheme.primary
                                       : (isDark
-                                          ? Colors.white.withValues(alpha: 0.08)
-                                          : Colors.black.withValues(alpha: 0.05)),
+                                            ? Colors.white.withValues(
+                                                alpha: 0.08,
+                                              )
+                                            : Colors.black.withValues(
+                                                alpha: 0.05,
+                                              )),
                                   width: isSelected ? 2.5 : 1.0,
                                 ),
                                 boxShadow: isSelected
                                     ? [
                                         BoxShadow(
-                                          color: theme.colorScheme.primary.withValues(alpha: 0.28),
+                                          color: theme.colorScheme.primary
+                                              .withValues(alpha: 0.28),
                                           blurRadius: 10,
                                           offset: const Offset(0, 3),
                                         ),
@@ -520,7 +569,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
                                       animal.getName(lang),
                                       style: TextStyle(
                                         fontSize: 10.5,
-                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
                                         color: isSelected
                                             ? theme.colorScheme.primary
                                             : theme.colorScheme.onSurface,
@@ -561,7 +612,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
         decoration: BoxDecoration(
           color: isSelected
               ? theme.colorScheme.primary
-              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              : theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.4,
+                ),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -569,7 +622,9 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+            color: isSelected
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSurface,
           ),
         ),
       ),

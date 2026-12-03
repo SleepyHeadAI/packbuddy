@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+
 import '../../features/budget/domain/country.dart';
 import 'currency_service.dart';
 import 'preferences_service.dart';
@@ -35,7 +37,9 @@ class LiveLocationService {
   static LiveLocationResult? _cachedLocation;
 
   /// Returns cached live location or resolves fresh location
-  Future<LiveLocationResult> detectLiveLocation({bool forceRefresh = false}) async {
+  Future<LiveLocationResult> detectLiveLocation({
+    bool forceRefresh = false,
+  }) async {
     if (!forceRefresh && _cachedLocation != null) {
       return _cachedLocation!;
     }
@@ -57,21 +61,29 @@ class LiveLocationService {
       client.connectionTimeout = const Duration(seconds: 3);
 
       final uri = Uri.parse('https://ipwho.is/');
-      final request = await client.getUrl(uri).timeout(const Duration(seconds: 3));
-      final response = await request.close().timeout(const Duration(seconds: 3));
+      final request = await client
+          .getUrl(uri)
+          .timeout(const Duration(seconds: 3));
+      final response = await request.close().timeout(
+        const Duration(seconds: 3),
+      );
 
       if (response.statusCode == 200) {
         final body = await response.transform(utf8.decoder).join();
         final data = jsonDecode(body);
         if (data is Map && data['success'] == true) {
-          final code = (data['country_code'] as String? ?? '').toUpperCase().trim();
+          final code = (data['country_code'] as String? ?? '')
+              .toUpperCase()
+              .trim();
           final name = data['country'] as String? ?? '';
           final city = data['city'] as String? ?? '';
 
           if (code.isNotEmpty) {
             final result = LiveLocationResult(
               countryCode: code,
-              countryName: name.isNotEmpty ? name : (Country.findByCode(code)?.name ?? code),
+              countryName: name.isNotEmpty
+                  ? name
+                  : (Country.findByCode(code)?.name ?? code),
               city: city,
               source: 'live_ip',
             );
@@ -92,8 +104,12 @@ class LiveLocationService {
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 2);
       final uri = Uri.parse('https://api.country.is');
-      final request = await client.getUrl(uri).timeout(const Duration(seconds: 2));
-      final response = await request.close().timeout(const Duration(seconds: 2));
+      final request = await client
+          .getUrl(uri)
+          .timeout(const Duration(seconds: 2));
+      final response = await request.close().timeout(
+        const Duration(seconds: 2),
+      );
 
       if (response.statusCode == 200) {
         final body = await response.transform(utf8.decoder).join();
@@ -142,4 +158,3 @@ class LiveLocationService {
     } catch (_) {}
   }
 }
-

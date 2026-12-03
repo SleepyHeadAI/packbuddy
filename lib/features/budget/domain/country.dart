@@ -39,8 +39,26 @@ class Country {
       return true;
     }
     const supportedLanguages = [
-      'en', 'tr', 'de', 'fr', 'es', 'it', 'ru', 'ar', 'el', 'hi',
-      'id', 'ja', 'ko', 'nl', 'pl', 'pt', 'sv', 'th', 'vi', 'zh',
+      'en',
+      'tr',
+      'de',
+      'fr',
+      'es',
+      'it',
+      'ru',
+      'ar',
+      'el',
+      'hi',
+      'id',
+      'ja',
+      'ko',
+      'nl',
+      'pl',
+      'pt',
+      'sv',
+      'th',
+      'vi',
+      'zh',
     ];
     for (final lang in supportedLanguages) {
       if (CountryNames.getCountryName(code, lang)?.toLowerCase() == q) {
@@ -58,7 +76,15 @@ class Country {
       localName: 'Türkiye',
       flag: '🇹🇷',
       defaultCurrency: 'TRY',
-      popularDestinations: ['İstanbul', 'Antalya', 'Kapadokya', 'İzmir', 'Bodrum', 'Muğla', 'Trabzon'],
+      popularDestinations: [
+        'İstanbul',
+        'Antalya',
+        'Kapadokya',
+        'İzmir',
+        'Bodrum',
+        'Muğla',
+        'Trabzon',
+      ],
     ),
     Country(
       code: 'NC',
@@ -66,7 +92,13 @@ class Country {
       localName: 'Kuzey Kıbrıs Türk Cumhuriyeti',
       flag: '🇹🇷',
       defaultCurrency: 'TRY',
-      popularDestinations: ['Lefkoşa', 'Girne', 'Gazimağusa', 'İskele', 'Güzelyurt'],
+      popularDestinations: [
+        'Lefkoşa',
+        'Girne',
+        'Gazimağusa',
+        'İskele',
+        'Güzelyurt',
+      ],
     ),
     Country(
       code: 'XK',
@@ -82,7 +114,14 @@ class Country {
       localName: 'Almanya',
       flag: '🇩🇪',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Berlin', 'Münih', 'Frankfurt', 'Hamburg', 'Köln', 'Stuttgart'],
+      popularDestinations: [
+        'Berlin',
+        'Münih',
+        'Frankfurt',
+        'Hamburg',
+        'Köln',
+        'Stuttgart',
+      ],
     ),
     Country(
       code: 'US',
@@ -90,7 +129,14 @@ class Country {
       localName: 'Amerika Birleşik Devletleri',
       flag: '🇺🇸',
       defaultCurrency: 'USD',
-      popularDestinations: ['New York', 'Los Angeles', 'Miami', 'San Francisco', 'Las Vegas', 'Chicago'],
+      popularDestinations: [
+        'New York',
+        'Los Angeles',
+        'Miami',
+        'San Francisco',
+        'Las Vegas',
+        'Chicago',
+      ],
     ),
     Country(
       code: 'AD',
@@ -138,7 +184,13 @@ class Country {
       localName: 'Avustralya',
       flag: '🇦🇺',
       defaultCurrency: 'AUD',
-      popularDestinations: ['Sidney', 'Melbourne', 'Brisbane', 'Gold Coast', 'Perth'],
+      popularDestinations: [
+        'Sidney',
+        'Melbourne',
+        'Brisbane',
+        'Gold Coast',
+        'Perth',
+      ],
     ),
     Country(
       code: 'AT',
@@ -146,7 +198,13 @@ class Country {
       localName: 'Avusturya',
       flag: '🇦🇹',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Viyana', 'Salzburg', 'Innsbruck', 'Hallstatt', 'Graz'],
+      popularDestinations: [
+        'Viyana',
+        'Salzburg',
+        'Innsbruck',
+        'Hallstatt',
+        'Graz',
+      ],
     ),
     Country(
       code: 'AZ',
@@ -226,7 +284,13 @@ class Country {
       localName: 'Birleşik Arap Emirlikleri',
       flag: '🇦🇪',
       defaultCurrency: 'AED',
-      popularDestinations: ['Dubai', 'Abu Dabi', 'Şarika', 'Acman', 'Ras Al Khaimah'],
+      popularDestinations: [
+        'Dubai',
+        'Abu Dabi',
+        'Şarika',
+        'Acman',
+        'Ras Al Khaimah',
+      ],
     ),
     Country(
       code: 'GB',
@@ -234,7 +298,14 @@ class Country {
       localName: 'Birleşik Krallık',
       flag: '🇬🇧',
       defaultCurrency: 'GBP',
-      popularDestinations: ['Londra', 'Edinburgh', 'Manchester', 'Oxford', 'Liverpool', 'Cambridge'],
+      popularDestinations: [
+        'Londra',
+        'Edinburgh',
+        'Manchester',
+        'Oxford',
+        'Liverpool',
+        'Cambridge',
+      ],
     ),
     Country(
       code: 'BO',
@@ -250,7 +321,13 @@ class Country {
       localName: 'Bosna-Hersek',
       flag: '🇧🇦',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Saraybosna', 'Mostar', 'Travnik', 'Banja Luka', 'Blagaj'],
+      popularDestinations: [
+        'Saraybosna',
+        'Mostar',
+        'Travnik',
+        'Banja Luka',
+        'Blagaj',
+      ],
     ),
     Country(
       code: 'BW',
@@ -266,7 +343,13 @@ class Country {
       localName: 'Brezilya',
       flag: '🇧🇷',
       defaultCurrency: 'BRL',
-      popularDestinations: ['Rio de Janeiro', 'Sao Paulo', 'Salvador', 'Brasilia', 'Fortaleza'],
+      popularDestinations: [
+        'Rio de Janeiro',
+        'Sao Paulo',
+        'Salvador',
+        'Brasilia',
+        'Fortaleza',
+      ],
     ),
     Country(
       code: 'BN',
@@ -346,7 +429,13 @@ class Country {
       localName: 'Çek Cumhuriyeti',
       flag: '🇨🇿',
       defaultCurrency: 'CZK',
-      popularDestinations: ['Prag', 'Brno', 'Cesky Krumlov', 'Karlovy Vary', 'Pilsen'],
+      popularDestinations: [
+        'Prag',
+        'Brno',
+        'Cesky Krumlov',
+        'Karlovy Vary',
+        'Pilsen',
+      ],
     ),
     Country(
       code: 'CN',
@@ -354,7 +443,14 @@ class Country {
       localName: 'Çin',
       flag: '🇨🇳',
       defaultCurrency: 'CNY',
-      popularDestinations: ['Pekin', 'Şanghay', 'Guangzhou', 'Shenzhen', 'Xi’an', 'Chengdu'],
+      popularDestinations: [
+        'Pekin',
+        'Şanghay',
+        'Guangzhou',
+        'Shenzhen',
+        'Xi’an',
+        'Chengdu',
+      ],
     ),
     Country(
       code: 'DK',
@@ -402,7 +498,12 @@ class Country {
       localName: 'Ekvador',
       flag: '🇪🇨',
       defaultCurrency: 'USD',
-      popularDestinations: ['Quito', 'Galapagos Adaları', 'Guayaquil', 'Cuenca'],
+      popularDestinations: [
+        'Quito',
+        'Galapagos Adaları',
+        'Guayaquil',
+        'Cuenca',
+      ],
     ),
     Country(
       code: 'GQ',
@@ -426,7 +527,13 @@ class Country {
       localName: 'Endonezya',
       flag: '🇮🇩',
       defaultCurrency: 'IDR',
-      popularDestinations: ['Bali', 'Cakarta', 'Yogyakarta', 'Lombok', 'Komodo Adası'],
+      popularDestinations: [
+        'Bali',
+        'Cakarta',
+        'Yogyakarta',
+        'Lombok',
+        'Komodo Adası',
+      ],
     ),
     Country(
       code: 'ER',
@@ -474,7 +581,14 @@ class Country {
       localName: 'Fas',
       flag: '🇲🇦',
       defaultCurrency: 'MAD',
-      popularDestinations: ['Marakeş', 'Kazablanka', 'Fes', 'Şafşavan (Chefchaouen)', 'Rabat', 'Tanca'],
+      popularDestinations: [
+        'Marakeş',
+        'Kazablanka',
+        'Fes',
+        'Şafşavan (Chefchaouen)',
+        'Rabat',
+        'Tanca',
+      ],
     ),
     Country(
       code: 'FJ',
@@ -498,7 +612,13 @@ class Country {
       localName: 'Filipinler',
       flag: '🇵🇭',
       defaultCurrency: 'PHP',
-      popularDestinations: ['Manila', 'Boracay', 'Cebu', 'Palawan (El Nido)', 'Siargao'],
+      popularDestinations: [
+        'Manila',
+        'Boracay',
+        'Cebu',
+        'Palawan (El Nido)',
+        'Siargao',
+      ],
     ),
     Country(
       code: 'PS',
@@ -506,7 +626,14 @@ class Country {
       localName: 'Filistin',
       flag: '🇵🇸',
       defaultCurrency: 'USD',
-      popularDestinations: ['Kudüs', 'Ramallah', 'Beytüllahim', 'El Halil', 'Nablus', 'Gazze'],
+      popularDestinations: [
+        'Kudüs',
+        'Ramallah',
+        'Beytüllahim',
+        'El Halil',
+        'Nablus',
+        'Gazze',
+      ],
     ),
     Country(
       code: 'FI',
@@ -514,7 +641,12 @@ class Country {
       localName: 'Finlandiya',
       flag: '🇫🇮',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Helsinki', 'Rovaniemi (Lapland)', 'Tampere', 'Turku'],
+      popularDestinations: [
+        'Helsinki',
+        'Rovaniemi (Lapland)',
+        'Tampere',
+        'Turku',
+      ],
     ),
     Country(
       code: 'FR',
@@ -522,7 +654,15 @@ class Country {
       localName: 'Fransa',
       flag: '🇫🇷',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Paris', 'Nice', 'Lyon', 'Marsilya', 'Bordeaux', 'Strazburg', 'Cannes'],
+      popularDestinations: [
+        'Paris',
+        'Nice',
+        'Lyon',
+        'Marsilya',
+        'Bordeaux',
+        'Strazburg',
+        'Cannes',
+      ],
     ),
     Country(
       code: 'GA',
@@ -578,7 +718,12 @@ class Country {
       localName: 'Guatemala',
       flag: '🇬🇹',
       defaultCurrency: 'USD',
-      popularDestinations: ['Antigua', 'Guatemala City', 'Atitlan Gölü', 'Tikal'],
+      popularDestinations: [
+        'Antigua',
+        'Guatemala City',
+        'Atitlan Gölü',
+        'Tikal',
+      ],
     ),
     Country(
       code: 'GY',
@@ -594,7 +739,12 @@ class Country {
       localName: 'Güney Afrika',
       flag: '🇿🇦',
       defaultCurrency: 'ZAR',
-      popularDestinations: ['Cape Town', 'Johannesburg', 'Durban', 'Kruger Ulusal Parkı'],
+      popularDestinations: [
+        'Cape Town',
+        'Johannesburg',
+        'Durban',
+        'Kruger Ulusal Parkı',
+      ],
     ),
     Country(
       code: 'KR',
@@ -602,7 +752,13 @@ class Country {
       localName: 'Güney Kore',
       flag: '🇰🇷',
       defaultCurrency: 'KRW',
-      popularDestinations: ['Seul', 'Busan', 'Jeju Adası', 'Incheon', 'Gyeongju'],
+      popularDestinations: [
+        'Seul',
+        'Busan',
+        'Jeju Adası',
+        'Incheon',
+        'Gyeongju',
+      ],
     ),
     Country(
       code: 'SS',
@@ -618,7 +774,13 @@ class Country {
       localName: 'Gürcistan',
       flag: '🇬🇪',
       defaultCurrency: 'GEL',
-      popularDestinations: ['Tiflis', 'Batum', 'Kazbegi', 'Sighnaghi', 'Kutaisi'],
+      popularDestinations: [
+        'Tiflis',
+        'Batum',
+        'Kazbegi',
+        'Sighnaghi',
+        'Kutaisi',
+      ],
     ),
     Country(
       code: 'HT',
@@ -634,7 +796,14 @@ class Country {
       localName: 'Hırvatistan',
       flag: '🇭🇷',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Dubrovnik', 'Split', 'Zagreb', 'Zadar', 'Plitvice Gölleri', 'Hvar'],
+      popularDestinations: [
+        'Dubrovnik',
+        'Split',
+        'Zagreb',
+        'Zadar',
+        'Plitvice Gölleri',
+        'Hvar',
+      ],
     ),
     Country(
       code: 'IN',
@@ -642,7 +811,14 @@ class Country {
       localName: 'Hindistan',
       flag: '🇮🇳',
       defaultCurrency: 'INR',
-      popularDestinations: ['Yeni Delhi', 'Mumbai', 'Jaipur', 'Agra (Tac Mahal)', 'Goa', 'Varanasi'],
+      popularDestinations: [
+        'Yeni Delhi',
+        'Mumbai',
+        'Jaipur',
+        'Agra (Tac Mahal)',
+        'Goa',
+        'Varanasi',
+      ],
     ),
     Country(
       code: 'NL',
@@ -650,7 +826,13 @@ class Country {
       localName: 'Hollanda',
       flag: '🇳🇱',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Amsterdam', 'Rotterdam', 'Lahey', 'Utrecht', 'Eindhoven'],
+      popularDestinations: [
+        'Amsterdam',
+        'Rotterdam',
+        'Lahey',
+        'Utrecht',
+        'Eindhoven',
+      ],
     ),
     Country(
       code: 'HN',
@@ -682,7 +864,13 @@ class Country {
       localName: 'İrlanda',
       flag: '🇮🇪',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Dublin', 'Galway', 'Cork', 'Killarney', 'Limerick'],
+      popularDestinations: [
+        'Dublin',
+        'Galway',
+        'Cork',
+        'Killarney',
+        'Limerick',
+      ],
     ),
     Country(
       code: 'ES',
@@ -690,7 +878,15 @@ class Country {
       localName: 'İspanya',
       flag: '🇪🇸',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Barselona', 'Madrid', 'Sevilla', 'Valensiya', 'İbiza', 'Granada', 'Mallorca'],
+      popularDestinations: [
+        'Barselona',
+        'Madrid',
+        'Sevilla',
+        'Valensiya',
+        'İbiza',
+        'Granada',
+        'Mallorca',
+      ],
     ),
     Country(
       code: 'IL',
@@ -706,7 +902,13 @@ class Country {
       localName: 'İsveç',
       flag: '🇸🇪',
       defaultCurrency: 'SEK',
-      popularDestinations: ['Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Kiruna'],
+      popularDestinations: [
+        'Stockholm',
+        'Göteborg',
+        'Malmö',
+        'Uppsala',
+        'Kiruna',
+      ],
     ),
     Country(
       code: 'CH',
@@ -714,7 +916,14 @@ class Country {
       localName: 'İsviçre',
       flag: '🇨🇭',
       defaultCurrency: 'CHF',
-      popularDestinations: ['Zürih', 'Cenevre', 'Luzern', 'Interlaken', 'Zermatt', 'Basel'],
+      popularDestinations: [
+        'Zürih',
+        'Cenevre',
+        'Luzern',
+        'Interlaken',
+        'Zermatt',
+        'Basel',
+      ],
     ),
     Country(
       code: 'IT',
@@ -722,7 +931,15 @@ class Country {
       localName: 'İtalya',
       flag: '🇮🇹',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Roma', 'Venedik', 'Floransa', 'Milano', 'Amalfi', 'Napoli', 'Bologna'],
+      popularDestinations: [
+        'Roma',
+        'Venedik',
+        'Floransa',
+        'Milano',
+        'Amalfi',
+        'Napoli',
+        'Bologna',
+      ],
     ),
     Country(
       code: 'IS',
@@ -730,7 +947,12 @@ class Country {
       localName: 'İzlanda',
       flag: '🇮🇸',
       defaultCurrency: 'ISK',
-      popularDestinations: ['Reykjavik', 'Vik', 'Akureyri', 'Mavi Lagün (Blue Lagoon)'],
+      popularDestinations: [
+        'Reykjavik',
+        'Vik',
+        'Akureyri',
+        'Mavi Lagün (Blue Lagoon)',
+      ],
     ),
     Country(
       code: 'JM',
@@ -746,7 +968,15 @@ class Country {
       localName: 'Japonya',
       flag: '🇯🇵',
       defaultCurrency: 'JPY',
-      popularDestinations: ['Tokyo', 'Kyoto', 'Osaka', 'Hiroşima', 'Sapporo', 'Fukuoka', 'Nara'],
+      popularDestinations: [
+        'Tokyo',
+        'Kyoto',
+        'Osaka',
+        'Hiroşima',
+        'Sapporo',
+        'Fukuoka',
+        'Nara',
+      ],
     ),
     Country(
       code: 'KH',
@@ -754,7 +984,11 @@ class Country {
       localName: 'Kamboçya',
       flag: '🇰🇭',
       defaultCurrency: 'USD',
-      popularDestinations: ['Siem Reap (Angkor Wat)', 'Phnom Penh', 'Sihanoukville'],
+      popularDestinations: [
+        'Siem Reap (Angkor Wat)',
+        'Phnom Penh',
+        'Sihanoukville',
+      ],
     ),
     Country(
       code: 'CM',
@@ -770,7 +1004,14 @@ class Country {
       localName: 'Kanada',
       flag: '🇨🇦',
       defaultCurrency: 'CAD',
-      popularDestinations: ['Toronto', 'Vancouver', 'Montreal', 'Banff', 'Calgary', 'Quebec City'],
+      popularDestinations: [
+        'Toronto',
+        'Vancouver',
+        'Montreal',
+        'Banff',
+        'Calgary',
+        'Quebec City',
+      ],
     ),
     Country(
       code: 'ME',
@@ -778,7 +1019,13 @@ class Country {
       localName: 'Karadağ',
       flag: '🇲🇪',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Kotor', 'Budva', 'Podgorica', 'Tivat', 'Herceg Novi'],
+      popularDestinations: [
+        'Kotor',
+        'Budva',
+        'Podgorica',
+        'Tivat',
+        'Herceg Novi',
+      ],
     ),
     Country(
       code: 'QA',
@@ -810,7 +1057,13 @@ class Country {
       localName: 'Kıbrıs Rum Yönetimi',
       flag: '🇨🇾',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Lefkoşa', 'Limasol', 'Larnaka', 'Baf', 'Ayia Napa'],
+      popularDestinations: [
+        'Lefkoşa',
+        'Limasol',
+        'Larnaka',
+        'Baf',
+        'Ayia Napa',
+      ],
     ),
     Country(
       code: 'KG',
@@ -834,7 +1087,13 @@ class Country {
       localName: 'Kolombiya',
       flag: '🇨🇴',
       defaultCurrency: 'COP',
-      popularDestinations: ['Bogota', 'Medellin', 'Cartagena', 'Cali', 'Santa Marta'],
+      popularDestinations: [
+        'Bogota',
+        'Medellin',
+        'Cartagena',
+        'Cali',
+        'Santa Marta',
+      ],
     ),
     Country(
       code: 'KM',
@@ -858,7 +1117,12 @@ class Country {
       localName: 'Kosta Rika',
       flag: '🇨🇷',
       defaultCurrency: 'USD',
-      popularDestinations: ['San Jose', 'Manuel Antonio', 'Arenal', 'Monteverde'],
+      popularDestinations: [
+        'San Jose',
+        'Manuel Antonio',
+        'Arenal',
+        'Monteverde',
+      ],
     ),
     Country(
       code: 'KW',
@@ -962,7 +1226,13 @@ class Country {
       localName: 'Macaristan',
       flag: '🇭🇺',
       defaultCurrency: 'HUF',
-      popularDestinations: ['Budapeşte', 'Debrecen', 'Szeged', 'Balaton Gölü', 'Eger'],
+      popularDestinations: [
+        'Budapeşte',
+        'Debrecen',
+        'Szeged',
+        'Balaton Gölü',
+        'Eger',
+      ],
     ),
     Country(
       code: 'MG',
@@ -994,7 +1264,13 @@ class Country {
       localName: 'Malezya',
       flag: '🇲🇾',
       defaultCurrency: 'MYR',
-      popularDestinations: ['Kuala Lumpur', 'Penang', 'Langkawi', 'Malakka', 'Kota Kinabalu'],
+      popularDestinations: [
+        'Kuala Lumpur',
+        'Penang',
+        'Langkawi',
+        'Malakka',
+        'Kota Kinabalu',
+      ],
     ),
     Country(
       code: 'ML',
@@ -1010,7 +1286,13 @@ class Country {
       localName: 'Malta',
       flag: '🇲🇹',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Valletta', 'Sliema', 'Mdina', 'Gozo', 'St. Julian’s'],
+      popularDestinations: [
+        'Valletta',
+        'Sliema',
+        'Mdina',
+        'Gozo',
+        'St. Julian’s',
+      ],
     ),
     Country(
       code: 'MH',
@@ -1026,7 +1308,12 @@ class Country {
       localName: 'Mauritius',
       flag: '🇲🇺',
       defaultCurrency: 'USD',
-      popularDestinations: ['Port Louis', 'Grand Baie', 'Flic-en-Flac', 'Le Morne'],
+      popularDestinations: [
+        'Port Louis',
+        'Grand Baie',
+        'Flic-en-Flac',
+        'Le Morne',
+      ],
     ),
     Country(
       code: 'MX',
@@ -1034,7 +1321,14 @@ class Country {
       localName: 'Meksika',
       flag: '🇲🇽',
       defaultCurrency: 'MXN',
-      popularDestinations: ['Cancun', 'Mexico City', 'Playa del Carmen', 'Oaxaca', 'Tulum', 'Guadalajara'],
+      popularDestinations: [
+        'Cancun',
+        'Mexico City',
+        'Playa del Carmen',
+        'Oaxaca',
+        'Tulum',
+        'Guadalajara',
+      ],
     ),
     Country(
       code: 'EG',
@@ -1042,7 +1336,14 @@ class Country {
       localName: 'Mısır',
       flag: '🇪🇬',
       defaultCurrency: 'EGP',
-      popularDestinations: ['Kahire', 'Şarm El-Şeyh', 'Hurgada', 'Luksor', 'Gize', 'İskenderiye'],
+      popularDestinations: [
+        'Kahire',
+        'Şarm El-Şeyh',
+        'Hurgada',
+        'Luksor',
+        'Gize',
+        'İskenderiye',
+      ],
     ),
     Country(
       code: 'FM',
@@ -1122,7 +1423,12 @@ class Country {
       localName: 'Nepal',
       flag: '🇳🇵',
       defaultCurrency: 'USD',
-      popularDestinations: ['Katmandu', 'Pokhara', 'Everest Ana Kampı', 'Chitwan'],
+      popularDestinations: [
+        'Katmandu',
+        'Pokhara',
+        'Everest Ana Kampı',
+        'Chitwan',
+      ],
     ),
     Country(
       code: 'NE',
@@ -1146,7 +1452,12 @@ class Country {
       localName: 'Nikaragua',
       flag: '🇳🇮',
       defaultCurrency: 'USD',
-      popularDestinations: ['Managua', 'Granada', 'San Juan del Sur', 'Ometepe'],
+      popularDestinations: [
+        'Managua',
+        'Granada',
+        'San Juan del Sur',
+        'Ometepe',
+      ],
     ),
     Country(
       code: 'NO',
@@ -1154,7 +1465,14 @@ class Country {
       localName: 'Norveç',
       flag: '🇳🇴',
       defaultCurrency: 'NOK',
-      popularDestinations: ['Oslo', 'Bergen', 'Tromsø', 'Lofoten', 'Stavanger', 'Geiranger'],
+      popularDestinations: [
+        'Oslo',
+        'Bergen',
+        'Tromsø',
+        'Lofoten',
+        'Stavanger',
+        'Geiranger',
+      ],
     ),
     Country(
       code: 'CF',
@@ -1194,7 +1512,12 @@ class Country {
       localName: 'Panama',
       flag: '🇵🇦',
       defaultCurrency: 'USD',
-      popularDestinations: ['Panama City', 'Bocas del Toro', 'Boquete', 'San Blas'],
+      popularDestinations: [
+        'Panama City',
+        'Bocas del Toro',
+        'Boquete',
+        'San Blas',
+      ],
     ),
     Country(
       code: 'PG',
@@ -1218,7 +1541,13 @@ class Country {
       localName: 'Peru',
       flag: '🇵🇪',
       defaultCurrency: 'PEN',
-      popularDestinations: ['Cusco', 'Machu Picchu', 'Lima', 'Arequipa', 'Titicaca Gölü'],
+      popularDestinations: [
+        'Cusco',
+        'Machu Picchu',
+        'Lima',
+        'Arequipa',
+        'Titicaca Gölü',
+      ],
     ),
     Country(
       code: 'PL',
@@ -1226,7 +1555,13 @@ class Country {
       localName: 'Polonya',
       flag: '🇵🇱',
       defaultCurrency: 'PLN',
-      popularDestinations: ['Krakow', 'Varşova', 'Wroclaw', 'Gdansk', 'Zakopane'],
+      popularDestinations: [
+        'Krakow',
+        'Varşova',
+        'Wroclaw',
+        'Gdansk',
+        'Zakopane',
+      ],
     ),
     Country(
       code: 'PT',
@@ -1234,7 +1569,14 @@ class Country {
       localName: 'Portekiz',
       flag: '🇵🇹',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Lizbon', 'Porto', 'Algarve', 'Sintra', 'Madeira', 'Azor Adaları'],
+      popularDestinations: [
+        'Lizbon',
+        'Porto',
+        'Algarve',
+        'Sintra',
+        'Madeira',
+        'Azor Adaları',
+      ],
     ),
     Country(
       code: 'RO',
@@ -1242,7 +1584,13 @@ class Country {
       localName: 'Romanya',
       flag: '🇷🇴',
       defaultCurrency: 'RON',
-      popularDestinations: ['Bükreş', 'Braşov', 'Sibiu', 'Köstence', 'Cluj-Napoca'],
+      popularDestinations: [
+        'Bükreş',
+        'Braşov',
+        'Sibiu',
+        'Köstence',
+        'Cluj-Napoca',
+      ],
     ),
     Country(
       code: 'RW',
@@ -1258,7 +1606,13 @@ class Country {
       localName: 'Rusya',
       flag: '🇷🇺',
       defaultCurrency: 'USD',
-      popularDestinations: ['Moskova', 'St. Petersburg', 'Kazan', 'Soçi', 'Baykal Gölü'],
+      popularDestinations: [
+        'Moskova',
+        'St. Petersburg',
+        'Kazan',
+        'Soçi',
+        'Baykal Gölü',
+      ],
     ),
     Country(
       code: 'KN',
@@ -1330,7 +1684,13 @@ class Country {
       localName: 'Sırbistan',
       flag: '🇷🇸',
       defaultCurrency: 'RSD',
-      popularDestinations: ['Belgrad', 'Novi Sad', 'Niş', 'Subotica', 'Zlatibor'],
+      popularDestinations: [
+        'Belgrad',
+        'Novi Sad',
+        'Niş',
+        'Subotica',
+        'Zlatibor',
+      ],
     ),
     Country(
       code: 'SL',
@@ -1354,7 +1714,12 @@ class Country {
       localName: 'Slovakya',
       flag: '🇸🇰',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Bratislava', 'Košice', 'Yüksek Tatralar', 'Poprad'],
+      popularDestinations: [
+        'Bratislava',
+        'Košice',
+        'Yüksek Tatralar',
+        'Poprad',
+      ],
     ),
     Country(
       code: 'SI',
@@ -1362,7 +1727,13 @@ class Country {
       localName: 'Slovenya',
       flag: '🇸🇮',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Ljubljana', 'Bled Gölü', 'Piran', 'Bohinj', 'Maribor'],
+      popularDestinations: [
+        'Ljubljana',
+        'Bled Gölü',
+        'Piran',
+        'Bohinj',
+        'Maribor',
+      ],
     ),
     Country(
       code: 'SB',
@@ -1426,7 +1797,12 @@ class Country {
       localName: 'Şili',
       flag: '🇨🇱',
       defaultCurrency: 'CLP',
-      popularDestinations: ['Santiago', 'Valparaiso', 'Atacama Çölü', 'Torres del Paine'],
+      popularDestinations: [
+        'Santiago',
+        'Valparaiso',
+        'Atacama Çölü',
+        'Torres del Paine',
+      ],
     ),
     Country(
       code: 'TJ',
@@ -1442,7 +1818,12 @@ class Country {
       localName: 'Tanzanya',
       flag: '🇹🇿',
       defaultCurrency: 'USD',
-      popularDestinations: ['Zanzibar', 'Serengeti', 'Kilimanjaro', 'Darüsselam'],
+      popularDestinations: [
+        'Zanzibar',
+        'Serengeti',
+        'Kilimanjaro',
+        'Darüsselam',
+      ],
     ),
     Country(
       code: 'TH',
@@ -1450,7 +1831,14 @@ class Country {
       localName: 'Tayland',
       flag: '🇹🇭',
       defaultCurrency: 'THB',
-      popularDestinations: ['Bangkok', 'Phuket', 'Chiang Mai', 'Koh Samui', 'Pattaya', 'Krabi'],
+      popularDestinations: [
+        'Bangkok',
+        'Phuket',
+        'Chiang Mai',
+        'Koh Samui',
+        'Pattaya',
+        'Krabi',
+      ],
     ),
     Country(
       code: 'TG',
@@ -1482,7 +1870,13 @@ class Country {
       localName: 'Tunus',
       flag: '🇹🇳',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Tunus', 'Sousse', 'Hammamet', 'Cerbe Adası', 'Sidi Bou Said'],
+      popularDestinations: [
+        'Tunus',
+        'Sousse',
+        'Hammamet',
+        'Cerbe Adası',
+        'Sidi Bou Said',
+      ],
     ),
     Country(
       code: 'TV',
@@ -1498,7 +1892,12 @@ class Country {
       localName: 'Türkmenistan',
       flag: '🇹🇲',
       defaultCurrency: 'USD',
-      popularDestinations: ['Aşkabat', 'Türkmenbaşı', 'Merv', 'Cehennem Kapısı (Darvaza)'],
+      popularDestinations: [
+        'Aşkabat',
+        'Türkmenbaşı',
+        'Merv',
+        'Cehennem Kapısı (Darvaza)',
+      ],
     ),
     Country(
       code: 'UG',
@@ -1506,7 +1905,12 @@ class Country {
       localName: 'Uganda',
       flag: '🇺🇬',
       defaultCurrency: 'USD',
-      popularDestinations: ['Kampala', 'Entebbe', 'Bwindi Goril Parkı', 'Jinja'],
+      popularDestinations: [
+        'Kampala',
+        'Entebbe',
+        'Bwindi Goril Parkı',
+        'Jinja',
+      ],
     ),
     Country(
       code: 'UA',
@@ -1530,7 +1934,11 @@ class Country {
       localName: 'Uruguay',
       flag: '🇺🇾',
       defaultCurrency: 'USD',
-      popularDestinations: ['Montevideo', 'Punta del Este', 'Colonia del Sacramento'],
+      popularDestinations: [
+        'Montevideo',
+        'Punta del Este',
+        'Colonia del Sacramento',
+      ],
     ),
     Country(
       code: 'JO',
@@ -1554,7 +1962,11 @@ class Country {
       localName: 'Vatikan',
       flag: '🇻🇦',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Aziz Petrus Bazilikası', 'Vatikan Müzeleri', 'Sistine Şapeli'],
+      popularDestinations: [
+        'Aziz Petrus Bazilikası',
+        'Vatikan Müzeleri',
+        'Sistine Şapeli',
+      ],
     ),
     Country(
       code: 'VE',
@@ -1562,7 +1974,12 @@ class Country {
       localName: 'Venezuela',
       flag: '🇻🇪',
       defaultCurrency: 'USD',
-      popularDestinations: ['Karakas', 'Angel Şelalesi', 'Los Roques', 'Merida'],
+      popularDestinations: [
+        'Karakas',
+        'Angel Şelalesi',
+        'Los Roques',
+        'Merida',
+      ],
     ),
     Country(
       code: 'VN',
@@ -1570,7 +1987,14 @@ class Country {
       localName: 'Vietnam',
       flag: '🇻🇳',
       defaultCurrency: 'VND',
-      popularDestinations: ['Hanoi', 'Ho Chi Minh', 'Da Nang', 'Ha Long Bay', 'Hoi An', 'Nha Trang'],
+      popularDestinations: [
+        'Hanoi',
+        'Ho Chi Minh',
+        'Da Nang',
+        'Ha Long Bay',
+        'Hoi An',
+        'Nha Trang',
+      ],
     ),
     Country(
       code: 'YE',
@@ -1586,7 +2010,13 @@ class Country {
       localName: 'Yeni Zelanda',
       flag: '🇳🇿',
       defaultCurrency: 'NZD',
-      popularDestinations: ['Auckland', 'Queenstown', 'Wellington', 'Christchurch', 'Rotorua'],
+      popularDestinations: [
+        'Auckland',
+        'Queenstown',
+        'Wellington',
+        'Christchurch',
+        'Rotorua',
+      ],
     ),
     Country(
       code: 'GR',
@@ -1594,7 +2024,15 @@ class Country {
       localName: 'Yunanistan',
       flag: '🇬🇷',
       defaultCurrency: 'EUR',
-      popularDestinations: ['Atina', 'Santorini', 'Mikonos', 'Girit', 'Selanik', 'Rodos', 'Korfu'],
+      popularDestinations: [
+        'Atina',
+        'Santorini',
+        'Mikonos',
+        'Girit',
+        'Selanik',
+        'Rodos',
+        'Korfu',
+      ],
     ),
     Country(
       code: 'ZM',
@@ -1602,7 +2040,11 @@ class Country {
       localName: 'Zambiya',
       flag: '🇿🇲',
       defaultCurrency: 'USD',
-      popularDestinations: ['Lusaka', 'Victoria Şelaleleri (Livingstone)', 'South Luangwa'],
+      popularDestinations: [
+        'Lusaka',
+        'Victoria Şelaleleri (Livingstone)',
+        'South Luangwa',
+      ],
     ),
     Country(
       code: 'ZW',
@@ -1618,7 +2060,12 @@ class Country {
       localName: 'Hong Kong',
       flag: '🇭🇰',
       defaultCurrency: 'HKD',
-      popularDestinations: ['Victoria Harbour', 'Tsim Sha Tsui', 'Central', 'Lantau Island'],
+      popularDestinations: [
+        'Victoria Harbour',
+        'Tsim Sha Tsui',
+        'Central',
+        'Lantau Island',
+      ],
     ),
     Country(
       code: 'TW',
@@ -1626,7 +2073,13 @@ class Country {
       localName: 'Tayvan',
       flag: '🇹🇼',
       defaultCurrency: 'TWD',
-      popularDestinations: ['Taipei', 'Kaohsiung', 'Taichung', 'Jiufen', 'Tainan'],
+      popularDestinations: [
+        'Taipei',
+        'Kaohsiung',
+        'Taichung',
+        'Jiufen',
+        'Tainan',
+      ],
     ),
   ];
 
@@ -1675,8 +2128,10 @@ class Country {
     // 1. Check for leading flag emoji (Unicode Regional Indicator symbols)
     final runes = trimmed.runes.toList();
     if (runes.length >= 2 &&
-        runes[0] >= 0x1F1E6 && runes[0] <= 0x1F1FF &&
-        runes[1] >= 0x1F1E6 && runes[1] <= 0x1F1FF) {
+        runes[0] >= 0x1F1E6 &&
+        runes[0] <= 0x1F1FF &&
+        runes[1] >= 0x1F1E6 &&
+        runes[1] <= 0x1F1FF) {
       final flagEmoji = String.fromCharCodes([runes[0], runes[1]]);
       final matched = findByFlag(flagEmoji);
       if (matched != null) return matched;
@@ -1685,18 +2140,26 @@ class Country {
     // 2. Remove any leading emoji/icons to isolate the text
     String textOnly = trimmed;
     if (runes.length >= 2 &&
-        runes[0] >= 0x1F1E6 && runes[0] <= 0x1F1FF &&
-        runes[1] >= 0x1F1E6 && runes[1] <= 0x1F1FF) {
+        runes[0] >= 0x1F1E6 &&
+        runes[0] <= 0x1F1FF &&
+        runes[1] >= 0x1F1E6 &&
+        runes[1] <= 0x1F1FF) {
       textOnly = String.fromCharCodes(runes.sublist(2)).trim();
     } else if (runes.isNotEmpty &&
-        (runes[0] == 0x2708 || runes[0] == 0x1F30D || runes[0] == 0x1F30E || runes[0] == 0x1F30F)) {
+        (runes[0] == 0x2708 ||
+            runes[0] == 0x1F30D ||
+            runes[0] == 0x1F30E ||
+            runes[0] == 0x1F30F)) {
       textOnly = String.fromCharCodes(runes.sublist(1)).trim();
     }
 
     if (textOnly.isEmpty) return null;
 
     // 3. Check exact country or city using findLocationExact
-    final exact = findLocationExact(textOnly, languageCode: languageCode ?? 'en');
+    final exact = findLocationExact(
+      textOnly,
+      languageCode: languageCode ?? 'en',
+    );
     if (exact != null) return exact.country;
 
     // 4. If text contains a comma (e.g. "Berlin, Germany" or "Berlin, Almanya")
@@ -1706,7 +2169,10 @@ class Country {
       final countryPart = parts.sublist(1).join(',').trim();
 
       // Check country part first
-      final countryExact = findLocationExact(countryPart, languageCode: languageCode ?? 'en');
+      final countryExact = findLocationExact(
+        countryPart,
+        languageCode: languageCode ?? 'en',
+      );
       if (countryExact != null) return countryExact.country;
 
       for (final c in allCountries) {
@@ -1763,7 +2229,8 @@ class Country {
     for (final city in cityMatches) {
       final c = Country.findByCode(city.countryCode);
       final locCity = city.getLocalizedName(languageCode);
-      final locCountry = c?.getLocalizedName(languageCode) ??
+      final locCountry =
+          c?.getLocalizedName(languageCode) ??
           CountryNames.getCountryName(city.countryCode, languageCode) ??
           city.countryCode;
       final flag = c?.flag ?? '✈️';
@@ -1771,7 +2238,8 @@ class Country {
       if (seenCityKeys.contains(cityKey)) continue;
       seenCityKeys.add(cityKey);
 
-      final isPrefix = locCity.toLowerCase().startsWith(q) ||
+      final isPrefix =
+          locCity.toLowerCase().startsWith(q) ||
           city.id.toLowerCase().startsWith(q) ||
           city.allSearchTerms.any((t) => t.startsWith(q));
 
@@ -1779,7 +2247,8 @@ class Country {
         title: locCity,
         subtitle: '$locCountry (${city.countryCode})',
         formattedStop: '$flag $locCity, $locCountry',
-        country: c ??
+        country:
+            c ??
             Country(
               code: city.countryCode,
               name: locCountry,
@@ -1806,29 +2275,35 @@ class Country {
       final trLower = c.localName.toLowerCase();
       final codeLower = c.code.toLowerCase();
 
-      final isCountryPrefix = locLower.startsWith(q) ||
+      final isCountryPrefix =
+          locLower.startsWith(q) ||
           engLower.startsWith(q) ||
           trLower.startsWith(q) ||
           codeLower == q;
-      final isCountryContains = !isCountryPrefix &&
+      final isCountryContains =
+          !isCountryPrefix &&
           (locLower.contains(q) || engLower.contains(q) || trLower.contains(q));
 
       if (isCountryPrefix) {
-        prefixCountries.add(LocationSearchResult(
-          title: locName,
-          subtitle: '${c.code} • ${c.defaultCurrency}',
-          formattedStop: '${c.flag} $locName',
-          country: c,
-          isCity: false,
-        ));
+        prefixCountries.add(
+          LocationSearchResult(
+            title: locName,
+            subtitle: '${c.code} • ${c.defaultCurrency}',
+            formattedStop: '${c.flag} $locName',
+            country: c,
+            isCity: false,
+          ),
+        );
       } else if (isCountryContains) {
-        containsCountries.add(LocationSearchResult(
-          title: locName,
-          subtitle: '${c.code} • ${c.defaultCurrency}',
-          formattedStop: '${c.flag} $locName',
-          country: c,
-          isCity: false,
-        ));
+        containsCountries.add(
+          LocationSearchResult(
+            title: locName,
+            subtitle: '${c.code} • ${c.defaultCurrency}',
+            formattedStop: '${c.flag} $locName',
+            country: c,
+            isCity: false,
+          ),
+        );
       }
 
       // Check legacy popular destinations if not already found in CityNames
@@ -1843,8 +2318,8 @@ class Country {
         final cityLower = city.toLowerCase();
         final rawLower = rawCity.toLowerCase();
         final isCityPrefix = cityLower.startsWith(q) || rawLower.startsWith(q);
-        final isCityContains = !isCityPrefix &&
-            (cityLower.contains(q) || rawLower.contains(q));
+        final isCityContains =
+            !isCityPrefix && (cityLower.contains(q) || rawLower.contains(q));
 
         if (isCityPrefix || isCityContains) {
           seenCityKeys.add(cityKey);
@@ -1905,7 +2380,8 @@ class Country {
     if (resolvedCity != null) {
       final c = Country.findByCode(resolvedCity.countryCode);
       final locCity = resolvedCity.getLocalizedName(languageCode);
-      final locCountry = c?.getLocalizedName(languageCode) ??
+      final locCountry =
+          c?.getLocalizedName(languageCode) ??
           CountryNames.getCountryName(resolvedCity.countryCode, languageCode) ??
           resolvedCity.countryCode;
       final flag = c?.flag ?? '✈️';
@@ -1913,7 +2389,8 @@ class Country {
         title: locCity,
         subtitle: '$locCountry (${resolvedCity.countryCode})',
         formattedStop: '$flag $locCity, $locCountry',
-        country: c ??
+        country:
+            c ??
             Country(
               code: resolvedCity.countryCode,
               name: locCountry,

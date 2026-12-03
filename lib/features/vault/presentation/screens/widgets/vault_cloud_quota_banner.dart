@@ -16,10 +16,17 @@ class VaultCloudQuotaBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isExceeded = ref.watch(syncEngineProvider.select((s) => s.isCloudQuotaExceeded));
-    final skipped = ref.watch(syncEngineProvider.select((s) => s.quotaSkippedFiles));
+    final isExceeded = ref.watch(
+      syncEngineProvider.select((s) => s.isCloudQuotaExceeded),
+    );
+    final skipped = ref.watch(
+      syncEngineProvider.select((s) => s.quotaSkippedFiles),
+    );
     final band = isExceeded
-        ? _QuotaCard(key: const ValueKey('vault_cloud_quota_banner'), skipped: skipped)
+        ? _QuotaCard(
+            key: const ValueKey('vault_cloud_quota_banner'),
+            skipped: skipped,
+          )
         : const SizedBox(width: double.infinity);
 
     // Reduced motion: swap instantly. (AnimatedSize must never get a zero
@@ -62,9 +69,14 @@ class _QuotaCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.warningContainerDark : AppColors.warningContainerLight,
+            color: isDark
+                ? AppColors.warningContainerDark
+                : AppColors.warningContainerLight,
             borderRadius: AppRadius.lgRadius,
-            border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.8),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.35),
+              width: 0.8,
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

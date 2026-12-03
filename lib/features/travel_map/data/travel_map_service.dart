@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../data/local_db/database_helper.dart';
 import '../../budget/domain/trip.dart';
 import '../domain/travel_country.dart';
@@ -94,7 +96,9 @@ class TravelMapService {
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       try {
         final effective = _resolveUid(uid);
-        final dbRows = await DatabaseHelper.instance.getTravelMapCountries(userId: effective);
+        final dbRows = await DatabaseHelper.instance.getTravelMapCountries(
+          userId: effective,
+        );
         for (final row in dbRows) {
           final code = (row['code'] as String?)?.toUpperCase().trim();
           if (code != null && code.isNotEmpty) {
@@ -103,7 +107,9 @@ class TravelMapService {
               normalizedMap[code] = {
                 'code': code,
                 'status': status,
-                'visitedDate': row['visited_date'] ?? DateTime.now().millisecondsSinceEpoch,
+                'visitedDate':
+                    row['visited_date'] ??
+                    DateTime.now().millisecondsSinceEpoch,
                 'notes': row['notes'],
               };
             }
@@ -116,14 +122,19 @@ class TravelMapService {
   }
 
   /// Returns the raw map of saved country data
-  Future<Map<String, Map<String, dynamic>>> getRawSavedMap({String? uid}) async {
+  Future<Map<String, Map<String, dynamic>>> getRawSavedMap({
+    String? uid,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     return _loadSavedMap(prefs, uid: uid);
   }
 
   /// Loads all countries with user's persisted status.
   /// If local storage is empty and user is logged in, automatically queries Firestore for cloud backup.
-  Future<List<TravelCountry>> getCountries({String? uid, bool forceRemote = false}) async {
+  Future<List<TravelCountry>> getCountries({
+    String? uid,
+    bool forceRemote = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     var savedMap = await _loadSavedMap(prefs, uid: uid);
 
@@ -142,7 +153,10 @@ class TravelMapService {
           if (data.containsKey('travelMapCountries')) {
             final remote = data['travelMapCountries'];
             if (remote is Map && remote.isNotEmpty) {
-              await restoreFromCloud(Map<String, dynamic>.from(remote), uid: effectiveUid);
+              await restoreFromCloud(
+                Map<String, dynamic>.from(remote),
+                uid: effectiveUid,
+              );
               savedMap = await _loadSavedMap(prefs, uid: effectiveUid);
             }
           }
@@ -158,12 +172,16 @@ class TravelMapService {
           for (final d in travelMapSnap.docs) {
             final data = d.data();
             final code = (data['code'] as String?)?.toUpperCase().trim();
-            final isDeleted = data['is_deleted'] == 1 || data['is_deleted'] == true;
+            final isDeleted =
+                data['is_deleted'] == 1 || data['is_deleted'] == true;
             if (code != null && code.isNotEmpty && !isDeleted) {
               colCountries[code] = {
                 'code': code,
                 'status': data['status'] ?? 'visited',
-                'visitedDate': data['visited_date'] ?? data['visitedDate'] ?? DateTime.now().millisecondsSinceEpoch,
+                'visitedDate':
+                    data['visited_date'] ??
+                    data['visitedDate'] ??
+                    DateTime.now().millisecondsSinceEpoch,
                 'notes': data['notes'],
               };
             }
@@ -212,7 +230,10 @@ class TravelMapService {
       // 1. Remove from SQLite
       if (!Platform.environment.containsKey('FLUTTER_TEST')) {
         try {
-          await DatabaseHelper.instance.deleteTravelMapCountry(keyUpper, userId: effectiveUid);
+          await DatabaseHelper.instance.deleteTravelMapCountry(
+            keyUpper,
+            userId: effectiveUid,
+          );
         } catch (_) {}
       }
     } else {
@@ -251,39 +272,55 @@ class TravelMapService {
       final docId = '${effectiveUid}_$keyUpper';
       if (status == CountryStatus.none) {
         try {
-          await FirebaseFirestore.instance.collection('travel_map').doc(docId).delete();
+          await FirebaseFirestore.instance
+              .collection('travel_map')
+              .doc(docId)
+              .delete();
         } catch (_) {}
         try {
-          await FirebaseFirestore.instance.collection('users').doc(effectiveUid).update({
-            'travelMapCountries.$keyUpper': FieldValue.delete(),
-            'travelMapCountries.${keyUpper.toLowerCase()}': FieldValue.delete(),
-            'travelMapUpdatedAt': DateTime.now().toIso8601String(),
-          });
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(effectiveUid)
+              .update({
+                'travelMapCountries.$keyUpper': FieldValue.delete(),
+                'travelMapCountries.${keyUpper.toLowerCase()}':
+                    FieldValue.delete(),
+                'travelMapUpdatedAt': DateTime.now().toIso8601String(),
+              });
         } catch (_) {}
       } else {
         try {
-          await FirebaseFirestore.instance.collection('travel_map').doc(docId).set({
-            'id': docId,
-            'user_id': effectiveUid,
-            'code': keyUpper,
-            'status': status.name,
-            'visited_date': effectiveDate.millisecondsSinceEpoch,
-            'notes': notes,
-            'updated_at': DateTime.now().millisecondsSinceEpoch,
-            'is_deleted': 0,
-          }, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('travel_map')
+              .doc(docId)
+              .set({
+                'id': docId,
+                'user_id': effectiveUid,
+                'code': keyUpper,
+                'status': status.name,
+                'visited_date': effectiveDate.millisecondsSinceEpoch,
+                'notes': notes,
+                'updated_at': DateTime.now().millisecondsSinceEpoch,
+                'is_deleted': 0,
+              }, SetOptions(merge: true));
         } catch (_) {}
         try {
-          await FirebaseFirestore.instance.collection('users').doc(effectiveUid).update({
-            'travelMapCountries.$keyUpper': savedMap[keyUpper],
-            'travelMapUpdatedAt': DateTime.now().toIso8601String(),
-          });
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(effectiveUid)
+              .update({
+                'travelMapCountries.$keyUpper': savedMap[keyUpper],
+                'travelMapUpdatedAt': DateTime.now().toIso8601String(),
+              });
         } catch (e) {
           try {
-            await FirebaseFirestore.instance.collection('users').doc(effectiveUid).set({
-              'travelMapCountries': {keyUpper: savedMap[keyUpper]},
-              'travelMapUpdatedAt': DateTime.now().toIso8601String(),
-            }, SetOptions(merge: true));
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(effectiveUid)
+                .set({
+                  'travelMapCountries': {keyUpper: savedMap[keyUpper]},
+                  'travelMapUpdatedAt': DateTime.now().toIso8601String(),
+                }, SetOptions(merge: true));
           } catch (_) {}
         }
       }
@@ -356,14 +393,19 @@ class TravelMapService {
     final localMap = await _loadSavedMap(prefs, uid: effectiveUid);
 
     try {
-      final userDocRef = FirebaseFirestore.instance.collection('users').doc(effectiveUid);
+      final userDocRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(effectiveUid);
       final doc = await userDocRef.get();
 
       Map<String, dynamic> remoteMap = {};
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
-        if (data.containsKey('travelMapCountries') && data['travelMapCountries'] is Map) {
-          remoteMap = Map<String, dynamic>.from(data['travelMapCountries'] as Map);
+        if (data.containsKey('travelMapCountries') &&
+            data['travelMapCountries'] is Map) {
+          remoteMap = Map<String, dynamic>.from(
+            data['travelMapCountries'] as Map,
+          );
         }
       }
 
@@ -380,7 +422,10 @@ class TravelMapService {
           remoteMap[code] = {
             'code': code,
             'status': data['status'] ?? 'visited',
-            'visitedDate': data['visited_date'] ?? data['visitedDate'] ?? DateTime.now().millisecondsSinceEpoch,
+            'visitedDate':
+                data['visited_date'] ??
+                data['visitedDate'] ??
+                DateTime.now().millisecondsSinceEpoch,
             'notes': data['notes'],
           };
         }
@@ -458,16 +503,20 @@ class TravelMapService {
         for (final entry in mergedMap.entries) {
           final docId = '${effectiveUid}_${entry.key}';
           final val = entry.value;
-          await FirebaseFirestore.instance.collection('travel_map').doc(docId).set({
-            'id': docId,
-            'user_id': effectiveUid,
-            'code': entry.key,
-            'status': val['status'] ?? 'visited',
-            'visited_date': val['visitedDate'] ?? DateTime.now().millisecondsSinceEpoch,
-            'notes': val['notes'],
-            'updated_at': DateTime.now().millisecondsSinceEpoch,
-            'is_deleted': 0,
-          }, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('travel_map')
+              .doc(docId)
+              .set({
+                'id': docId,
+                'user_id': effectiveUid,
+                'code': entry.key,
+                'status': val['status'] ?? 'visited',
+                'visited_date':
+                    val['visitedDate'] ?? DateTime.now().millisecondsSinceEpoch,
+                'notes': val['notes'],
+                'updated_at': DateTime.now().millisecondsSinceEpoch,
+                'is_deleted': 0,
+              }, SetOptions(merge: true));
         }
       }
     } catch (e) {
@@ -479,9 +528,14 @@ class TravelMapService {
 
   /// Automatically matches completed trips to countries and marks them as visited if not already set.
   /// Returns updated countries if modifications were made, or null if no changes occurred.
-  Future<List<TravelCountry>?> syncFromTrips(List<Trip> trips, {String? uid}) async {
+  Future<List<TravelCountry>?> syncFromTrips(
+    List<Trip> trips, {
+    String? uid,
+  }) async {
     final now = DateTime.now();
-    final completedTrips = trips.where((t) => !t.isDeleted && t.endDate.isBefore(now)).toList();
+    final completedTrips = trips
+        .where((t) => !t.isDeleted && t.endDate.isBefore(now))
+        .toList();
     if (completedTrips.isEmpty) return null;
 
     final effectiveUid = _resolveUid(uid);
@@ -526,20 +580,32 @@ class TravelMapService {
         for (final entry in newTripCountries.entries) {
           updateFields['travelMapCountries.${entry.key}'] = entry.value;
         }
-        await FirebaseFirestore.instance.collection('users').doc(effectiveUid).update(updateFields);
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(effectiveUid)
+            .update(updateFields);
       } catch (_) {
         // Fallback: merge with remote map safely without overwriting
         try {
-          final doc = await FirebaseFirestore.instance.collection('users').doc(effectiveUid).get();
+          final doc = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(effectiveUid)
+              .get();
           final remoteData = doc.data();
-          final remoteCountries = (remoteData != null && remoteData['travelMapCountries'] is Map)
-              ? Map<String, dynamic>.from(remoteData['travelMapCountries'] as Map)
+          final remoteCountries =
+              (remoteData != null && remoteData['travelMapCountries'] is Map)
+              ? Map<String, dynamic>.from(
+                  remoteData['travelMapCountries'] as Map,
+                )
               : <String, dynamic>{};
           remoteCountries.addAll(savedMap);
-          await FirebaseFirestore.instance.collection('users').doc(effectiveUid).set({
-            'travelMapCountries': remoteCountries,
-            'travelMapUpdatedAt': DateTime.now().toIso8601String(),
-          }, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(effectiveUid)
+              .set({
+                'travelMapCountries': remoteCountries,
+                'travelMapUpdatedAt': DateTime.now().toIso8601String(),
+              }, SetOptions(merge: true));
         } catch (_) {}
       }
     }

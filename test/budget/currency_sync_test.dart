@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
@@ -24,30 +25,30 @@ void main() {
       expect(CurrencyService.ratesAgainstUsd['ARS'], 995.0);
     });
 
-    test('2. Vietnam (VND) to UK (GBP) cross-currency conversion is accurate', () {
-      // 253,000 VND should convert to exactly £7.70 GBP
-      // (253,000 / 25,300 USD = 10 USD -> 10 * 0.77 GBP = 7.70 GBP)
-      final gbpAmount = CurrencyService.convert(
-        amount: 253000,
-        fromCurrency: 'VND',
-        toCurrency: 'GBP',
-      );
-      expect(gbpAmount, closeTo(7.70, 0.01));
+    test(
+      '2. Vietnam (VND) to UK (GBP) cross-currency conversion is accurate',
+      () {
+        // 253,000 VND should convert to exactly £7.70 GBP
+        // (253,000 / 25,300 USD = 10 USD -> 10 * 0.77 GBP = 7.70 GBP)
+        final gbpAmount = CurrencyService.convert(
+          amount: 253000,
+          fromCurrency: 'VND',
+          toCurrency: 'GBP',
+        );
+        expect(gbpAmount, closeTo(7.70, 0.01));
 
-      // Inverse: 7.70 GBP should convert back to 253,000 VND
-      final vndAmount = CurrencyService.convert(
-        amount: 7.70,
-        fromCurrency: 'GBP',
-        toCurrency: 'VND',
-      );
-      expect(vndAmount, closeTo(253000.0, 10.0));
-    });
+        // Inverse: 7.70 GBP should convert back to 253,000 VND
+        final vndAmount = CurrencyService.convert(
+          amount: 7.70,
+          fromCurrency: 'GBP',
+          toCurrency: 'VND',
+        );
+        expect(vndAmount, closeTo(253000.0, 10.0));
+      },
+    );
 
     test('3. Dynamic rates apply and mark isUsingLiveRates', () {
-      CurrencyService.applyRates({
-        'GBP': 0.80,
-        'TRY': 36.50,
-      });
+      CurrencyService.applyRates({'GBP': 0.80, 'TRY': 36.50});
 
       expect(CurrencyService.isUsingLiveRates, isTrue);
       expect(CurrencyService.lastUpdatedAt, isNotNull);
@@ -61,15 +62,13 @@ void main() {
     });
 
     test('4. init() loads cached rates from SharedPreferences', () async {
-      final cachedRates = {
-        'GBP': 0.75,
-        'EUR': 0.90,
-      };
+      final cachedRates = {'GBP': 0.75, 'EUR': 0.90};
       final updateTime = DateTime(2026, 10, 1, 12, 0);
 
       SharedPreferences.setMockInitialValues({
         'packbuddy_cached_currency_rates': jsonEncode(cachedRates),
-        'packbuddy_currency_rates_last_updated': updateTime.millisecondsSinceEpoch,
+        'packbuddy_currency_rates_last_updated':
+            updateTime.millisecondsSinceEpoch,
       });
 
       await CurrencyService.init();
@@ -77,7 +76,10 @@ void main() {
       expect(CurrencyService.isUsingLiveRates, isTrue);
       expect(CurrencyService.ratesAgainstUsd['GBP'], 0.75);
       expect(CurrencyService.ratesAgainstUsd['EUR'], 0.90);
-      expect(CurrencyService.lastUpdatedAt?.millisecondsSinceEpoch, updateTime.millisecondsSinceEpoch);
+      expect(
+        CurrencyService.lastUpdatedAt?.millisecondsSinceEpoch,
+        updateTime.millisecondsSinceEpoch,
+      );
     });
 
     test('5. syncRates handles offline / unreachable network gracefully without throwing', () async {

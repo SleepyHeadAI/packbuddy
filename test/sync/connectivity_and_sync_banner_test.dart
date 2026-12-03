@@ -43,53 +43,64 @@ void main() {
   });
 
   group('ConnectivityBanner Widget Tests', () {
-    testWidgets('ConnectivityBanner is hidden when sync status is upToDate or idle', (tester) async {
+    testWidgets(
+      'ConnectivityBanner is hidden when sync status is upToDate or idle',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              syncEngineProvider.overrideWith(
+                (ref) => SyncEngineMock(
+                  const SyncState(status: SyncStatus.upToDate),
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(body: ConnectivityBanner()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(InkWell), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'ConnectivityBanner is visible when offline with wifi_off icon',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              syncEngineProvider.overrideWith(
+                (ref) => SyncEngineMock(
+                  const SyncState(status: SyncStatus.noInternet),
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(body: ConnectivityBanner()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+      },
+    );
+
+    testWidgets('ConnectivityBanner is hidden when syncing in silent mode', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.upToDate))),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: ConnectivityBanner(),
+            syncEngineProvider.overrideWith(
+              (ref) =>
+                  SyncEngineMock(const SyncState(status: SyncStatus.syncing)),
             ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(InkWell), findsNothing);
-    });
-
-    testWidgets('ConnectivityBanner is visible when offline with wifi_off icon', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.noInternet))),
           ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: ConnectivityBanner(),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
-    });
-
-    testWidgets('ConnectivityBanner is hidden when syncing in silent mode', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.syncing))),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: ConnectivityBanner(),
-            ),
-          ),
+          child: const MaterialApp(home: Scaffold(body: ConnectivityBanner())),
         ),
       );
       await tester.pumpAndSettle();
@@ -99,17 +110,18 @@ void main() {
       expect(find.byIcon(Icons.cloud_off_rounded), findsNothing);
     });
 
-    testWidgets('ConnectivityBanner is visible when failed with retry action', (tester) async {
+    testWidgets('ConnectivityBanner is visible when failed with retry action', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.failed))),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: ConnectivityBanner(),
+            syncEngineProvider.overrideWith(
+              (ref) =>
+                  SyncEngineMock(const SyncState(status: SyncStatus.failed)),
             ),
-          ),
+          ],
+          child: const MaterialApp(home: Scaffold(body: ConnectivityBanner())),
         ),
       );
       await tester.pumpAndSettle();
@@ -119,25 +131,35 @@ void main() {
   });
 
   group('SyncStatusScreen & Widgets Tests', () {
-    testWidgets('PendingChangesCard renders correct breakdown when pending changes exist', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: PendingChangesCard(
-              totalPending: 3,
-              breakdown: {'trips': 1, 'checklist': 2, 'expenses': 0, 'documents': 0},
-              languageCode: 'en',
+    testWidgets(
+      'PendingChangesCard renders correct breakdown when pending changes exist',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: PendingChangesCard(
+                totalPending: 3,
+                breakdown: {
+                  'trips': 1,
+                  'checklist': 2,
+                  'expenses': 0,
+                  'documents': 0,
+                },
+                languageCode: 'en',
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('1 Trip'), findsOneWidget);
-      expect(find.text('2 Items'), findsOneWidget);
-    });
+        expect(find.text('1 Trip'), findsOneWidget);
+        expect(find.text('2 Items'), findsOneWidget);
+      },
+    );
 
-    testWidgets('SyncHistoryTile renders sync success tile properly', (tester) async {
+    testWidgets('SyncHistoryTile renders sync success tile properly', (
+      tester,
+    ) async {
       final entry = SyncLogEntry(
         id: '1',
         timestamp: DateTime(2026, 11, 13, 16, 30),
@@ -158,15 +180,18 @@ void main() {
       expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
     });
 
-    testWidgets('SyncStatusScreen renders all primary diagnostic sections', (tester) async {
+    testWidgets('SyncStatusScreen renders all primary diagnostic sections', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.upToDate))),
+            syncEngineProvider.overrideWith(
+              (ref) =>
+                  SyncEngineMock(const SyncState(status: SyncStatus.upToDate)),
+            ),
           ],
-          child: const MaterialApp(
-            home: SyncStatusScreen(),
-          ),
+          child: const MaterialApp(home: SyncStatusScreen()),
         ),
       );
       await tester.pumpAndSettle();
@@ -207,4 +232,3 @@ class SyncEngineMock extends StateNotifier<SyncState> implements SyncEngine {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-

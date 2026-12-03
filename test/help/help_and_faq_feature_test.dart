@@ -13,12 +13,20 @@ void main() {
 
       for (final cat in FaqData.categories) {
         final items = FaqData.getByCategory(cat);
-        expect(items.isNotEmpty, isTrue, reason: 'Category $cat should have at least one item');
+        expect(
+          items.isNotEmpty,
+          isTrue,
+          reason: 'Category $cat should have at least one item',
+        );
       }
     });
 
     test('Help l10n returns localized questions and answers for multiple languages', () {
-      final sampleIds = ['whatIsPackBuddy', 'offlineOperation', 'vaultPinForgot'];
+      final sampleIds = [
+        'whatIsPackBuddy',
+        'offlineOperation',
+        'vaultPinForgot',
+      ];
       final sampleLangs = ['en', 'tr', 'de', 'es', 'fr', 'ja'];
 
       for (final id in sampleIds) {
@@ -33,35 +41,33 @@ void main() {
   });
 
   group('HelpScreen Widget Tests', () {
-    testWidgets('renders HelpScreen, search bar, topic pills, and expands a question', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: HelpScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'renders HelpScreen, search bar, topic pills, and expands a question',
+      (tester) async {
+        await tester.pumpWidget(const MaterialApp(home: HelpScreen()));
+        await tester.pumpAndSettle();
 
-      // Verify title & search
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.byType(FaqExpansionTile), findsWidgets);
+        // Verify title & search
+        expect(find.byType(TextField), findsOneWidget);
+        expect(find.byType(FaqExpansionTile), findsWidgets);
 
-      // Tap on first FAQ expansion tile to expand
-      final firstTile = find.byType(FaqExpansionTile).first;
-      await tester.tap(firstTile);
-      await tester.pumpAndSettle();
+        // Tap on first FAQ expansion tile to expand
+        final firstTile = find.byType(FaqExpansionTile).first;
+        await tester.tap(firstTile);
+        await tester.pumpAndSettle();
 
-      // Test search filter
-      await tester.enterText(find.byType(TextField), 'offline');
-      await tester.pumpAndSettle();
+        // Test search filter
+        await tester.enterText(find.byType(TextField), 'offline');
+        await tester.pumpAndSettle();
 
-      // Should find at least offlineOperation
-      expect(find.byType(FaqExpansionTile), findsWidgets);
+        // Should find at least offlineOperation
+        expect(find.byType(FaqExpansionTile), findsWidgets);
 
-      // Test searching non-existent string
-      await tester.enterText(find.byType(TextField), 'xyz123randomstring');
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.search_off_rounded), findsOneWidget);
-    });
+        // Test searching non-existent string
+        await tester.enterText(find.byType(TextField), 'xyz123randomstring');
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.search_off_rounded), findsOneWidget);
+      },
+    );
   });
 }
-

@@ -13,11 +13,11 @@ void main() {
     'planTripToCountry': {
       'description': 'Button label to plan a trip to selected country',
       'placeholders': {
-        'country': {'type': 'String'}
-      }
+        'country': {'type': 'String'},
+      },
     },
     'noVisitedCountriesYet': {
-      'description': 'Empty state message when no countries have been visited'
+      'description': 'Empty state message when no countries have been visited',
     },
   };
 
@@ -84,7 +84,8 @@ void main() {
     },
     'ko': {
       'planTripToCountry': '{country} 여행 계획',
-      'noVisitedCountriesYet': '아직 방문한 국가가 표시되지 않았습니다. 지도나 아래 목록에서 국가를 탭하여 색칠하세요!',
+      'noVisitedCountriesYet':
+          '아직 방문한 국가가 표시되지 않았습니다. 지도나 아래 목록에서 국가를 탭하여 색칠하세요!',
     },
     'th': {
       'planTripToCountry': 'วางแผนการเดินทางไป{country}',

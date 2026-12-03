@@ -10,12 +10,12 @@ import 'package:packbuddy/core/l10n/l10n_formatters.dart';
 
 /// Available story layout templates
 enum StoryCardLayout {
-  classic,     // 🌟 Klasik (Balanced Map + Stats + Flag Strip)
-  passport,    // 🛂 Pasaport (Official Travel Passport & Visa Stamps Edition)
-  minimal,     // 🧊 Minimal (Editorial Typography & Clean Outline)
-  showcase,    // 🖼️ Vitrin (Immersive Large Map & Glassmorphism HUD)
-  journey,     // ✈️ Yolculuk (Milestones & Route Waypoints)
-  polaroid,    // 📸 Kartpostal (Postcard & Travel Scrapbook)
+  classic, // 🌟 Klasik (Balanced Map + Stats + Flag Strip)
+  passport, // 🛂 Pasaport (Official Travel Passport & Visa Stamps Edition)
+  minimal, // 🧊 Minimal (Editorial Typography & Clean Outline)
+  showcase, // 🖼️ Vitrin (Immersive Large Map & Glassmorphism HUD)
+  journey, // ✈️ Yolculuk (Milestones & Route Waypoints)
+  polaroid, // 📸 Kartpostal (Postcard & Travel Scrapbook)
   infographic, // 📊 İnfografik (Continental Progress & Explorer Radar)
 }
 
@@ -84,24 +84,23 @@ extension StoryCardLayoutX on StoryCardLayout {
 /// Available elevated design styles and color palettes for social media stories (16 Palettes: 8 Dark, 8 Light)
 enum StoryCardTheme {
   // 8 Dark Themes
-  midnight,      // 🌌 Gece Kaşifi (Midnight Obsidian & Neon Glow)
-  sunset,        // 🌅 Gün Batımı (Twilight Velvet Violet & Sunset Flame)
-  emerald,       // 🌲 Aurora (Nordic Emerald & Warm Gold)
-  cyberpunk,     // ⚡ Siber (Deep Cyber Navy & Neon Cyan)
-  volcano,       // 🌋 Lav (Obsidian Basalt & Molten Orange)
-  nordicForest,  // 🏔️ Fiyort (Deep Spruce Slate & Ice Blue)
-  goldenHour,    // ✨ Altın Çağ (Imperial Dark Gold & Radiant Amber)
-  galaxy,        // 🌌 Galaksi (Deep Cosmic Purple & Starfire Violet)
-  monochromeDark,// ⬛ Karbon (Graphite Black & Platinum)
-
+  midnight, // 🌌 Gece Kaşifi (Midnight Obsidian & Neon Glow)
+  sunset, // 🌅 Gün Batımı (Twilight Velvet Violet & Sunset Flame)
+  emerald, // 🌲 Aurora (Nordic Emerald & Warm Gold)
+  cyberpunk, // ⚡ Siber (Deep Cyber Navy & Neon Cyan)
+  volcano, // 🌋 Lav (Obsidian Basalt & Molten Orange)
+  nordicForest, // 🏔️ Fiyort (Deep Spruce Slate & Ice Blue)
+  goldenHour, // ✨ Altın Çağ (Imperial Dark Gold & Radiant Amber)
+  galaxy, // 🌌 Galaksi (Deep Cosmic Purple & Starfire Violet)
+  monochromeDark, // ⬛ Karbon (Graphite Black & Platinum)
   // 7 Light Themes (Total 16 themes: 9 dark, 7 light)
-  minimalLight,  // ❄️ İskandinav (Pure Porcelain White & Slate)
-  sandLight,     // 🏖️ Sahra (Warm Sahara Linen & Terracotta Gold)
-  oceanLight,    // 🌊 Akdeniz (Mediterranean Azure & Coastal Sky)
+  minimalLight, // ❄️ İskandinav (Pure Porcelain White & Slate)
+  sandLight, // 🏖️ Sahra (Warm Sahara Linen & Terracotta Gold)
+  oceanLight, // 🌊 Akdeniz (Mediterranean Azure & Coastal Sky)
   cherryBlossom, // 🌸 Sakura (Blush Paper & Cherry Rose)
-  vintageSepia,  // 📜 Parşömen (Antique Parchment & Vintage Walnut)
-  matcha,        // 🍵 Matcha (Zen Light Green & Forest Moss)
-  pastelDream,   // 🦄 Pastel Rüya (Dreamy Lilac Lavender & Soft Coral)
+  vintageSepia, // 📜 Parşömen (Antique Parchment & Vintage Walnut)
+  matcha, // 🍵 Matcha (Zen Light Green & Forest Moss)
+  pastelDream, // 🦄 Pastel Rüya (Dreamy Lilac Lavender & Soft Coral)
 }
 
 extension StoryCardThemeX on StoryCardTheme {
@@ -155,7 +154,11 @@ class StoryCardPalette {
     required this.previewColors,
   });
 
-  static StoryCardPalette forTheme(StoryCardTheme theme, {String? locale, AppLocalizations? l10n}) {
+  static StoryCardPalette forTheme(
+    StoryCardTheme theme, {
+    String? locale,
+    AppLocalizations? l10n,
+  }) {
     final lang = locale ?? 'en';
     final label = appL10nFor(lang).storyThemeName(theme.name);
     switch (theme) {
@@ -195,7 +198,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFE7B623),
           isLight: false,
-          previewColors: const [Color(0xFF080D1A), Color(0xFFE7B623), Color(0xFF10B981)],
+          previewColors: const [
+            Color(0xFF080D1A),
+            Color(0xFFE7B623),
+            Color(0xFF10B981),
+          ],
         );
 
       case StoryCardTheme.sunset:
@@ -234,7 +241,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFFF5722),
           isLight: false,
-          previewColors: const [Color(0xFF2E0F45), Color(0xFFFF5722), Color(0xFFF59E0B)],
+          previewColors: const [
+            Color(0xFF2E0F45),
+            Color(0xFFFF5722),
+            Color(0xFFF59E0B),
+          ],
         );
 
       case StoryCardTheme.emerald:
@@ -273,7 +284,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF10B981),
           isLight: false,
-          previewColors: const [Color(0xFF0A2D22), Color(0xFF10B981), Color(0xFF22D3EE)],
+          previewColors: const [
+            Color(0xFF0A2D22),
+            Color(0xFF10B981),
+            Color(0xFF22D3EE),
+          ],
         );
 
       case StoryCardTheme.minimalLight:
@@ -312,7 +327,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFE7B623),
           isLight: true,
-          previewColors: const [Color(0xFFFFFFFF), Color(0xFFE7B623), Color(0xFF0F172A)],
+          previewColors: const [
+            Color(0xFFFFFFFF),
+            Color(0xFFE7B623),
+            Color(0xFF0F172A),
+          ],
         );
 
       case StoryCardTheme.sandLight:
@@ -351,7 +370,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFD97706),
           isLight: true,
-          previewColors: const [Color(0xFFFAF5ED), Color(0xFFD97706), Color(0xFF059669)],
+          previewColors: const [
+            Color(0xFFFAF5ED),
+            Color(0xFFD97706),
+            Color(0xFF059669),
+          ],
         );
 
       case StoryCardTheme.oceanLight:
@@ -390,7 +413,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF0284C7),
           isLight: true,
-          previewColors: const [Color(0xFFE0F2FE), Color(0xFF0284C7), Color(0xFFF43F5E)],
+          previewColors: const [
+            Color(0xFFE0F2FE),
+            Color(0xFF0284C7),
+            Color(0xFFF43F5E),
+          ],
         );
 
       case StoryCardTheme.cyberpunk:
@@ -429,7 +456,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF06B6D4),
           isLight: false,
-          previewColors: const [Color(0xFF140D36), Color(0xFF06B6D4), Color(0xFFFACC15)],
+          previewColors: const [
+            Color(0xFF140D36),
+            Color(0xFF06B6D4),
+            Color(0xFFFACC15),
+          ],
         );
 
       case StoryCardTheme.volcano:
@@ -468,7 +499,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFFF3D00),
           isLight: false,
-          previewColors: const [Color(0xFF221113), Color(0xFFFF3D00), Color(0xFFFFD600)],
+          previewColors: const [
+            Color(0xFF221113),
+            Color(0xFFFF3D00),
+            Color(0xFFFFD600),
+          ],
         );
 
       case StoryCardTheme.nordicForest:
@@ -507,7 +542,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF38BDF8),
           isLight: false,
-          previewColors: const [Color(0xFF0F232F), Color(0xFF38BDF8), Color(0xFF10B981)],
+          previewColors: const [
+            Color(0xFF0F232F),
+            Color(0xFF38BDF8),
+            Color(0xFF10B981),
+          ],
         );
 
       case StoryCardTheme.goldenHour:
@@ -546,7 +585,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFF59E0B),
           isLight: false,
-          previewColors: const [Color(0xFF241A0A), Color(0xFFF59E0B), Color(0xFFFDE68A)],
+          previewColors: const [
+            Color(0xFF241A0A),
+            Color(0xFFF59E0B),
+            Color(0xFFFDE68A),
+          ],
         );
 
       case StoryCardTheme.galaxy:
@@ -585,7 +628,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFA855F7),
           isLight: false,
-          previewColors: const [Color(0xFF1D0B38), Color(0xFFA855F7), Color(0xFFEC4899)],
+          previewColors: const [
+            Color(0xFF1D0B38),
+            Color(0xFFA855F7),
+            Color(0xFFEC4899),
+          ],
         );
 
       case StoryCardTheme.monochromeDark:
@@ -624,7 +671,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFE2E8F0),
           isLight: false,
-          previewColors: const [Color(0xFF181A1D), Color(0xFFE2E8F0), Color(0xFF10B981)],
+          previewColors: const [
+            Color(0xFF181A1D),
+            Color(0xFFE2E8F0),
+            Color(0xFF10B981),
+          ],
         );
 
       case StoryCardTheme.cherryBlossom:
@@ -663,7 +714,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFFE11D48),
           isLight: true,
-          previewColors: const [Color(0xFFFFEFF3), Color(0xFFE11D48), Color(0xFFFDA4AF)],
+          previewColors: const [
+            Color(0xFFFFEFF3),
+            Color(0xFFE11D48),
+            Color(0xFFFDA4AF),
+          ],
         );
 
       case StoryCardTheme.vintageSepia:
@@ -702,7 +757,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF854D0E),
           isLight: true,
-          previewColors: const [Color(0xFFF2ECE0), Color(0xFF854D0E), Color(0xFFB91C1C)],
+          previewColors: const [
+            Color(0xFFF2ECE0),
+            Color(0xFF854D0E),
+            Color(0xFFB91C1C),
+          ],
         );
 
       case StoryCardTheme.matcha:
@@ -741,7 +800,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF4D7C0F),
           isLight: true,
-          previewColors: const [Color(0xFFEBF2E7), Color(0xFF4D7C0F), Color(0xFF0284C7)],
+          previewColors: const [
+            Color(0xFFEBF2E7),
+            Color(0xFF4D7C0F),
+            Color(0xFF0284C7),
+          ],
         );
 
       case StoryCardTheme.pastelDream:
@@ -780,7 +843,11 @@ class StoryCardPalette {
           ),
           accentColor: const Color(0xFF8B5CF6),
           isLight: true,
-          previewColors: const [Color(0xFFEDE9FE), Color(0xFF8B5CF6), Color(0xFFF43F5E)],
+          previewColors: const [
+            Color(0xFFEDE9FE),
+            Color(0xFF8B5CF6),
+            Color(0xFFF43F5E),
+          ],
         );
     }
   }
@@ -813,7 +880,11 @@ class TravelMapStoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final currentLocale = Localizations.localeOf(context).languageCode;
-    final palette = StoryCardPalette.forTheme(theme, locale: currentLocale, l10n: l10n);
+    final palette = StoryCardPalette.forTheme(
+      theme,
+      locale: currentLocale,
+      l10n: l10n,
+    );
 
     // Build the dynamic country polygon color mapping
     final colorMap = <String, Color>{};
@@ -839,7 +910,9 @@ class TravelMapStoryCard extends StatelessWidget {
       }
     }
 
-    final visitedCountries = countries.where((c) => c.isVisited || c.isLived).toList();
+    final visitedCountries = countries
+        .where((c) => c.isVisited || c.isLived)
+        .toList();
 
     return Container(
       width: 360,
@@ -848,19 +921,25 @@ class TravelMapStoryCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: palette.backgroundGradient,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: palette.cardBorder,
-          width: 1.5,
-        ),
+        border: Border.all(color: palette.cardBorder, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: palette.isLight ? Colors.black12 : Colors.black.withValues(alpha: 0.6),
+            color: palette.isLight
+                ? Colors.black12
+                : Colors.black.withValues(alpha: 0.6),
             blurRadius: 30,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: _buildLayoutContent(context, l10n, currentLocale, palette, colorMap, visitedCountries),
+      child: _buildLayoutContent(
+        context,
+        l10n,
+        currentLocale,
+        palette,
+        colorMap,
+        visitedCountries,
+      ),
     );
   }
 
@@ -874,19 +953,61 @@ class TravelMapStoryCard extends StatelessWidget {
   ) {
     switch (layout) {
       case StoryCardLayout.classic:
-        return _buildClassicLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildClassicLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
       case StoryCardLayout.passport:
-        return _buildPassportLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildPassportLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
       case StoryCardLayout.minimal:
-        return _buildMinimalLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildMinimalLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
       case StoryCardLayout.showcase:
-        return _buildShowcaseLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildShowcaseLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
       case StoryCardLayout.journey:
-        return _buildJourneyLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildJourneyLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
       case StoryCardLayout.polaroid:
-        return _buildPolaroidLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildPolaroidLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
       case StoryCardLayout.infographic:
-        return _buildInfographicLayout(l10n, currentLocale, palette, colorMap, visitedCountries);
+        return _buildInfographicLayout(
+          l10n,
+          currentLocale,
+          palette,
+          colorMap,
+          visitedCountries,
+        );
     }
   }
 
@@ -953,7 +1074,9 @@ class TravelMapStoryCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: palette.isLight ? palette.textColor : palette.accentColor,
+                  color: palette.isLight
+                      ? palette.textColor
+                      : palette.accentColor,
                   fontSize: 8.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
@@ -994,9 +1117,7 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // World Map Canvas: EXPANDED to fill all remaining vertical space
-        Expanded(
-          child: _buildMapBox(palette, colorMap),
-        ),
+        Expanded(child: _buildMapBox(palette, colorMap)),
         const SizedBox(height: 8),
 
         // Legend Row
@@ -1005,9 +1126,21 @@ class TravelMapStoryCard extends StatelessWidget {
           spacing: 10,
           runSpacing: 4,
           children: [
-            _buildLegendPill(palette.livedColor, l10n.mapLegendLived, palette.subtextColor),
-            _buildLegendPill(palette.visitedColor, l10n.mapLegendBeen, palette.subtextColor),
-            _buildLegendPill(palette.wishlistColor, l10n.mapLegendWant, palette.subtextColor),
+            _buildLegendPill(
+              palette.livedColor,
+              l10n.mapLegendLived,
+              palette.subtextColor,
+            ),
+            _buildLegendPill(
+              palette.visitedColor,
+              l10n.mapLegendBeen,
+              palette.subtextColor,
+            ),
+            _buildLegendPill(
+              palette.wishlistColor,
+              l10n.mapLegendWant,
+              palette.subtextColor,
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -1021,7 +1154,12 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Dynamic Flags: Intrinsic height (Proportional to flag count, ZERO empty void)
-        _buildBottomExplorerSection(visitedCountries, palette, l10n, currentLocale),
+        _buildBottomExplorerSection(
+          visitedCountries,
+          palette,
+          l10n,
+          currentLocale,
+        ),
       ],
     );
   }
@@ -1056,20 +1194,25 @@ class TravelMapStoryCard extends StatelessWidget {
         Expanded(
           child: Stack(
             children: [
-              Positioned.fill(
-                child: _buildMapBox(palette, colorMap),
-              ),
+              Positioned.fill(child: _buildMapBox(palette, colorMap)),
               Positioned(
                 top: 8,
                 right: 8,
                 child: Transform.rotate(
                   angle: -0.06,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: (palette.isLight ? Colors.white : Colors.black).withValues(alpha: 0.75),
+                      color: (palette.isLight ? Colors.white : Colors.black)
+                          .withValues(alpha: 0.75),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: palette.accentColor, width: 1.5),
+                      border: Border.all(
+                        color: palette.accentColor,
+                        width: 1.5,
+                      ),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1135,7 +1278,12 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Visa Flag Stamp Collection: Intrinsic height (ZERO void)
-        _buildPassportLowerSection(visitedCountries, palette, l10n, currentLocale),
+        _buildPassportLowerSection(
+          visitedCountries,
+          palette,
+          l10n,
+          currentLocale,
+        ),
       ],
     );
   }
@@ -1158,7 +1306,8 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: appL10nFor(currentLocale).atlasArchiveHeader(worldPercentage),
+                title: appL10nFor(currentLocale)
+                    .atlasArchiveHeader(worldPercentage),
                 fallbackIcon: Icons.explore_rounded,
               ),
             ),
@@ -1194,9 +1343,7 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Clean Minimal Outline Map - EXPANDED
-        Expanded(
-          child: _buildMapBox(palette, colorMap),
-        ),
+        Expanded(child: _buildMapBox(palette, colorMap)),
         const SizedBox(height: 8),
 
         // Minimalist Stats Bar
@@ -1210,18 +1357,35 @@ class TravelMapStoryCard extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildMiniTextStat(l10n.mapLegendLived, '$totalLived', palette.livedColor),
+              _buildMiniTextStat(
+                l10n.mapLegendLived,
+                '$totalLived',
+                palette.livedColor,
+              ),
               Container(width: 1, height: 16, color: palette.tileBorder),
-              _buildMiniTextStat(l10n.mapLegendBeen, '$totalVisited', palette.visitedColor),
+              _buildMiniTextStat(
+                l10n.mapLegendBeen,
+                '$totalVisited',
+                palette.visitedColor,
+              ),
               Container(width: 1, height: 16, color: palette.tileBorder),
-              _buildMiniTextStat(l10n.mapLegendWant, '$totalWishlist', palette.wishlistColor),
+              _buildMiniTextStat(
+                l10n.mapLegendWant,
+                '$totalWishlist',
+                palette.wishlistColor,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 8),
 
         // Monospaced Country Code Chips: Intrinsic height (ZERO void)
-        _buildMinimalCountryPills(visitedCountries, palette, l10n, currentLocale),
+        _buildMinimalCountryPills(
+          visitedCountries,
+          palette,
+          l10n,
+          currentLocale,
+        ),
       ],
     );
   }
@@ -1244,7 +1408,8 @@ class TravelMapStoryCard extends StatelessWidget {
             Flexible(
               child: _buildTopHeaderBadge(
                 palette: palette,
-                title: '${l10n.localeName.startsWith("tr") ? "%${worldPercentage.toStringAsFixed(1)}" : "${worldPercentage.toStringAsFixed(1)}%"} ${l10n.ofTheWorld.toUpperCase()}',
+                title:
+                    '${l10n.localeName.startsWith("tr") ? "%${worldPercentage.toStringAsFixed(1)}" : "${worldPercentage.toStringAsFixed(1)}%"} ${l10n.ofTheWorld.toUpperCase()}',
                 fallbackIcon: Icons.public_rounded,
               ),
             ),
@@ -1256,19 +1421,23 @@ class TravelMapStoryCard extends StatelessWidget {
         Expanded(
           child: Stack(
             children: [
-              Positioned.fill(
-                child: _buildMapBox(palette, colorMap),
-              ),
+              Positioned.fill(child: _buildMapBox(palette, colorMap)),
               // Floating Glass Coverage Badge on the map (bottom-left)
               Positioned(
                 bottom: 10,
                 left: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4.5,
+                  ),
                   decoration: BoxDecoration(
-                    color: (palette.isLight ? Colors.white : Colors.black).withValues(alpha: 0.72),
+                    color: (palette.isLight ? Colors.white : Colors.black)
+                        .withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: palette.accentColor.withValues(alpha: 0.5)),
+                    border: Border.all(
+                      color: palette.accentColor.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1283,7 +1452,8 @@ class TravelMapStoryCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        appL10nFor(currentLocale).storyShowcaseExploredBadge(totalVisited),
+                        appL10nFor(currentLocale)
+                            .storyShowcaseExploredBadge(totalVisited),
                         style: TextStyle(
                           color: palette.textColor,
                           fontSize: 8.5,
@@ -1309,7 +1479,9 @@ class TravelMapStoryCard extends StatelessWidget {
             border: Border.all(color: palette.tileBorder),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: palette.isLight ? 0.06 : 0.25),
+                color: Colors.black.withValues(
+                  alpha: palette.isLight ? 0.06 : 0.25,
+                ),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
@@ -1321,14 +1493,43 @@ class TravelMapStoryCard extends StatelessWidget {
               // Quick Summary Row
               Row(
                 children: [
-                  Expanded(child: _buildShowcaseStatTile(l10n.mapLegendBeen, '$totalVisited', Icons.flight_takeoff_rounded, palette.visitedColor, palette)),
-                  Expanded(child: _buildShowcaseStatTile(l10n.mapLegendLived, '$totalLived', Icons.home_rounded, palette.livedColor, palette)),
-                  Expanded(child: _buildShowcaseStatTile(l10n.continentsUnit, '$continentsCount/7', Icons.public_rounded, palette.accentColor, palette)),
+                  Expanded(
+                    child: _buildShowcaseStatTile(
+                      l10n.mapLegendBeen,
+                      '$totalVisited',
+                      Icons.flight_takeoff_rounded,
+                      palette.visitedColor,
+                      palette,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildShowcaseStatTile(
+                      l10n.mapLegendLived,
+                      '$totalLived',
+                      Icons.home_rounded,
+                      palette.livedColor,
+                      palette,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildShowcaseStatTile(
+                      l10n.continentsUnit,
+                      '$continentsCount/7',
+                      Icons.public_rounded,
+                      palette.accentColor,
+                      palette,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               // Flags Grid inside HUD: Intrinsic height
-              _buildBottomExplorerSection(visitedCountries, palette, l10n, currentLocale),
+              _buildBottomExplorerSection(
+                visitedCountries,
+                palette,
+                l10n,
+                currentLocale,
+              ),
             ],
           ),
         ),
@@ -1379,11 +1580,20 @@ class TravelMapStoryCard extends StatelessWidget {
                 children: [
                   Text(
                     '%${worldPercentage.toStringAsFixed(1)}',
-                    style: TextStyle(color: palette.textColor, fontSize: 13.5, fontWeight: FontWeight.w900),
+                    style: TextStyle(
+                      color: palette.textColor,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   Text(
                     appL10nFor(currentLocale).storyExplorationRateHeader,
-                    style: TextStyle(color: palette.subtextColor, fontSize: 7, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                    style: TextStyle(
+                      color: palette.subtextColor,
+                      fontSize: 7,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                 ],
               ),
@@ -1392,12 +1602,26 @@ class TravelMapStoryCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
-                      Expanded(child: Container(height: 1.5, color: palette.accentColor.withValues(alpha: 0.4))),
+                      Expanded(
+                        child: Container(
+                          height: 1.5,
+                          color: palette.accentColor.withValues(alpha: 0.4),
+                        ),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Icon(Icons.flight_takeoff_rounded, size: 14, color: palette.accentColor),
+                        child: Icon(
+                          Icons.flight_takeoff_rounded,
+                          size: 14,
+                          color: palette.accentColor,
+                        ),
                       ),
-                      Expanded(child: Container(height: 1.5, color: palette.accentColor.withValues(alpha: 0.4))),
+                      Expanded(
+                        child: Container(
+                          height: 1.5,
+                          color: palette.accentColor.withValues(alpha: 0.4),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1407,12 +1631,23 @@ class TravelMapStoryCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    appL10nFor(currentLocale).storyCountriesCountBadge(totalVisited),
-                    style: TextStyle(color: palette.textColor, fontSize: 13.5, fontWeight: FontWeight.w900),
+                    appL10nFor(currentLocale)
+                        .storyCountriesCountBadge(totalVisited),
+                    style: TextStyle(
+                      color: palette.textColor,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   Text(
-                    appL10nFor(currentLocale).storyContinentsCountBadge(continentsCount),
-                    style: TextStyle(color: palette.accentColor, fontSize: 7, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                    appL10nFor(currentLocale)
+                        .storyContinentsCountBadge(continentsCount),
+                    style: TextStyle(
+                      color: palette.accentColor,
+                      fontSize: 7,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                 ],
               ),
@@ -1422,9 +1657,7 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Journey Map Canvas - EXPANDED to fill remaining vertical space
-        Expanded(
-          child: _buildMapBox(palette, colorMap),
-        ),
+        Expanded(child: _buildMapBox(palette, colorMap)),
         const SizedBox(height: 8),
 
         // 3 Key Journey Milestone Badges (NO fake boarding pass barcode or seats)
@@ -1464,7 +1697,12 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Visited Flags Grid: Intrinsic height (Proportional, ZERO void)
-        _buildBottomExplorerSection(visitedCountries, palette, l10n, currentLocale),
+        _buildBottomExplorerSection(
+          visitedCountries,
+          palette,
+          l10n,
+          currentLocale,
+        ),
       ],
     );
   }
@@ -1512,7 +1750,9 @@ class TravelMapStoryCard extends StatelessWidget {
               border: Border.all(color: polaroidBorder, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: palette.isLight ? 0.08 : 0.35),
+                  color: Colors.black.withValues(
+                    alpha: palette.isLight ? 0.08 : 0.35,
+                  ),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -1525,9 +1765,7 @@ class TravelMapStoryCard extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.topCenter,
                     children: [
-                      Positioned.fill(
-                        child: _buildMapBox(palette, colorMap),
-                      ),
+                      Positioned.fill(child: _buildMapBox(palette, colorMap)),
                       Positioned(
                         top: -4,
                         child: Container(
@@ -1549,9 +1787,12 @@ class TravelMapStoryCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        appL10nFor(currentLocale).storyPostcardCaption(totalVisited),
+                        appL10nFor(currentLocale)
+                            .storyPostcardCaption(totalVisited),
                         style: TextStyle(
-                          color: palette.isLight ? const Color(0xFF1E293B) : Colors.white,
+                          color: palette.isLight
+                              ? const Color(0xFF1E293B)
+                              : Colors.white,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
                           fontStyle: FontStyle.italic,
@@ -1562,7 +1803,10 @@ class TravelMapStoryCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: palette.accentColor.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(4),
@@ -1594,11 +1838,16 @@ class TravelMapStoryCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.edit_note_rounded, size: 16, color: palette.accentColor),
+              Icon(
+                Icons.edit_note_rounded,
+                size: 16,
+                color: palette.accentColor,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  appL10nFor(currentLocale).storyPostcardNote(totalVisited, continentsCount),
+                  appL10nFor(currentLocale)
+                      .storyPostcardNote(totalVisited, continentsCount),
                   style: TextStyle(
                     color: palette.textColor,
                     fontSize: 9.5,
@@ -1615,7 +1864,12 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Memorabilia Flags: Intrinsic height (ZERO void)
-        _buildBottomExplorerSection(visitedCountries, palette, l10n, currentLocale),
+        _buildBottomExplorerSection(
+          visitedCountries,
+          palette,
+          l10n,
+          currentLocale,
+        ),
       ],
     );
   }
@@ -1629,11 +1883,21 @@ class TravelMapStoryCard extends StatelessWidget {
     List<TravelCountry> visitedCountries,
   ) {
     // Calculate continents distribution
-    final europeCount = visitedCountries.where((c) => c.continents.contains('Europe')).length;
-    final asiaCount = visitedCountries.where((c) => c.continents.contains('Asia')).length;
-    final americasCount = visitedCountries.where((c) => c.continents.contains('Americas')).length;
-    final africaCount = visitedCountries.where((c) => c.continents.contains('Africa')).length;
-    final oceaniaCount = visitedCountries.where((c) => c.continents.contains('Oceania')).length;
+    final europeCount = visitedCountries
+        .where((c) => c.continents.contains('Europe'))
+        .length;
+    final asiaCount = visitedCountries
+        .where((c) => c.continents.contains('Asia'))
+        .length;
+    final americasCount = visitedCountries
+        .where((c) => c.continents.contains('Americas'))
+        .length;
+    final africaCount = visitedCountries
+        .where((c) => c.continents.contains('Africa'))
+        .length;
+    final oceaniaCount = visitedCountries
+        .where((c) => c.continents.contains('Oceania'))
+        .length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1662,7 +1926,9 @@ class TravelMapStoryCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: palette.tileBackground,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: palette.accentColor.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: palette.accentColor.withValues(alpha: 0.4),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1703,15 +1969,39 @@ class TravelMapStoryCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: _buildInfographicMiniCell(l10n.mapLegendBeen.toUpperCase(), '$totalVisited', palette.visitedColor)),
-                        Expanded(child: _buildInfographicMiniCell(l10n.mapLegendLived.toUpperCase(), '$totalLived', palette.livedColor)),
+                        Expanded(
+                          child: _buildInfographicMiniCell(
+                            l10n.mapLegendBeen.toUpperCase(),
+                            '$totalVisited',
+                            palette.visitedColor,
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildInfographicMiniCell(
+                            l10n.mapLegendLived.toUpperCase(),
+                            '$totalLived',
+                            palette.livedColor,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Expanded(child: _buildInfographicMiniCell(l10n.mapLegendWant.toUpperCase(), '$totalWishlist', palette.wishlistColor)),
-                        Expanded(child: _buildInfographicMiniCell(l10n.continentsUnit.toUpperCase(), '$continentsCount/7', palette.accentColor)),
+                        Expanded(
+                          child: _buildInfographicMiniCell(
+                            l10n.mapLegendWant.toUpperCase(),
+                            '$totalWishlist',
+                            palette.wishlistColor,
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildInfographicMiniCell(
+                            l10n.continentsUnit.toUpperCase(),
+                            '$continentsCount/7',
+                            palette.accentColor,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -1723,9 +2013,7 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Map Canvas - EXPANDED to fill remaining vertical space
-        Expanded(
-          child: _buildMapBox(palette, colorMap),
-        ),
+        Expanded(child: _buildMapBox(palette, colorMap)),
         const SizedBox(height: 8),
 
         // Continental Coverage Spectrum Matrix
@@ -1750,7 +2038,12 @@ class TravelMapStoryCard extends StatelessWidget {
         const SizedBox(height: 8),
 
         // Bottom Flags Section: Intrinsic height (ZERO void)
-        _buildBottomExplorerSection(visitedCountries, palette, l10n, currentLocale),
+        _buildBottomExplorerSection(
+          visitedCountries,
+          palette,
+          l10n,
+          currentLocale,
+        ),
       ],
     );
   }
@@ -1809,7 +2102,12 @@ class TravelMapStoryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildMinimalCountryPills(List<TravelCountry> visited, StoryCardPalette palette, AppLocalizations l10n, String currentLocale) {
+  Widget _buildMinimalCountryPills(
+    List<TravelCountry> visited,
+    StoryCardPalette palette,
+    AppLocalizations l10n,
+    String currentLocale,
+  ) {
     if (visited.isEmpty) {
       return Center(
         child: Padding(
@@ -1837,7 +2135,9 @@ class TravelMapStoryCard extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: BoxDecoration(
-              color: palette.isLight ? Colors.black.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.06),
+              color: palette.isLight
+                  ? Colors.black.withValues(alpha: 0.04)
+                  : Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: c.isLived ? palette.livedColor : palette.tileBorder,
@@ -1885,7 +2185,11 @@ class TravelMapStoryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildContinentBadge(String label, int count, StoryCardPalette palette) {
+  Widget _buildContinentBadge(
+    String label,
+    int count,
+    StoryCardPalette palette,
+  ) {
     final active = count > 0;
     return Expanded(
       child: Container(
@@ -1894,7 +2198,9 @@ class TravelMapStoryCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: active
               ? palette.accentColor.withValues(alpha: 0.18)
-              : (palette.isLight ? Colors.black.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.04)),
+              : (palette.isLight
+                    ? Colors.black.withValues(alpha: 0.04)
+                    : Colors.white.withValues(alpha: 0.04)),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: active
@@ -1936,14 +2242,19 @@ class TravelMapStoryCard extends StatelessWidget {
     String currentLocale,
   ) {
     if (visitedCountries.isEmpty) {
-      final wishlistCountries = countries.where((c) => c.isWishlist).take(6).toList();
+      final wishlistCountries = countries
+          .where((c) => c.isWishlist)
+          .take(6)
+          .toList();
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: palette.tileBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: palette.accentColor.withValues(alpha: 0.35)),
+          border: Border.all(
+            color: palette.accentColor.withValues(alpha: 0.35),
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1952,7 +2263,11 @@ class TravelMapStoryCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.verified_outlined, size: 16, color: palette.accentColor),
+                Icon(
+                  Icons.verified_outlined,
+                  size: 16,
+                  color: palette.accentColor,
+                ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -1984,29 +2299,42 @@ class TravelMapStoryCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 6,
                 alignment: WrapAlignment.center,
-                children: wishlistCountries.map((c) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: palette.accentColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: palette.accentColor.withValues(alpha: 0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CountryFlag(code: c.code, fallbackEmoji: c.flag, size: 14),
-                      const SizedBox(width: 5),
-                      Text(
-                        c.getLocalizedName(l10n.localeName),
-                        style: TextStyle(
-                          color: palette.textColor,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
+                children: wishlistCountries
+                    .map(
+                      (c) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.accentColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: palette.accentColor.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CountryFlag(
+                              code: c.code,
+                              fallbackEmoji: c.flag,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              c.getLocalizedName(l10n.localeName),
+                              style: TextStyle(
+                                color: palette.textColor,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                )).toList(),
+                    )
+                    .toList(),
               ),
             ] else
               Text(
@@ -2032,7 +2360,11 @@ class TravelMapStoryCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.military_tech_rounded, size: 14, color: palette.accentColor),
+              Icon(
+                Icons.military_tech_rounded,
+                size: 14,
+                color: palette.accentColor,
+              ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -2051,7 +2383,12 @@ class TravelMapStoryCard extends StatelessWidget {
           ),
         ),
         visitedCountries.length <= 4
-            ? _buildPassportVisaStamps(visitedCountries, palette, l10n, currentLocale)
+            ? _buildPassportVisaStamps(
+                visitedCountries,
+                palette,
+                l10n,
+                currentLocale,
+              )
             : _buildFlagsGrid(visitedCountries, palette, l10n, currentLocale),
       ],
     );
@@ -2064,7 +2401,10 @@ class TravelMapStoryCard extends StatelessWidget {
     String currentLocale,
   ) {
     if (visitedCountries.isEmpty) {
-      final wishlistCountries = countries.where((c) => c.isWishlist).take(8).toList();
+      final wishlistCountries = countries
+          .where((c) => c.isWishlist)
+          .take(8)
+          .toList();
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -2080,7 +2420,11 @@ class TravelMapStoryCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.explore_rounded, color: palette.accentColor, size: 16),
+                Icon(
+                  Icons.explore_rounded,
+                  color: palette.accentColor,
+                  size: 16,
+                ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -2105,31 +2449,50 @@ class TravelMapStoryCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 6,
                 alignment: WrapAlignment.center,
-                children: wishlistCountries.map((c) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: palette.wishlistColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: palette.wishlistColor.withValues(alpha: 0.35)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CountryFlag(code: c.code, fallbackEmoji: c.flag, size: 16),
-                      const SizedBox(width: 6),
-                      Text(
-                        c.getLocalizedName(l10n.localeName),
-                        style: TextStyle(
-                          color: palette.textColor,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
+                children: wishlistCountries
+                    .map(
+                      (c) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.wishlistColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: palette.wishlistColor.withValues(
+                              alpha: 0.35,
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CountryFlag(
+                              code: c.code,
+                              fallbackEmoji: c.flag,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              c.getLocalizedName(l10n.localeName),
+                              style: TextStyle(
+                                color: palette.textColor,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.bookmark_added_rounded,
+                              size: 12,
+                              color: palette.wishlistColor,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.bookmark_added_rounded, size: 12, color: palette.wishlistColor),
-                    ],
-                  ),
-                )).toList(),
+                    )
+                    .toList(),
               )
             else
               Text(
@@ -2167,22 +2530,35 @@ class TravelMapStoryCard extends StatelessWidget {
               alignment: WrapAlignment.center,
               children: visitedCountries.map((c) {
                 final isLived = c.isLived;
-                final statusColor = isLived ? palette.livedColor : palette.visitedColor;
-                final statusText = isLived ? l10n.mapLegendLived : l10n.mapLegendBeen;
+                final statusColor = isLived
+                    ? palette.livedColor
+                    : palette.visitedColor;
+                final statusText = isLived
+                    ? l10n.mapLegendLived
+                    : l10n.mapLegendBeen;
 
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: palette.isLight
                         ? Colors.black.withValues(alpha: 0.04)
                         : Colors.white.withValues(alpha: 0.07),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.45)),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.45),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CountryFlag(code: c.code, fallbackEmoji: c.flag, size: 18),
+                      CountryFlag(
+                        code: c.code,
+                        fallbackEmoji: c.flag,
+                        size: 18,
+                      ),
                       const SizedBox(width: 6),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 90),
@@ -2199,7 +2575,10 @@ class TravelMapStoryCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
@@ -2225,7 +2604,11 @@ class TravelMapStoryCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.near_me_rounded, size: 11, color: palette.wishlistColor),
+                    Icon(
+                      Icons.near_me_rounded,
+                      size: 11,
+                      color: palette.wishlistColor,
+                    ),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
@@ -2254,7 +2637,11 @@ class TravelMapStoryCard extends StatelessWidget {
 
   // --- REUSABLE SUB-WIDGETS ---
 
-  Widget _buildMapBox(StoryCardPalette palette, Map<String, Color> colorMap, {double? height}) {
+  Widget _buildMapBox(
+    StoryCardPalette palette,
+    Map<String, Color> colorMap, {
+    double? height,
+  }) {
     return Container(
       height: (height == null || height == double.infinity) ? null : height,
       decoration: BoxDecoration(
@@ -2338,7 +2725,9 @@ class TravelMapStoryCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: (worldPercentage / 100).clamp(0.0, 1.0),
               minHeight: 6,
-              backgroundColor: palette.isLight ? Colors.black12 : Colors.white12,
+              backgroundColor: palette.isLight
+                  ? Colors.black12
+                  : Colors.white12,
               valueColor: AlwaysStoppedAnimation<Color>(palette.accentColor),
             ),
           ),
@@ -2564,10 +2953,7 @@ class TravelMapStoryCard extends StatelessWidget {
         Container(
           width: 7,
           height: 7,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
         Text(
@@ -2605,7 +2991,9 @@ class TravelMapStoryCard extends StatelessWidget {
         children: visitedCountries.take(4).map((c) {
           final isEven = c.code.hashCode % 2 == 0;
           final angle = isEven ? -0.04 : 0.04;
-          final stampColor = c.isLived ? palette.livedColor : palette.accentColor;
+          final stampColor = c.isLived
+              ? palette.livedColor
+              : palette.accentColor;
 
           return Transform.rotate(
             angle: angle,
@@ -2625,7 +3013,11 @@ class TravelMapStoryCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CountryFlag(code: c.code, fallbackEmoji: c.flag, size: 16),
+                      CountryFlag(
+                        code: c.code,
+                        fallbackEmoji: c.flag,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         c.code.toUpperCase(),
@@ -2689,7 +3081,11 @@ class TravelMapStoryCard extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.explore_outlined, color: palette.accentColor, size: 20),
+              Icon(
+                Icons.explore_outlined,
+                color: palette.accentColor,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
@@ -2723,8 +3119,12 @@ class TravelMapStoryCard extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: visitedCountries.map((c) {
             final isLived = c.isLived;
-            final statusColor = isLived ? palette.livedColor : palette.visitedColor;
-            final statusText = isLived ? l10n.mapLegendLived : l10n.mapLegendBeen;
+            final statusColor = isLived
+                ? palette.livedColor
+                : palette.visitedColor;
+            final statusText = isLived
+                ? l10n.mapLegendLived
+                : l10n.mapLegendBeen;
 
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -2738,11 +3138,7 @@ class TravelMapStoryCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CountryFlag(
-                    code: c.code,
-                    fallbackEmoji: c.flag,
-                    size: 20,
-                  ),
+                  CountryFlag(code: c.code, fallbackEmoji: c.flag, size: 20),
                   const SizedBox(width: 7),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 95),
@@ -2759,7 +3155,10 @@ class TravelMapStoryCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(6),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 /// Serene Voyage Day-by-Day Activity domain entity
@@ -150,7 +151,8 @@ class ItineraryItem {
       category: (map['category'] ?? 'sightseeing') as String? ?? 'sightseeing',
       cost: (map['cost'] as num?)?.toDouble(),
       currency: map['currency'] as String?,
-      isCompleted: (map['is_completed'] ?? map['isCompleted'] as num?)?.toInt() == 1 ||
+      isCompleted:
+          (map['is_completed'] ?? map['isCompleted'] as num?)?.toInt() == 1 ||
           map['is_completed'] == true ||
           map['isCompleted'] == true,
       createdAt: map['created_at'] != null || map['createdAt'] != null
@@ -159,17 +161,21 @@ class ItineraryItem {
       updatedAt: map['updated_at'] != null || map['updatedAt'] != null
           ? parseDate(map['updated_at'] ?? map['updatedAt'])
           : DateTime.now(),
-      isDeleted: (map['is_deleted'] ?? map['isDeleted'] as num?)?.toInt() == 1 ||
+      isDeleted:
+          (map['is_deleted'] ?? map['isDeleted'] as num?)?.toInt() == 1 ||
           map['is_deleted'] == true ||
           map['isDeleted'] == true,
-      createdByName: (map['created_by_name'] ?? map['createdByName']) as String?,
-      orderIndex: (map['order_index'] ?? map['orderIndex'] as num?)?.toInt() ?? 0,
+      createdByName:
+          (map['created_by_name'] ?? map['createdByName']) as String?,
+      orderIndex:
+          (map['order_index'] ?? map['orderIndex'] as num?)?.toInt() ?? 0,
     );
   }
 
   Map<String, dynamic> toJsonMap() => toMap();
 
-  factory ItineraryItem.fromJsonMap(Map<String, dynamic> map) => ItineraryItem.fromMap(map);
+  factory ItineraryItem.fromJsonMap(Map<String, dynamic> map) =>
+      ItineraryItem.fromMap(map);
 
   String toJson() => jsonEncode(toMap());
 
@@ -228,4 +234,3 @@ class ItineraryItem {
     }
   }
 }
-

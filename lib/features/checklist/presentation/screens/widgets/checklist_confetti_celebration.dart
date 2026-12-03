@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
@@ -134,14 +135,16 @@ class _ChecklistConfettiCelebrationState
         widget.child,
         if (_particles.isNotEmpty)
           Positioned.fill(
-            child: RepaintBoundary(child: IgnorePointer(
-              child: CustomPaint(
-                painter: _ConfettiPainter(
-                  particles: _particles,
-                  progress: _animController.value,
+            child: RepaintBoundary(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _ConfettiPainter(
+                    particles: _particles,
+                    progress: _animController.value,
+                  ),
                 ),
               ),
-            )),
+            ),
           ),
       ],
     );

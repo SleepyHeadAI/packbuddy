@@ -26,9 +26,11 @@ class _FaqExpansionTileState extends State<FaqExpansionTile> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final question = appL10nFor(widget.languageCode).helpQuestion(widget.item.id);
+    final question = appL10nFor(widget.languageCode)
+        .helpQuestion(widget.item.id);
     final answer = appL10nFor(widget.languageCode).helpAnswer(widget.item.id);
-    final categoryName = appL10nFor(widget.languageCode).helpCategoryName(widget.item.category);
+    final categoryName = appL10nFor(widget.languageCode)
+        .helpCategoryName(widget.item.category);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -49,18 +51,26 @@ class _FaqExpansionTileState extends State<FaqExpansionTile> {
                   _isExpanded = expanded;
                 });
               },
-              tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              tilePadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: (isDark ? theme.colorScheme.primary : theme.colorScheme.primaryContainer)
-                      .withValues(alpha: isDark ? 0.22 : 0.45),
+                  color:
+                      (isDark
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primaryContainer)
+                          .withValues(alpha: isDark ? 0.22 : 0.45),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   widget.item.icon,
                   size: 20,
-                  color: isDark ? theme.colorScheme.primary : theme.colorScheme.onPrimaryContainer,
+                  color: isDark
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onPrimaryContainer,
                 ),
               ),
               title: Text(
@@ -78,9 +88,13 @@ class _FaqExpansionTileState extends State<FaqExpansionTile> {
                   children: [
                     Flexible(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                          color: theme.colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -113,8 +127,12 @@ class _FaqExpansionTileState extends State<FaqExpansionTile> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.25)
-                        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                        ? theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.25,
+                          )
+                        : theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.35,
+                          ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -122,7 +140,9 @@ class _FaqExpansionTileState extends State<FaqExpansionTile> {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontSize: 13,
                       height: 1.5,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.88),
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.88,
+                      ),
                     ),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
@@ -31,7 +32,9 @@ class BiometricService {
       final enrolled = await _localAuth.getAvailableBiometrics();
       return enrolled.isNotEmpty;
     } on PlatformException catch (e) {
-      debugPrint('[BiometricService] isBiometricsAvailable platform exception: $e');
+      debugPrint(
+        '[BiometricService] isBiometricsAvailable platform exception: $e',
+      );
       return false;
     } catch (e) {
       debugPrint('[BiometricService] isBiometricsAvailable error: $e');
@@ -50,7 +53,9 @@ class BiometricService {
     } catch (_) {}
 
     if (_isAuthenticating) {
-      debugPrint('[BiometricService] Authentication already in flight, avoiding collision');
+      debugPrint(
+        '[BiometricService] Authentication already in flight, avoiding collision',
+      );
       return false;
     }
 

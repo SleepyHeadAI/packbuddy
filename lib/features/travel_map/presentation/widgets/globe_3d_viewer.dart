@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+
 import '../../data/globe_world_data.dart';
 import '../../data/world_countries_data.dart';
 import '../../domain/travel_country.dart';
@@ -82,7 +84,8 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
     // 2. Exact test: Check if (touchLatRad, touchLngRad) is inside any visible polygon
     for (final poly in polygons) {
       final pDLng = poly.centerLng - _rotLng;
-      final zFront = sinRotLat * math.sin(poly.centerLat) +
+      final zFront =
+          sinRotLat * math.sin(poly.centerLat) +
           cosRotLat * math.cos(poly.centerLat) * math.cos(pDLng);
       if (zFront <= -0.15) continue;
 
@@ -98,7 +101,8 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
 
       for (final poly in polygons) {
         final pDLng = poly.centerLng - _rotLng;
-        final zFront = sinRotLat * math.sin(poly.centerLat) +
+        final zFront =
+            sinRotLat * math.sin(poly.centerLat) +
             cosRotLat * math.cos(poly.centerLat) * math.cos(pDLng);
         if (zFront <= 0.05) continue;
 
@@ -110,7 +114,8 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
         while (dLngDiff < -math.pi) {
           dLngDiff += 2 * math.pi;
         }
-        final angDistSq = dLat * dLat +
+        final angDistSq =
+            dLat * dLat +
             (math.cos(touchLatRad) * dLngDiff) *
                 (math.cos(touchLatRad) * dLngDiff);
 
@@ -187,8 +192,10 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
               _scale = (_baseScale * details.scale).clamp(0.75, 3.2);
               // Rotation sensitivity (natural 1:1 finger tracking)
               _rotLng -= details.focalPointDelta.dx * 0.0075;
-              _rotLat = (_rotLat + details.focalPointDelta.dy * 0.0075)
-                  .clamp(-1.25, 1.25);
+              _rotLat = (_rotLat + details.focalPointDelta.dy * 0.0075).clamp(
+                -1.25,
+                1.25,
+              );
             });
           },
           onScaleEnd: (_) {
@@ -218,10 +225,9 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
                 right: 14,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: (widget.isDark
-                            ? const Color(0xFF0F172A)
-                            : Colors.white)
-                        .withValues(alpha: 0.90),
+                    color:
+                        (widget.isDark ? const Color(0xFF0F172A) : Colors.white)
+                            .withValues(alpha: 0.90),
                     borderRadius: BorderRadius.circular(999.0),
                     border: Border.all(
                       color: widget.isDark ? Colors.white12 : Colors.black12,
@@ -229,7 +235,9 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: widget.isDark ? 0.25 : 0.08),
+                        color: Colors.black.withValues(
+                          alpha: widget.isDark ? 0.25 : 0.08,
+                        ),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -239,7 +247,10 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
                     icon: const Icon(Icons.restart_alt_rounded, size: 18),
                     tooltip: l10n?.resetZoom ?? 'Reset',
                     padding: const EdgeInsets.all(9),
-                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
                     onPressed: _resetRotation,
                   ),
                 ),
@@ -254,19 +265,28 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
                   opacity: _isDragging ? 0.0 : 0.88,
                   child: IgnorePointer(
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
-                        color: (widget.isDark ? const Color(0xFF0F172A) : Colors.white)
-                            .withValues(alpha: 0.90),
+                        color:
+                            (widget.isDark
+                                    ? const Color(0xFF0F172A)
+                                    : Colors.white)
+                                .withValues(alpha: 0.90),
                         borderRadius: BorderRadius.circular(999.0),
                         border: Border.all(
-                          color: widget.isDark ? Colors.white12 : Colors.black12,
+                          color: widget.isDark
+                              ? Colors.white12
+                              : Colors.black12,
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: widget.isDark ? 0.20 : 0.06),
+                            color: Colors.black.withValues(
+                              alpha: widget.isDark ? 0.20 : 0.06,
+                            ),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -278,13 +298,17 @@ class _Globe3DViewerState extends State<Globe3DViewer> {
                           Icon(
                             Icons.touch_app_rounded,
                             size: 13,
-                            color: widget.isDark ? Colors.white70 : Colors.black54,
+                            color: widget.isDark
+                                ? Colors.white70
+                                : Colors.black54,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             l10n?.globeRotateHint ?? 'Drag to rotate • Tap',
                             style: TextStyle(
-                              color: widget.isDark ? Colors.white : Colors.black87,
+                              color: widget.isDark
+                                  ? Colors.white
+                                  : Colors.black87,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
@@ -360,13 +384,19 @@ class _GlobePainter extends CustomPainter {
 
     // 3. Draw World Continents & Country Polygons onto the 3D Sphere (Clipped to the globe circle)
     canvas.save();
-    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: radius)));
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+    );
 
     final cosRotLat = math.cos(rotLat);
     final sinRotLat = math.sin(rotLat);
 
-    final unvisitedLandColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF);
-    final unvisitedBorderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final unvisitedLandColor = isDark
+        ? const Color(0xFF1E293B)
+        : const Color(0xFFFFFFFF);
+    final unvisitedBorderColor = isDark
+        ? const Color(0xFF334155)
+        : const Color(0xFFE2E8F0);
 
     final defaultLandPaint = Paint()
       ..color = unvisitedLandColor
@@ -378,7 +408,8 @@ class _GlobePainter extends CustomPainter {
       ..strokeWidth = 0.55;
 
     final livedLandPaint = Paint()
-      ..color = const Color(0xFF10B981) // Emerald Green
+      ..color =
+          const Color(0xFF10B981) // Emerald Green
       ..style = PaintingStyle.fill;
 
     final livedBorderPaint = Paint()
@@ -387,7 +418,8 @@ class _GlobePainter extends CustomPainter {
       ..strokeWidth = 0.85;
 
     final visitedLandPaint = Paint()
-      ..color = const Color(0xFFE7B623) // Serene Sun Gold
+      ..color =
+          const Color(0xFFE7B623) // Serene Sun Gold
       ..style = PaintingStyle.fill;
 
     final visitedBorderPaint = Paint()
@@ -396,7 +428,8 @@ class _GlobePainter extends CustomPainter {
       ..strokeWidth = 0.85;
 
     final wishlistLandPaint = Paint()
-      ..color = const Color(0xFFEF4444) // Skratch Coral
+      ..color =
+          const Color(0xFFEF4444) // Skratch Coral
       ..style = PaintingStyle.fill;
 
     final wishlistBorderPaint = Paint()
@@ -427,7 +460,8 @@ class _GlobePainter extends CustomPainter {
         if (z > -0.05) {
           hasVisible = true;
           final x = radius * cosLat * sinDLng;
-          final y = -radius * (cosRotLat * sinLat - sinRotLat * cosLat * cosDLng);
+          final y =
+              -radius * (cosRotLat * sinLat - sinRotLat * cosLat * cosDLng);
           final pt = Offset(center.dx + x, center.dy + y);
 
           if (!isPathStarted) {
@@ -475,7 +509,9 @@ class _GlobePainter extends CustomPainter {
 
     // 4. Clean Natural Spherical Rim Outline
     final rimPaint = Paint()
-      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.12 : 0.08)
+      ..color = (isDark ? Colors.white : Colors.black).withValues(
+        alpha: isDark ? 0.12 : 0.08,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
     canvas.drawCircle(center, radius, rimPaint);

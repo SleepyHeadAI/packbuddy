@@ -68,12 +68,16 @@ class Expense {
   }
 
   /// True when this expense carries a usable rate frozen at entry time.
-  bool get hasLockedRate => _validRate(exchangeRateToTrip) != null && (tripCurrencySnapshot?.trim().isNotEmpty ?? false);
+  bool get hasLockedRate =>
+      _validRate(exchangeRateToTrip) != null &&
+      (tripCurrencySnapshot?.trim().isNotEmpty ?? false);
 
   /// Amount expressed in [target]. Uses the rate frozen at entry; only the leg from the trip
   /// currency snapshot to a different [target] (and legacy NULL-rate rows) use live rates.
   double amountIn(String target) {
-    if (currency.toUpperCase().trim() == target.toUpperCase().trim()) return amount;
+    if (currency.toUpperCase().trim() == target.toUpperCase().trim()) {
+      return amount;
+    }
     if (hasLockedRate) {
       return CurrencyService.convert(
         amount: amount * exchangeRateToTrip!,
@@ -81,7 +85,11 @@ class Expense {
         toCurrency: target,
       );
     }
-    return CurrencyService.convert(amount: amount, fromCurrency: currency, toCurrency: target);
+    return CurrencyService.convert(
+      amount: amount,
+      fromCurrency: currency,
+      toCurrency: target,
+    );
   }
 
   /// Current rate for 1 [currency] in [tripCurrency], or null when it is not trustworthy
@@ -93,7 +101,9 @@ class Expense {
     if (from == to) return 1.0;
     final rates = CurrencyService.ratesAgainstUsd;
     if ((rates[from] ?? 0) <= 0 || (rates[to] ?? 0) <= 0) return null;
-    return _validRate(CurrencyService.convert(amount: 1.0, fromCurrency: from, toCurrency: to));
+    return _validRate(
+      CurrencyService.convert(amount: 1.0, fromCurrency: from, toCurrency: to),
+    );
   }
 
   static double? _validRate(dynamic value) =>
@@ -113,7 +123,10 @@ class Expense {
   static List<String>? _idList(dynamic raw) {
     final value = _decoded(raw);
     if (value is! List) return null;
-    final ids = value.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+    final ids = value
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
     return ids.isEmpty ? null : ids;
   }
 
@@ -123,7 +136,9 @@ class Expense {
     if (value is! Map) return null;
     final shares = <String, double>{
       for (final e in value.entries)
-        if (e.value is num && (e.value as num).isFinite && (e.value as num) >= 0)
+        if (e.value is num &&
+            (e.value as num).isFinite &&
+            (e.value as num) >= 0)
           e.key.toString(): (e.value as num).toDouble(),
     };
     return shares.isEmpty ? null : shares;
@@ -174,11 +189,17 @@ class Expense {
       isDeleted: isDeleted ?? this.isDeleted,
       createdByName: createdByName ?? this.createdByName,
       paidByName: paidByName ?? this.paidByName,
-      exchangeRateToTrip: clearExchangeRate ? null : (exchangeRateToTrip ?? this.exchangeRateToTrip),
-      tripCurrencySnapshot: clearExchangeRate ? null : (tripCurrencySnapshot ?? this.tripCurrencySnapshot),
+      exchangeRateToTrip: clearExchangeRate
+          ? null
+          : (exchangeRateToTrip ?? this.exchangeRateToTrip),
+      tripCurrencySnapshot: clearExchangeRate
+          ? null
+          : (tripCurrencySnapshot ?? this.tripCurrencySnapshot),
       paidByUid: paidByUid ?? this.paidByUid,
       splitAmong: clearSplit ? null : (splitAmong ?? this.splitAmong),
-      splitAmounts: (clearSplit || clearSplitAmounts) ? null : (splitAmounts ?? this.splitAmounts),
+      splitAmounts: (clearSplit || clearSplitAmounts)
+          ? null
+          : (splitAmounts ?? this.splitAmounts),
     );
   }
 
@@ -247,11 +268,18 @@ class Expense {
       updatedAt: json['updatedAt'] != null || json['updated_at'] != null
           ? parseDate(json['updatedAt'] ?? json['updated_at'])
           : DateTime.now(),
-      isDeleted: json['isDeleted'] as bool? ?? json['is_deleted'] == true || json['is_deleted'] == 1,
-      createdByName: (json['createdByName'] ?? json['created_by_name']) as String?,
+      isDeleted:
+          json['isDeleted'] as bool? ??
+          json['is_deleted'] == true || json['is_deleted'] == 1,
+      createdByName:
+          (json['createdByName'] ?? json['created_by_name']) as String?,
       paidByName: _str(json['paidByName'] ?? json['paid_by_name']),
-      exchangeRateToTrip: _validRate(json['exchangeRateToTrip'] ?? json['exchange_rate_to_trip']),
-      tripCurrencySnapshot: _str(json['tripCurrencySnapshot'] ?? json['trip_currency_snapshot']),
+      exchangeRateToTrip: _validRate(
+        json['exchangeRateToTrip'] ?? json['exchange_rate_to_trip'],
+      ),
+      tripCurrencySnapshot: _str(
+        json['tripCurrencySnapshot'] ?? json['trip_currency_snapshot'],
+      ),
       paidByUid: _str(json['paidByUid'] ?? json['paid_by_uid']),
       splitAmong: _idList(json['splitAmong'] ?? json['split_among']),
       splitAmounts: _amountMap(json['splitAmounts'] ?? json['split_amounts']),
@@ -305,11 +333,19 @@ class Expense {
       notes: map['notes'] as String?,
       createdAt: parseDate(map['created_at'] ?? map['createdAt']),
       updatedAt: parseDate(map['updated_at'] ?? map['updatedAt']),
-      isDeleted: map['is_deleted'] == 1 || map['isDeleted'] == 1 || map['isDeleted'] == true,
-      createdByName: (map['created_by_name'] ?? map['createdByName']) as String?,
+      isDeleted:
+          map['is_deleted'] == 1 ||
+          map['isDeleted'] == 1 ||
+          map['isDeleted'] == true,
+      createdByName:
+          (map['created_by_name'] ?? map['createdByName']) as String?,
       paidByName: _str(map['paid_by_name'] ?? map['paidByName']),
-      exchangeRateToTrip: _validRate(map['exchange_rate_to_trip'] ?? map['exchangeRateToTrip']),
-      tripCurrencySnapshot: _str(map['trip_currency_snapshot'] ?? map['tripCurrencySnapshot']),
+      exchangeRateToTrip: _validRate(
+        map['exchange_rate_to_trip'] ?? map['exchangeRateToTrip'],
+      ),
+      tripCurrencySnapshot: _str(
+        map['trip_currency_snapshot'] ?? map['tripCurrencySnapshot'],
+      ),
       paidByUid: _str(map['paid_by_uid'] ?? map['paidByUid']),
       splitAmong: _idList(map['split_among'] ?? map['splitAmong']),
       splitAmounts: _amountMap(map['split_amounts'] ?? map['splitAmounts']),

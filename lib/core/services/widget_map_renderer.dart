@@ -1,7 +1,9 @@
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:countries_world_map/countries_world_map.dart';
+
 import '../../features/travel_map/data/world_map_instructions.dart';
 import '../../features/travel_map/domain/travel_country.dart';
 import 'preferences_service.dart';
@@ -460,7 +462,8 @@ class WidgetMapRenderer {
         return;
       }
 
-      final currentTheme = theme ?? PreferencesService.instance.getWidgetTheme();
+      final currentTheme =
+          theme ?? PreferencesService.instance.getWidgetTheme();
       final themeConfig = WidgetThemeConfig.fromKey(currentTheme);
 
       final colorMapWithWishlist = <String, Color>{};
@@ -534,7 +537,10 @@ class WidgetMapRenderer {
         logicalSize: const Size(360, 220),
         pixelRatio: 2.5,
       );
-      await HomeWidget.saveWidgetData<String>('map_image_large_nowishlist', largeNoWishlistPath);
+      await HomeWidget.saveWidgetData<String>(
+        'map_image_large_nowishlist',
+        largeNoWishlistPath,
+      );
 
       // 2. Medium Map with Centered Projection (200x120 dp) - With Wishlist
       final mediumWidget = _buildMapCanvas(
@@ -564,7 +570,10 @@ class WidgetMapRenderer {
         logicalSize: const Size(200, 120),
         pixelRatio: 2.5,
       );
-      await HomeWidget.saveWidgetData<String>('map_image_medium_nowishlist', mediumNoWishlistPath);
+      await HomeWidget.saveWidgetData<String>(
+        'map_image_medium_nowishlist',
+        mediumNoWishlistPath,
+      );
     } catch (e) {
       debugPrint('[WidgetMapRenderer] Error rendering map image: $e');
     }

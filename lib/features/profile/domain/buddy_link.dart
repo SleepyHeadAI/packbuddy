@@ -28,7 +28,9 @@ class BuddyLink {
     }
 
     final parts = segments.where((s) => s.isNotEmpty).toList();
-    if (parts.length != 2 || parts.first != 'buddy' || !parts.last.startsWith('@')) {
+    if (parts.length != 2 ||
+        parts.first != 'buddy' ||
+        !parts.last.startsWith('@')) {
       return null;
     }
     final handle = parts.last.substring(1).toLowerCase();

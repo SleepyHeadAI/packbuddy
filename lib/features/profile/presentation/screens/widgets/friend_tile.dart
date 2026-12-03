@@ -36,9 +36,13 @@ class FriendTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          color: theme.colorScheme.surfaceContainerHighest.withValues(
+            alpha: 0.35,
+          ),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+          border: Border.all(
+            color: theme.colorScheme.outline.withValues(alpha: 0.1),
+          ),
         ),
         child: Row(
           children: [
@@ -60,8 +64,13 @@ class FriendTile extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          friend.displayName?.isNotEmpty == true ? friend.displayName! : 'Traveler',
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          friend.displayName?.isNotEmpty == true
+                              ? friend.displayName!
+                              : 'Traveler',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -74,7 +83,8 @@ class FriendTile extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      if (friend.username != null && friend.username!.isNotEmpty)
+                      if (friend.username != null &&
+                          friend.username!.isNotEmpty)
                         Flexible(
                           child: Text(
                             '@${friend.username!}',
@@ -98,12 +108,17 @@ class FriendTile extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (friend.travelStatus != null && friend.travelStatus!.isNotEmpty) ...[
+                  if (friend.travelStatus != null &&
+                      friend.travelStatus!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2.5,
+                      ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                        color: theme.colorScheme.surfaceContainerHighest
+                            .withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -125,8 +140,14 @@ class FriendTile extends StatelessWidget {
             // Actions Menu
             if (onRemoveTap != null)
               PopupMenuButton<String>(
-                icon: Icon(Icons.more_vert_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 onSelected: (val) {
                   if (val == 'remove') {
                     onRemoveTap!();
@@ -137,11 +158,19 @@ class FriendTile extends StatelessWidget {
                     value: 'remove',
                     child: Row(
                       children: [
-                        const Icon(Icons.person_remove_rounded, size: 18, color: Colors.red),
+                        const Icon(
+                          Icons.person_remove_rounded,
+                          size: 18,
+                          color: Colors.red,
+                        ),
                         const SizedBox(width: 10),
                         Text(
                           appL10nFor(languageCode).friendRemoveFriend,
-                          style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),

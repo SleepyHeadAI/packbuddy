@@ -96,10 +96,19 @@ void main() {
       expect(CurrencyService.getCurrencySymbol('GBP'), '£');
     });
 
-    test('Supported currencies list contains major global travel currencies', () {
-      expect(CurrencyService.supportedCurrencies, containsAll(['USD', 'EUR', 'TRY', 'GBP', 'JPY']));
-      expect(CurrencyService.supportedCurrencies.length, greaterThanOrEqualTo(20));
-    });
+    test(
+      'Supported currencies list contains major global travel currencies',
+      () {
+        expect(
+          CurrencyService.supportedCurrencies,
+          containsAll(['USD', 'EUR', 'TRY', 'GBP', 'JPY']),
+        );
+        expect(
+          CurrencyService.supportedCurrencies.length,
+          greaterThanOrEqualTo(20),
+        );
+      },
+    );
   });
 
   group('3. Smart Packing Templates Domain Tests', () {
@@ -123,18 +132,24 @@ void main() {
     test('Contains major airlines with valid cabin and checked allowances', () {
       expect(AirlineBaggageRepository.airlines.length, greaterThanOrEqualTo(8));
 
-      final thy = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'TK');
+      final thy = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'TK',
+      );
       expect(thy.airlineName, contains('Türk Hava Yolları'));
       expect(thy.cabinLimitKg, 8.0);
       expect(thy.checkedLimitKg, 23.0);
 
-      final ba = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'BA');
+      final ba = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'BA',
+      );
       expect(ba.cabinLimitKg, 23.0);
     });
   });
 
   group('5. Budget Analytics Card Widget Tests', () {
-    testWidgets('Renders category breakdown and percentages correctly', (tester) async {
+    testWidgets('Renders category breakdown and percentages correctly', (
+      tester,
+    ) async {
       final dummyExpenses = [
         Expense(
           id: '1',

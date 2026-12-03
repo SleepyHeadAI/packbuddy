@@ -37,14 +37,21 @@ class PendingChangesCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: (totalPending > 0 ? const Color(0xFFF59E0B) : const Color(0xFF10B981))
-                      .withValues(alpha: 0.15),
+                  color:
+                      (totalPending > 0
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFF10B981))
+                          .withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  totalPending > 0 ? Icons.pending_actions_rounded : Icons.cloud_done_rounded,
+                  totalPending > 0
+                      ? Icons.pending_actions_rounded
+                      : Icons.cloud_done_rounded,
                   size: 20,
-                  color: totalPending > 0 ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
+                  color: totalPending > 0
+                      ? const Color(0xFFF59E0B)
+                      : const Color(0xFF10B981),
                 ),
               ),
               const SizedBox(width: 10),
@@ -54,10 +61,14 @@ class PendingChangesCard extends StatelessWidget {
                   children: [
                     Text(
                       appL10nFor(languageCode).connPendingChanges,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
                     ),
                     Text(
-                      appL10nFor(languageCode).connPendingChangesSummary(totalPending),
+                      appL10nFor(languageCode)
+                          .connPendingChangesSummary(totalPending),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -84,21 +95,24 @@ class PendingChangesCard extends StatelessWidget {
                 if (checklist > 0)
                   _buildChip(
                     icon: Icons.checklist_rounded,
-                    label: appL10nFor(languageCode).connItemsCountLabel(checklist),
+                    label: appL10nFor(languageCode)
+                        .connItemsCountLabel(checklist),
                     theme: theme,
                     isDark: isDark,
                   ),
                 if (expenses > 0)
                   _buildChip(
                     icon: Icons.receipt_long_rounded,
-                    label: appL10nFor(languageCode).connExpensesCountLabel(expenses),
+                    label: appL10nFor(languageCode)
+                        .connExpensesCountLabel(expenses),
                     theme: theme,
                     isDark: isDark,
                   ),
                 if (documents > 0)
                   _buildChip(
                     icon: Icons.description_rounded,
-                    label: appL10nFor(languageCode).connDocumentsCountLabel(documents),
+                    label: appL10nFor(languageCode)
+                        .connDocumentsCountLabel(documents),
                     theme: theme,
                     isDark: isDark,
                   ),

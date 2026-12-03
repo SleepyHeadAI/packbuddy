@@ -28,10 +28,15 @@ class ExpenseCsvReport {
   }) {
     final tripCurrency = trip.defaultCurrency.toUpperCase().trim();
     final decimalSep =
-        NumberFormat.decimalPattern(l10n.localeName).symbols.DECIMAL_SEP == ',' ? ',' : '.';
-    String money(int cents) => (cents / 100).toStringAsFixed(2).replaceAll('.', decimalSep);
-    String rate(double r) =>
-        r.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', decimalSep);
+        NumberFormat.decimalPattern(l10n.localeName).symbols.DECIMAL_SEP == ','
+        ? ','
+        : '.';
+    String money(int cents) =>
+        (cents / 100).toStringAsFixed(2).replaceAll('.', decimalSep);
+    String rate(double r) => r
+        .toStringAsFixed(6)
+        .replaceFirst(RegExp(r'\.?0+$'), '')
+        .replaceAll('.', decimalSep);
 
     final rows = <List<String>>[
       [
@@ -67,14 +72,29 @@ class ExpenseCsvReport {
         text(payer),
         money((e.amount * 100).round()),
         text(currency),
-        currency == tripCurrency ? '1' : (e.amount == 0 ? '' : rate(converted / e.amount)),
+        currency == tripCurrency
+            ? '1'
+            : (e.amount == 0 ? '' : rate(converted / e.amount)),
         money(cents),
       ]);
     }
 
     // Summary rows keep their value in the trip-currency column.
-    void summary(String label, int cents, {String category = '', String payer = ''}) =>
-        rows.add(['', text(label), text(category), text(payer), '', '', '', money(cents)]);
+    void summary(
+      String label,
+      int cents, {
+      String category = '',
+      String payer = '',
+    }) => rows.add([
+      '',
+      text(label),
+      text(category),
+      text(payer),
+      '',
+      '',
+      '',
+      money(cents),
+    ]);
     rows.add(const []);
     for (final c in byCategory.entries) {
       summary(l10n.csvCategorySubtotal, c.value, category: c.key);
@@ -109,13 +129,24 @@ class ExpenseCsvReport {
     required AppLocalizations l10n,
     required String Function(String category) categoryLabel,
   }) async {
-    final csv = build(trip: trip, expenses: expenses, l10n: l10n, categoryLabel: categoryLabel);
+    final csv = build(
+      trip: trip,
+      expenses: expenses,
+      l10n: l10n,
+      categoryLabel: categoryLabel,
+    );
     final title = trip.title.isNotEmpty ? trip.title : trip.destination;
-    var safeTitle = title.replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '_');
+    var safeTitle = title.replaceAll(
+      RegExp(r'[^\p{L}\p{N}]+', unicode: true),
+      '_',
+    );
     if (safeTitle.length > 40) safeTitle = safeTitle.substring(0, 40);
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/PackBuddy_${safeTitle}_expenses.csv');
-    await file.writeAsString(csv, flush: true); // UTF-8: the BOM char becomes EF BB BF
+    await file.writeAsString(
+      csv,
+      flush: true,
+    ); // UTF-8: the BOM char becomes EF BB BF
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'text/csv')],

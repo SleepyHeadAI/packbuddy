@@ -38,29 +38,54 @@ class AppSpacing {
   static const EdgeInsets screenPadding = EdgeInsets.fromLTRB(20, 16, 20, 110);
 
   /// Compact screen edge padding
-  static const EdgeInsets screenPaddingCompact = EdgeInsets.fromLTRB(16, 12, 16, 96);
+  static const EdgeInsets screenPaddingCompact = EdgeInsets.fromLTRB(
+    16,
+    12,
+    16,
+    96,
+  );
 
   /// Standard primary card padding
   static const EdgeInsets cardPadding = EdgeInsets.all(16);
 
   /// Dense card inner padding (list tiles, item rows)
-  static const EdgeInsets cardPaddingDense = EdgeInsets.symmetric(horizontal: 14, vertical: 12);
+  static const EdgeInsets cardPaddingDense = EdgeInsets.symmetric(
+    horizontal: 14,
+    vertical: 12,
+  );
 
   /// Modal bottom sheet standard insets
-  static const EdgeInsets bottomSheetPadding = EdgeInsets.fromLTRB(20, 10, 20, 32);
+  static const EdgeInsets bottomSheetPadding = EdgeInsets.fromLTRB(
+    20,
+    10,
+    20,
+    32,
+  );
 
   /// Dialog standard content padding
   static const EdgeInsets dialogPadding = EdgeInsets.all(20);
 
   /// Primary button internal padding (ensures >=44pt hit box)
-  static const EdgeInsets buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 14);
+  static const EdgeInsets buttonPadding = EdgeInsets.symmetric(
+    horizontal: 20,
+    vertical: 14,
+  );
 
   /// Compact / Pill button internal padding
-  static const EdgeInsets buttonPaddingCompact = EdgeInsets.symmetric(horizontal: 14, vertical: 9);
+  static const EdgeInsets buttonPaddingCompact = EdgeInsets.symmetric(
+    horizontal: 14,
+    vertical: 9,
+  );
 
   /// Chip & Badge internal padding
-  static const EdgeInsets chipPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 5);
+  static const EdgeInsets chipPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 5,
+  );
 
   /// Input field content padding
-  static const EdgeInsets inputPadding = EdgeInsets.symmetric(horizontal: 18, vertical: 15);
+  static const EdgeInsets inputPadding = EdgeInsets.symmetric(
+    horizontal: 18,
+    vertical: 15,
+  );
 }

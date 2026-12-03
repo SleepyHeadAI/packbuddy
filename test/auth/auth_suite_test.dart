@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +47,9 @@ class FakeUser extends Fake implements User {
   Future<void> reload() async {}
 
   @override
-  Future<void> sendEmailVerification([ActionCodeSettings? actionCodeSettings]) async {}
+  Future<void> sendEmailVerification([
+    ActionCodeSettings? actionCodeSettings,
+  ]) async {}
 }
 
 /// Test Fake implementation of [UserCredential]
@@ -315,7 +318,9 @@ void main() {
   });
 
   group('2. Strict Password Validation in Sign-Up Flow', () {
-    testWidgets('Rejects weak password in Sign-Up mode (<8 characters)', (tester) async {
+    testWidgets('Rejects weak password in Sign-Up mode (<8 characters)', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -327,9 +332,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -350,14 +353,8 @@ void main() {
         find.byType(TextFormField).at(0),
         'traveler@packbuddy.com',
       );
-      await tester.enterText(
-        find.byType(TextFormField).at(1),
-        'Pass1',
-      );
-      await tester.enterText(
-        find.byType(TextFormField).at(2),
-        'Pass1',
-      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'Pass1');
+      await tester.enterText(find.byType(TextFormField).at(2), 'Pass1');
 
       // Tap Submit
       await tester.ensureVisible(find.text('Hesap Oluştur'));
@@ -365,10 +362,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify inline error message
-      expect(
-        find.text('Şifre kurallara uygun değil.'),
-        findsOneWidget,
-      );
+      expect(find.text('Şifre kurallara uygun değil.'), findsOneWidget);
     });
 
     testWidgets('Rejects password missing uppercase letter', (tester) async {
@@ -383,9 +377,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -408,19 +400,13 @@ void main() {
         find.byType(TextFormField).at(1),
         'lowercase1234', // no uppercase
       );
-      await tester.enterText(
-        find.byType(TextFormField).at(2),
-        'lowercase1234',
-      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'lowercase1234');
 
       await tester.ensureVisible(find.text('Hesap Oluştur'));
       await tester.tap(find.text('Hesap Oluştur'));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Şifre kurallara uygun değil.'),
-        findsOneWidget,
-      );
+      expect(find.text('Şifre kurallara uygun değil.'), findsOneWidget);
     });
 
     testWidgets('Rejects password missing numbers', (tester) async {
@@ -435,9 +421,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -460,19 +444,13 @@ void main() {
         find.byType(TextFormField).at(1),
         'NoNumbersHere', // no digits
       );
-      await tester.enterText(
-        find.byType(TextFormField).at(2),
-        'NoNumbersHere',
-      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'NoNumbersHere');
 
       await tester.ensureVisible(find.text('Hesap Oluştur'));
       await tester.tap(find.text('Hesap Oluştur'));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Şifre kurallara uygun değil.'),
-        findsOneWidget,
-      );
+      expect(find.text('Şifre kurallara uygun değil.'), findsOneWidget);
     });
 
     testWidgets('Accepts compliant strong password', (tester) async {
@@ -487,9 +465,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -512,25 +488,21 @@ void main() {
         find.byType(TextFormField).at(1),
         'PackBuddy2026', // Meets all strict requirements
       );
-      await tester.enterText(
-        find.byType(TextFormField).at(2),
-        'PackBuddy2026',
-      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'PackBuddy2026');
 
       await tester.ensureVisible(find.text('Hesap Oluştur'));
       await tester.tap(find.text('Hesap Oluştur'));
       await tester.pumpAndSettle();
 
       // No validation errors should be present
-      expect(
-        find.text('Şifre kurallara uygun değil.'),
-        findsNothing,
-      );
+      expect(find.text('Şifre kurallara uygun değil.'), findsNothing);
     });
   });
 
   group('3. EmailVerificationScreen Widget Tests', () {
-    testWidgets('Renders Envelope Icon, email pill, check and resend buttons', (tester) async {
+    testWidgets('Renders Envelope Icon, email pill, check and resend buttons', (
+      tester,
+    ) async {
       final unverifiedUser = FakeUser(
         uid: 'uid-unverified',
         email: 'security@packbuddy.com',
@@ -541,9 +513,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -583,9 +553,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: MaterialApp(
             theme: ThemeData(splashFactory: InkRipple.splashFactory),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -607,15 +575,15 @@ void main() {
   });
 
   group('4. Auth Wall Gate Verification Routing Tests', () {
-    testWidgets('Unauthenticated user is strictly routed to AuthScreen', (tester) async {
+    testWidgets('Unauthenticated user is strictly routed to AuthScreen', (
+      tester,
+    ) async {
       final mockAuth = MockAuthService(initialUser: null);
       await PreferencesService.instance.setOnboardingCompleted(true);
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -632,51 +600,55 @@ void main() {
       expect(find.byType(DashboardScreen), findsNothing);
     });
 
-    testWidgets('Unverified password user is strictly routed to EmailVerificationScreen', (tester) async {
-      final unverifiedUser = FakeUser(
-        uid: 'user-unverified-1',
-        email: 'unverified@packbuddy.com',
-        emailVerified: false,
-        providerData: [FakeUserInfo(providerId: 'password')],
-      );
-      final mockAuth = MockAuthService(initialUser: unverifiedUser);
+    testWidgets(
+      'Unverified password user is strictly routed to EmailVerificationScreen',
+      (tester) async {
+        final unverifiedUser = FakeUser(
+          uid: 'user-unverified-1',
+          email: 'unverified@packbuddy.com',
+          emailVerified: false,
+          providerData: [FakeUserInfo(providerId: 'password')],
+        );
+        final mockAuth = MockAuthService(initialUser: unverifiedUser);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: AuthWallGate(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authServiceProvider.overrideWithValue(mockAuth)],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: AuthWallGate(),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
+        await tester.pump();
 
-      expect(find.byType(EmailVerificationScreen), findsOneWidget);
-      expect(find.byType(DashboardScreen), findsNothing);
-      expect(find.byType(AuthScreen), findsNothing);
-    });
+        expect(find.byType(EmailVerificationScreen), findsOneWidget);
+        expect(find.byType(DashboardScreen), findsNothing);
+        expect(find.byType(AuthScreen), findsNothing);
+      },
+    );
 
-    testWidgets('Verified user is routed straight to DashboardScreen', (tester) async {
+    testWidgets('Verified user is routed straight to DashboardScreen', (
+      tester,
+    ) async {
       final verifiedUser = FakeUser(
         uid: 'user-verified-1',
         email: 'verified@packbuddy.com',
         emailVerified: true,
         providerData: [FakeUserInfo(providerId: 'password')],
       );
-      await PreferencesService.instance.setLegalConsentAccepted(true, uid: verifiedUser.uid);
+      await PreferencesService.instance.setLegalConsentAccepted(
+        true,
+        uid: verifiedUser.uid,
+      );
       final mockAuth = MockAuthService(initialUser: verifiedUser);
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
+          overrides: [authServiceProvider.overrideWithValue(mockAuth)],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -695,36 +667,41 @@ void main() {
       expect(find.byType(AuthScreen), findsNothing);
     });
 
-    testWidgets('Google OAuth user bypasses email verification gate to DashboardScreen', (tester) async {
-      final googleUser = FakeUser(
-        uid: 'user-google-1',
-        email: 'google@packbuddy.com',
-        emailVerified: false, // Even if raw flag is false, OAuth bypasses password gate
-        providerData: [FakeUserInfo(providerId: 'google.com')],
-      );
-      await PreferencesService.instance.setLegalConsentAccepted(true, uid: googleUser.uid);
-      final mockAuth = MockAuthService(initialUser: googleUser);
+    testWidgets(
+      'Google OAuth user bypasses email verification gate to DashboardScreen',
+      (tester) async {
+        final googleUser = FakeUser(
+          uid: 'user-google-1',
+          email: 'google@packbuddy.com',
+          emailVerified:
+              false, // Even if raw flag is false, OAuth bypasses password gate
+          providerData: [FakeUserInfo(providerId: 'google.com')],
+        );
+        await PreferencesService.instance.setLegalConsentAccepted(
+          true,
+          uid: googleUser.uid,
+        );
+        final mockAuth = MockAuthService(initialUser: googleUser);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authServiceProvider.overrideWithValue(mockAuth),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: AuthWallGate(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authServiceProvider.overrideWithValue(mockAuth)],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: AuthWallGate(),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pump(const Duration(seconds: 4));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump(const Duration(seconds: 4));
 
-      expect(find.byType(DashboardScreen), findsOneWidget);
-      expect(find.byType(EmailVerificationScreen), findsNothing);
-    });
+        expect(find.byType(DashboardScreen), findsOneWidget);
+        expect(find.byType(EmailVerificationScreen), findsNothing);
+      },
+    );
   });
 }

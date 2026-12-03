@@ -22,14 +22,16 @@ class FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
 class FakeTestDbHelper implements DatabaseHelper {
   final List<Trip> trips;
 
-  FakeTestDbHelper({List<Trip>? initialTrips})
-      : trips = initialTrips ?? [];
+  FakeTestDbHelper({List<Trip>? initialTrips}) : trips = initialTrips ?? [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 
   @override
-  Future<List<Trip>> getTrips({String? userId, bool includeDeleted = false}) async {
+  Future<List<Trip>> getTrips({
+    String? userId,
+    bool includeDeleted = false,
+  }) async {
     return trips.where((t) => includeDeleted || !t.isDeleted).toList();
   }
 
@@ -68,7 +70,9 @@ void main() {
     id: 'trip-test-tokyo',
     title: 'Tokyo Spring Adventure',
     destination: 'Tokyo, Japan',
-    startDate: DateTime.now().add(const Duration(days: 5)), // 120 hours in future
+    startDate: DateTime.now().add(
+      const Duration(days: 5),
+    ), // 120 hours in future
     endDate: DateTime.now().add(const Duration(days: 12)),
     defaultCurrency: 'JPY',
     createdAt: DateTime.now(),
@@ -98,21 +102,27 @@ void main() {
   });
 
   group('2. FakeNotificationService Contract Tests', () {
-    test('Schedules and cancels trip reminders according to interface contract', () async {
-      expect(fakeNotifications.scheduledTripIds, isEmpty);
+    test(
+      'Schedules and cancels trip reminders according to interface contract',
+      () async {
+        expect(fakeNotifications.scheduledTripIds, isEmpty);
 
-      await fakeNotifications.scheduleTripReminder(sampleTrip);
-      expect(fakeNotifications.scheduledTripIds, contains('trip-test-tokyo'));
+        await fakeNotifications.scheduleTripReminder(sampleTrip);
+        expect(fakeNotifications.scheduledTripIds, contains('trip-test-tokyo'));
 
-      await fakeNotifications.cancelReminder('trip-test-tokyo');
-      expect(fakeNotifications.scheduledTripIds, isNot(contains('trip-test-tokyo')));
-      expect(fakeNotifications.cancelledTripIds, contains('trip-test-tokyo'));
+        await fakeNotifications.cancelReminder('trip-test-tokyo');
+        expect(
+          fakeNotifications.scheduledTripIds,
+          isNot(contains('trip-test-tokyo')),
+        );
+        expect(fakeNotifications.cancelledTripIds, contains('trip-test-tokyo'));
 
-      await fakeNotifications.scheduleTripReminder(sampleTrip);
-      await fakeNotifications.cancelAll();
-      expect(fakeNotifications.scheduledTripIds, isEmpty);
-      expect(fakeNotifications.isAllCancelled, isTrue);
-    });
+        await fakeNotifications.scheduleTripReminder(sampleTrip);
+        await fakeNotifications.cancelAll();
+        expect(fakeNotifications.scheduledTripIds, isEmpty);
+        expect(fakeNotifications.isAllCancelled, isTrue);
+      },
+    );
   });
 
   group('3. TripController Integration Tests with Smart Notifications', () {
@@ -222,7 +232,10 @@ void main() {
       // Turn OFF: only the packing id range; document / activity reminders survive.
       await notifier.toggle(false);
       expect(container.read(packingRemindersProvider), isFalse);
-      expect(fakeNotifications.cancelledRanges, contains((ReminderIds.tripStart, ReminderIds.tripEnd)));
+      expect(
+        fakeNotifications.cancelledRanges,
+        contains((ReminderIds.tripStart, ReminderIds.tripEnd)),
+      );
       expect(fakeNotifications.isAllCancelled, isFalse);
 
       // Turn ON
@@ -231,52 +244,60 @@ void main() {
       expect(fakeNotifications.scheduledTripIds, contains(sampleTrip.id));
     });
 
-    testWidgets('SettingsScreen renders Packing Reminders toggle switch cleanly', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'SettingsScreen renders Packing Reminders toggle switch cleanly',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      final container = ProviderContainer(
-        overrides: [
-          syncEngineProvider.overrideWith((ref) => FakeSyncEngine()),
-          notificationServiceProvider.overrideWithValue(fakeNotifications),
-          tripControllerProvider.overrideWith(
-            (ref) => TripController(
-              ref,
-              dbHelper: fakeDb,
-              notificationService: fakeNotifications,
+        final container = ProviderContainer(
+          overrides: [
+            syncEngineProvider.overrideWith((ref) => FakeSyncEngine()),
+            notificationServiceProvider.overrideWithValue(fakeNotifications),
+            tripControllerProvider.overrideWith(
+              (ref) => TripController(
+                ref,
+                dbHelper: fakeDb,
+                notificationService: fakeNotifications,
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: SettingsScreen(),
             ),
           ),
-        ],
-      );
-      addTearDown(container.dispose);
+        );
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: SettingsScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        // Drag ListView down to reveal Packing Reminders tile
+        await tester.drag(find.byType(ListView), const Offset(0, -350));
+        await tester.pumpAndSettle();
 
-      // Drag ListView down to reveal Packing Reminders tile
-      await tester.drag(find.byType(ListView), const Offset(0, -350));
-      await tester.pumpAndSettle();
+        final switchFinder = find.byKey(
+          const Key('packing_reminders_switch_tile'),
+        );
+        expect(switchFinder, findsOneWidget);
 
-      final switchFinder = find.byKey(const Key('packing_reminders_switch_tile'));
-      expect(switchFinder, findsOneWidget);
+        // Tap Switch to toggle OFF
+        await tester.tap(switchFinder);
+        await tester.pumpAndSettle();
 
-      // Tap Switch to toggle OFF
-      await tester.tap(switchFinder);
-      await tester.pumpAndSettle();
-
-      expect(container.read(packingRemindersProvider), isFalse);
-      expect(fakeNotifications.cancelledRanges, contains((ReminderIds.tripStart, ReminderIds.tripEnd)));
-    });
+        expect(container.read(packingRemindersProvider), isFalse);
+        expect(
+          fakeNotifications.cancelledRanges,
+          contains((ReminderIds.tripStart, ReminderIds.tripEnd)),
+        );
+      },
+    );
   });
 }

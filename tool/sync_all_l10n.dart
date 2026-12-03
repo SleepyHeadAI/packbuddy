@@ -64,8 +64,10 @@ void main() {
       'baggageAndChecklist': 'Gepäck & Checkliste',
       'travelDocuments': 'Reisedokumente',
       'currencySynced': 'Wechselkurse automatisch synchronisiert',
-      'offlineRatesActive': 'Offline-Referenzkurse aktiv (automatisch online synchronisiert)',
-      'createPinToProtect': 'Erstelle eine 4-stellige PIN, um Dokumente zu schützen.',
+      'offlineRatesActive':
+          'Offline-Referenzkurse aktiv (automatisch online synchronisiert)',
+      'createPinToProtect':
+          'Erstelle eine 4-stellige PIN, um Dokumente zu schützen.',
       'createPinAndProtect': 'PIN erstellen & sichern',
       'continueUnlocked': 'Jetzt ohne PIN fortfahren',
       'changeOrRemovePin': 'PIN ändern oder entfernen',
@@ -82,7 +84,7 @@ void main() {
       'completed': 'abgeschlossen',
       'budgetLimit': 'Budgetgrenze',
       'change': 'Ändern',
-      'set': 'Festlegen'
+      'set': 'Festlegen',
     },
     'es': {
       'lockVault': 'Bloquear caja fuerte',
@@ -137,7 +139,8 @@ void main() {
       'travelDocuments': 'Documentos de Viaje',
       'currencySynced': 'Tipos de cambio sincronizados automáticamente',
       'offlineRatesActive': 'Tipos de referencia sin conexión activos',
-      'createPinToProtect': 'Crea un PIN de 4 dígitos para proteger tus documentos.',
+      'createPinToProtect':
+          'Crea un PIN de 4 dígitos para proteger tus documentos.',
       'createPinAndProtect': 'Crear PIN y Proteger',
       'continueUnlocked': 'Continuar Desbloqueado',
       'changeOrRemovePin': 'Cambiar o Eliminar PIN',
@@ -154,7 +157,7 @@ void main() {
       'completed': 'completado',
       'budgetLimit': 'Límite de Presupuesto',
       'change': 'Cambiar',
-      'set': 'Configurar'
+      'set': 'Configurar',
     },
     'fr': {
       'lockVault': 'Verrouiller le coffre',
@@ -186,7 +189,8 @@ void main() {
       'recentlyAdded': 'ARTICLES RÉCENTS',
       'travelAssistant': 'ASSISTANT DE VOYAGE',
       'viewAll': 'Tout Voir',
-      'allNotificationsUpToDate': 'Toutes les notifications de voyage sont à jour !',
+      'allNotificationsUpToDate':
+          'Toutes les notifications de voyage sont à jour !',
       'createFirstTrip': 'Créez votre premier itinéraire et budget.',
       'editTrip': 'Modifier le Voyage',
       'editExpense': 'Modifier la Dépense',
@@ -209,7 +213,8 @@ void main() {
       'travelDocuments': 'Documents de Voyage',
       'currencySynced': 'Taux de change automatiquement synchronisés',
       'offlineRatesActive': 'Taux de référence hors ligne actifs',
-      'createPinToProtect': 'Créez un code PIN à 4 chiffres pour sécuriser vos documents.',
+      'createPinToProtect':
+          'Créez un code PIN à 4 chiffres pour sécuriser vos documents.',
       'createPinAndProtect': 'Créer un PIN & Protéger',
       'continueUnlocked': 'Continuer Sans Verrou',
       'changeOrRemovePin': 'Modifier ou Supprimer le PIN',
@@ -226,7 +231,7 @@ void main() {
       'completed': 'terminé',
       'budgetLimit': 'Limite de Budget',
       'change': 'Modifier',
-      'set': 'Définir'
+      'set': 'Définir',
     },
     'it': {
       'lockVault': 'Blocca cassaforte',
@@ -281,7 +286,8 @@ void main() {
       'travelDocuments': 'Documenti di Viaggio',
       'currencySynced': 'Tassi di cambio sincronizzati automaticamente',
       'offlineRatesActive': 'Tassi di riferimento offline attivi',
-      'createPinToProtect': 'Crea un PIN a 4 cifre per proteggere i tuoi documenti.',
+      'createPinToProtect':
+          'Crea un PIN a 4 cifre per proteggere i tuoi documenti.',
       'createPinAndProtect': 'Crea PIN e Proteggi',
       'continueUnlocked': 'Continua Senza PIN',
       'changeOrRemovePin': 'Modifica o Rimuovi PIN',
@@ -298,7 +304,7 @@ void main() {
       'completed': 'completato',
       'budgetLimit': 'Limite di Budget',
       'change': 'Modifica',
-      'set': 'Imposta'
+      'set': 'Imposta',
     },
     'pt': {
       'lockVault': 'Bloquear cofre',
@@ -353,7 +359,8 @@ void main() {
       'travelDocuments': 'Documentos de Viagem',
       'currencySynced': 'Taxas de câmbio sincronizadas automaticamente',
       'offlineRatesActive': 'Taxas de referência offline ativas',
-      'createPinToProtect': 'Crie um PIN de 4 dígitos para proteger seus documentos.',
+      'createPinToProtect':
+          'Crie um PIN de 4 dígitos para proteger seus documentos.',
       'createPinAndProtect': 'Criar PIN e Proteger',
       'continueUnlocked': 'Continuar Desbloqueado',
       'changeOrRemovePin': 'Alterar ou Remover PIN',
@@ -370,7 +377,7 @@ void main() {
       'completed': 'concluído',
       'budgetLimit': 'Limite de Orçamento',
       'change': 'Alterar',
-      'set': 'Definir'
+      'set': 'Definir',
     },
     'ru': {
       'lockVault': 'Заблокировать хранилище',
@@ -442,7 +449,7 @@ void main() {
       'completed': 'выполнено',
       'budgetLimit': 'Лимит бюджета',
       'change': 'Изменить',
-      'set': 'Задать'
+      'set': 'Задать',
     },
     'ja': {
       'lockVault': '保管庫をロック',
@@ -514,7 +521,7 @@ void main() {
       'completed': '完了',
       'budgetLimit': '予算上限',
       'change': '変更',
-      'set': '設定'
+      'set': '設定',
     },
     'zh': {
       'lockVault': '锁定保险库',
@@ -586,7 +593,7 @@ void main() {
       'completed': '已完成',
       'budgetLimit': '预算上限',
       'change': '修改',
-      'set': '设置'
+      'set': '设置',
     },
     'ko': {
       'lockVault': '금고 잠금',
@@ -658,7 +665,7 @@ void main() {
       'completed': '완료됨',
       'budgetLimit': '예산 한도',
       'change': '변경',
-      'set': '설정'
+      'set': '설정',
     },
     'ar': {
       'lockVault': 'قفل الخزنة',
@@ -730,7 +737,7 @@ void main() {
       'completed': 'مكتمل',
       'budgetLimit': 'حد الميزانية',
       'change': 'تغيير',
-      'set': 'تعيين'
+      'set': 'تعيين',
     },
     'vi': {
       'lockVault': 'Khóa kho lưu trữ',
@@ -784,8 +791,10 @@ void main() {
       'baggageAndChecklist': 'Hành lý & Danh sách đồ',
       'travelDocuments': 'Tài liệu chuyến đi',
       'currencySynced': 'Tỷ giá hối đoái đã được tự động đồng bộ',
-      'offlineRatesActive': 'Đang dùng tỷ giá ngoại tuyến (sẽ cập nhật khi có mạng)',
-      'createPinToProtect': 'Tạo mã PIN 4 số để bảo vệ an toàn tài liệu của bạn.',
+      'offlineRatesActive':
+          'Đang dùng tỷ giá ngoại tuyến (sẽ cập nhật khi có mạng)',
+      'createPinToProtect':
+          'Tạo mã PIN 4 số để bảo vệ an toàn tài liệu của bạn.',
       'createPinAndProtect': 'Tạo mã PIN & Bảo vệ',
       'continueUnlocked': 'Tiếp tục không khóa',
       'changeOrRemovePin': 'Đổi hoặc Xóa mã PIN',
@@ -802,7 +811,7 @@ void main() {
       'completed': 'hoàn thành',
       'budgetLimit': 'Hạn mức ngân sách',
       'change': 'Thay đổi',
-      'set': 'Thiết lập'
+      'set': 'Thiết lập',
     },
     'nl': {
       'lockVault': 'Kluis vergrendelen',
@@ -857,7 +866,8 @@ void main() {
       'travelDocuments': 'Reisdocumenten',
       'currencySynced': 'Wisselkoersen automatisch gesynchroniseerd',
       'offlineRatesActive': 'Offline referentiekoersen actief',
-      'createPinToProtect': 'Maak een 4-cijferige pincode aan om documenten te beveiligen.',
+      'createPinToProtect':
+          'Maak een 4-cijferige pincode aan om documenten te beveiligen.',
       'createPinAndProtect': 'Pincode Maken & Beveiligen',
       'continueUnlocked': 'Doorgaan Zonder Pincode',
       'changeOrRemovePin': 'Pincode Wijzigen of Verwijderen',
@@ -874,7 +884,7 @@ void main() {
       'completed': 'voltooid',
       'budgetLimit': 'Budgetlimiet',
       'change': 'Wijzigen',
-      'set': 'Instellen'
+      'set': 'Instellen',
     },
     'pl': {
       'lockVault': 'Zablokuj skarbiec',
@@ -929,7 +939,8 @@ void main() {
       'travelDocuments': 'Dokumenty Podróży',
       'currencySynced': 'Kursy walut zsynchronizowane automatycznie',
       'offlineRatesActive': 'Aktywne kursy referencyjne offline',
-      'createPinToProtect': 'Utwórz 4-cyfrowy kod PIN, aby zabezpieczyć dokumenty.',
+      'createPinToProtect':
+          'Utwórz 4-cyfrowy kod PIN, aby zabezpieczyć dokumenty.',
       'createPinAndProtect': 'Utwórz PIN i Zabezpiecz',
       'continueUnlocked': 'Kontynuuj Bez Kodu PIN',
       'changeOrRemovePin': 'Zmień lub Usuń PIN',
@@ -946,7 +957,7 @@ void main() {
       'completed': 'ukończono',
       'budgetLimit': 'Limit Budżetu',
       'change': 'Zmień',
-      'set': 'Ustaw'
+      'set': 'Ustaw',
     },
     'sv': {
       'lockVault': 'Lås valvet',
@@ -1001,7 +1012,8 @@ void main() {
       'travelDocuments': 'Resedokument',
       'currencySynced': 'Växelkurser synkroniserades automatiskt',
       'offlineRatesActive': 'Offlinereferenskurser aktiva',
-      'createPinToProtect': 'Skapa en 4-siffrig PIN-kod för att skydda dokumenten.',
+      'createPinToProtect':
+          'Skapa en 4-siffrig PIN-kod för att skydda dokumenten.',
       'createPinAndProtect': 'Skapa PIN & Skydda',
       'continueUnlocked': 'Fortsätt olåst tills vidare',
       'changeOrRemovePin': 'Ändra eller ta bort PIN',
@@ -1018,7 +1030,7 @@ void main() {
       'completed': 'slutfört',
       'budgetLimit': 'Budgetgräns',
       'change': 'Ändra',
-      'set': 'Ställ in'
+      'set': 'Ställ in',
     },
     'th': {
       'lockVault': 'ล็อคตู้นิรภัย',
@@ -1090,7 +1102,7 @@ void main() {
       'completed': 'เสร็จสมบูรณ์',
       'budgetLimit': 'ขีดจำกัดงบประมาณ',
       'change': 'เปลี่ยน',
-      'set': 'ตั้งค่า'
+      'set': 'ตั้งค่า',
     },
     'id': {
       'lockVault': 'Kunci Brankas',
@@ -1122,7 +1134,8 @@ void main() {
       'recentlyAdded': 'BARANG BARU DITAMBAHKAN',
       'travelAssistant': 'ASISTEN PERJALANAN',
       'viewAll': 'Lihat Semua',
-      'allNotificationsUpToDate': 'Semua notifikasi perjalanan sudah diperbarui!',
+      'allNotificationsUpToDate':
+          'Semua notifikasi perjalanan sudah diperbarui!',
       'createFirstTrip': 'Buat rute dan anggaran pertama Anda sekarang.',
       'editTrip': 'Edit Perjalanan',
       'editExpense': 'Edit Pengeluaran',
@@ -1162,7 +1175,7 @@ void main() {
       'completed': 'selesai',
       'budgetLimit': 'Batas Anggaran',
       'change': 'Ubah',
-      'set': 'Atur'
+      'set': 'Atur',
     },
     'hi': {
       'lockVault': 'वॉल्ट लॉक करें',
@@ -1217,7 +1230,8 @@ void main() {
       'travelDocuments': 'यात्रा दस्तावेज',
       'currencySynced': 'विनिमय दरें स्वचालित रूप से सिंक हुईं',
       'offlineRatesActive': 'ऑफ़लाइन संदर्भ दरें सक्रिय हैं',
-      'createPinToProtect': 'दस्तावेजों की सुरक्षा के लिए 4 अंकों का पिन बनाएं।',
+      'createPinToProtect':
+          'दस्तावेजों की सुरक्षा के लिए 4 अंकों का पिन बनाएं।',
       'createPinAndProtect': 'पिन बनाएं और सुरक्षित करें',
       'continueUnlocked': 'अनलॉक रखकर जारी रखें',
       'changeOrRemovePin': 'पिन बदलें या हटाएं',
@@ -1234,7 +1248,7 @@ void main() {
       'completed': 'पूर्ण',
       'budgetLimit': 'बजट सीमा',
       'change': 'बदलें',
-      'set': 'सेट करें'
+      'set': 'सेट करें',
     },
     'el': {
       'lockVault': 'Κλείδωμα θησαυροφυλακίου',
@@ -1289,7 +1303,8 @@ void main() {
       'travelDocuments': 'Ταξιδιωτικά Έγγραφα',
       'currencySynced': 'Οι ισοτιμίες συγχρονίστηκαν αυτόματα',
       'offlineRatesActive': 'Ενεργές ισοτιμίες εκτός σύνδεσης',
-      'createPinToProtect': 'Δημιουργήστε έναν 4ψήφιο PIN για προστασία εγγράφων.',
+      'createPinToProtect':
+          'Δημιουργήστε έναν 4ψήφιο PIN για προστασία εγγράφων.',
       'createPinAndProtect': 'Δημιουργία PIN & Προστασία',
       'continueUnlocked': 'Συνέχεια Χωρίς Κλείδωμα',
       'changeOrRemovePin': 'Αλλαγή ή Κατάργηση PIN',
@@ -1306,72 +1321,88 @@ void main() {
       'completed': 'ολοκληρώθηκε',
       'budgetLimit': 'Όριο Προϋπολογισμού',
       'change': 'Αλλαγή',
-      'set': 'Ορισμός'
-    }
+      'set': 'Ορισμός',
+    },
   };
 
   final arbDir = Directory('lib/l10n');
-  final arbFiles = arbDir.listSync().whereType<File>().where((f) => f.path.endsWith('.arb')).toList();
+  final arbFiles = arbDir
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.arb'))
+      .toList();
 
   final Map<String, Map<String, String>> newFeatures = {
     'de': {
-      'standardBaggageLimitNote': 'Standardlimit: Kabine 8 kg • Aufgabegepäck 20-23 kg',
+      'standardBaggageLimitNote':
+          'Standardlimit: Kabine 8 kg • Aufgabegepäck 20-23 kg',
       'navHome': 'Start',
       'navTrips': 'Reisen',
       'navBaggage': 'Gepäck',
       'navVault': 'Tresor',
       'navSettings': 'Einstellungen',
-      'selectAirlineToCustomize': 'Tippen, um Limits für Ihre Airline anzupassen',
+      'selectAirlineToCustomize':
+          'Tippen, um Limits für Ihre Airline anzupassen',
       'changeAirlineLimit': 'Airline ändern',
     },
     'es': {
-      'standardBaggageLimitNote': 'Límite estándar: Cabina 8 kg • Facturado 20-23 kg',
+      'standardBaggageLimitNote':
+          'Límite estándar: Cabina 8 kg • Facturado 20-23 kg',
       'navHome': 'Inicio',
       'navTrips': 'Viajes',
       'navBaggage': 'Equipaje',
       'navVault': 'Bóveda',
       'navSettings': 'Ajustes',
-      'selectAirlineToCustomize': 'Toca para personalizar los límites según tu aerolínea',
+      'selectAirlineToCustomize':
+          'Toca para personalizar los límites según tu aerolínea',
       'changeAirlineLimit': 'Cambiar aerolínea',
     },
     'fr': {
-      'standardBaggageLimitNote': 'Limite standard : Cabine 8 kg • Enregistré 20-23 kg',
+      'standardBaggageLimitNote':
+          'Limite standard : Cabine 8 kg • Enregistré 20-23 kg',
       'navHome': 'Accueil',
       'navTrips': 'Voyages',
       'navBaggage': 'Bagages',
       'navVault': 'Coffre',
       'navSettings': 'Paramètres',
-      'selectAirlineToCustomize': 'Touchez pour personnaliser les limites selon votre compagnie',
+      'selectAirlineToCustomize':
+          'Touchez pour personnaliser les limites selon votre compagnie',
       'changeAirlineLimit': 'Changer de compagnie',
     },
     'it': {
-      'standardBaggageLimitNote': 'Limite standard: Cabina 8 kg • Da stiva 20-23 kg',
+      'standardBaggageLimitNote':
+          'Limite standard: Cabina 8 kg • Da stiva 20-23 kg',
       'navHome': 'Home',
       'navTrips': 'Viaggi',
       'navBaggage': 'Bagagli',
       'navVault': 'Cassaforte',
       'navSettings': 'Impostazioni',
-      'selectAirlineToCustomize': 'Tocca per personalizzare i limiti per la tua compagnia aerea',
+      'selectAirlineToCustomize':
+          'Tocca per personalizzare i limiti per la tua compagnia aerea',
       'changeAirlineLimit': 'Cambia compagnia',
     },
     'pt': {
-      'standardBaggageLimitNote': 'Limite padrão: Cabine 8 kg • Despachado 20-23 kg',
+      'standardBaggageLimitNote':
+          'Limite padrão: Cabine 8 kg • Despachado 20-23 kg',
       'navHome': 'Início',
       'navTrips': 'Viagens',
       'navBaggage': 'Bagagem',
       'navVault': 'Cofre',
       'navSettings': 'Ajustes',
-      'selectAirlineToCustomize': 'Toque para personalizar os limites para sua companhia aérea',
+      'selectAirlineToCustomize':
+          'Toque para personalizar os limites para sua companhia aérea',
       'changeAirlineLimit': 'Trocar companhia',
     },
     'ru': {
-      'standardBaggageLimitNote': 'Стандартная норма: Кабина 8 кг • Багаж 20-23 кг',
+      'standardBaggageLimitNote':
+          'Стандартная норма: Кабина 8 кг • Багаж 20-23 кг',
       'navHome': 'Главная',
       'navTrips': 'Поездки',
       'navBaggage': 'Багаж',
       'navVault': 'Сейф',
       'navSettings': 'Настройки',
-      'selectAirlineToCustomize': 'Нажмите, чтобы настроить нормы для вашей авиакомпании',
+      'selectAirlineToCustomize':
+          'Нажмите, чтобы настроить нормы для вашей авиакомпании',
       'changeAirlineLimit': 'Сменить авиакомпанию',
     },
     'ja': {
@@ -1405,7 +1436,8 @@ void main() {
       'changeAirlineLimit': '항공사 변경',
     },
     'ar': {
-      'standardBaggageLimitNote': 'الحد القياسي: المقصورة 8 كجم • المشحونة 20-23 كجم',
+      'standardBaggageLimitNote':
+          'الحد القياسي: المقصورة 8 كجم • المشحونة 20-23 كجم',
       'navHome': 'الرئيسية',
       'navTrips': 'الرحلات',
       'navBaggage': 'الأمتعة',
@@ -1415,53 +1447,63 @@ void main() {
       'changeAirlineLimit': 'تغيير شركة الطيران',
     },
     'vi': {
-      'standardBaggageLimitNote': 'Hạn mức tiêu chuẩn: Xách tay 8 kg • Ký gửi 20-23 kg',
+      'standardBaggageLimitNote':
+          'Hạn mức tiêu chuẩn: Xách tay 8 kg • Ký gửi 20-23 kg',
       'navHome': 'Trang chủ',
       'navTrips': 'Chuyến đi',
       'navBaggage': 'Hành lý',
       'navVault': 'Két an toàn',
       'navSettings': 'Cài đặt',
-      'selectAirlineToCustomize': 'Nhấn để tùy chỉnh hạn mức theo hãng hàng không',
+      'selectAirlineToCustomize':
+          'Nhấn để tùy chỉnh hạn mức theo hãng hàng không',
       'changeAirlineLimit': 'Đổi hãng bay',
     },
     'nl': {
-      'standardBaggageLimitNote': 'Standaardlimiet: Cabine 8 kg • Ruimbagage 20-23 kg',
+      'standardBaggageLimitNote':
+          'Standaardlimiet: Cabine 8 kg • Ruimbagage 20-23 kg',
       'navHome': 'Home',
       'navTrips': 'Reizen',
       'navBaggage': 'Bagage',
       'navVault': 'Kluis',
       'navSettings': 'Instellingen',
-      'selectAirlineToCustomize': 'Tik om limieten aan te passen voor uw luchtvaartmaatschappij',
+      'selectAirlineToCustomize':
+          'Tik om limieten aan te passen voor uw luchtvaartmaatschappij',
       'changeAirlineLimit': 'Luchtvaartmaatschappij wijzigen',
     },
     'pl': {
-      'standardBaggageLimitNote': 'Standardowy limit: Kabina 8 kg • Rejestrowany 20-23 kg',
+      'standardBaggageLimitNote':
+          'Standardowy limit: Kabina 8 kg • Rejestrowany 20-23 kg',
       'navHome': 'Start',
       'navTrips': 'Podróże',
       'navBaggage': 'Bagaż',
       'navVault': 'Sejf',
       'navSettings': 'Ustawienia',
-      'selectAirlineToCustomize': 'Dotknij, aby dostosować limity do swoich linii lotniczych',
+      'selectAirlineToCustomize':
+          'Dotknij, aby dostosować limity do swoich linii lotniczych',
       'changeAirlineLimit': 'Zmień linię',
     },
     'sv': {
-      'standardBaggageLimitNote': 'Standardgräns: Kabin 8 kg • Incheckat 20-23 kg',
+      'standardBaggageLimitNote':
+          'Standardgräns: Kabin 8 kg • Incheckat 20-23 kg',
       'navHome': 'Hem',
       'navTrips': 'Resor',
       'navBaggage': 'Bagage',
       'navVault': 'Valv',
       'navSettings': 'Inställningar',
-      'selectAirlineToCustomize': 'Tryck för att anpassa gränser för ditt flygbolag',
+      'selectAirlineToCustomize':
+          'Tryck för att anpassa gränser för ditt flygbolag',
       'changeAirlineLimit': 'Ändra flygbolag',
     },
     'th': {
-      'standardBaggageLimitNote': 'ขีดจำกัดมาตรฐาน: ถือขึ้นเครื่อง 8 กก. • โหลดใต้เครื่อง 20-23 กก.',
+      'standardBaggageLimitNote':
+          'ขีดจำกัดมาตรฐาน: ถือขึ้นเครื่อง 8 กก. • โหลดใต้เครื่อง 20-23 กก.',
       'navHome': 'หน้าแรก',
       'navTrips': 'การเดินทาง',
       'navBaggage': 'สัมภาระ',
       'navVault': 'ตู้นิรภัย',
       'navSettings': 'การตั้งค่า',
-      'selectAirlineToCustomize': 'แตะเพื่อปรับแต่งขีดจำกัดสำหรับสายการบินของคุณ',
+      'selectAirlineToCustomize':
+          'แตะเพื่อปรับแต่งขีดจำกัดสำหรับสายการบินของคุณ',
       'changeAirlineLimit': 'เปลี่ยนสายการบิน',
     },
     'id': {
@@ -1471,27 +1513,32 @@ void main() {
       'navBaggage': 'Bagasi',
       'navVault': 'Brankas',
       'navSettings': 'Pengaturan',
-      'selectAirlineToCustomize': 'Ketuk untuk menyesuaikan batas maskapai Anda',
+      'selectAirlineToCustomize':
+          'Ketuk untuk menyesuaikan batas maskapai Anda',
       'changeAirlineLimit': 'Ubah Maskapai',
     },
     'hi': {
-      'standardBaggageLimitNote': 'मानक सीमा: केबिन 8 किग्रा • चेक-इन 20-23 किग्रा',
+      'standardBaggageLimitNote':
+          'मानक सीमा: केबिन 8 किग्रा • चेक-इन 20-23 किग्रा',
       'navHome': 'होम',
       'navTrips': 'यात्राएं',
       'navBaggage': 'सामान',
       'navVault': 'तिजोरी',
       'navSettings': 'सेटिंग्स',
-      'selectAirlineToCustomize': 'अपनी एयरलाइन के लिए सीमा अनुकूलित करने के लिए टैप करें',
+      'selectAirlineToCustomize':
+          'अपनी एयरलाइन के लिए सीमा अनुकूलित करने के लिए टैप करें',
       'changeAirlineLimit': 'एयरलाइन बदलें',
     },
     'el': {
-      'standardBaggageLimitNote': 'Βασικό όριο: Καμπίνα 8 kg • Παραδοτέα 20-23 kg',
+      'standardBaggageLimitNote':
+          'Βασικό όριο: Καμπίνα 8 kg • Παραδοτέα 20-23 kg',
       'navHome': 'Αρχική',
       'navTrips': 'Ταξίδια',
       'navBaggage': 'Αποσκευές',
       'navVault': 'Θυρίδα',
       'navSettings': 'Ρυθμίσεις',
-      'selectAirlineToCustomize': 'Πατήστε για προσαρμογή ορίων για την αεροπορική σας',
+      'selectAirlineToCustomize':
+          'Πατήστε για προσαρμογή ορίων για την αεροπορική σας',
       'changeAirlineLimit': 'Αλλαγή αεροπορικής',
     },
   };

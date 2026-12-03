@@ -10,17 +10,27 @@ class ServerFunctions {
 
   /// Replaced in tests; production calls the deployed callable.
   @visibleForTesting
-  static Future<Map<String, dynamic>> Function(String name, Map<String, dynamic> data) invoke =
-      _invokeCallable;
+  static Future<Map<String, dynamic>> Function(
+    String name,
+    Map<String, dynamic> data,
+  )
+  invoke = _invokeCallable;
 
-  static Future<Map<String, dynamic>> _invokeCallable(String name, Map<String, dynamic> data) async {
-    final result = await FirebaseFunctions.instanceFor(region: region).httpsCallable(name).call<Object?>(data);
+  static Future<Map<String, dynamic>> _invokeCallable(
+    String name,
+    Map<String, dynamic> data,
+  ) async {
+    final result = await FirebaseFunctions.instanceFor(region: region)
+        .httpsCallable(name)
+        .call<Object?>(data);
     final raw = result.data;
     return raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
   }
 
-  static Future<Map<String, dynamic>> call(String name, [Map<String, dynamic> data = const {}]) =>
-      invoke(name, data);
+  static Future<Map<String, dynamic>> call(
+    String name, [
+    Map<String, dynamic> data = const {},
+  ]) => invoke(name, data);
 
   /// The server's stable `details.reason` (e.g. `code_invalid`), or the error code.
   static String reasonOf(Object error) {

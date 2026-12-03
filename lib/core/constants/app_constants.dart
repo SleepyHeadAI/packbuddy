@@ -6,7 +6,9 @@ class AppConstants {
   /// join, e-mailed vault PIN codes and server-side account deletion. Off by default (Spark plan,
   /// nothing deployed): every flow keeps its offline/client path. After the Blaze rollout
   /// (docs/deployment/blaze-rollout-checklist.md) build with `--dart-define=PB_SERVER_FUNCTIONS=true`.
-  static const bool kServerFunctionsEnabled = bool.fromEnvironment('PB_SERVER_FUNCTIONS');
+  static const bool kServerFunctionsEnabled = bool.fromEnvironment(
+    'PB_SERVER_FUNCTIONS',
+  );
 
   /// Joining a trip by invite code goes through the `joinTripByInvite` Cloud Function: Firestore
   /// rules (B1) only let the owner change `collaborators`. Hidden until the backend is live.
@@ -27,7 +29,6 @@ class AppConstants {
   static const String tableTravelMap = 'travel_map';
   static const String tableItineraryItems = 'itinerary_items';
   static const String tableSettlements = 'settlements';
-
 
   // Default Values
   static const String defaultCurrency = 'USD';

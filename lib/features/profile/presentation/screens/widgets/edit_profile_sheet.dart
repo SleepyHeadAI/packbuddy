@@ -33,10 +33,8 @@ class EditProfileSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditProfileSheet(
-        profile: profile,
-        languageCode: languageCode,
-      ),
+      builder: (_) =>
+          EditProfileSheet(profile: profile, languageCode: languageCode),
     );
   }
 
@@ -55,19 +53,25 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
   bool _isSaving = false;
 
   static List<String> _statusPresets(AppLocalizations l10n) => [
-        l10n.statusPresetPacking,
-        l10n.statusPresetOnTheRoad,
-        l10n.statusPresetVacation,
-        l10n.statusPresetPlanning,
-        l10n.statusPresetResting,
-      ];
+    l10n.statusPresetPacking,
+    l10n.statusPresetOnTheRoad,
+    l10n.statusPresetVacation,
+    l10n.statusPresetPlanning,
+    l10n.statusPresetResting,
+  ];
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.profile.displayName ?? '');
-    _usernameController = TextEditingController(text: widget.profile.username ?? '');
-    _statusController = TextEditingController(text: widget.profile.travelStatus ?? '');
+    _nameController = TextEditingController(
+      text: widget.profile.displayName ?? '',
+    );
+    _usernameController = TextEditingController(
+      text: widget.profile.username ?? '',
+    );
+    _statusController = TextEditingController(
+      text: widget.profile.travelStatus ?? '',
+    );
     _bioController = TextEditingController(text: widget.profile.bio ?? '');
     _selectedCountryCode = widget.profile.homeCountryCode;
     _selectedCity = widget.profile.homeCity;
@@ -101,7 +105,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
         if (_selectedStyles.length >= 3) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(appL10nFor(widget.languageCode).profileTravelStylesSubtitle),
+              content: Text(
+                appL10nFor(widget.languageCode).profileTravelStylesSubtitle,
+              ),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -118,7 +124,8 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
     final usernameRaw = _usernameController.text.trim().toLowerCase();
     final statusRaw = _statusController.text.trim();
 
-    if (usernameRaw.isNotEmpty && !ProfileService.isValidUsername(usernameRaw)) {
+    if (usernameRaw.isNotEmpty &&
+        !ProfileService.isValidUsername(usernameRaw)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(appL10nFor(widget.languageCode).profileUsernameInvalid),
@@ -132,17 +139,19 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
       _isSaving = true;
     });
 
-    final success = await ref.read(profileControllerProvider.notifier).updateProfile(
-      displayName: name,
-      bio: bio,
-      homeCountryCode: _selectedCountryCode,
-      homeCity: _selectedCity,
-      username: usernameRaw.isNotEmpty ? usernameRaw : null,
-      clearUsername: usernameRaw.isEmpty,
-      travelStatus: statusRaw.isNotEmpty ? statusRaw : null,
-      clearTravelStatus: statusRaw.isEmpty,
-      travelStyles: _selectedStyles,
-    );
+    final success = await ref
+        .read(profileControllerProvider.notifier)
+        .updateProfile(
+          displayName: name,
+          bio: bio,
+          homeCountryCode: _selectedCountryCode,
+          homeCity: _selectedCity,
+          username: usernameRaw.isNotEmpty ? usernameRaw : null,
+          clearUsername: usernameRaw.isEmpty,
+          travelStatus: statusRaw.isNotEmpty ? statusRaw : null,
+          clearTravelStatus: statusRaw.isEmpty,
+          travelStyles: _selectedStyles,
+        );
 
     if (mounted) {
       setState(() {
@@ -152,7 +161,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(appL10nFor(widget.languageCode).profileProfileUpdated),
+            content: Text(
+              appL10nFor(widget.languageCode).profileProfileUpdated,
+            ),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -224,7 +235,8 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               child: Builder(
                 builder: (context) {
                   final activeProfile =
-                      ref.watch(profileControllerProvider).profile ?? widget.profile;
+                      ref.watch(profileControllerProvider).profile ??
+                      widget.profile;
                   return Column(
                     children: [
                       UserAvatar(
@@ -254,7 +266,10 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                         icon: const Icon(Icons.photo_camera_rounded, size: 15),
                         label: Text(
                           appL10nFor(lang).profileChangePhoto,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
                         ),
                       ),
                     ],
@@ -278,7 +293,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
-                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    : theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.35,
+                      ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -296,7 +313,10 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                     appL10nFor(lang).profileUsername,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -327,7 +347,10 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                     widthFactor: 1.0,
                     child: Text(
                       '@',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -336,7 +359,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
-                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    : theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.35,
+                      ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -355,42 +380,55 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: _statusPresets(AppLocalizations.of(context) ?? appL10nFor(lang)).map((preset) {
-                  final isSelected = _statusController.text == preset;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8, bottom: 6),
-                    child: InkWell(
-                      onTap: () {
-                        setState(() {
-                          _statusController.text = isSelected ? '' : preset;
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? theme.colorScheme.primaryContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                children:
+                    _statusPresets(
+                      AppLocalizations.of(context) ?? appL10nFor(lang),
+                    ).map((preset) {
+                      final isSelected = _statusController.text == preset;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8, bottom: 6),
+                        child: InkWell(
+                          onTap: () {
+                            setState(() {
+                              _statusController.text = isSelected ? '' : preset;
+                            });
+                          },
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: isSelected
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.outline.withValues(alpha: 0.2),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? theme.colorScheme.primaryContainer
+                                  : theme.colorScheme.surfaceContainerHighest
+                                        .withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isSelected
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.outline.withValues(
+                                        alpha: 0.2,
+                                      ),
+                              ),
+                            ),
+                            child: Text(
+                              preset,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurface,
+                              ),
+                            ),
                           ),
                         ),
-                        child: Text(
-                          preset,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
+                      );
+                    }).toList(),
               ),
             ),
             const SizedBox(height: 4),
@@ -402,7 +440,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
-                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    : theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.35,
+                      ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -421,11 +461,16 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
               onTap: _pickCountry,
               borderRadius: BorderRadius.circular(14),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: isDark
                       ? theme.colorScheme.surfaceContainer
-                      : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                      : theme.colorScheme.surfaceContainerHighest.withValues(
+                          alpha: 0.35,
+                        ),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -441,7 +486,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                         countryText,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: _selectedCountryCode != null ? FontWeight.w600 : FontWeight.w400,
+                          fontWeight: _selectedCountryCode != null
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                         ),
                       ),
                     ),
@@ -467,7 +514,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
-                    : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    : theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.35,
+                      ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -485,7 +534,10 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                     appL10nFor(lang).profileTravelStyles,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -494,7 +546,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: _selectedStyles.length == 3 ? const Color(0xFF10B981) : theme.colorScheme.onSurfaceVariant,
+                    color: _selectedStyles.length == 3
+                        ? const Color(0xFF10B981)
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -502,7 +556,10 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
             const SizedBox(height: 4),
             Text(
               appL10nFor(lang).profileTravelStylesSubtitle,
-              style: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 11.5,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -514,13 +571,17 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                   onTap: () => _toggleStyle(style.id),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? theme.colorScheme.primaryContainer
                           : (isDark
-                              ? theme.colorScheme.surfaceContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35)),
+                                ? theme.colorScheme.surfaceContainer
+                                : theme.colorScheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.35)),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
@@ -541,8 +602,12 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -561,17 +626,25 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                 onPressed: _isSaving ? null : _save,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 child: _isSaving
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : Text(
                         appL10nFor(lang).profileSave,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
                       ),
               ),
             ),

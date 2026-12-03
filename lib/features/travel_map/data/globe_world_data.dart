@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+
 import 'world_map_instructions.dart';
 
 /// Representation of a single country polygon projected in spherical spherical radians (lat, lng)
@@ -30,7 +31,8 @@ class GlobeWorldData {
 
     final List<GlobePolygon> list = [];
     try {
-      final Map<String, dynamic> data = jsonDecode(WorldMapInstructions.instructions) as Map<String, dynamic>;
+      final Map<String, dynamic> data =
+          jsonDecode(WorldMapInstructions.instructions) as Map<String, dynamic>;
       final List items = data['i'] as List;
 
       for (final item in items) {
@@ -70,13 +72,15 @@ class GlobeWorldData {
           final centerLat = sumLat / lats.length;
           final centerLng = sumLng / lngs.length;
 
-          list.add(GlobePolygon(
-            code: code,
-            lats: lats,
-            lngs: lngs,
-            centerLat: centerLat,
-            centerLng: centerLng,
-          ));
+          list.add(
+            GlobePolygon(
+              code: code,
+              lats: lats,
+              lngs: lngs,
+              centerLat: centerLat,
+              centerLng: centerLng,
+            ),
+          );
         }
       }
     } catch (_) {}
@@ -85,4 +89,3 @@ class GlobeWorldData {
     return list;
   }
 }
-

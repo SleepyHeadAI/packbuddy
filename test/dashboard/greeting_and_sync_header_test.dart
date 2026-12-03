@@ -31,9 +31,10 @@ class MockUser extends Fake implements User {
   });
 }
 
-class FakeAuthController extends StateNotifier<AuthState> implements AuthController {
+class FakeAuthController extends StateNotifier<AuthState>
+    implements AuthController {
   FakeAuthController([AuthState? state])
-      : super(state ?? AuthState(user: MockUser(displayName: 'Sleepyhead')));
+    : super(state ?? AuthState(user: MockUser(displayName: 'Sleepyhead')));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
@@ -41,7 +42,13 @@ class FakeAuthController extends StateNotifier<AuthState> implements AuthControl
 
 class FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
   FakeSyncEngine([SyncState? state])
-      : super(state ?? const SyncState(status: SyncStatus.failed, errorMessage: 'Network timeout'));
+    : super(
+        state ??
+            const SyncState(
+              status: SyncStatus.failed,
+              errorMessage: 'Network timeout',
+            ),
+      );
 
   bool syncCalled = false;
 
@@ -73,7 +80,9 @@ Widget buildTestApp({
         (ref) => FakeSyncEngine(
           SyncState(
             status: syncStatus,
-            errorMessage: syncStatus == SyncStatus.failed ? 'Connection failed' : null,
+            errorMessage: syncStatus == SyncStatus.failed
+                ? 'Connection failed'
+                : null,
           ),
         ),
       ),
@@ -134,39 +143,101 @@ void main() {
 
   group('Top Greeting Bar & Live Sync Layout Across Sizes & Languages', () {
     for (final size in testScreenSizes) {
-      testWidgets('Renders zero overflow at ${size.width}x${size.height} across test languages with typical user', (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
+      testWidgets(
+        'Renders zero overflow at ${size.width}x${size.height} across test languages with typical user',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
 
-        for (final lang in testLanguages) {
+          for (final lang in testLanguages) {
+            await tester.pumpWidget(
+              buildTestApp(
+                screenSize: size,
+                langCode: lang,
+                userName: 'Sleepyhead',
+                syncStatus: SyncStatus.failed,
+              ),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'Overflow in $lang at ${size.width}x${size.height}',
+            );
+
+            // Verify user display name is present and clean
+            expect(find.text('Sleepyhead'), findsOneWidget);
+          }
+        },
+      );
+
+      testWidgets(
+        'Renders zero overflow at ${size.width}x${size.height} with extremely long user name',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
+
           await tester.pumpWidget(
             buildTestApp(
               screenSize: size,
-              langCode: lang,
-              userName: 'Sleepyhead',
+              langCode: 'tr',
+              userName: 'Alexander Maximilian von Hapsburg',
               syncStatus: SyncStatus.failed,
             ),
           );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
 
+          expect(tester.takeException(), isNull);
           expect(
-            tester.takeException(),
-            isNull,
-            reason: 'Overflow in $lang at ${size.width}x${size.height}',
+            find.text('Alexander Maximilian von Hapsburg'),
+            findsOneWidget,
           );
+        },
+      );
 
-          // Verify user display name is present and clean
-          expect(find.text('Sleepyhead'), findsOneWidget);
-        }
-      });
+      testWidgets(
+        'Renders zero overflow at ${size.width}x${size.height} when guest / unauthenticated',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
 
-      testWidgets('Renders zero overflow at ${size.width}x${size.height} with extremely long user name', (tester) async {
-        tester.view.physicalSize = size;
+          await tester.pumpWidget(
+            buildTestApp(
+              screenSize: size,
+              langCode: 'tr',
+              userName: null, // guest
+              syncStatus: SyncStatus.upToDate,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+
+          expect(tester.takeException(), isNull);
+          // Default traveler title in Turkish
+          expect(find.text('Gezgin'), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets(
+      'Tapping sync badge triggers performSync and shows SnackBar feedback',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() {
           tester.view.resetPhysicalSize();
@@ -175,95 +246,51 @@ void main() {
 
         await tester.pumpWidget(
           buildTestApp(
-            screenSize: size,
+            screenSize: const Size(390, 844),
             langCode: 'tr',
-            userName: 'Alexander Maximilian von Hapsburg',
+            userName: 'Sleepyhead',
             syncStatus: SyncStatus.failed,
           ),
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
 
-        expect(tester.takeException(), isNull);
-        expect(find.text('Alexander Maximilian von Hapsburg'), findsOneWidget);
-      });
+        // Find sync badge with 'Eşitleme Hatası'
+        final syncBadge = find.text('Eşitleme Hatası');
+        expect(syncBadge, findsOneWidget);
 
-      testWidgets('Renders zero overflow at ${size.width}x${size.height} when guest / unauthenticated', (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
-
-        await tester.pumpWidget(
-          buildTestApp(
-            screenSize: size,
-            langCode: 'tr',
-            userName: null, // guest
-            syncStatus: SyncStatus.upToDate,
-          ),
-        );
+        // Tap on the sync badge
+        await tester.tap(syncBadge);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 300));
 
-        expect(tester.takeException(), isNull);
-        // Default traveler title in Turkish
-        expect(find.text('Gezgin'), findsOneWidget);
-      });
-    }
+        // SnackBar should appear providing clear user feedback
+        expect(find.byType(SnackBar), findsOneWidget);
+      },
+    );
 
-    testWidgets('Tapping sync badge triggers performSync and shows SnackBar feedback', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'Dashboard l10n clean greetings have no redundant Traveler title',
+      (tester) async {
+        for (final lang in testLanguages) {
+          final morning = appL10nFor(lang).timeGreeting(8);
+          final afternoon = appL10nFor(lang).timeGreeting(14);
+          final evening = appL10nFor(lang).timeGreeting(20);
+          final night = appL10nFor(lang).timeGreeting(2);
 
-      await tester.pumpWidget(
-        buildTestApp(
-          screenSize: const Size(390, 844),
-          langCode: 'tr',
-          userName: 'Sleepyhead',
-          syncStatus: SyncStatus.failed,
-        ),
-      );
-      await tester.pump();
+          expect(morning.isNotEmpty, isTrue);
+          expect(afternoon.isNotEmpty, isTrue);
+          expect(evening.isNotEmpty, isTrue);
+          expect(night.isNotEmpty, isTrue);
 
-      // Find sync badge with 'Eşitleme Hatası'
-      final syncBadge = find.text('Eşitleme Hatası');
-      expect(syncBadge, findsOneWidget);
-
-      // Tap on the sync badge
-      await tester.tap(syncBadge);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // SnackBar should appear providing clear user feedback
-      expect(find.byType(SnackBar), findsOneWidget);
-    });
-
-    testWidgets('Dashboard l10n clean greetings have no redundant Traveler title', (tester) async {
-      for (final lang in testLanguages) {
-        final morning = appL10nFor(lang).timeGreeting(8);
-        final afternoon = appL10nFor(lang).timeGreeting(14);
-        final evening = appL10nFor(lang).timeGreeting(20);
-        final night = appL10nFor(lang).timeGreeting(2);
-
-        expect(morning.isNotEmpty, isTrue);
-        expect(afternoon.isNotEmpty, isTrue);
-        expect(evening.isNotEmpty, isTrue);
-        expect(night.isNotEmpty, isTrue);
-
-        // Ensure in Turkish it is clean
-        if (lang == 'tr') {
-          expect(morning, 'Günaydın');
-          expect(afternoon, 'İyi Günler');
-          expect(evening, 'İyi Akşamlar');
-          expect(night, 'İyi Geceler');
+          // Ensure in Turkish it is clean
+          if (lang == 'tr') {
+            expect(morning, 'Günaydın');
+            expect(afternoon, 'İyi Günler');
+            expect(evening, 'İyi Akşamlar');
+            expect(night, 'İyi Geceler');
+          }
         }
-      }
-    });
+      },
+    );
   });
 }

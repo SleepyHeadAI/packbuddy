@@ -28,67 +28,75 @@ void main() {
   });
 
   Widget buildApp(ProviderContainer container) => UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(
-          locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: VaultLockView()),
-        ),
-      );
+    container: container,
+    child: const MaterialApp(
+      locale: Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: VaultLockView()),
+    ),
+  );
 
-  ProviderContainer makeContainer() => ProviderContainer(overrides: [
-        authUserProvider.overrideWithValue(null),
-        mainNavigationIndexProvider.overrideWith((ref) => 3),
-      ]);
+  ProviderContainer makeContainer() => ProviderContainer(
+    overrides: [
+      authUserProvider.overrideWithValue(null),
+      mainNavigationIndexProvider.overrideWith((ref) => 3),
+    ],
+  );
 
-  testWidgets('hasPin == false shows "create PIN" directly; no forgot-PIN / e-mail recovery', (tester) async {
-    final container = makeContainer();
-    addTearDown(container.dispose);
+  testWidgets(
+    'hasPin == false shows "create PIN" directly; no forgot-PIN / e-mail recovery',
+    (tester) async {
+      final container = makeContainer();
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(buildApp(container));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(container));
+      await tester.pumpAndSettle();
 
-    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(container.read(vaultControllerProvider).hasPin, isFalse);
-    expect(find.text(l10n.createPinAndProtect), findsOneWidget);
-    expect(find.byKey(const Key('forgot_vault_pin_button')), findsNothing);
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(container.read(vaultControllerProvider).hasPin, isFalse);
+      expect(find.text(l10n.createPinAndProtect), findsOneWidget);
+      expect(find.byKey(const Key('forgot_vault_pin_button')), findsNothing);
 
-    await tester.tap(find.text(l10n.createPinAndProtect));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.createPinAndProtect));
+      await tester.pumpAndSettle();
 
-    // The create-PIN dialog opens directly — not the e-mail recovery sheet.
-    expect(find.byType(VaultPinRecoverySheet), findsNothing);
-    expect(find.text(l10n.setVaultPin), findsOneWidget);
+      // The create-PIN dialog opens directly — not the e-mail recovery sheet.
+      expect(find.byType(VaultPinRecoverySheet), findsNothing);
+      expect(find.text(l10n.setVaultPin), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '2580');
-    await tester.tap(find.text(l10n.saveAndOpen));
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '2580');
+      await tester.tap(find.text(l10n.saveAndOpen));
+      await tester.pumpAndSettle();
 
-    expect(pins.hasPin(), isTrue);
-    expect(pins.verifyPin('2580'), isTrue);
-    expect(container.read(vaultControllerProvider).hasPin, isTrue);
-    expect(container.read(vaultControllerProvider).isLocked, isFalse);
-  });
+      expect(pins.hasPin(), isTrue);
+      expect(pins.verifyPin('2580'), isTrue);
+      expect(container.read(vaultControllerProvider).hasPin, isTrue);
+      expect(container.read(vaultControllerProvider).isLocked, isFalse);
+    },
+  );
 
-  testWidgets('"create PIN" never overwrites a PIN that exists but was not yet in the UI state', (tester) async {
-    final container = makeContainer();
-    addTearDown(container.dispose);
+  testWidgets(
+    '"create PIN" never overwrites a PIN that exists but was not yet in the UI state',
+    (tester) async {
+      final container = makeContainer();
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(buildApp(container));
-    await tester.pumpAndSettle();
-    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l10n.createPinAndProtect), findsOneWidget);
+      await tester.pumpWidget(buildApp(container));
+      await tester.pumpAndSettle();
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(find.text(l10n.createPinAndProtect), findsOneWidget);
 
-    // A PIN appears in secure storage behind the UI's back (e.g. account switch race).
-    await pins.setPin('1111');
+      // A PIN appears in secure storage behind the UI's back (e.g. account switch race).
+      await pins.setPin('1111');
 
-    await tester.tap(find.text(l10n.createPinAndProtect));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.createPinAndProtect));
+      await tester.pumpAndSettle();
 
-    // No create dialog; the view refreshes to the PIN pad and the existing PIN is intact.
-    expect(find.text(l10n.setVaultPin), findsNothing);
-    expect(container.read(vaultControllerProvider).hasPin, isTrue);
-    expect(pins.verifyPin('1111'), isTrue);
-  });
+      // No create dialog; the view refreshes to the PIN pad and the existing PIN is intact.
+      expect(find.text(l10n.setVaultPin), findsNothing);
+      expect(container.read(vaultControllerProvider).hasPin, isTrue);
+      expect(pins.verifyPin('1111'), isTrue);
+    },
+  );
 }

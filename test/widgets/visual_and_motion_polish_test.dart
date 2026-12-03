@@ -70,21 +70,24 @@ class _FakeLocaleNotifier extends LocaleNotifier {
   }
 }
 
-class _FakeTripController extends StateNotifier<TripState> implements TripController {
+class _FakeTripController extends StateNotifier<TripState>
+    implements TripController {
   _FakeTripController(super.state);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakeChecklistNotifier extends StateNotifier<ChecklistState> implements ChecklistNotifier {
+class _FakeChecklistNotifier extends StateNotifier<ChecklistState>
+    implements ChecklistNotifier {
   _FakeChecklistNotifier(super.state);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakeVaultController extends StateNotifier<VaultState> implements VaultController {
+class _FakeVaultController extends StateNotifier<VaultState>
+    implements VaultController {
   _FakeVaultController(super.state);
 
   @override
@@ -110,14 +113,16 @@ class _FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakeProNotifier extends StateNotifier<ProSubscriptionState> implements MockRevenueCatNotifier {
+class _FakeProNotifier extends StateNotifier<ProSubscriptionState>
+    implements MockRevenueCatNotifier {
   _FakeProNotifier(super.state);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class _FakePackingRemindersNotifier extends StateNotifier<bool> implements PackingRemindersNotifier {
+class _FakePackingRemindersNotifier extends StateNotifier<bool>
+    implements PackingRemindersNotifier {
   _FakePackingRemindersNotifier() : super(true);
 
   @override
@@ -198,21 +203,31 @@ Widget _scope({
       localeProvider.overrideWith((ref) => _FakeLocaleNotifier(locale)),
       authUserProvider.overrideWithValue(_FakeUser()),
       tripControllerProvider.overrideWith(
-        (ref) => _FakeTripController(TripState(isLoading: false, trips: [_trip])),
+        (ref) =>
+            _FakeTripController(TripState(isLoading: false, trips: [_trip])),
       ),
       checklistControllerProvider.overrideWith(
-        (ref) => _FakeChecklistNotifier(ChecklistState(isLoading: false, items: [_packingItem])),
+        (ref) => _FakeChecklistNotifier(
+          ChecklistState(isLoading: false, items: [_packingItem]),
+        ),
       ),
       vaultControllerProvider.overrideWith(
         (ref) => _FakeVaultController(
-          VaultState(isLoading: false, documents: [_document], hasPin: true, isLocked: false),
+          VaultState(
+            isLoading: false,
+            documents: [_document],
+            hasPin: true,
+            isLocked: false,
+          ),
         ),
       ),
       syncEngineProvider.overrideWith((ref) => _FakeSyncEngine(syncState)),
       proSubscriptionProvider.overrideWith(
         (ref) => _FakeProNotifier(const ProSubscriptionState(isPro: true)),
       ),
-      packingRemindersProvider.overrideWith((ref) => _FakePackingRemindersNotifier()),
+      packingRemindersProvider.overrideWith(
+        (ref) => _FakePackingRemindersNotifier(),
+      ),
       itineraryControllerFamily(_trip.id).overrideWith((ref) {
         final controller = ItineraryController(ref, _trip.id);
         controller.state = ItineraryState(
@@ -254,7 +269,11 @@ Future<void> _settleFrames(WidgetTester tester) async {
 Future<void> _expectNoTickerLeak(WidgetTester tester, String label) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
-  expect(tester.takeException(), isNull, reason: '$label threw while being disposed');
+  expect(
+    tester.takeException(),
+    isNull,
+    reason: '$label threw while being disposed',
+  );
   expect(
     SchedulerBinding.instance.transientCallbackCount,
     0,
@@ -269,7 +288,8 @@ Widget _motionHost(Widget child, {bool disableAnimations = false}) {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, appChild) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
+      data: MediaQuery.of(context)
+          .copyWith(disableAnimations: disableAnimations),
       child: appChild!,
     ),
     home: Scaffold(body: Center(child: child)),
@@ -283,7 +303,10 @@ void main() {
     SharedPreferences.setMockInitialValues({'theme_mode': 'light'});
     await PreferencesService.init();
     await PreferencesService.instance.setOnboardingCompleted(true);
-    await PreferencesService.instance.setLegalConsentAccepted(true, uid: 'polish-user');
+    await PreferencesService.instance.setLegalConsentAccepted(
+      true,
+      uid: 'polish-user',
+    );
   });
 
   // -------------------------------------------------------------------------
@@ -303,19 +326,24 @@ void main() {
       'ItineraryScreen': () => ItineraryScreen(trip: _trip),
       'FriendsScreen': () => const FriendsScreen(),
       'CurrencyPickerSheet': () => const Scaffold(
-            body: CurrencyPickerSheet(selectedCurrency: 'EUR', defaultCurrency: 'TRY'),
-          ),
+        body: CurrencyPickerSheet(
+          selectedCurrency: 'EUR',
+          defaultCurrency: 'TRY',
+        ),
+      ),
       'AirlineGuideSheet': () => const Scaffold(body: AirlineGuideSheet()),
-      'VaultPinRecoverySheet': () => const Scaffold(
-            body: VaultPinRecoverySheet(),
-          ),
+      'VaultPinRecoverySheet': () =>
+          const Scaffold(body: VaultPinRecoverySheet()),
     };
 
     for (final themeEntry in themes.entries) {
       for (final size in _sizes) {
         for (final target in targets.entries) {
-          final label = '${target.key} ${themeEntry.key} ${size.width.toInt()}x${size.height.toInt()}';
-          testWidgets('$label renders without overflow or exceptions', (tester) async {
+          final label =
+              '${target.key} ${themeEntry.key} ${size.width.toInt()}x${size.height.toInt()}';
+          testWidgets('$label renders without overflow or exceptions', (
+            tester,
+          ) async {
             _setViewport(tester, size);
             // The Vault variant also carries the quota banner so the band is
             // covered at both sizes and in both themes.
@@ -328,13 +356,24 @@ void main() {
                 : const SyncState(status: SyncStatus.upToDate);
 
             await tester.pumpWidget(
-              _scope(home: target.value(), theme: themeEntry.value, syncState: syncState),
+              _scope(
+                home: target.value(),
+                theme: themeEntry.value,
+                syncState: syncState,
+              ),
             );
             await _settleFrames(tester);
 
-            expect(tester.takeException(), isNull, reason: '$label overflowed or threw');
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: '$label overflowed or threw',
+            );
             if (target.key == 'VaultScreen') {
-              expect(find.byKey(const ValueKey('vault_cloud_quota_banner')), findsOneWidget);
+              expect(
+                find.byKey(const ValueKey('vault_cloud_quota_banner')),
+                findsOneWidget,
+              );
             }
           });
         }
@@ -353,52 +392,64 @@ void main() {
 
     final animated = <String, Widget Function()>{
       'AppPulse': () => const AppPulse(child: Icon(Icons.favorite)),
-      'AppFloatingIllustration': () => const AppFloatingIllustration(child: Icon(Icons.luggage)),
+      'AppFloatingIllustration': () =>
+          const AppFloatingIllustration(child: Icon(Icons.luggage)),
       'AnimalAvatarWidget': () => AnimalAvatarWidget(avatar: avatar, size: 64),
       'AppSkeleton': () => const SizedBox(
-            width: 300,
-            height: 400,
-            child: AppSkeletonList(itemCount: 3),
-          ),
+        width: 300,
+        height: 400,
+        child: AppSkeletonList(itemCount: 3),
+      ),
       'AppFadeSlide': () => const AppFadeSlide(
-            delay: Duration(milliseconds: 120),
-            child: Text('fade'),
-          ),
+        delay: Duration(milliseconds: 120),
+        child: Text('fade'),
+      ),
     };
 
     for (final entry in animated.entries) {
-      testWidgets('${entry.key} animates and disposes without a leaked Ticker', (tester) async {
-        await tester.pumpWidget(_motionHost(entry.value()));
-        await tester.pump(const Duration(milliseconds: 16));
-        // Real motion is running: repeating animations keep frames scheduled.
-        if (entry.key != 'AppFadeSlide') {
+      testWidgets(
+        '${entry.key} animates and disposes without a leaked Ticker',
+        (tester) async {
+          await tester.pumpWidget(_motionHost(entry.value()));
+          await tester.pump(const Duration(milliseconds: 16));
+          // Real motion is running: repeating animations keep frames scheduled.
+          if (entry.key != 'AppFadeSlide') {
+            expect(
+              SchedulerBinding.instance.transientCallbackCount,
+              greaterThan(0),
+              reason: '${entry.key} should animate when reduced motion is off',
+            );
+          }
+          await tester.pump(const Duration(milliseconds: 700));
+          await tester.pump(const Duration(milliseconds: 700));
+          expect(tester.takeException(), isNull);
+          await _expectNoTickerLeak(tester, entry.key);
+        },
+      );
+
+      testWidgets(
+        '${entry.key} is static with MediaQuery(disableAnimations: true)',
+        (tester) async {
+          await tester.pumpWidget(
+            _motionHost(entry.value(), disableAnimations: true),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(tester.takeException(), isNull);
           expect(
             SchedulerBinding.instance.transientCallbackCount,
-            greaterThan(0),
-            reason: '${entry.key} should animate when reduced motion is off',
+            0,
+            reason:
+                '${entry.key} must not animate when animations are disabled',
           );
-        }
-        await tester.pump(const Duration(milliseconds: 700));
-        await tester.pump(const Duration(milliseconds: 700));
-        expect(tester.takeException(), isNull);
-        await _expectNoTickerLeak(tester, entry.key);
-      });
-
-      testWidgets('${entry.key} is static with MediaQuery(disableAnimations: true)', (tester) async {
-        await tester.pumpWidget(_motionHost(entry.value(), disableAnimations: true));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 50));
-        expect(tester.takeException(), isNull);
-        expect(
-          SchedulerBinding.instance.transientCallbackCount,
-          0,
-          reason: '${entry.key} must not animate when animations are disabled',
-        );
-        await _expectNoTickerLeak(tester, '${entry.key} (disableAnimations)');
-      });
+          await _expectNoTickerLeak(tester, '${entry.key} (disableAnimations)');
+        },
+      );
     }
 
-    testWidgets('StatusBadge survives repeated spin start/stop cycles', (tester) async {
+    testWidgets('StatusBadge survives repeated spin start/stop cycles', (
+      tester,
+    ) async {
       var spinning = false;
       late StateSetter setOuter;
       await tester.pumpWidget(
@@ -424,7 +475,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         expect(tester.takeException(), isNull, reason: 'cycle $i threw');
         if (spinning) {
-          expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
+          expect(
+            SchedulerBinding.instance.transientCallbackCount,
+            greaterThan(0),
+          );
         }
       }
 
@@ -434,7 +488,9 @@ void main() {
       await _expectNoTickerLeak(tester, 'StatusBadge');
     });
 
-    testWidgets('StatusBadge does not spin with disableAnimations', (tester) async {
+    testWidgets('StatusBadge does not spin with disableAnimations', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _motionHost(
           StatusBadge(
@@ -453,45 +509,55 @@ void main() {
       await _expectNoTickerLeak(tester, 'StatusBadge (disableAnimations)');
     });
 
-    testWidgets('AppCard toggles onTap null <-> non-null without ticker errors', (tester) async {
-      VoidCallback? onTap = () {};
-      late StateSetter setOuter;
-      await tester.pumpWidget(
-        _motionHost(
-          StatefulBuilder(
-            builder: (context, setState) {
-              setOuter = setState;
-              return SizedBox(
-                width: 260,
-                child: AppCard(
-                  onTap: onTap,
-                  child: const Padding(padding: EdgeInsets.all(16), child: Text('card')),
-                ),
-              );
-            },
+    testWidgets(
+      'AppCard toggles onTap null <-> non-null without ticker errors',
+      (tester) async {
+        VoidCallback? onTap = () {};
+        late StateSetter setOuter;
+        await tester.pumpWidget(
+          _motionHost(
+            StatefulBuilder(
+              builder: (context, setState) {
+                setOuter = setState;
+                return SizedBox(
+                  width: 260,
+                  child: AppCard(
+                    onTap: onTap,
+                    child: const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('card'),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      );
+        );
 
-      for (var i = 0; i < 6; i++) {
-        if (onTap != null) {
-          // Press mid-animation, then drop onTap while the press is held.
-          final gesture = await tester.startGesture(tester.getCenter(find.text('card')));
-          await tester.pump(const Duration(milliseconds: 40));
-          setOuter(() => onTap = null);
-          await tester.pump();
-          await gesture.up();
-        } else {
-          setOuter(() => onTap = () {});
+        for (var i = 0; i < 6; i++) {
+          if (onTap != null) {
+            // Press mid-animation, then drop onTap while the press is held.
+            final gesture = await tester.startGesture(
+              tester.getCenter(find.text('card')),
+            );
+            await tester.pump(const Duration(milliseconds: 40));
+            setOuter(() => onTap = null);
+            await tester.pump();
+            await gesture.up();
+          } else {
+            setOuter(() => onTap = () {});
+          }
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(tester.takeException(), isNull, reason: 'cycle $i threw');
         }
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.takeException(), isNull, reason: 'cycle $i threw');
-      }
 
-      await _expectNoTickerLeak(tester, 'AppCard');
-    });
+        await _expectNoTickerLeak(tester, 'AppCard');
+      },
+    );
 
-    testWidgets('AppStateSwitcher cross-fades states and disposes cleanly', (tester) async {
+    testWidgets('AppStateSwitcher cross-fades states and disposes cleanly', (
+      tester,
+    ) async {
       var state = 'loading';
       late StateSetter setOuter;
       await tester.pumpWidget(
@@ -519,7 +585,10 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 60));
         // Mid-transition: the switcher's own animation is running.
-        expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
+        expect(
+          SchedulerBinding.instance.transientCallbackCount,
+          greaterThan(0),
+        );
         await tester.pump(const Duration(milliseconds: 600));
         expect(tester.takeException(), isNull);
       }
@@ -528,7 +597,9 @@ void main() {
       await _expectNoTickerLeak(tester, 'AppStateSwitcher');
     });
 
-    testWidgets('AppStateSwitcher swaps instantly with disableAnimations', (tester) async {
+    testWidgets('AppStateSwitcher swaps instantly with disableAnimations', (
+      tester,
+    ) async {
       var state = 'a';
       late StateSetter setOuter;
       await tester.pumpWidget(
@@ -536,7 +607,10 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) {
               setOuter = setState;
-              return AppStateSwitcher(stateKey: state, child: Text('state:$state'));
+              return AppStateSwitcher(
+                stateKey: state,
+                child: Text('state:$state'),
+              );
             },
           ),
           disableAnimations: true,
@@ -557,7 +631,10 @@ void main() {
   // 3. Vault cloud quota banner
   // -------------------------------------------------------------------------
   group('3. VaultCloudQuotaBanner', () {
-    Widget bannerHost(SyncState syncState, {Locale locale = const Locale('en')}) {
+    Widget bannerHost(
+      SyncState syncState, {
+      Locale locale = const Locale('en'),
+    }) {
       return ProviderScope(
         overrides: [
           syncEngineProvider.overrideWith((ref) => _FakeSyncEngine(syncState)),
@@ -581,38 +658,57 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('visible with the zero-skipped copy when quotaSkippedFiles == 0', (tester) async {
-      await tester.pumpWidget(bannerHost(const SyncState(isCloudQuotaExceeded: true)));
+    testWidgets(
+      'visible with the zero-skipped copy when quotaSkippedFiles == 0',
+      (tester) async {
+        await tester.pumpWidget(
+          bannerHost(const SyncState(isCloudQuotaExceeded: true)),
+        );
+        await tester.pump();
+        expect(find.byKey(bannerKey), findsOneWidget);
+        expect(find.text('Cloud storage is full'), findsOneWidget);
+        expect(
+          find.text(
+            'New documents are kept on this device until cloud space is available.',
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('visible with the singular copy when quotaSkippedFiles == 1', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        bannerHost(
+          const SyncState(isCloudQuotaExceeded: true, quotaSkippedFiles: 1),
+        ),
+      );
       await tester.pump();
       expect(find.byKey(bannerKey), findsOneWidget);
-      expect(find.text('Cloud storage is full'), findsOneWidget);
       expect(
-        find.text('New documents are kept on this device until cloud space is available.'),
+        find.text(
+          "1 document wasn't backed up and is kept on this device only.",
+        ),
         findsOneWidget,
       );
-      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('visible with the singular copy when quotaSkippedFiles == 1', (tester) async {
+    testWidgets('visible with the plural copy when quotaSkippedFiles > 1', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        bannerHost(const SyncState(isCloudQuotaExceeded: true, quotaSkippedFiles: 1)),
+        bannerHost(
+          const SyncState(isCloudQuotaExceeded: true, quotaSkippedFiles: 7),
+        ),
       );
       await tester.pump();
       expect(find.byKey(bannerKey), findsOneWidget);
       expect(
-        find.text("1 document wasn't backed up and is kept on this device only."),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('visible with the plural copy when quotaSkippedFiles > 1', (tester) async {
-      await tester.pumpWidget(
-        bannerHost(const SyncState(isCloudQuotaExceeded: true, quotaSkippedFiles: 7)),
-      );
-      await tester.pump();
-      expect(find.byKey(bannerKey), findsOneWidget);
-      expect(
-        find.text("7 documents weren't backed up and are kept on this device only."),
+        find.text(
+          "7 documents weren't backed up and are kept on this device only.",
+        ),
         findsOneWidget,
       );
     });
@@ -626,10 +722,15 @@ void main() {
       );
       await tester.pump();
       expect(find.byKey(bannerKey), findsOneWidget);
-      expect(find.text('3 belge yedeklenemedi, yalnızca bu cihazda saklanıyor.'), findsOneWidget);
+      expect(
+        find.text('3 belge yedeklenemedi, yalnızca bu cihazda saklanıyor.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('renders a non-empty title and body in all 20 locales', (tester) async {
+    testWidgets('renders a non-empty title and body in all 20 locales', (
+      tester,
+    ) async {
       for (final locale in AppLocalizations.supportedLocales) {
         await tester.pumpWidget(
           bannerHost(
@@ -639,20 +740,40 @@ void main() {
         );
         await tester.pump();
         final l10n = await AppLocalizations.delegate.load(locale);
-        expect(l10n.vaultCloudQuotaTitle.trim(), isNotEmpty, reason: '$locale title');
-        expect(l10n.vaultCloudQuotaBody(0).trim(), isNotEmpty, reason: '$locale body(0)');
-        expect(l10n.vaultCloudQuotaBody(2).trim(), isNotEmpty, reason: '$locale body(2)');
-        expect(find.text(l10n.vaultCloudQuotaTitle), findsOneWidget, reason: '$locale banner');
+        expect(
+          l10n.vaultCloudQuotaTitle.trim(),
+          isNotEmpty,
+          reason: '$locale title',
+        );
+        expect(
+          l10n.vaultCloudQuotaBody(0).trim(),
+          isNotEmpty,
+          reason: '$locale body(0)',
+        );
+        expect(
+          l10n.vaultCloudQuotaBody(2).trim(),
+          isNotEmpty,
+          reason: '$locale body(2)',
+        );
+        expect(
+          find.text(l10n.vaultCloudQuotaTitle),
+          findsOneWidget,
+          reason: '$locale banner',
+        );
         expect(tester.takeException(), isNull, reason: '$locale threw');
       }
     });
 
-    testWidgets('animates in with real motion and leaves no ticker', (tester) async {
+    testWidgets('animates in with real motion and leaves no ticker', (
+      tester,
+    ) async {
       AppMotion.debugForceReducedMotion = false;
       addTearDown(() => AppMotion.debugForceReducedMotion = true);
 
       await tester.pumpWidget(
-        bannerHost(const SyncState(isCloudQuotaExceeded: true, quotaSkippedFiles: 4)),
+        bannerHost(
+          const SyncState(isCloudQuotaExceeded: true, quotaSkippedFiles: 4),
+        ),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

@@ -9,13 +9,18 @@ import '../services/preferences_service.dart';
 /// Uses [languageCode] when given, otherwise the user's saved app language.
 /// Unsupported or missing languages fall back to English.
 AppLocalizations appL10nFor([String? languageCode]) {
-  final code = (languageCode ?? PreferencesService.instance.getLocale()?.languageCode ?? 'en')
-      .toLowerCase()
-      .split('_')
-      .first
-      .split('-')
-      .first;
-  final supported = AppLocalizations.supportedLocales.any((l) => l.languageCode == code);
+  final code =
+      (languageCode ??
+              PreferencesService.instance.getLocale()?.languageCode ??
+              'en')
+          .toLowerCase()
+          .split('_')
+          .first
+          .split('-')
+          .first;
+  final supported = AppLocalizations.supportedLocales.any(
+    (l) => l.languageCode == code,
+  );
   return lookupAppLocalizations(Locale(supported ? code : 'en'));
 }
 

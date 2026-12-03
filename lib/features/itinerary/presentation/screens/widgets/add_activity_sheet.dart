@@ -41,9 +41,20 @@ class AddActivitySheet extends ConsumerStatefulWidget {
   }) {
     if (ref != null && itemToEdit == null) {
       final isPro = ref.read(proSubscriptionProvider).isPro;
-      final currentDayCount = ref.read(itineraryControllerFamily(tripId)).items.where((i) => i.dayNumber == initialDay).length;
-      if (!ProFeatureGate.canAddItineraryActivity(isPro: isPro, currentActivitiesInDay: currentDayCount)) {
-        PaywallSheet.show(context, triggerSource: 'itinerary_limit', highlightFeature: 'itinerary_limit');
+      final currentDayCount = ref
+          .read(itineraryControllerFamily(tripId))
+          .items
+          .where((i) => i.dayNumber == initialDay)
+          .length;
+      if (!ProFeatureGate.canAddItineraryActivity(
+        isPro: isPro,
+        currentActivitiesInDay: currentDayCount,
+      )) {
+        PaywallSheet.show(
+          context,
+          triggerSource: 'itinerary_limit',
+          highlightFeature: 'itinerary_limit',
+        );
         return Future.value();
       }
     }
@@ -97,13 +108,14 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
       _costController = TextEditingController(
         text: item.cost != null && item.cost! > 0
             ? (item.cost! % 1 == 0
-                ? item.cost!.toInt().toString()
-                : item.cost!.toString())
+                  ? item.cost!.toInt().toString()
+                  : item.cost!.toString())
             : '',
       );
       _selectedDay = item.dayNumber;
       _selectedCategory = item.category;
-      _reminderMinutes = PreferencesService.instance.getActivityReminderMinutes(item.id) ??
+      _reminderMinutes =
+          PreferencesService.instance.getActivityReminderMinutes(item.id) ??
           TravelReminders.defaultActivityLeadMinutes;
 
       if (item.time != null && item.time!.isNotEmpty) {
@@ -170,17 +182,15 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
   }
 
   Future<void> _pickEndTime() async {
-    final initial = _selectedEndTime ??
+    final initial =
+        _selectedEndTime ??
         (_selectedStartTime != null
             ? TimeOfDay(
                 hour: (_selectedStartTime!.hour + 1) % 24,
                 minute: _selectedStartTime!.minute,
               )
             : const TimeOfDay(hour: 10, minute: 30));
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initial,
-    );
+    final picked = await showTimePicker(context: context, initialTime: initial);
     if (picked != null) {
       setState(() {
         _selectedEndTime = picked;
@@ -218,7 +228,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
         SnackBar(
           content: Text(appL10nFor(widget.languageCode).itinTitleRequired),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -237,7 +249,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
         ? _formatTimeOfDay(_selectedEndTime!)
         : null;
 
-    final cost = double.tryParse(_costController.text.trim().replaceAll(',', '.'));
+    final cost = double.tryParse(
+      _costController.text.trim().replaceAll(',', '.'),
+    );
     final date = _calculateDateForDay(_selectedDay);
 
     final bool success;
@@ -259,7 +273,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                 : null,
             category: _selectedCategory,
             cost: cost,
-            reminderMinutes: formattedStartTime != null ? _reminderMinutes : null,
+            reminderMinutes: formattedStartTime != null
+                ? _reminderMinutes
+                : null,
           );
     } else {
       success = await ref
@@ -278,7 +294,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                 : null,
             category: _selectedCategory,
             cost: cost,
-            reminderMinutes: formattedStartTime != null ? _reminderMinutes : null,
+            reminderMinutes: formattedStartTime != null
+                ? _reminderMinutes
+                : null,
           );
     }
 
@@ -289,10 +307,16 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
       if (success) {
         Navigator.of(context).pop();
       } else {
-        final errorMsg = ref.read(itineraryControllerFamily(widget.tripId)).errorMessage;
+        final errorMsg = ref
+            .read(itineraryControllerFamily(widget.tripId))
+            .errorMessage;
         if (errorMsg == 'pro_itinerary_limit_reached') {
           Navigator.of(context).pop();
-          PaywallSheet.show(context, triggerSource: 'itinerary_limit', highlightFeature: 'itinerary_limit');
+          PaywallSheet.show(
+            context,
+            triggerSource: 'itinerary_limit',
+            highlightFeature: 'itinerary_limit',
+          );
           return;
         }
         final l10n = appL10nFor(widget.languageCode);
@@ -301,7 +325,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
             content: Text(l10n.activitySaveFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -316,12 +342,17 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
     final isEditing = widget.itemToEdit != null;
     final mediaQuery = MediaQuery.of(context);
 
-    final categories = ['sightseeing', 'food', 'transit', 'activity', 'lodging', 'shopping'];
+    final categories = [
+      'sightseeing',
+      'food',
+      'transit',
+      'activity',
+      'lodging',
+      'shopping',
+    ];
 
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: mediaQuery.size.height * 0.90,
-      ),
+      constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 0.90),
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         borderRadius: AppRadius.sheetRadius,
@@ -347,7 +378,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.3,
+                    ),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -385,7 +418,10 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       // Day Selector Chips
                       Text(
                         appL10nFor(lang).itinDay(_selectedDay),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       SizedBox(
@@ -405,11 +441,16 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                   _selectedDay = dayNum;
                                 });
                               },
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
                               selectedColor: theme.colorScheme.primary,
                               labelStyle: TextStyle(
-                                color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                color: isSelected
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 fontSize: 12,
                               ),
                             );
@@ -423,7 +464,10 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: [
                           Text(
                             appL10nFor(lang).itinActivityTitle,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           const Text(
@@ -456,12 +500,16 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         },
                         decoration: InputDecoration(
                           hintText: appL10nFor(lang).itinActivityTitleHint,
-                          prefixIcon: const Icon(Icons.event_note_rounded, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.event_note_rounded,
+                            size: 20,
+                          ),
                           errorText: _titleError,
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -475,7 +523,10 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: [
                           Text(
                             appL10nFor(lang).itinCategory,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           const Text(
@@ -504,7 +555,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: categories.map((cat) {
                           final isSelected = cat == _selectedCategory;
                           return ChoiceChip(
-                            label: Text(appL10nFor(lang).itinCategoryLabel(cat)),
+                            label: Text(
+                              appL10nFor(lang).itinCategoryLabel(cat),
+                            ),
                             selected: isSelected,
                             onSelected: (_) {
                               setState(() {
@@ -514,7 +567,9 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                             selectedColor: theme.colorScheme.primaryContainer,
                             labelStyle: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
                           );
                         }).toList(),
@@ -526,14 +581,18 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: [
                           Text(
                             appL10nFor(lang).itinTime,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -548,15 +607,23 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                               onTap: _pickStartTime,
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 11,
+                                ),
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? theme.colorScheme.surfaceContainer
-                                      : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                                      : theme
+                                            .colorScheme
+                                            .surfaceContainerHighest
+                                            .withValues(alpha: 0.35),
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
                                     color: _selectedStartTime != null
-                                        ? theme.colorScheme.primary.withValues(alpha: 0.45)
+                                        ? theme.colorScheme.primary.withValues(
+                                            alpha: 0.45,
+                                          )
                                         : Colors.transparent,
                                     width: 1,
                                   ),
@@ -567,20 +634,23 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                       Icons.access_time_rounded,
                                       size: 17,
                                       color: _selectedStartTime != null
-                                        ? theme.colorScheme.primary
-                                        : theme.colorScheme.onSurfaceVariant,
+                                          ? theme.colorScheme.primary
+                                          : theme.colorScheme.onSurfaceVariant,
                                     ),
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
                                             appL10nFor(lang).itinStartTime,
                                             style: TextStyle(
                                               fontSize: 10,
-                                              color: theme.colorScheme.onSurfaceVariant,
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                               fontWeight: FontWeight.w600,
                                             ),
                                             maxLines: 1,
@@ -589,16 +659,22 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                           const SizedBox(height: 1),
                                           Text(
                                             _selectedStartTime != null
-                                                ? _formatTimeOfDay(_selectedStartTime!)
+                                                ? _formatTimeOfDay(
+                                                    _selectedStartTime!,
+                                                  )
                                                 : '--:--',
                                             style: TextStyle(
                                               fontSize: 13,
-                                              fontWeight: _selectedStartTime != null
+                                              fontWeight:
+                                                  _selectedStartTime != null
                                                   ? FontWeight.w800
                                                   : FontWeight.w400,
                                               color: _selectedStartTime != null
                                                   ? theme.colorScheme.onSurface
-                                                  : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                                                  : theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant
+                                                        .withValues(alpha: 0.6),
                                             ),
                                           ),
                                         ],
@@ -616,7 +692,10 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                           child: Icon(
                                             Icons.cancel_rounded,
                                             size: 16,
-                                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant
+                                                .withValues(alpha: 0.6),
                                           ),
                                         ),
                                       ),
@@ -633,15 +712,23 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                               onTap: _pickEndTime,
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 11,
+                                ),
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? theme.colorScheme.surfaceContainer
-                                      : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                                      : theme
+                                            .colorScheme
+                                            .surfaceContainerHighest
+                                            .withValues(alpha: 0.35),
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
                                     color: _selectedEndTime != null
-                                        ? theme.colorScheme.primary.withValues(alpha: 0.45)
+                                        ? theme.colorScheme.primary.withValues(
+                                            alpha: 0.45,
+                                          )
                                         : Colors.transparent,
                                     width: 1,
                                   ),
@@ -658,14 +745,17 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
                                             appL10nFor(lang).itinEndTime,
                                             style: TextStyle(
                                               fontSize: 10,
-                                              color: theme.colorScheme.onSurfaceVariant,
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                               fontWeight: FontWeight.w600,
                                             ),
                                             maxLines: 1,
@@ -674,16 +764,22 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                           const SizedBox(height: 1),
                                           Text(
                                             _selectedEndTime != null
-                                                ? _formatTimeOfDay(_selectedEndTime!)
+                                                ? _formatTimeOfDay(
+                                                    _selectedEndTime!,
+                                                  )
                                                 : appL10nFor(lang).itinFlexible,
                                             style: TextStyle(
                                               fontSize: 13,
-                                              fontWeight: _selectedEndTime != null
+                                              fontWeight:
+                                                  _selectedEndTime != null
                                                   ? FontWeight.w800
                                                   : FontWeight.w500,
                                               color: _selectedEndTime != null
                                                   ? theme.colorScheme.onSurface
-                                                  : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                                                  : theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant
+                                                        .withValues(alpha: 0.7),
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -703,7 +799,10 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                                           child: Icon(
                                             Icons.cancel_rounded,
                                             size: 16,
-                                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant
+                                                .withValues(alpha: 0.6),
                                           ),
                                         ),
                                       ),
@@ -720,26 +819,34 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       if (_selectedStartTime != null) ...[
                         Text(
                           appL10nFor(lang).activityReminderLabel,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 8,
                           runSpacing: 6,
                           children: [
-                            for (final minutes in TravelReminders.activityLeadOptions)
+                            for (final minutes
+                                in TravelReminders.activityLeadOptions)
                               ChoiceChip(
                                 key: ValueKey('activity_reminder_$minutes'),
                                 label: Text(_reminderLabel(minutes)),
                                 selected: _reminderMinutes == minutes,
-                                onSelected: (_) => setState(() => _reminderMinutes = minutes),
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                onSelected: (_) =>
+                                    setState(() => _reminderMinutes = minutes),
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
                                 selectedColor: theme.colorScheme.primary,
                                 labelStyle: TextStyle(
                                   color: _reminderMinutes == minutes
                                       ? theme.colorScheme.onPrimary
                                       : theme.colorScheme.onSurface,
-                                  fontWeight: _reminderMinutes == minutes ? FontWeight.w700 : FontWeight.w500,
+                                  fontWeight: _reminderMinutes == minutes
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
                                   fontSize: 12,
                                 ),
                               ),
@@ -753,14 +860,18 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: [
                           Text(
                             appL10nFor(lang).itinLocation,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -771,11 +882,15 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         controller: _locationController,
                         decoration: InputDecoration(
                           hintText: appL10nFor(lang).itinLocationHint,
-                          prefixIcon: const Icon(Icons.location_on_outlined, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.location_on_outlined,
+                            size: 20,
+                          ),
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -789,14 +904,18 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: [
                           Text(
                             appL10nFor(lang).itinCost,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -805,14 +924,20 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                       const SizedBox(height: 6),
                       TextField(
                         controller: _costController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: InputDecoration(
                           hintText: appL10nFor(lang).itinCostHint,
-                          prefixIcon: const Icon(Icons.attach_money_rounded, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.attach_money_rounded,
+                            size: 20,
+                          ),
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -826,14 +951,18 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                         children: [
                           Text(
                             appL10nFor(lang).itinNotes,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             '(${appL10nFor(lang).itinOptional})',
                             style: TextStyle(
                               fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -848,7 +977,8 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
-                              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                              : theme.colorScheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -870,17 +1000,25 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
                   onPressed: _isSaving ? null : _save,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: _isSaving
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(
                           appL10nFor(lang).itinSave,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                         ),
                 ),
               ),

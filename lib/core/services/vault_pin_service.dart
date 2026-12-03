@@ -18,11 +18,11 @@ class _PinRecord {
   const _PinRecord(this.salt, this.hash, this.iterations);
 
   Map<String, dynamic> toJson() => {
-        'v': 1,
-        'salt': base64Encode(salt),
-        'hash': base64Encode(hash),
-        'iter': iterations,
-      };
+    'v': 1,
+    'salt': base64Encode(salt),
+    'hash': base64Encode(hash),
+    'iter': iterations,
+  };
 
   static _PinRecord? fromJson(String? raw) {
     if (raw == null || raw.isEmpty) return null;
@@ -59,7 +59,9 @@ class VaultPinService {
   FlutterSecureStorage? _customStorage;
   FlutterSecureStorage get _storage =>
       _customStorage ??
-      const FlutterSecureStorage(aOptions: AndroidOptions(storageNamespace: 'packbuddy_vault_pin'));
+      const FlutterSecureStorage(
+        aOptions: AndroidOptions(storageNamespace: 'packbuddy_vault_pin'),
+      );
 
   final Map<String, _PinRecord?> _records = {};
   final Map<String, List<int>> _attempts = {};
@@ -104,10 +106,14 @@ class VaultPinService {
     _PinRecord? record;
     var attempts = <int>[];
     try {
-      record = _PinRecord.fromJson(await _storage.read(key: '${scope}_$_hashSuffix'));
+      record = _PinRecord.fromJson(
+        await _storage.read(key: '${scope}_$_hashSuffix'),
+      );
       final rawAttempts = await _storage.read(key: '${scope}_$_attemptsSuffix');
       if (rawAttempts != null && rawAttempts.isNotEmpty) {
-        attempts = (jsonDecode(rawAttempts) as List).map((e) => (e as num).toInt()).toList();
+        attempts = (jsonDecode(rawAttempts) as List)
+            .map((e) => (e as num).toInt())
+            .toList();
       }
     } catch (e) {
       debugPrint('[VaultPinService] secure storage read notice: $e');
@@ -115,7 +121,9 @@ class VaultPinService {
 
     // Legacy migration: plaintext PIN in SharedPreferences (pre-v1.0).
     final prefs = PreferencesService.instance;
-    final legacyPin = scope == 'guest' ? null : prefs.legacyVaultPinForMigration(uid: scope);
+    final legacyPin = scope == 'guest'
+        ? null
+        : prefs.legacyVaultPinForMigration(uid: scope);
     if (record == null && legacyPin != null && legacyPin.isNotEmpty) {
       record = _hash(legacyPin);
       await _writeRecord(scope, record);
@@ -136,7 +144,12 @@ class VaultPinService {
   bool verifyPin(String pin, {String? uid}) {
     final record = _records[_scope(uid)];
     if (record == null) return false;
-    final candidate = _pbkdf2(utf8.encode(pin), record.salt, record.iterations, record.hash.length);
+    final candidate = _pbkdf2(
+      utf8.encode(pin),
+      record.salt,
+      record.iterations,
+      record.hash.length,
+    );
     return _constantTimeEquals(candidate, record.hash);
   }
 
@@ -159,7 +172,10 @@ class VaultPinService {
 
   Future<void> _writeRecord(String scope, _PinRecord record) async {
     try {
-      await _storage.write(key: '${scope}_$_hashSuffix', value: jsonEncode(record.toJson()));
+      await _storage.write(
+        key: '${scope}_$_hashSuffix',
+        value: jsonEncode(record.toJson()),
+      );
     } catch (e) {
       debugPrint('[VaultPinService] secure storage write notice: $e');
     }
@@ -174,21 +190,25 @@ class VaultPinService {
         .toList();
   }
 
-  int failedAttemptsCount({String? uid}) => recentFailedAttempts(uid: uid).length;
+  int failedAttemptsCount({String? uid}) =>
+      recentFailedAttempts(uid: uid).length;
 
-  bool isLockedOut({String? uid}) => failedAttemptsCount(uid: uid) >= maxFailedAttempts;
+  bool isLockedOut({String? uid}) =>
+      failedAttemptsCount(uid: uid) >= maxFailedAttempts;
 
   int lockoutRemainingSeconds({String? uid}) {
     final attempts = recentFailedAttempts(uid: uid)..sort();
     if (attempts.length < maxFailedAttempts) return 0;
     final trigger = attempts[attempts.length - maxFailedAttempts];
-    final remainingMs = trigger + lockoutWindowMs - DateTime.now().millisecondsSinceEpoch;
+    final remainingMs =
+        trigger + lockoutWindowMs - DateTime.now().millisecondsSinceEpoch;
     return remainingMs <= 0 ? 0 : (remainingMs / 1000).ceil();
   }
 
   Future<void> recordFailedAttempt({String? uid}) async {
     final scope = _scope(uid);
-    final attempts = recentFailedAttempts(uid: scope)..add(DateTime.now().millisecondsSinceEpoch);
+    final attempts = recentFailedAttempts(uid: scope)
+      ..add(DateTime.now().millisecondsSinceEpoch);
     _attempts[scope] = attempts;
     await _writeAttempts(scope, attempts);
   }
@@ -205,7 +225,10 @@ class VaultPinService {
 
   Future<void> _writeAttempts(String scope, List<int> attempts) async {
     try {
-      await _storage.write(key: '${scope}_$_attemptsSuffix', value: jsonEncode(attempts));
+      await _storage.write(
+        key: '${scope}_$_attemptsSuffix',
+        value: jsonEncode(attempts),
+      );
     } catch (e) {
       debugPrint('[VaultPinService] secure storage write notice: $e');
     }
@@ -222,18 +245,30 @@ class VaultPinService {
 
   _PinRecord _hash(String pin) {
     final random = Random.secure();
-    final salt = Uint8List.fromList(List<int>.generate(16, (_) => random.nextInt(256)));
+    final salt = Uint8List.fromList(
+      List<int>.generate(16, (_) => random.nextInt(256)),
+    );
     final hash = _pbkdf2(utf8.encode(pin), salt, pbkdf2Iterations, 32);
     return _PinRecord(salt, hash, pbkdf2Iterations);
   }
 
   /// PBKDF2-HMAC-SHA256 (RFC 8018).
-  static Uint8List _pbkdf2(List<int> password, List<int> salt, int iterations, int length) {
+  static Uint8List _pbkdf2(
+    List<int> password,
+    List<int> salt,
+    int iterations,
+    int length,
+  ) {
     final hmac = Hmac(sha256, password);
     final out = BytesBuilder();
     var block = 1;
     while (out.length < length) {
-      final blockIndex = [(block >> 24) & 0xff, (block >> 16) & 0xff, (block >> 8) & 0xff, block & 0xff];
+      final blockIndex = [
+        (block >> 24) & 0xff,
+        (block >> 16) & 0xff,
+        (block >> 8) & 0xff,
+        block & 0xff,
+      ];
       var u = hmac.convert([...salt, ...blockIndex]).bytes;
       final t = List<int>.from(u);
       for (var i = 1; i < iterations; i++) {

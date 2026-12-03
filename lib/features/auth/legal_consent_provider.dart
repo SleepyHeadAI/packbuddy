@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/services/preferences_service.dart';
 import '../../core/services/telemetry_service.dart';
 import 'auth_controller.dart';
@@ -46,11 +47,13 @@ class LegalConsentNotifier extends StateNotifier<bool> {
 
     if (user != null) {
       try {
-        await _ref.read(authServiceProvider).recordLegalConsent(
-          uid: user.uid,
-          version: version,
-          analyticsConsent: analyticsConsent,
-        );
+        await _ref
+            .read(authServiceProvider)
+            .recordLegalConsent(
+              uid: user.uid,
+              version: version,
+              analyticsConsent: analyticsConsent,
+            );
       } catch (_) {}
     }
 
@@ -73,5 +76,5 @@ class LegalConsentNotifier extends StateNotifier<bool> {
 /// Global provider exposing whether mandatory legal consent has been accepted
 final StateNotifierProvider<LegalConsentNotifier, bool> legalConsentProvider =
     StateNotifierProvider<LegalConsentNotifier, bool>((ref) {
-  return LegalConsentNotifier(ref);
-});
+      return LegalConsentNotifier(ref);
+    });

@@ -22,11 +22,11 @@ class AppColors {
   // 1. PRIMITIVES (The Artisan Nomad Palette)
   // ===========================================================================
   static const Color alabasterLinen = Color(0xFFFBFAF8); // #fbfaf8
-  static const Color stonePebble = Color(0xFFC5C4C2);    // #c5c4c2
-  static const Color warmSand = Color(0xFFE7B580);       // #e7b580
-  static const Color oliveSage = Color(0xFFA09674);      // #a09674
-  static const Color terracottaCedar = Color(0xFF785148);// #785148
-  static const Color deepObsidian = Color(0xFF101010);   // #101010
+  static const Color stonePebble = Color(0xFFC5C4C2); // #c5c4c2
+  static const Color warmSand = Color(0xFFE7B580); // #e7b580
+  static const Color oliveSage = Color(0xFFA09674); // #a09674
+  static const Color terracottaCedar = Color(0xFF785148); // #785148
+  static const Color deepObsidian = Color(0xFF101010); // #101010
 
   // ===========================================================================
   // 2. MODERN SEMANTIC TOKEN ARCHITECTURE (PackBuddy Design System 2.0)
@@ -34,32 +34,53 @@ class AppColors {
 
   // --- Scaffold & Layered Surface Hierarchy ---
   // Replaces harsh drop shadows and box-pile clutter with quiet elevation.
-  static const Color scaffoldLight = Color(0xFFFBFAF8); // Pure #fbfaf8 warm linen
-  static const Color scaffoldDark = Color(0xFF101010);  // Pure #101010 obsidian night
+  static const Color scaffoldLight = Color(
+    0xFFFBFAF8,
+  ); // Pure #fbfaf8 warm linen
+  static const Color scaffoldDark = Color(
+    0xFF101010,
+  ); // Pure #101010 obsidian night
 
-  static const Color surfaceBaseLight = Color(0xFFFFFFFF); // Level 1 cards and sheets
-  static const Color surfaceBaseDark = Color(0xFF191817);  // Warm deep charcoal
+  static const Color surfaceBaseLight = Color(
+    0xFFFFFFFF,
+  ); // Level 1 cards and sheets
+  static const Color surfaceBaseDark = Color(0xFF191817); // Warm deep charcoal
 
-  static const Color surfaceRaisedLight = Color(0xFFF3F1EC); // Level 2 warm stone tinted surface
-  static const Color surfaceRaisedDark = Color(0xFF232220);  // Warm elevated surface
+  static const Color surfaceRaisedLight = Color(
+    0xFFF3F1EC,
+  ); // Level 2 warm stone tinted surface
+  static const Color surfaceRaisedDark = Color(
+    0xFF232220,
+  ); // Warm elevated surface
 
-  static const Color surfaceOverlayLight = Color(0xFFEAE7E1); // Level 3 chips, pressed states
+  static const Color surfaceOverlayLight = Color(
+    0xFFEAE7E1,
+  ); // Level 3 chips, pressed states
   static const Color surfaceOverlayDark = Color(0xFF2E2C29);
 
   // --- Hairline Borders & Separators ---
   // Crisp 0.5px hairline dividers that maintain subtle structure without visual clutter.
-  static const Color borderSubtleLight = Color(0xFFE5E3DF); // Subtle hairline derived from stonePebble
+  static const Color borderSubtleLight = Color(
+    0xFFE5E3DF,
+  ); // Subtle hairline derived from stonePebble
   static const Color borderSubtleDark = Color(0xFF2B2926);
 
-  static const Color borderStrongLight = Color(0xFFC5C4C2); // Interactive outline border #c5c4c2
+  static const Color borderStrongLight = Color(
+    0xFFC5C4C2,
+  ); // Interactive outline border #c5c4c2
   static const Color borderStrongDark = Color(0xFF423F3A);
 
   // --- Dynamic Brightness Resolution Helpers ---
-  static Color surfaceBase(bool isDark) => isDark ? surfaceBaseDark : surfaceBaseLight;
-  static Color surfaceRaised(bool isDark) => isDark ? surfaceRaisedDark : surfaceRaisedLight;
-  static Color surfaceOverlay(bool isDark) => isDark ? surfaceOverlayDark : surfaceOverlayLight;
-  static Color borderSubtle(bool isDark) => isDark ? borderSubtleDark : borderSubtleLight;
-  static Color borderStrong(bool isDark) => isDark ? borderStrongDark : borderStrongLight;
+  static Color surfaceBase(bool isDark) =>
+      isDark ? surfaceBaseDark : surfaceBaseLight;
+  static Color surfaceRaised(bool isDark) =>
+      isDark ? surfaceRaisedDark : surfaceRaisedLight;
+  static Color surfaceOverlay(bool isDark) =>
+      isDark ? surfaceOverlayDark : surfaceOverlayLight;
+  static Color borderSubtle(bool isDark) =>
+      isDark ? borderSubtleDark : borderSubtleLight;
+  static Color borderStrong(bool isDark) =>
+      isDark ? borderStrongDark : borderStrongLight;
 
   // --- Brand & Primary Roles ---
   // Grounded Terracotta Cedar anchor for primary actions & headers
@@ -68,26 +89,40 @@ class AppColors {
 
   // UI Accents: Luminous Warm Sand for glows, badges, active tabs, and sunlit accents
   static const Color brandAccent = Color(0xFFE7B580);
-  static const Color brandAccentDark = Color(0xFFF0C497); // Luminous Warm Sand glow in dark mode
+  static const Color brandAccentDark = Color(
+    0xFFF0C497,
+  ); // Luminous Warm Sand glow in dark mode
 
   // WCAG AAA Contrast (>7:1 on white and >6.5:1 on #FBFAF8) for small text
-  static const Color brandAccentTextLight = Color(0xFF785148); // Terracotta Cedar (6.8:1 on #FBFAF8)
-  static const Color brandAccentTextDark = Color(0xFFF0C497);  // Luminous Tint
+  static const Color brandAccentTextLight = Color(
+    0xFF785148,
+  ); // Terracotta Cedar (6.8:1 on #FBFAF8)
+  static const Color brandAccentTextDark = Color(0xFFF0C497); // Luminous Tint
 
   // Secondary Accents: Olive Sage for completed items, tags, and itinerary status
-  static const Color pineEmerald = Color(0xFFA09674);      // Warm Olive Sage
-  static const Color pineEmeraldDark = Color(0xFFC2B899);  // Soft Sage Tint
+  static const Color pineEmerald = Color(0xFFA09674); // Warm Olive Sage
+  static const Color pineEmeraldDark = Color(0xFFC2B899); // Soft Sage Tint
 
   // --- Typographic Text Roles ---
   static const Color navySlate = Color(0xFF101010);
-  static const Color textPrimaryLight = Color(0xFF101010); // 16.2:1 contrast (WCAG AAA)
-  static const Color textPrimaryDark = Color(0xFFFBFAF8);  // 17.5:1 contrast on #101010
+  static const Color textPrimaryLight = Color(
+    0xFF101010,
+  ); // 16.2:1 contrast (WCAG AAA)
+  static const Color textPrimaryDark = Color(
+    0xFFFBFAF8,
+  ); // 17.5:1 contrast on #101010
 
-  static const Color textSecondaryLight = Color(0xFF5C5652); // Warm espresso slate (>5.5:1 contrast)
-  static const Color textSecondaryDark = Color(0xFFC5C4C2);  // 9.8:1 contrast on #101010 (WCAG AAA)
+  static const Color textSecondaryLight = Color(
+    0xFF5C5652,
+  ); // Warm espresso slate (>5.5:1 contrast)
+  static const Color textSecondaryDark = Color(
+    0xFFC5C4C2,
+  ); // 9.8:1 contrast on #101010 (WCAG AAA)
 
-  static const Color textTertiaryLight = Color(0xFF8C857B); // Captions, placeholders (>3.8:1)
-  static const Color textTertiaryDark = Color(0xFF8F8C87);  // (>4.5:1 contrast)
+  static const Color textTertiaryLight = Color(
+    0xFF8C857B,
+  ); // Captions, placeholders (>3.8:1)
+  static const Color textTertiaryDark = Color(0xFF8F8C87); // (>4.5:1 contrast)
 
   // ===========================================================================
   // 3. LEGACY COMPATIBILITY LAYER (Preserves all existing constants & tests)
@@ -97,7 +132,9 @@ class AppColors {
   static const Color primaryLight = Color(0xFF785148); // Terracotta Cedar
   static const Color primaryAmber = Color(0xFFE7B580); // Warm Sand
   static const Color onPrimaryLight = Color(0xFFFFFFFF);
-  static const Color primaryContainerLight = Color(0xFFF7EBE6); // Soft Terracotta Tint
+  static const Color primaryContainerLight = Color(
+    0xFFF7EBE6,
+  ); // Soft Terracotta Tint
   static const Color onPrimaryContainerLight = Color(0xFF381B15);
 
   static const Color secondaryLight = Color(0xFFA09674); // Olive Sage

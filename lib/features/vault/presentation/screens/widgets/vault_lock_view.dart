@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/services/biometric_service.dart';
@@ -9,8 +10,10 @@ import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/features/dashboard/presentation/navigation_provider.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+
 import '../../controllers/vault_controller.dart';
 import 'vault_pin_recovery_sheet.dart';
+
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
@@ -19,16 +22,14 @@ import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 class VaultLockView extends ConsumerStatefulWidget {
   final bool isTabMode;
 
-  const VaultLockView({
-    super.key,
-    this.isTabMode = false,
-  });
+  const VaultLockView({super.key, this.isTabMode = false});
 
   @override
   ConsumerState<VaultLockView> createState() => _VaultLockViewState();
 }
 
-class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindingObserver {
+class _VaultLockViewState extends ConsumerState<VaultLockView>
+    with WidgetsBindingObserver {
   String _enteredPin = '';
   bool _isError = false;
   bool _canCheckBiometrics = false;
@@ -40,7 +41,9 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
   @override
   void initState() {
     super.initState();
-    _remainingAttempts = ref.read(vaultControllerProvider.notifier).getRemainingPinAttempts();
+    _remainingAttempts = ref
+        .read(vaultControllerProvider.notifier)
+        .getRemainingPinAttempts();
     _checkBiometrics();
     _checkLockout();
   }
@@ -66,7 +69,9 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
         timer.cancel();
         return;
       }
-      final remaining = ref.read(vaultControllerProvider.notifier).getPinLockoutRemainingSeconds();
+      final remaining = ref
+          .read(vaultControllerProvider.notifier)
+          .getPinLockoutRemainingSeconds();
       if (remaining <= 0) {
         timer.cancel();
         setState(() {
@@ -128,7 +133,8 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
     try {
       AppHaptics.medium();
       final l10n = AppLocalizations.of(context);
-      final reason = l10n?.vaultBiometricReason ??
+      final reason =
+          l10n?.vaultBiometricReason ??
           'Kasanın kilidini açmak için parmak izinizi doğrulayın';
       await ref
           .read(vaultControllerProvider.notifier)
@@ -199,36 +205,50 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.lock_clock_rounded, color: Colors.white, size: 20),
+                const Icon(
+                  Icons.lock_clock_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(appL10nFor(lang).dashVaultLockedSnackbar)),
+              ],
+            ),
+            backgroundColor: AppColors.errorPastel,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      } else {
+        final errorMsg = appL10nFor(lang)
+            .dashVaultIncorrectPinBanner(remaining, 5);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    appL10nFor(lang).dashVaultLockedSnackbar,
+                    errorMsg,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
             ),
             backgroundColor: AppColors.errorPastel,
             behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 4),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        );
-      } else {
-        final errorMsg = appL10nFor(lang).dashVaultIncorrectPinBanner(remaining, 5);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
-                const SizedBox(width: 10),
-                Expanded(child: Text(errorMsg, style: const TextStyle(fontWeight: FontWeight.w600))),
-              ],
-            ),
-            backgroundColor: AppColors.errorPastel,
-            behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -254,8 +274,12 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-        backgroundColor: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        backgroundColor: isDark
+            ? AppColors.surfaceRaisedDark
+            : AppColors.surfaceRaisedLight,
         title: Text(
           l10n.setVaultPin,
           style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w800),
@@ -279,11 +303,17 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                 maxLength: 4,
                 obscureText: true,
                 autofocus: true,
-                style: AppTypography.mono(fontSize: 18, fontWeight: FontWeight.bold, tabularFigures: true),
+                style: AppTypography.mono(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  tabularFigures: true,
+                ),
                 decoration: InputDecoration(
                   labelText: l10n.fourDigitPin,
                   prefixIcon: const Icon(Icons.pin_rounded),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
                 ),
               ),
             ],
@@ -304,7 +334,9 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
               if (pin.length == 4) {
                 await ref.read(vaultControllerProvider.notifier).setPin(pin);
                 if (await BiometricService.instance.isBiometricsAvailable()) {
-                  await ref.read(vaultControllerProvider.notifier).setBiometricEnabled(true);
+                  await ref
+                      .read(vaultControllerProvider.notifier)
+                      .setBiometricEnabled(true);
                 }
                 ref.read(vaultControllerProvider.notifier).unlockVault(pin);
                 if (ctx.mounted) {
@@ -341,20 +373,28 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                 height: 80,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark ? AppColors.primaryContainerDark : AppColors.primaryContainerLight,
+                  color: isDark
+                      ? AppColors.primaryContainerDark
+                      : AppColors.primaryContainerLight,
                   border: Border.all(
                     color: _isError
                         ? AppColors.errorPastel
-                        : (isDark ? AppColors.primaryDark : AppColors.primaryLight),
+                        : (isDark
+                              ? AppColors.primaryDark
+                              : AppColors.primaryLight),
                     width: 2,
                   ),
                 ),
                 child: Icon(
-                  _isError ? Icons.lock_clock_rounded : Icons.lock_outline_rounded,
+                  _isError
+                      ? Icons.lock_clock_rounded
+                      : Icons.lock_outline_rounded,
                   size: 40,
                   color: _isError
                       ? AppColors.errorPastel
-                      : (isDark ? AppColors.primaryAmber : AppColors.primaryLight),
+                      : (isDark
+                            ? AppColors.primaryAmber
+                            : AppColors.primaryLight),
                 ),
               ),
             ),
@@ -382,7 +422,10 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
 
             if (_lockoutRemainingSeconds > 0) ...[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
                   color: AppColors.errorPastel.withValues(alpha: 0.12),
@@ -397,10 +440,18 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.timer_rounded, color: AppColors.errorPastel, size: 20),
+                        const Icon(
+                          Icons.timer_rounded,
+                          color: AppColors.errorPastel,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Text(
-                          appL10nFor(Localizations.localeOf(context).languageCode).dashVaultLockedTitle(_formatLockoutTime(_lockoutRemainingSeconds)),
+                          appL10nFor(
+                            Localizations.localeOf(context).languageCode,
+                          ).dashVaultLockedTitle(
+                            _formatLockoutTime(_lockoutRemainingSeconds),
+                          ),
                           style: AppTypography.mono(
                             fontWeight: FontWeight.w800,
                             color: AppColors.errorPastel,
@@ -412,7 +463,8 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      appL10nFor(Localizations.localeOf(context).languageCode).dashVaultLockedDesc,
+                      appL10nFor(Localizations.localeOf(context).languageCode)
+                          .dashVaultLockedDesc,
                       textAlign: TextAlign.center,
                       style: AppTypography.caption.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -440,12 +492,18 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isFilled
-                            ? (_isError ? AppColors.errorPastel : theme.colorScheme.primary)
-                            : theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+                            ? (_isError
+                                  ? AppColors.errorPastel
+                                  : theme.colorScheme.primary)
+                            : theme.colorScheme.outlineVariant.withValues(
+                                alpha: 0.4,
+                              ),
                         border: Border.all(
                           color: _isError
                               ? AppColors.errorPastel
-                              : (isFilled ? theme.colorScheme.primary : theme.colorScheme.outline),
+                              : (isFilled
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.outline),
                           width: 1.5,
                         ),
                       ),
@@ -456,10 +514,14 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
               const SizedBox(height: 12),
 
               // Prominently Visible In-Place Warning Banner & Remaining Attempt Counter
-              if (_lockoutRemainingSeconds <= 0 && (_isError || _remainingAttempts < 5)) ...[
+              if (_lockoutRemainingSeconds <= 0 &&
+                  (_isError || _remainingAttempts < 5)) ...[
                 AnimatedContainer(
                   duration: AppMotion.normal,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.errorPastel.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppRadius.md),
@@ -478,7 +540,8 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        appL10nFor(Localizations.localeOf(context).languageCode).dashVaultIncorrectPinBanner(_remainingAttempts, 5),
+                        appL10nFor(Localizations.localeOf(context).languageCode)
+                            .dashVaultIncorrectPinBanner(_remainingAttempts, 5),
                         style: const TextStyle(
                           color: AppColors.errorPastel,
                           fontWeight: FontWeight.w700,
@@ -508,7 +571,8 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         // Biometric / FaceID trigger
-                        if (_canCheckBiometrics && vaultState.isBiometricEnabled)
+                        if (_canCheckBiometrics &&
+                            vaultState.isBiometricEnabled)
                           _buildActionButton(
                             icon: Icons.fingerprint_rounded,
                             onTap: _triggerBiometricAuth,
@@ -585,7 +649,9 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
           height: 68,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+            color: isDark
+                ? AppColors.surfaceRaisedDark
+                : AppColors.surfaceRaisedLight,
             border: Border.all(
               color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
               width: 1,
@@ -613,7 +679,10 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
     );
   }
 
-  Widget _buildActionButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _buildActionButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isLockedOut = _lockoutRemainingSeconds > 0;
@@ -630,12 +699,18 @@ class _VaultLockViewState extends ConsumerState<VaultLockView> with WidgetsBindi
                 ? AppColors.surfaceRaisedDark.withValues(alpha: 0.5)
                 : AppColors.surfaceRaisedLight.withValues(alpha: 0.5),
             border: Border.all(
-              color: isDark ? AppColors.outlineDark.withValues(alpha: 0.5) : AppColors.outlineLight.withValues(alpha: 0.5),
+              color: isDark
+                  ? AppColors.outlineDark.withValues(alpha: 0.5)
+                  : AppColors.outlineLight.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: 24, color: theme.colorScheme.onSurfaceVariant),
+          child: Icon(
+            icon,
+            size: 24,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

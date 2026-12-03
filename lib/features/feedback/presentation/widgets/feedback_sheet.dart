@@ -1,11 +1,14 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
+
 import '../../data/feedback_service.dart';
+
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 
 /// Modal bottom sheet for submitting user suggestions and feedback (max 1000 chars, optional image)
@@ -70,7 +73,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
           content: Text(appL10nFor(langCode).feedbackEmptyError),
           backgroundColor: AppColors.errorPastel,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
       return;
@@ -93,7 +98,11 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -105,7 +114,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
           ),
           backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
@@ -120,9 +131,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     final bottomInset = mediaQuery.viewInsets.bottom;
 
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: mediaQuery.size.height * 0.90,
-      ),
+      constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 0.90),
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
@@ -163,13 +172,18 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: (isDark ? AppColors.primaryAmber : AppColors.primaryLight)
-                          .withValues(alpha: 0.14),
+                      color:
+                          (isDark
+                                  ? AppColors.primaryAmber
+                                  : AppColors.primaryLight)
+                              .withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
                       Icons.lightbulb_rounded,
-                      color: isDark ? AppColors.primaryAmber : AppColors.primaryLight,
+                      color: isDark
+                          ? AppColors.primaryAmber
+                          : AppColors.primaryLight,
                       size: 22,
                     ),
                   ),
@@ -214,7 +228,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                       : AppColors.surfaceVariantLight,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                    color: isDark
+                        ? AppColors.outlineDark
+                        : AppColors.outlineLight,
                   ),
                 ),
                 padding: const EdgeInsets.all(14),
@@ -230,7 +246,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                         hintText: appL10nFor(langCode).feedbackInputHint,
                         hintStyle: TextStyle(
                           fontSize: 12.5,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.6,
+                          ),
                         ),
                         border: InputBorder.none,
                         counterText: '',
@@ -248,7 +266,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                             fontWeight: FontWeight.w600,
                             color: _textController.text.length >= 950
                                 ? AppColors.errorPastel
-                                : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                                : theme.colorScheme.onSurfaceVariant.withValues(
+                                    alpha: 0.6,
+                                  ),
                           ),
                         ),
                       ],
@@ -268,9 +288,13 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         borderRadius: AppRadius.mdRadius,
-                        color: isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceRaisedLight,
+                        color: isDark
+                            ? AppColors.surfaceRaisedDark
+                            : AppColors.surfaceRaisedLight,
                         border: Border.all(
-                          color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
+                          color: isDark
+                              ? AppColors.outlineDark
+                              : AppColors.outlineLight,
                         ),
                       ),
                       child: Image.file(
@@ -283,7 +307,9 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                           child: Icon(
                             Icons.broken_image_outlined,
                             size: 32,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -314,16 +340,27 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
               ] else ...[
                 OutlinedButton.icon(
                   onPressed: _pickImage,
-                  icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                  icon: const Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 18,
+                  ),
                   label: Text(
                     appL10nFor(langCode).feedbackAttachImage,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -338,16 +375,24 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Icon(Icons.send_rounded, size: 18),
                   label: Text(
                     appL10nFor(langCode).feedbackSubmit,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                    ),
                   ),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ),
@@ -358,4 +403,3 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     );
   }
 }
-

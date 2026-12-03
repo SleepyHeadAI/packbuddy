@@ -8,8 +8,26 @@ void main() {
   group('Personal Item (Kişisel Eşya) Tag Verification', () {
     test('strictly says Kişisel Eşya without backpack across 20 languages', () {
       final langs = [
-        'tr', 'en', 'de', 'fr', 'es', 'it', 'ru', 'pt', 'nl', 'pl',
-        'sv', 'ar', 'ja', 'ko', 'zh', 'hi', 'id', 'th', 'vi', 'el'
+        'tr',
+        'en',
+        'de',
+        'fr',
+        'es',
+        'it',
+        'ru',
+        'pt',
+        'nl',
+        'pl',
+        'sv',
+        'ar',
+        'ja',
+        'ko',
+        'zh',
+        'hi',
+        'id',
+        'th',
+        'vi',
+        'el',
       ];
 
       for (final lang in langs) {
@@ -21,12 +39,30 @@ void main() {
         expect(localized.toLowerCase(), isNot(contains('рюкзак')));
       }
 
-      expect(PackingTagHelper.getLocalizedTag('CABIN ONLY', 'tr'), 'Kişisel Eşya');
-      expect(PackingTagHelper.getLocalizedTag('PERSONAL', 'tr'), 'Kişisel Eşya');
-      expect(PackingTagHelper.getLocalizedTag('CABIN ONLY', 'en'), 'Personal Item');
-      expect(PackingTagHelper.getLocalizedTag('CABIN ONLY', 'de'), 'Persönlicher Gegenstand');
-      expect(PackingTagHelper.getLocalizedTag('CABIN ONLY', 'ru'), 'Личная вещь');
-      expect(PackingTagHelper.getLocalizedTag('CABIN ONLY', 'th'), 'ของใช้ส่วนตัว');
+      expect(
+        PackingTagHelper.getLocalizedTag('CABIN ONLY', 'tr'),
+        'Kişisel Eşya',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('PERSONAL', 'tr'),
+        'Kişisel Eşya',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('CABIN ONLY', 'en'),
+        'Personal Item',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('CABIN ONLY', 'de'),
+        'Persönlicher Gegenstand',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('CABIN ONLY', 'ru'),
+        'Личная вещь',
+      );
+      expect(
+        PackingTagHelper.getLocalizedTag('CABIN ONLY', 'th'),
+        'ของใช้ส่วนตัว',
+      );
     });
 
     test('tag icon is backpack / personal item vector', () {
@@ -37,7 +73,9 @@ void main() {
 
   group('Major Airlines Inclusion Verification', () {
     test('contains Thai Airways, Malaysia, AirAsia, flydubai, Air India, NZ, RJ, EgyptAir', () {
-      final thai = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'TG');
+      final thai = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'TG',
+      );
       expect(thai.airlineName, contains('Thai Airways'));
       expect(thai.countryFlag, '🇹🇭');
       expect(thai.cabinLimitKg, 7.0);
@@ -47,54 +85,79 @@ void main() {
       expect(thai.packages.any((p) => p.name == 'Standard'), isTrue);
       expect(thai.packages.any((p) => p.name == 'Flexi'), isTrue);
 
-      final malaysia = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'MH');
+      final malaysia = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'MH',
+      );
       expect(malaysia.airlineName, contains('Malaysia Airlines'));
       expect(malaysia.countryFlag, '🇲🇾');
       expect(malaysia.packages, isNotEmpty);
 
-      final airAsia = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'AK');
+      final airAsia = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'AK',
+      );
       expect(airAsia.airlineName, contains('AirAsia'));
       expect(airAsia.countryFlag, '🇲🇾');
 
-      final flydubai = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'FZ');
+      final flydubai = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'FZ',
+      );
       expect(flydubai.airlineName, contains('flydubai'));
       expect(flydubai.countryFlag, '🇦🇪');
 
-      final airIndia = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'AI');
+      final airIndia = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'AI',
+      );
       expect(airIndia.airlineName, contains('Air India'));
       expect(airIndia.countryFlag, '🇮🇳');
 
-      final airNZ = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'NZ');
+      final airNZ = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'NZ',
+      );
       expect(airNZ.airlineName, contains('Air New Zealand'));
       expect(airNZ.countryFlag, '🇳🇿');
 
-      final rj = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'RJ');
+      final rj = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'RJ',
+      );
       expect(rj.airlineName, contains('Royal Jordanian'));
       expect(rj.countryFlag, '🇯🇴');
 
-      final egyptAir = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'MS');
+      final egyptAir = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'MS',
+      );
       expect(egyptAir.airlineName, contains('EgyptAir'));
       expect(egyptAir.countryFlag, '🇪🇬');
     });
 
     test('findByQuery resolves aliases for newly added airlines', () {
       expect(AirlineBaggageRepository.findByQuery('thai')?.iataCode, 'TG');
-      expect(AirlineBaggageRepository.findByQuery('thai airways')?.iataCode, 'TG');
+      expect(
+        AirlineBaggageRepository.findByQuery('thai airways')?.iataCode,
+        'TG',
+      );
       expect(AirlineBaggageRepository.findByQuery('tg')?.iataCode, 'TG');
 
       expect(AirlineBaggageRepository.findByQuery('malaysia')?.iataCode, 'MH');
       expect(AirlineBaggageRepository.findByQuery('airasia')?.iataCode, 'AK');
       expect(AirlineBaggageRepository.findByQuery('flydubai')?.iataCode, 'FZ');
       expect(AirlineBaggageRepository.findByQuery('air india')?.iataCode, 'AI');
-      expect(AirlineBaggageRepository.findByQuery('air new zealand')?.iataCode, 'NZ');
-      expect(AirlineBaggageRepository.findByQuery('royal jordanian')?.iataCode, 'RJ');
+      expect(
+        AirlineBaggageRepository.findByQuery('air new zealand')?.iataCode,
+        'NZ',
+      );
+      expect(
+        AirlineBaggageRepository.findByQuery('royal jordanian')?.iataCode,
+        'RJ',
+      );
       expect(AirlineBaggageRepository.findByQuery('egyptair')?.iataCode, 'MS');
     });
   });
 
   group('Airline Fare Package Selection & Effective Limits', () {
     test('Pegasus Airlines Süper Eko has 0 kg cabin and 3 kg personal bag', () {
-      final pegasus = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'PC');
+      final pegasus = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'PC',
+      );
       expect(pegasus.packages, isNotEmpty);
 
       final superEko = pegasus.copyWith(selectedPackageId: 'PC_SUPER_EKO');
@@ -109,7 +172,9 @@ void main() {
     });
 
     test('Turkish Airlines package limits apply dynamically', () {
-      final thy = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'TK');
+      final thy = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'TK',
+      );
       expect(thy.packages, isNotEmpty);
 
       final ecoFly = thy.copyWith(selectedPackageId: 'TK_ECOFLY');
@@ -126,7 +191,9 @@ void main() {
     });
 
     test('Thai Airways package limits apply dynamically', () {
-      final thai = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'TG');
+      final thai = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'TG',
+      );
 
       final saver = thai.copyWith(selectedPackageId: 'TG_SAVER');
       expect(saver.effectiveCabinLimitKg, 7.0);
@@ -139,9 +206,14 @@ void main() {
     });
 
     test('ChecklistController updates selected package seamlessly', () {
-      final pegasus = AirlineBaggageRepository.airlines.firstWhere((a) => a.iataCode == 'PC');
+      final pegasus = AirlineBaggageRepository.airlines.firstWhere(
+        (a) => a.iataCode == 'PC',
+      );
       final state = ChecklistState(selectedAirline: pegasus);
-      expect(state.selectedAirline?.effectiveCabinLimitKg, 0.0); // default to first package (Süper Eko)
+      expect(
+        state.selectedAirline?.effectiveCabinLimitKg,
+        0.0,
+      ); // default to first package (Süper Eko)
 
       final updatedState = state.copyWith(
         selectedAirline: pegasus.copyWith(selectedPackageId: 'PC_AVANTAJ'),
@@ -152,4 +224,3 @@ void main() {
     });
   });
 }
-

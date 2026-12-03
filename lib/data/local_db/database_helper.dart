@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../features/budget/domain/trip.dart';
 import '../../features/budget/domain/expense.dart';
@@ -88,92 +90,152 @@ class DatabaseHelper {
   static Future<void> _ensureSchemaIntegrity(Database db) async {
     // 1. Checklist Items table integrity
     try {
-      final info = await db.rawQuery('PRAGMA table_info(${AppConstants.tableChecklistItems})');
-      final cols = info.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      final info = await db.rawQuery(
+        'PRAGMA table_info(${AppConstants.tableChecklistItems})',
+      );
+      final cols = info
+          .map((row) => (row['name'] as String?)?.toLowerCase())
+          .toSet();
       if (!cols.contains('assigned_to')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN assigned_to TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN assigned_to TEXT',
+        );
       }
       if (!cols.contains('packed_by')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN packed_by TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN packed_by TEXT',
+        );
       }
       if (!cols.contains('user_id')) {
-        await db.execute("ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       }
     } catch (_) {}
 
     // 2. Documents table integrity (crucial for is_private column and cloud sync resilience)
     try {
-      final docInfo = await db.rawQuery('PRAGMA table_info(${AppConstants.tableDocuments})');
-      final docCols = docInfo.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      final docInfo = await db.rawQuery(
+        'PRAGMA table_info(${AppConstants.tableDocuments})',
+      );
+      final docCols = docInfo
+          .map((row) => (row['name'] as String?)?.toLowerCase())
+          .toSet();
       if (!docCols.contains('is_private')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0',
+        );
       }
       if (!docCols.contains('cloud_data_base64')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN cloud_data_base64 TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN cloud_data_base64 TEXT',
+        );
       }
       if (!docCols.contains('storage_path')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN storage_path TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN storage_path TEXT',
+        );
       }
       if (!docCols.contains('file_extension')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_extension TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_extension TEXT',
+        );
       }
       if (!docCols.contains('file_size_bytes')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_size_bytes INTEGER NOT NULL DEFAULT 0');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_size_bytes INTEGER NOT NULL DEFAULT 0',
+        );
       }
       if (!docCols.contains('sub_category')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN sub_category TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN sub_category TEXT',
+        );
       }
       if (!docCols.contains('trip_id')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN trip_id TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN trip_id TEXT',
+        );
       }
       if (!docCols.contains('file_type')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_type TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_type TEXT',
+        );
       }
       if (!docCols.contains('notes')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN notes TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN notes TEXT',
+        );
       }
       if (!docCols.contains('user_id')) {
-        await db.execute("ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       }
     } catch (_) {}
 
     // 3. Trips table integrity
     try {
-      final tripInfo = await db.rawQuery('PRAGMA table_info(${AppConstants.tableTrips})');
-      final tripCols = tripInfo.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      final tripInfo = await db.rawQuery(
+        'PRAGMA table_info(${AppConstants.tableTrips})',
+      );
+      final tripCols = tripInfo
+          .map((row) => (row['name'] as String?)?.toLowerCase())
+          .toSet();
       if (!tripCols.contains('country_code')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN country_code TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN country_code TEXT',
+        );
       }
       if (!tripCols.contains('transport_mode')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN transport_mode TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN transport_mode TEXT',
+        );
       }
       if (!tripCols.contains('notes')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN notes TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN notes TEXT',
+        );
       }
       if (!tripCols.contains('user_id')) {
-        await db.execute("ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       }
     } catch (_) {}
 
     // 4. Expenses table integrity
     try {
-      final expInfo = await db.rawQuery('PRAGMA table_info(${AppConstants.tableExpenses})');
-      final expCols = expInfo.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      final expInfo = await db.rawQuery(
+        'PRAGMA table_info(${AppConstants.tableExpenses})',
+      );
+      final expCols = expInfo
+          .map((row) => (row['name'] as String?)?.toLowerCase())
+          .toSet();
       if (!expCols.contains('payment_method')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN payment_method TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN payment_method TEXT',
+        );
       }
       if (!expCols.contains('notes')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN notes TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN notes TEXT',
+        );
       }
       if (!expCols.contains('user_id')) {
-        await db.execute("ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       }
       if (!expCols.contains('created_by_name')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN created_by_name TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN created_by_name TEXT',
+        );
       }
       for (final col in _v16ExpenseColumns.entries) {
         if (!expCols.contains(col.key)) {
-          await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN ${col.key} ${col.value}');
+          await db.execute(
+            'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN ${col.key} ${col.value}',
+          );
         }
       }
     } catch (_) {}
@@ -210,13 +272,21 @@ class DatabaseHelper {
           FOREIGN KEY (trip_id) REFERENCES ${AppConstants.tableTrips}(id) ON DELETE CASCADE
         )
       ''');
-      final itinInfo = await db.rawQuery('PRAGMA table_info(${AppConstants.tableItineraryItems})');
-      final itinCols = itinInfo.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      final itinInfo = await db.rawQuery(
+        'PRAGMA table_info(${AppConstants.tableItineraryItems})',
+      );
+      final itinCols = itinInfo
+          .map((row) => (row['name'] as String?)?.toLowerCase())
+          .toSet();
       if (!itinCols.contains('created_by_name')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN created_by_name TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN created_by_name TEXT',
+        );
       }
       if (!itinCols.contains('order_index')) {
-        await db.execute('ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN order_index INTEGER NOT NULL DEFAULT 0');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN order_index INTEGER NOT NULL DEFAULT 0',
+        );
       }
     } catch (_) {}
   }
@@ -378,22 +448,38 @@ class DatabaseHelper {
   Future<void> _onUpgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN country_code TEXT');
-        await db.execute('ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN transport_mode TEXT');
-        await db.execute('ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN notes TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN country_code TEXT',
+        );
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN transport_mode TEXT',
+        );
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN notes TEXT',
+        );
       } catch (_) {}
 
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN payment_method TEXT');
-        await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN notes TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN payment_method TEXT',
+        );
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN notes TEXT',
+        );
       } catch (_) {}
     }
 
     if (oldVersion < 3) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN trip_id TEXT');
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_type TEXT');
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN notes TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN trip_id TEXT',
+        );
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_type TEXT',
+        );
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN notes TEXT',
+        );
       } catch (_) {}
     }
 
@@ -421,30 +507,42 @@ class DatabaseHelper {
 
     if (oldVersion < 5) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN sub_category TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN sub_category TEXT',
+        );
       } catch (_) {}
     }
 
     // Version 6: Multi-tenant user_id column migration for security isolation
     if (oldVersion < 6) {
       try {
-        await db.execute("ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableTrips} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       } catch (_) {}
       try {
-        await db.execute("ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       } catch (_) {}
       try {
-        await db.execute("ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       } catch (_) {}
       try {
-        await db.execute("ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+        await db.execute(
+          "ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+        );
       } catch (_) {}
     }
 
     // Version 7: Add file_size_bytes column to documents table for storage metering
     if (oldVersion < 7) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_size_bytes INTEGER NOT NULL DEFAULT 0');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_size_bytes INTEGER NOT NULL DEFAULT 0',
+        );
       } catch (_) {}
     }
 
@@ -458,20 +556,28 @@ class DatabaseHelper {
     // Version 9: Add cloud_data_base64 and file_extension for cloud vault backup & recovery
     if (oldVersion < 9) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN cloud_data_base64 TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN cloud_data_base64 TEXT',
+        );
       } catch (_) {}
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_extension TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN file_extension TEXT',
+        );
       } catch (_) {}
     }
 
     // Version 10: Add assigned_to and packed_by columns to checklist_items table
     if (oldVersion < 10) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN assigned_to TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN assigned_to TEXT',
+        );
       } catch (_) {}
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN packed_by TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN packed_by TEXT',
+        );
       } catch (_) {}
     }
 
@@ -496,7 +602,9 @@ class DatabaseHelper {
     // Version 12: Add is_private column to documents table for vault privacy isolation
     if (oldVersion < 12) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableDocuments} ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0',
+        );
       } catch (_) {}
     }
 
@@ -531,14 +639,18 @@ class DatabaseHelper {
     // Version 14: Add end_time column to itinerary_items table for dual time support
     if (oldVersion < 14) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN end_time TEXT');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN end_time TEXT',
+        );
       } catch (_) {}
     }
 
     // Version 15: Add order_index column to itinerary_items table for manual drag & drop reordering
     if (oldVersion < 15) {
       try {
-        await db.execute('ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN order_index INTEGER NOT NULL DEFAULT 0');
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableItineraryItems} ADD COLUMN order_index INTEGER NOT NULL DEFAULT 0',
+        );
       } catch (_) {}
     }
 
@@ -546,7 +658,9 @@ class DatabaseHelper {
     if (oldVersion < 16) {
       for (final col in _v16ExpenseColumns.entries) {
         try {
-          await db.execute('ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN ${col.key} ${col.value}');
+          await db.execute(
+            'ALTER TABLE ${AppConstants.tableExpenses} ADD COLUMN ${col.key} ${col.value}',
+          );
         } catch (_) {}
       }
     }
@@ -578,12 +692,11 @@ class DatabaseHelper {
       'split_among': 'TEXT',
       'split_amounts': 'TEXT',
     },
-    AppConstants.tableDocuments: {
-      'expiry_date': 'INTEGER',
-    },
+    AppConstants.tableDocuments: {'expiry_date': 'INTEGER'},
   };
 
-  static const String _settlementsTableSql = '''
+  static const String _settlementsTableSql =
+      '''
     CREATE TABLE IF NOT EXISTS ${AppConstants.tableSettlements} (
       id TEXT PRIMARY KEY NOT NULL,
       user_id TEXT NOT NULL,
@@ -620,7 +733,9 @@ class DatabaseHelper {
       try {
         await db.execute(sql);
       } catch (e) {
-        debugPrint('[DatabaseHelper] index notice: $e'); // a missing legacy table must not block the rest
+        debugPrint(
+          '[DatabaseHelper] index notice: $e',
+        ); // a missing legacy table must not block the rest
       }
     }
   }
@@ -630,10 +745,14 @@ class DatabaseHelper {
     for (final table in _v17Columns.entries) {
       final info = await db.rawQuery('PRAGMA table_info(${table.key})');
       if (info.isEmpty) continue; // table absent (partial legacy schema)
-      final cols = info.map((row) => (row['name'] as String?)?.toLowerCase()).toSet();
+      final cols = info
+          .map((row) => (row['name'] as String?)?.toLowerCase())
+          .toSet();
       for (final col in table.value.entries) {
         if (!cols.contains(col.key)) {
-          await db.execute('ALTER TABLE ${table.key} ADD COLUMN ${col.key} ${col.value}');
+          await db.execute(
+            'ALTER TABLE ${table.key} ADD COLUMN ${col.key} ${col.value}',
+          );
         }
       }
     }
@@ -670,11 +789,15 @@ class DatabaseHelper {
   }
 
   @visibleForTesting
-  Future<void> createSchemaForTesting(Database db) => _createDB(db, AppConstants.databaseVersion);
+  Future<void> createSchemaForTesting(Database db) =>
+      _createDB(db, AppConstants.databaseVersion);
 
   @visibleForTesting
-  Future<void> upgradeSchemaForTesting(Database db, int oldVersion, int newVersion) =>
-      _onUpgradeDB(db, oldVersion, newVersion);
+  Future<void> upgradeSchemaForTesting(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) => _onUpgradeDB(db, oldVersion, newVersion);
 
   /// Points the singleton at an already-open database (in-memory FFI database in tests).
   @visibleForTesting
@@ -695,7 +818,11 @@ class DatabaseHelper {
       ]) {
         await txn.delete(table, where: 'trip_id = ?', whereArgs: [tripId]);
       }
-      await txn.delete(AppConstants.tableTrips, where: 'id = ?', whereArgs: [tripId]);
+      await txn.delete(
+        AppConstants.tableTrips,
+        where: 'id = ?',
+        whereArgs: [tripId],
+      );
     });
   }
 
@@ -735,7 +862,9 @@ class DatabaseHelper {
   }
 
   /// Retrieves the last synced timestamp (in milliseconds since epoch) from SQLite
-  Future<int?> getLastSyncedAt({String key = 'sync_engine_last_synced_at'}) async {
+  Future<int?> getLastSyncedAt({
+    String key = 'sync_engine_last_synced_at',
+  }) async {
     final db = await database;
     final results = await db.query(
       AppConstants.tableSyncMetadata,
@@ -750,17 +879,16 @@ class DatabaseHelper {
   }
 
   /// Sets or updates the last synced timestamp in SQLite
-  Future<void> setLastSyncedAt(int timestamp, {String key = 'sync_engine_last_synced_at'}) async {
+  Future<void> setLastSyncedAt(
+    int timestamp, {
+    String key = 'sync_engine_last_synced_at',
+  }) async {
     final db = await database;
-    await db.insert(
-      AppConstants.tableSyncMetadata,
-      {
-        'key': key,
-        'value': DateTime.fromMillisecondsSinceEpoch(timestamp).toIso8601String(),
-        'last_synced_at': timestamp,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert(AppConstants.tableSyncMetadata, {
+      'key': key,
+      'value': DateTime.fromMillisecondsSinceEpoch(timestamp).toIso8601String(),
+      'last_synced_at': timestamp,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   // Sync v2 bases (see SyncMerge): the server JSON of each record as of its last sync, kept in
@@ -768,7 +896,9 @@ class DatabaseHelper {
   static String _basePrefix(String collection) => 'base:$collection:';
 
   /// All bases of [collection], keyed by record id.
-  Future<Map<String, Map<String, dynamic>>> getSyncBases(String collection) async {
+  Future<Map<String, Map<String, dynamic>>> getSyncBases(
+    String collection,
+  ) async {
     final db = await database;
     final prefix = _basePrefix(collection);
     final rows = await db.query(
@@ -779,11 +909,15 @@ class DatabaseHelper {
     );
     return {
       for (final row in rows)
-        (row['key'] as String).substring(prefix.length): jsonDecode(row['value'] as String) as Map<String, dynamic>,
+        (row['key'] as String).substring(prefix.length):
+            jsonDecode(row['value'] as String) as Map<String, dynamic>,
     };
   }
 
-  Future<Map<String, dynamic>?> getSyncBase(String collection, String id) async {
+  Future<Map<String, dynamic>?> getSyncBase(
+    String collection,
+    String id,
+  ) async {
     final db = await database;
     final rows = await db.query(
       AppConstants.tableSyncMetadata,
@@ -792,20 +926,34 @@ class DatabaseHelper {
       whereArgs: ['${_basePrefix(collection)}$id'],
       limit: 1,
     );
-    return rows.isEmpty ? null : jsonDecode(rows.first['value'] as String) as Map<String, dynamic>;
+    return rows.isEmpty
+        ? null
+        : jsonDecode(rows.first['value'] as String) as Map<String, dynamic>;
   }
 
-  Future<void> setSyncBase(String collection, String id, Map<String, dynamic> json, {DatabaseExecutor? executor}) async {
-    await (executor ?? await database).insert(
+  Future<void> setSyncBase(
+    String collection,
+    String id,
+    Map<String, dynamic> json, {
+    DatabaseExecutor? executor,
+  }) async {
+    await (executor ?? await database).insert(AppConstants.tableSyncMetadata, {
+      'key': '${_basePrefix(collection)}$id',
+      'value': jsonEncode(json),
+      'last_synced_at': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteSyncBase(
+    String collection,
+    String id, {
+    DatabaseExecutor? executor,
+  }) async {
+    await (executor ?? await database).delete(
       AppConstants.tableSyncMetadata,
-      {'key': '${_basePrefix(collection)}$id', 'value': jsonEncode(json), 'last_synced_at': 0},
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      where: 'key = ?',
+      whereArgs: ['${_basePrefix(collection)}$id'],
     );
-  }
-
-  Future<void> deleteSyncBase(String collection, String id, {DatabaseExecutor? executor}) async {
-    await (executor ?? await database)
-        .delete(AppConstants.tableSyncMetadata, where: 'key = ?', whereArgs: ['${_basePrefix(collection)}$id']);
   }
 
   /// Calculates count of local records that have been modified or created
@@ -813,38 +961,69 @@ class DatabaseHelper {
   Future<Map<String, int>> getPendingChangesBreakdown({String? userId}) async {
     final uid = userId ?? _currentUserId;
     if (uid.isEmpty) {
-      return {'trips': 0, 'checklist': 0, 'expenses': 0, 'documents': 0, 'total': 0};
+      return {
+        'trips': 0,
+        'checklist': 0,
+        'expenses': 0,
+        'documents': 0,
+        'total': 0,
+      };
     }
 
     final lastSynced = await getLastSyncedAt() ?? 0;
     final db = await database;
 
-    final tripsCount = Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM ${AppConstants.tableTrips} WHERE user_id = ? AND updated_at > ?',
-      [uid, lastSynced],
-    )) ?? 0;
+    final tripsCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${AppConstants.tableTrips} WHERE user_id = ? AND updated_at > ?',
+            [uid, lastSynced],
+          ),
+        ) ??
+        0;
 
-    final checklistCount = Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM ${AppConstants.tableChecklistItems} WHERE user_id = ? AND updated_at > ?',
-      [uid, lastSynced],
-    )) ?? 0;
+    final checklistCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${AppConstants.tableChecklistItems} WHERE user_id = ? AND updated_at > ?',
+            [uid, lastSynced],
+          ),
+        ) ??
+        0;
 
-    final expensesCount = Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM ${AppConstants.tableExpenses} WHERE user_id = ? AND updated_at > ?',
-      [uid, lastSynced],
-    )) ?? 0;
+    final expensesCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${AppConstants.tableExpenses} WHERE user_id = ? AND updated_at > ?',
+            [uid, lastSynced],
+          ),
+        ) ??
+        0;
 
-    final documentsCount = Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM ${AppConstants.tableDocuments} WHERE user_id = ? AND updated_at > ?',
-      [uid, lastSynced],
-    )) ?? 0;
+    final documentsCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${AppConstants.tableDocuments} WHERE user_id = ? AND updated_at > ?',
+            [uid, lastSynced],
+          ),
+        ) ??
+        0;
 
-    final itineraryCount = Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM ${AppConstants.tableItineraryItems} WHERE user_id = ? AND updated_at > ?',
-      [uid, lastSynced],
-    )) ?? 0;
+    final itineraryCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${AppConstants.tableItineraryItems} WHERE user_id = ? AND updated_at > ?',
+            [uid, lastSynced],
+          ),
+        ) ??
+        0;
 
-    final total = tripsCount + checklistCount + expensesCount + documentsCount + itineraryCount;
+    final total =
+        tripsCount +
+        checklistCount +
+        expensesCount +
+        documentsCount +
+        itineraryCount;
     return {
       'trips': tripsCount,
       'checklist': checklistCount,
@@ -865,7 +1044,9 @@ class DatabaseHelper {
     final effectiveUserId = (userId != null && userId.isNotEmpty)
         ? userId
         : (trip.userId.isNotEmpty ? trip.userId : _currentUserId);
-    final tripToSave = trip.userId == effectiveUserId ? trip : trip.copyWith(userId: effectiveUserId);
+    final tripToSave = trip.userId == effectiveUserId
+        ? trip
+        : trip.copyWith(userId: effectiveUserId);
     return await db.insert(
       AppConstants.tableTrips,
       tripToSave.toMap(),
@@ -922,9 +1103,14 @@ class DatabaseHelper {
   }
 
   /// Retrieves trips. By default only active (non-deleted) trips are returned.
-  Future<List<Trip>> getTrips({String? userId, bool includeDeleted = false}) async {
+  Future<List<Trip>> getTrips({
+    String? userId,
+    bool includeDeleted = false,
+  }) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final conditions = <String>[];
     final args = <dynamic>[];
 
@@ -948,13 +1134,17 @@ class DatabaseHelper {
     final trips = result.map((map) => Trip.fromMap(map)).toList();
     if (effectiveUserId.isEmpty) return trips;
     final email = _currentUserEmail;
-    return trips.where((t) => isTripVisibleTo(t, effectiveUserId, email: email)).toList();
+    return trips
+        .where((t) => isTripVisibleTo(t, effectiveUserId, email: email))
+        .toList();
   }
 
   /// Retrieves a single trip by ID
   Future<Trip?> getTripById(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final conditions = <String>['id = ?'];
     final args = <dynamic>[id];
 
@@ -973,7 +1163,9 @@ class DatabaseHelper {
     if (maps.isEmpty) return null;
     final trip = Trip.fromMap(maps.first);
     if (effectiveUserId.isEmpty) return trip;
-    return isTripVisibleTo(trip, effectiveUserId, email: _currentUserEmail) ? trip : null;
+    return isTripVisibleTo(trip, effectiveUserId, email: _currentUserEmail)
+        ? trip
+        : null;
   }
 
   /// Updates an existing trip
@@ -997,7 +1189,9 @@ class DatabaseHelper {
   /// Soft Delete: Marks trip as is_deleted = 1 and cascades soft-delete to associated expenses and checklist items
   Future<int> deleteTrip(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final now = DateTime.now().millisecondsSinceEpoch;
 
     final condition = effectiveUserId.isNotEmpty
@@ -1008,10 +1202,7 @@ class DatabaseHelper {
     // 1. Soft-delete associated expenses
     await db.update(
       AppConstants.tableExpenses,
-      {
-        'is_deleted': 1,
-        'updated_at': now,
-      },
+      {'is_deleted': 1, 'updated_at': now},
       where: condition,
       whereArgs: args,
     );
@@ -1019,10 +1210,7 @@ class DatabaseHelper {
     // 2. Soft-delete associated checklist items
     await db.update(
       AppConstants.tableChecklistItems,
-      {
-        'is_deleted': 1,
-        'updated_at': now,
-      },
+      {'is_deleted': 1, 'updated_at': now},
       where: condition,
       whereArgs: args,
     );
@@ -1030,10 +1218,7 @@ class DatabaseHelper {
     // 3. Soft-delete the trip itself
     return await db.update(
       AppConstants.tableTrips,
-      {
-        'is_deleted': 1,
-        'updated_at': now,
-      },
+      {'is_deleted': 1, 'updated_at': now},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1044,7 +1229,9 @@ class DatabaseHelper {
   /// Restores a soft-deleted trip and its child records
   Future<int> restoreTrip(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final now = DateTime.now().millisecondsSinceEpoch;
 
     final condition = effectiveUserId.isNotEmpty
@@ -1054,30 +1241,21 @@ class DatabaseHelper {
 
     await db.update(
       AppConstants.tableExpenses,
-      {
-        'is_deleted': 0,
-        'updated_at': now,
-      },
+      {'is_deleted': 0, 'updated_at': now},
       where: condition,
       whereArgs: args,
     );
 
     await db.update(
       AppConstants.tableChecklistItems,
-      {
-        'is_deleted': 0,
-        'updated_at': now,
-      },
+      {'is_deleted': 0, 'updated_at': now},
       where: condition,
       whereArgs: args,
     );
 
     return await db.update(
       AppConstants.tableTrips,
-      {
-        'is_deleted': 0,
-        'updated_at': now,
-      },
+      {'is_deleted': 0, 'updated_at': now},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1098,7 +1276,9 @@ class DatabaseHelper {
   /// Retrieves all trips marked for deletion (is_deleted == 1) strictly filtered by userId for cloud sync
   Future<List<Trip>> getDeletedTrips({String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final result = await db.query(
       AppConstants.tableTrips,
       where: effectiveUserId.isNotEmpty
@@ -1115,7 +1295,9 @@ class DatabaseHelper {
     final effectiveUserId = (userId != null && userId.isNotEmpty)
         ? userId
         : (trip.userId.isNotEmpty ? trip.userId : _currentUserId);
-    final tripToSave = trip.userId == effectiveUserId ? trip : trip.copyWith(userId: effectiveUserId);
+    final tripToSave = trip.userId == effectiveUserId
+        ? trip
+        : trip.copyWith(userId: effectiveUserId);
     await db.insert(
       AppConstants.tableTrips,
       tripToSave.toMap(),
@@ -1133,7 +1315,9 @@ class DatabaseHelper {
     final effectiveUserId = (userId != null && userId.isNotEmpty)
         ? userId
         : (expense.userId.isNotEmpty ? expense.userId : _currentUserId);
-    final expenseToSave = expense.userId == effectiveUserId ? expense : expense.copyWith(userId: effectiveUserId);
+    final expenseToSave = expense.userId == effectiveUserId
+        ? expense
+        : expense.copyWith(userId: effectiveUserId);
     return await db.insert(
       AppConstants.tableExpenses,
       expenseToSave.toMap(),
@@ -1148,7 +1332,9 @@ class DatabaseHelper {
     bool includeDeleted = false,
   }) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final conditions = <String>[];
     final args = <dynamic>[];
 
@@ -1208,13 +1394,12 @@ class DatabaseHelper {
   /// Soft Delete: Marks expense as is_deleted = 1 and updates timestamp
   Future<int> deleteExpense(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableExpenses,
-      {
-        'is_deleted': 1,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1225,13 +1410,12 @@ class DatabaseHelper {
   /// Restores a soft-deleted expense
   Future<int> restoreExpense(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableExpenses,
-      {
-        'is_deleted': 0,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 0, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1252,7 +1436,9 @@ class DatabaseHelper {
   /// Retrieves all expenses marked for deletion (is_deleted == 1) strictly filtered by userId for cloud sync
   Future<List<Expense>> getDeletedExpenses({String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final result = await db.query(
       AppConstants.tableExpenses,
       where: effectiveUserId.isNotEmpty
@@ -1269,7 +1455,9 @@ class DatabaseHelper {
     final effectiveUserId = (userId != null && userId.isNotEmpty)
         ? userId
         : (expense.userId.isNotEmpty ? expense.userId : _currentUserId);
-    final expenseToSave = expense.userId == effectiveUserId ? expense : expense.copyWith(userId: effectiveUserId);
+    final expenseToSave = expense.userId == effectiveUserId
+        ? expense
+        : expense.copyWith(userId: effectiveUserId);
     await db.insert(
       AppConstants.tableExpenses,
       expenseToSave.toMap(),
@@ -1284,11 +1472,18 @@ class DatabaseHelper {
   /// Inserts or replaces a settlement (local writes and remote pulls).
   Future<void> upsertSettlement(Settlement settlement) async {
     final db = await database;
-    await db.insert(AppConstants.tableSettlements, settlement.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      AppConstants.tableSettlements,
+      settlement.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   /// Settlements of one trip, or of every local trip when [tripId] is null (sync).
-  Future<List<Settlement>> getSettlements({String? tripId, bool includeDeleted = false}) async {
+  Future<List<Settlement>> getSettlements({
+    String? tripId,
+    bool includeDeleted = false,
+  }) async {
     final db = await database;
     final conditions = [
       if (tripId != null) 'trip_id = ?',
@@ -1316,13 +1511,20 @@ class DatabaseHelper {
 
   Future<List<Settlement>> getDeletedSettlements() async {
     final db = await database;
-    final rows = await db.query(AppConstants.tableSettlements, where: 'is_deleted = 1');
+    final rows = await db.query(
+      AppConstants.tableSettlements,
+      where: 'is_deleted = 1',
+    );
     return rows.map(Settlement.fromMap).toList();
   }
 
   Future<int> hardDeleteSettlement(String id) async {
     final db = await database;
-    return db.delete(AppConstants.tableSettlements, where: 'id = ?', whereArgs: [id]);
+    return db.delete(
+      AppConstants.tableSettlements,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   // ==========================================
@@ -1335,7 +1537,9 @@ class DatabaseHelper {
     final effectiveUserId = (userId != null && userId.isNotEmpty)
         ? userId
         : (document.userId.isNotEmpty ? document.userId : _currentUserId);
-    final docToSave = document.userId == effectiveUserId ? document : document.copyWith(userId: effectiveUserId);
+    final docToSave = document.userId == effectiveUserId
+        ? document
+        : document.copyWith(userId: effectiveUserId);
     return await db.insert(
       AppConstants.tableDocuments,
       docToSave.toMap(),
@@ -1350,7 +1554,9 @@ class DatabaseHelper {
     bool includeDeleted = false,
   }) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final conditions = <String>[];
     final args = <dynamic>[];
 
@@ -1420,13 +1626,12 @@ class DatabaseHelper {
   /// Soft Delete: Marks document as is_deleted = 1 and updates timestamp
   Future<int> deleteDocument(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableDocuments,
-      {
-        'is_deleted': 1,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1437,13 +1642,12 @@ class DatabaseHelper {
   /// Restores a soft-deleted document
   Future<int> restoreDocument(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableDocuments,
-      {
-        'is_deleted': 0,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 0, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1464,7 +1668,9 @@ class DatabaseHelper {
   /// Retrieves all documents marked for deletion (is_deleted == 1) strictly filtered by userId for cloud sync
   Future<List<Document>> getDeletedDocuments({String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final result = await db.query(
       AppConstants.tableDocuments,
       where: effectiveUserId.isNotEmpty
@@ -1485,7 +1691,9 @@ class DatabaseHelper {
     final effectiveUserId = (userId != null && userId.isNotEmpty)
         ? userId
         : (item.userId.isNotEmpty ? item.userId : _currentUserId);
-    final itemToSave = item.userId == effectiveUserId ? item : item.copyWith(userId: effectiveUserId);
+    final itemToSave = item.userId == effectiveUserId
+        ? item
+        : item.copyWith(userId: effectiveUserId);
     return await db.insert(
       AppConstants.tableChecklistItems,
       itemToSave.toMap(),
@@ -1500,7 +1708,9 @@ class DatabaseHelper {
     bool includeDeleted = false,
   }) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final conditions = <String>[];
     final args = <dynamic>[];
 
@@ -1546,13 +1756,12 @@ class DatabaseHelper {
   /// Soft deletes a checklist item strictly filtered by userId
   Future<int> deleteChecklistItem(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableChecklistItems,
-      {
-        'is_deleted': 1,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1563,13 +1772,12 @@ class DatabaseHelper {
   /// Restores a soft-deleted checklist item strictly filtered by userId
   Future<int> restoreChecklistItem(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableChecklistItems,
-      {
-        'is_deleted': 0,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 0, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: effectiveUserId.isNotEmpty
           ? "id = ? AND (user_id = ? OR user_id = '' OR user_id IS NULL)"
           : 'id = ?',
@@ -1590,7 +1798,9 @@ class DatabaseHelper {
   /// Hard deletes any default seeded demo items for the given user ID or guest
   Future<int> deleteDefaultSeedItems(String? userId) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.delete(
       AppConstants.tableChecklistItems,
       where: effectiveUserId.isNotEmpty
@@ -1603,7 +1813,9 @@ class DatabaseHelper {
   /// Retrieves a single checklist item by ID strictly filtered by userId
   Future<PackingItem?> getChecklistItemById(String id, {String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final maps = await db.query(
       AppConstants.tableChecklistItems,
       where: effectiveUserId.isNotEmpty
@@ -1620,7 +1832,9 @@ class DatabaseHelper {
   /// Retrieves all checklist items marked for deletion (is_deleted == 1) strictly filtered by userId for cloud sync
   Future<List<PackingItem>> getDeletedChecklistItems({String? userId}) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final result = await db.query(
       AppConstants.tableChecklistItems,
       where: effectiveUserId.isNotEmpty
@@ -1635,7 +1849,11 @@ class DatabaseHelper {
   /// Items sharing the same canonical key or normalized name within the same user & trip are deduplicated.
   /// Keeps the packed item (if any is packed), or deterministic ID, or latest updated timestamp.
   /// Returns the count of deleted duplicate rows.
-  Future<int> deduplicateChecklistItems({DatabaseExecutor? executor, String? userId, String? tripId}) async {
+  Future<int> deduplicateChecklistItems({
+    DatabaseExecutor? executor,
+    String? userId,
+    String? tripId,
+  }) async {
     final db = executor ?? await database;
     final List<Map<String, dynamic>> rows;
     if (userId != null && userId.isNotEmpty) {
@@ -1662,7 +1880,8 @@ class DatabaseHelper {
     final Map<String, List<PackingItem>> groups = {};
 
     for (final item in items) {
-      final key = CanonicalPackingCatalog.resolveCanonicalKey(item.name) ??
+      final key =
+          CanonicalPackingCatalog.resolveCanonicalKey(item.name) ??
           CanonicalPackingCatalog.normalize(item.name);
       final groupKey = '${item.userId}:::${item.tripId ?? ""}:::$key';
       groups.putIfAbsent(groupKey, () => []).add(item);
@@ -1680,8 +1899,10 @@ class DatabaseHelper {
         if (a.isPacked != b.isPacked) {
           return a.isPacked ? -1 : 1;
         }
-        final aDeterministic = a.id.startsWith('default_') || a.id.startsWith('tpl_');
-        final bDeterministic = b.id.startsWith('default_') || b.id.startsWith('tpl_');
+        final aDeterministic =
+            a.id.startsWith('default_') || a.id.startsWith('tpl_');
+        final bDeterministic =
+            b.id.startsWith('default_') || b.id.startsWith('tpl_');
         if (aDeterministic != bDeterministic) {
           return aDeterministic ? -1 : 1;
         }
@@ -1715,7 +1936,9 @@ class DatabaseHelper {
     DateTime? updatedAt,
   }) async {
     final db = await database;
-    final effectiveUid = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final now = updatedAt ?? DateTime.now();
     final row = <String, dynamic>{
       'code': code.toUpperCase().trim(),
@@ -1737,7 +1960,9 @@ class DatabaseHelper {
   /// Deletes a marked country for a user from local SQLite
   Future<int> deleteTravelMapCountry(String code, {String? userId}) async {
     final db = await database;
-    final effectiveUid = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.delete(
       AppConstants.tableTravelMap,
       where: 'user_id = ? AND code = ?',
@@ -1748,22 +1973,26 @@ class DatabaseHelper {
   /// Soft deletes a marked country for synchronization
   Future<int> softDeleteTravelMapCountry(String code, {String? userId}) async {
     final db = await database;
-    final effectiveUid = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     return await db.update(
       AppConstants.tableTravelMap,
-      {
-        'is_deleted': 1,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: 'user_id = ? AND code = ?',
       whereArgs: [effectiveUid, code.toUpperCase().trim()],
     );
   }
 
   /// Retrieves all marked countries for a user from local SQLite
-  Future<List<Map<String, dynamic>>> getTravelMapCountries({String? userId, bool includeDeleted = false}) async {
+  Future<List<Map<String, dynamic>>> getTravelMapCountries({
+    String? userId,
+    bool includeDeleted = false,
+  }) async {
     final db = await database;
-    final effectiveUid = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     if (effectiveUid.isNotEmpty) {
       if (includeDeleted) {
         return await db.query(
@@ -1799,7 +2028,8 @@ class DatabaseHelper {
   Future<int> insertItineraryItem(Map<String, dynamic> row) async {
     final db = await database;
     final rowCopy = Map<String, dynamic>.from(row);
-    if (!rowCopy.containsKey('user_id') || (rowCopy['user_id'] as String).isEmpty) {
+    if (!rowCopy.containsKey('user_id') ||
+        (rowCopy['user_id'] as String).isEmpty) {
       rowCopy['user_id'] = _currentUserId;
     }
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -1809,10 +2039,25 @@ class DatabaseHelper {
 
     // Filter to valid SQLite table columns to prevent unknown column exceptions
     const validColumns = {
-      'id', 'user_id', 'trip_id', 'day_number', 'date', 'time', 'end_time',
-      'title', 'description', 'location', 'category', 'cost', 'currency',
-      'is_completed', 'created_at', 'updated_at', 'is_deleted',
-      'created_by_name', 'order_index'
+      'id',
+      'user_id',
+      'trip_id',
+      'day_number',
+      'date',
+      'time',
+      'end_time',
+      'title',
+      'description',
+      'location',
+      'category',
+      'cost',
+      'currency',
+      'is_completed',
+      'created_at',
+      'updated_at',
+      'is_deleted',
+      'created_by_name',
+      'order_index',
     };
     rowCopy.removeWhere((key, _) => !validColumns.contains(key));
 
@@ -1848,9 +2093,13 @@ class DatabaseHelper {
   }
 
   /// Retrieves soft-deleted itinerary activities for two-way cloud synchronization
-  Future<List<Map<String, dynamic>>> getDeletedItineraryItems({String? userId}) async {
+  Future<List<Map<String, dynamic>>> getDeletedItineraryItems({
+    String? userId,
+  }) async {
     final db = await database;
-    final effectiveUserId = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUserId = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     if (effectiveUserId.isNotEmpty) {
       return await db.query(
         AppConstants.tableItineraryItems,
@@ -1905,10 +2154,25 @@ class DatabaseHelper {
 
     // Filter to valid SQLite table columns to prevent unknown column exceptions
     const validColumns = {
-      'id', 'user_id', 'trip_id', 'day_number', 'date', 'time', 'end_time',
-      'title', 'description', 'location', 'category', 'cost', 'currency',
-      'is_completed', 'created_at', 'updated_at', 'is_deleted',
-      'created_by_name', 'order_index'
+      'id',
+      'user_id',
+      'trip_id',
+      'day_number',
+      'date',
+      'time',
+      'end_time',
+      'title',
+      'description',
+      'location',
+      'category',
+      'cost',
+      'currency',
+      'is_completed',
+      'created_at',
+      'updated_at',
+      'is_deleted',
+      'created_by_name',
+      'order_index',
     };
     rowCopy.removeWhere((key, _) => !validColumns.contains(key));
 
@@ -1939,10 +2203,7 @@ class DatabaseHelper {
     final db = await database;
     return await db.update(
       AppConstants.tableItineraryItems,
-      {
-        'is_deleted': 1,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -1970,7 +2231,9 @@ class DatabaseHelper {
 
     final db = await database;
     final term = '%$trimmed%';
-    final effectiveUid = (userId != null && userId.isNotEmpty) ? userId : _currentUserId;
+    final effectiveUid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : _currentUserId;
     final results = <Map<String, dynamic>>[];
 
     final bool hasUid = effectiveUid.isNotEmpty;
@@ -1979,11 +2242,22 @@ class DatabaseHelper {
     final tripWhere = hasUid
         ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (title LIKE ? OR destination LIKE ? OR notes LIKE ?)'
         : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR destination LIKE ? OR notes LIKE ?)';
-    final tripArgs = hasUid ? [effectiveUid, term, term, term] : [term, term, term];
+    final tripArgs = hasUid
+        ? [effectiveUid, term, term, term]
+        : [term, term, term];
 
     final trips = await db.query(
       AppConstants.tableTrips,
-      columns: ['id', 'title', 'destination', 'country_code', 'start_date', 'end_date', 'transport_mode', 'updated_at'],
+      columns: [
+        'id',
+        'title',
+        'destination',
+        'country_code',
+        'start_date',
+        'end_date',
+        'transport_mode',
+        'updated_at',
+      ],
       where: tripWhere,
       whereArgs: tripArgs,
       orderBy: 'updated_at DESC',
@@ -2003,7 +2277,16 @@ class DatabaseHelper {
 
     final items = await db.query(
       AppConstants.tableChecklistItems,
-      columns: ['id', 'trip_id', 'name', 'category', 'quantity', 'is_packed', 'tag', 'updated_at'],
+      columns: [
+        'id',
+        'trip_id',
+        'name',
+        'category',
+        'quantity',
+        'is_packed',
+        'tag',
+        'updated_at',
+      ],
       where: itemWhere,
       whereArgs: itemArgs,
       orderBy: 'updated_at DESC',
@@ -2019,11 +2302,22 @@ class DatabaseHelper {
     final docWhere = hasUid
         ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)'
         : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)';
-    final docArgs = hasUid ? [effectiveUid, term, term, term] : [term, term, term];
+    final docArgs = hasUid
+        ? [effectiveUid, term, term, term]
+        : [term, term, term];
 
     final docs = await db.query(
       AppConstants.tableDocuments,
-      columns: ['id', 'trip_id', 'title', 'category', 'sub_category', 'file_type', 'local_image_path', 'updated_at'],
+      columns: [
+        'id',
+        'trip_id',
+        'title',
+        'category',
+        'sub_category',
+        'file_type',
+        'local_image_path',
+        'updated_at',
+      ],
       where: docWhere,
       whereArgs: docArgs,
       orderBy: 'updated_at DESC',
@@ -2039,11 +2333,22 @@ class DatabaseHelper {
     final expWhere = hasUid
         ? '(user_id = ? OR user_id = \'\') AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)'
         : '(user_id = \'\' OR user_id IS NULL) AND is_deleted = 0 AND (title LIKE ? OR category LIKE ? OR notes LIKE ?)';
-    final expArgs = hasUid ? [effectiveUid, term, term, term] : [term, term, term];
+    final expArgs = hasUid
+        ? [effectiveUid, term, term, term]
+        : [term, term, term];
 
     final expenses = await db.query(
       AppConstants.tableExpenses,
-      columns: ['id', 'trip_id', 'title', 'amount', 'currency', 'category', 'date', 'updated_at'],
+      columns: [
+        'id',
+        'trip_id',
+        'title',
+        'amount',
+        'currency',
+        'category',
+        'date',
+        'updated_at',
+      ],
       where: expWhere,
       whereArgs: expArgs,
       orderBy: 'updated_at DESC',
@@ -2057,12 +2362,25 @@ class DatabaseHelper {
 
     // 5. Itinerary activities: every member's activities of the trips this account can see
     // (owned or shared), never those of deleted trips.
-    final visibleTripIds = (await getTrips(userId: userId)).map((t) => t.id).toList();
+    final visibleTripIds = (await getTrips(userId: userId))
+        .map((t) => t.id)
+        .toList();
     if (visibleTripIds.isNotEmpty) {
       final activities = await db.query(
         AppConstants.tableItineraryItems,
-        columns: ['id', 'trip_id', 'title', 'location', 'date', 'time', 'day_number', 'category', 'updated_at'],
-        where: 'trip_id IN (${List.filled(visibleTripIds.length, '?').join(',')}) AND is_deleted = 0 '
+        columns: [
+          'id',
+          'trip_id',
+          'title',
+          'location',
+          'date',
+          'time',
+          'day_number',
+          'category',
+          'updated_at',
+        ],
+        where:
+            'trip_id IN (${List.filled(visibleTripIds.length, '?').join(',')}) AND is_deleted = 0 '
             'AND (title LIKE ? OR location LIKE ? OR description LIKE ?)',
         whereArgs: [...visibleTripIds, term, term, term],
         orderBy: 'updated_at DESC',

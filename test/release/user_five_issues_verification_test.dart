@@ -28,8 +28,12 @@ void main() {
       for (int i = 0; i < listTr.length - 1; i++) {
         final current = listTr[i].getLocalizedName('tr').toLowerCase();
         final next = listTr[i + 1].getLocalizedName('tr').toLowerCase();
-        expect(current.compareTo(next) <= 0, isTrue,
-            reason: '${listTr[i].getLocalizedName('tr')} should precede or equal ${listTr[i + 1].getLocalizedName('tr')}');
+        expect(
+          current.compareTo(next) <= 0,
+          isTrue,
+          reason:
+              '${listTr[i].getLocalizedName('tr')} should precede or equal ${listTr[i + 1].getLocalizedName('tr')}',
+        );
       }
 
       // In Turkish, Germany is 'Almanya' (starts with A) and comes before Turkey 'Türkiye' (starts with T)
@@ -46,8 +50,12 @@ void main() {
       for (int i = 0; i < listEn.length - 1; i++) {
         final current = listEn[i].getLocalizedName('en').toLowerCase();
         final next = listEn[i + 1].getLocalizedName('en').toLowerCase();
-        expect(current.compareTo(next) <= 0, isTrue,
-            reason: '${listEn[i].getLocalizedName('en')} should precede or equal ${listEn[i + 1].getLocalizedName('en')}');
+        expect(
+          current.compareTo(next) <= 0,
+          isTrue,
+          reason:
+              '${listEn[i].getLocalizedName('en')} should precede or equal ${listEn[i + 1].getLocalizedName('en')}',
+        );
       }
 
       // In English, 'Germany' starts with G, while 'Austria' starts with A. Austria precedes Germany.
@@ -68,24 +76,69 @@ void main() {
   });
 
   group('Issue 2: Wishlist Countries in Story Export', () {
-    test('Wishlist items list formatting preserves multiple wishlist countries', () {
-      final countries = [
-        const TravelCountry(code: 'TR', nameEn: 'Turkey', nameTr: 'Türkiye', flag: '🇹🇷', continent: 'Europe', capital: 'Ankara', latitude: 39, longitude: 35, status: CountryStatus.wishlist),
-        const TravelCountry(code: 'GB', nameEn: 'United Kingdom', nameTr: 'Birleşik Krallık', flag: '🇬🇧', continent: 'Europe', capital: 'London', latitude: 51, longitude: 0, status: CountryStatus.wishlist),
-        const TravelCountry(code: 'JP', nameEn: 'Japan', nameTr: 'Japonya', flag: '🇯🇵', continent: 'Asia', capital: 'Tokyo', latitude: 35, longitude: 139, status: CountryStatus.wishlist),
-        const TravelCountry(code: 'PE', nameEn: 'Peru', nameTr: 'Peru', flag: '🇵🇪', continent: 'Americas', capital: 'Lima', latitude: -12, longitude: -77, status: CountryStatus.wishlist),
-      ];
+    test(
+      'Wishlist items list formatting preserves multiple wishlist countries',
+      () {
+        final countries = [
+          const TravelCountry(
+            code: 'TR',
+            nameEn: 'Turkey',
+            nameTr: 'Türkiye',
+            flag: '🇹🇷',
+            continent: 'Europe',
+            capital: 'Ankara',
+            latitude: 39,
+            longitude: 35,
+            status: CountryStatus.wishlist,
+          ),
+          const TravelCountry(
+            code: 'GB',
+            nameEn: 'United Kingdom',
+            nameTr: 'Birleşik Krallık',
+            flag: '🇬🇧',
+            continent: 'Europe',
+            capital: 'London',
+            latitude: 51,
+            longitude: 0,
+            status: CountryStatus.wishlist,
+          ),
+          const TravelCountry(
+            code: 'JP',
+            nameEn: 'Japan',
+            nameTr: 'Japonya',
+            flag: '🇯🇵',
+            continent: 'Asia',
+            capital: 'Tokyo',
+            latitude: 35,
+            longitude: 139,
+            status: CountryStatus.wishlist,
+          ),
+          const TravelCountry(
+            code: 'PE',
+            nameEn: 'Peru',
+            nameTr: 'Peru',
+            flag: '🇵🇪',
+            continent: 'Americas',
+            capital: 'Lima',
+            latitude: -12,
+            longitude: -77,
+            status: CountryStatus.wishlist,
+          ),
+        ];
 
-      final wishlistCountries = countries.where((c) => c.isWishlist).toList();
-      expect(wishlistCountries.length, 4);
+        final wishlistCountries = countries.where((c) => c.isWishlist).toList();
+        expect(wishlistCountries.length, 4);
 
-      // All 4 countries are present and localized
-      final ptNames = wishlistCountries.map((c) => c.getLocalizedName('pt')).join(', ');
-      expect(ptNames.contains('Turquia'), isTrue);
-      expect(ptNames.contains('Reino Unido'), isTrue);
-      expect(ptNames.contains('Japão'), isTrue);
-      expect(ptNames.contains('Peru'), isTrue);
-    });
+        // All 4 countries are present and localized
+        final ptNames = wishlistCountries
+            .map((c) => c.getLocalizedName('pt'))
+            .join(', ');
+        expect(ptNames.contains('Turquia'), isTrue);
+        expect(ptNames.contains('Reino Unido'), isTrue);
+        expect(ptNames.contains('Japão'), isTrue);
+        expect(ptNames.contains('Peru'), isTrue);
+      },
+    );
   });
 
   group('Issue 5: Widget Localization & Modes', () {
@@ -94,15 +147,18 @@ void main() {
       await PreferencesService.init();
     });
 
-    test('PreferencesService handles world_map, trip and auto widget modes', () async {
-      await PreferencesService.instance.setWidgetMode('world_map');
-      expect(PreferencesService.instance.getWidgetMode(), 'world_map');
+    test(
+      'PreferencesService handles world_map, trip and auto widget modes',
+      () async {
+        await PreferencesService.instance.setWidgetMode('world_map');
+        expect(PreferencesService.instance.getWidgetMode(), 'world_map');
 
-      await PreferencesService.instance.setWidgetMode('trip');
-      expect(PreferencesService.instance.getWidgetMode(), 'trip');
+        await PreferencesService.instance.setWidgetMode('trip');
+        expect(PreferencesService.instance.getWidgetMode(), 'trip');
 
-      await PreferencesService.instance.setWidgetMode('auto');
-      expect(PreferencesService.instance.getWidgetMode(), 'auto');
-    });
+        await PreferencesService.instance.setWidgetMode('auto');
+        expect(PreferencesService.instance.getWidgetMode(), 'auto');
+      },
+    );
   });
 }

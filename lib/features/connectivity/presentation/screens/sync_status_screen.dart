@@ -55,7 +55,9 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
               padding: const EdgeInsets.all(6),
               margin: const EdgeInsets.only(right: 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.6,
+                ),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -67,8 +69,11 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
             Flexible(
               child: Text(
                 appL10nFor(langCode).connSyncStatusTitle,
-                style: theme.appBarTheme.titleTextStyle ??
-                    theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                style:
+                    theme.appBarTheme.titleTextStyle ??
+                    theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -86,7 +91,9 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
             onPressed: isSyncing
                 ? null
                 : () {
-                    ref.read(connectivityControllerProvider.notifier).triggerManualSync();
+                    ref
+                        .read(connectivityControllerProvider.notifier)
+                        .triggerManualSync();
                   },
           ),
         ],
@@ -114,13 +121,18 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: (isOnline ? const Color(0xFF10B981) : const Color(0xFFF59E0B))
-                            .withValues(alpha: 0.15),
+                        color:
+                            (isOnline
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFF59E0B))
+                                .withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         isOnline ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-                        color: isOnline ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                        color: isOnline
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFFF59E0B),
                         size: 20,
                       ),
                     ),
@@ -133,7 +145,10 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                             isOnline
                                 ? appL10nFor(langCode).connOnlineStatus
                                 : appL10nFor(langCode).connOfflineStatus,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -155,7 +170,9 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                     onPressed: isSyncing
                         ? null
                         : () {
-                            ref.read(connectivityControllerProvider.notifier).triggerManualSync();
+                            ref
+                                .read(connectivityControllerProvider.notifier)
+                                .triggerManualSync();
                           },
                     icon: isSyncing
                         ? const SizedBox(
@@ -175,7 +192,9 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                     ),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 11),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -199,7 +218,10 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
               Expanded(
                 child: Text(
                   appL10nFor(langCode).connSyncHistory,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -208,12 +230,17 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
               if (connState.syncHistory.isNotEmpty)
                 TextButton(
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   onPressed: () {
-                    ref.read(connectivityControllerProvider.notifier).clearSyncHistory();
+                    ref
+                        .read(connectivityControllerProvider.notifier)
+                        .clearSyncHistory();
                   },
                   child: Text(
                     appL10nFor(langCode).connClearHistory,
@@ -238,7 +265,9 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                   Icon(
                     Icons.history_toggle_off_rounded,
                     size: 40,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.4,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -254,10 +283,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
             )
           else
             ...connState.syncHistory.map(
-              (entry) => SyncHistoryTile(
-                entry: entry,
-                languageCode: langCode,
-              ),
+              (entry) => SyncHistoryTile(entry: entry, languageCode: langCode),
             ),
           const SizedBox(height: 32),
         ],

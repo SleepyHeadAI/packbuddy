@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../domain/faq_item.dart';
 
 /// Static catalog of all curated FAQ items in PackBuddy
@@ -70,11 +71,7 @@ class FaqData {
     ),
 
     // Cloud Sync
-    FaqItem(
-      id: 'twoWaySync',
-      category: 'sync',
-      icon: Icons.sync_rounded,
-    ),
+    FaqItem(id: 'twoWaySync', category: 'sync', icon: Icons.sync_rounded),
     FaqItem(
       id: 'multiDeviceAccess',
       category: 'sync',
@@ -126,4 +123,3 @@ class FaqData {
     }
   }
 }
-

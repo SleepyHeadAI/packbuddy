@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../services/app_widget_service.dart';
 import '../services/preferences_service.dart';
 import '../services/telemetry_service.dart';
@@ -12,8 +13,12 @@ class LocaleNotifier extends StateNotifier<Locale> {
   final PreferencesService _prefs;
 
   LocaleNotifier([PreferencesService? prefs])
-      : _prefs = prefs ?? PreferencesService.instance,
-        super(prefs?.getLocale() ?? PreferencesService.instance.getLocale() ?? const Locale('tr'));
+    : _prefs = prefs ?? PreferencesService.instance,
+      super(
+        prefs?.getLocale() ??
+            PreferencesService.instance.getLocale() ??
+            const Locale('tr'),
+      );
 
   void setLocale(Locale locale) {
     if (state != locale) {

@@ -51,144 +51,174 @@ void main() {
       expect(pins.lockoutRemainingSeconds(), 0);
     });
 
-    test('Old failed attempts (>10 minutes) are pruned and do not trigger lockout', () async {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      final elevenMinutesAgo = now - (11 * 60 * 1000);
+    test(
+      'Old failed attempts (>10 minutes) are pruned and do not trigger lockout',
+      () async {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final elevenMinutesAgo = now - (11 * 60 * 1000);
 
-      // Attempt history lives in secure storage (uid-scoped; 'guest' without Firebase user)
-      FlutterSecureStorage.setMockInitialValues({
-        'guest_vault_pin_failed_attempts': jsonEncode([
-          elevenMinutesAgo,
-          elevenMinutesAgo + 1000,
-          elevenMinutesAgo + 2000,
-          elevenMinutesAgo + 3000,
-          now,
-        ]),
-      });
-      pins.resetCacheForTesting();
-      await pins.ensureLoaded();
+        // Attempt history lives in secure storage (uid-scoped; 'guest' without Firebase user)
+        FlutterSecureStorage.setMockInitialValues({
+          'guest_vault_pin_failed_attempts': jsonEncode([
+            elevenMinutesAgo,
+            elevenMinutesAgo + 1000,
+            elevenMinutesAgo + 2000,
+            elevenMinutesAgo + 3000,
+            now,
+          ]),
+        });
+        pins.resetCacheForTesting();
+        await pins.ensureLoaded();
 
-      // Only the 1 recent attempt within 10 minutes should count!
-      expect(pins.failedAttemptsCount(), 1);
-      expect(pins.isLockedOut(), isFalse);
-    });
+        // Only the 1 recent attempt within 10 minutes should count!
+        expect(pins.failedAttemptsCount(), 1);
+        expect(pins.isLockedOut(), isFalse);
+      },
+    );
 
-    testWidgets('VaultLockView displays lockout timer and disables digits when locked out', (tester) async {
-      await pins.setPin('4321');
+    testWidgets(
+      'VaultLockView displays lockout timer and disables digits when locked out',
+      (tester) async {
+        await pins.setPin('4321');
 
-      // Record 5 failed attempts to lock out
-      for (int i = 0; i < 5; i++) {
-        await pins.recordFailedAttempt();
-      }
-      expect(pins.isLockedOut(), isTrue);
+        // Record 5 failed attempts to lock out
+        for (int i = 0; i < 5; i++) {
+          await pins.recordFailedAttempt();
+        }
+        expect(pins.isLockedOut(), isTrue);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authUserProvider.overrideWithValue(null),
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: Scaffold(body: VaultLockView()),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authUserProvider.overrideWithValue(null),
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: Scaffold(body: VaultLockView()),
+            ),
           ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // Lockout warning and timer should be rendered
-      expect(find.textContaining('Kasa Kilitlendi'), findsOneWidget);
-      expect(find.textContaining('Son 10 dakikada 5 kez hatalı PIN girildi'), findsOneWidget);
+        // Lockout warning and timer should be rendered
+        expect(find.textContaining('Kasa Kilitlendi'), findsOneWidget);
+        expect(
+          find.textContaining('Son 10 dakikada 5 kez hatalı PIN girildi'),
+          findsOneWidget,
+        );
 
-      // Tapping number buttons does not change input
-      await tester.tap(find.text('1'));
-      await tester.pump();
-      expect(find.byType(AnimatedContainer), findsNWidgets(4)); // PIN dots remain empty
+        // Tapping number buttons does not change input
+        await tester.tap(find.text('1'));
+        await tester.pump();
+        expect(
+          find.byType(AnimatedContainer),
+          findsNWidgets(4),
+        ); // PIN dots remain empty
 
-      // Forgot PIN button is still available to allow legit recovery
-      expect(find.byKey(const Key('forgot_vault_pin_button')), findsOneWidget);
-    });
+        // Forgot PIN button is still available to allow legit recovery
+        expect(
+          find.byKey(const Key('forgot_vault_pin_button')),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('Entering incorrect PIN in VaultLockView displays both SnackBar and in-place remaining attempts counter (4/5)', (tester) async {
-      await pins.setPin('9999');
+    testWidgets(
+      'Entering incorrect PIN in VaultLockView displays both SnackBar and in-place remaining attempts counter (4/5)',
+      (tester) async {
+        await pins.setPin('9999');
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authUserProvider.overrideWithValue(null),
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: Scaffold(body: VaultLockView()),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authUserProvider.overrideWithValue(null),
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: Scaffold(body: VaultLockView()),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Enter wrong PIN: 1, 2, 3, 4
-      await tester.tap(find.text('1'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4'));
-      await tester.pumpAndSettle();
+        // Enter wrong PIN: 1, 2, 3, 4
+        await tester.tap(find.text('1'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4'));
+        await tester.pumpAndSettle();
 
-      // In-place prominent warning banner under dots must be visible!
-      expect(find.textContaining('Hatalı PIN kodu! Kalan deneme hakkı: 4/5'), findsWidgets);
+        // In-place prominent warning banner under dots must be visible!
+        expect(
+          find.textContaining('Hatalı PIN kodu! Kalan deneme hakkı: 4/5'),
+          findsWidgets,
+        );
 
-      // Enter 2nd wrong PIN: 1, 1, 1, 1
-      await tester.tap(find.text('1'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('1'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('1'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('1'));
-      await tester.pumpAndSettle();
+        // Enter 2nd wrong PIN: 1, 1, 1, 1
+        await tester.tap(find.text('1'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('1'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('1'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('1'));
+        await tester.pumpAndSettle();
 
-      // Count decrements to 3/5!
-      expect(find.textContaining('Hatalı PIN kodu! Kalan deneme hakkı: 3/5'), findsWidgets);
-    });
+        // Count decrements to 3/5!
+        expect(
+          find.textContaining('Hatalı PIN kodu! Kalan deneme hakkı: 3/5'),
+          findsWidgets,
+        );
+      },
+    );
 
-    testWidgets('Entering incorrect PIN in English locale displays "Attempts remaining: 4/5"', (tester) async {
-      await pins.setPin('9999');
+    testWidgets(
+      'Entering incorrect PIN in English locale displays "Attempts remaining: 4/5"',
+      (tester) async {
+        await pins.setPin('9999');
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authUserProvider.overrideWithValue(null),
-            mainNavigationIndexProvider.overrideWith((ref) => 3),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: Scaffold(body: VaultLockView()),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authUserProvider.overrideWithValue(null),
+              mainNavigationIndexProvider.overrideWith((ref) => 3),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('en'),
+              home: Scaffold(body: VaultLockView()),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Enter wrong PIN: 1, 2, 3, 4
-      await tester.tap(find.text('1'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('2'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('3'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('4'));
-      await tester.pumpAndSettle();
+        // Enter wrong PIN: 1, 2, 3, 4
+        await tester.tap(find.text('1'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('2'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('3'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('4'));
+        await tester.pumpAndSettle();
 
-      // In English locale
-      expect(find.textContaining('Incorrect PIN! Attempts remaining: 4/5'), findsWidgets);
-    });
+        // In English locale
+        expect(
+          find.textContaining('Incorrect PIN! Attempts remaining: 4/5'),
+          findsWidgets,
+        );
+      },
+    );
   });
 }

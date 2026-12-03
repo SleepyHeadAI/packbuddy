@@ -97,191 +97,237 @@ void main() {
         final themeName = themeEntry.key;
         final theme = themeEntry.value;
 
-        testWidgets('1. HelpScreen renders cleanly on $sizeName with $themeName theme', (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
+        testWidgets(
+          '1. HelpScreen renders cleanly on $sizeName with $themeName theme',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
 
-          for (final locale in [const Locale('en'), const Locale('tr'), const Locale('ar')]) {
+            for (final locale in [
+              const Locale('en'),
+              const Locale('tr'),
+              const Locale('ar'),
+            ]) {
+              await tester.pumpWidget(
+                MaterialApp(
+                  locale: locale,
+                  theme: theme,
+                  home: const HelpScreen(),
+                ),
+              );
+              await tester.pumpAndSettle();
+              expect(find.byType(HelpScreen), findsOneWidget);
+              expect(find.byType(TextField), findsOneWidget);
+              expect(tester.takeException(), isNull);
+            }
+          },
+        );
+
+        testWidgets(
+          '2. SyncStatusScreen and ConnectivityBanner render on $sizeName ($themeName)',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+
             await tester.pumpWidget(
-              MaterialApp(
-                locale: locale,
-                theme: theme,
-                home: const HelpScreen(),
+              ProviderScope(
+                overrides: [
+                  connectivityControllerProvider.overrideWith((ref) {
+                    final controller = ConnectivityController(ref);
+                    controller.state = ConnectivityControllerState(
+                      syncStatus: SyncStatus.noInternet,
+                      pendingChangesCount: 14,
+                      pendingBreakdown: const {
+                        'trips': 2,
+                        'checklist': 8,
+                        'expenses': 3,
+                        'documents': 1,
+                      },
+                      syncHistory: [
+                        SyncLogEntry(
+                          id: 'log_1',
+                          timestamp: DateTime.now(),
+                          status: 'noInternet',
+                          errorMessage: 'Network timeout',
+                        ),
+                      ],
+                    );
+                    return controller;
+                  }),
+                  syncEngineProvider.overrideWith(
+                    (ref) => SyncEngineMock(
+                      const SyncState(status: SyncStatus.noInternet),
+                    ),
+                  ),
+                ],
+                child: MaterialApp(
+                  theme: theme,
+                  home: const SyncStatusScreen(),
+                ),
               ),
             );
+
             await tester.pumpAndSettle();
-            expect(find.byType(HelpScreen), findsOneWidget);
-            expect(find.byType(TextField), findsOneWidget);
+            expect(find.byType(SyncStatusScreen), findsOneWidget);
             expect(tester.takeException(), isNull);
-          }
-        });
+          },
+        );
 
-        testWidgets('2. SyncStatusScreen and ConnectivityBanner render on $sizeName ($themeName)', (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
+        testWidgets(
+          '3. ProfileScreen renders without overflow on $sizeName ($themeName)',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
 
-          await tester.pumpWidget(
-            ProviderScope(
-              overrides: [
-                connectivityControllerProvider.overrideWith((ref) {
-                  final controller = ConnectivityController(ref);
-                  controller.state = ConnectivityControllerState(
-                    syncStatus: SyncStatus.noInternet,
-                    pendingChangesCount: 14,
-                    pendingBreakdown: const {
-                      'trips': 2,
-                      'checklist': 8,
-                      'expenses': 3,
-                      'documents': 1,
-                    },
-                    syncHistory: [
-                      SyncLogEntry(
-                        id: 'log_1',
-                        timestamp: DateTime.now(),
-                        status: 'noInternet',
-                        errorMessage: 'Network timeout',
-                      ),
-                    ],
-                  );
-                  return controller;
-                }),
-                syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.noInternet))),
-              ],
-              child: MaterialApp(
-                theme: theme,
-                home: const SyncStatusScreen(),
+            await tester.pumpWidget(
+              ProviderScope(
+                overrides: [
+                  authUserProvider.overrideWith((ref) => null),
+                  profileControllerProvider.overrideWith((ref) {
+                    final controller = ProfileController(ref);
+                    controller.state = ProfileState(
+                      profile: sampleProfile,
+                      totalTrips: 18,
+                      totalCountriesVisited: 32,
+                      totalPackingItems: 142,
+                      totalDocuments: 15,
+                    );
+                    return controller;
+                  }),
+                ],
+                // WorldMapProfileCard resolves labels via AppLocalizations, so
+                // register the same delegates as production (main.dart).
+                child: MaterialApp(
+                  theme: theme,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  home: const ProfileScreen(),
+                ),
               ),
-            ),
-          );
+            );
 
-          await tester.pumpAndSettle();
-          expect(find.byType(SyncStatusScreen), findsOneWidget);
-          expect(tester.takeException(), isNull);
-        });
+            await tester.pumpAndSettle();
+            expect(find.byType(ProfileScreen), findsOneWidget);
+            expect(find.byType(ProfileHeaderCard), findsOneWidget);
+            final travelStatsFinder = find.byType(TravelStatsCard);
+            await tester.scrollUntilVisible(travelStatsFinder, 200);
+            expect(travelStatsFinder, findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
 
-        testWidgets('3. ProfileScreen renders without overflow on $sizeName ($themeName)', (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
+        testWidgets(
+          '4. GlobalSearchScreen renders without overflow on $sizeName ($themeName)',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
 
-          await tester.pumpWidget(
-            ProviderScope(
-              overrides: [
-                authUserProvider.overrideWith((ref) => null),
-                profileControllerProvider.overrideWith((ref) {
-                  final controller = ProfileController(ref);
-                  controller.state = ProfileState(
-                    profile: sampleProfile,
-                    totalTrips: 18,
-                    totalCountriesVisited: 32,
-                    totalPackingItems: 142,
-                    totalDocuments: 15,
-                  );
-                  return controller;
-                }),
-              ],
-              // WorldMapProfileCard resolves labels via AppLocalizations, so
-              // register the same delegates as production (main.dart).
-              child: MaterialApp(
-                theme: theme,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: const ProfileScreen(),
+            await tester.pumpWidget(
+              ProviderScope(
+                overrides: [
+                  globalSearchControllerProvider.overrideWith((ref) {
+                    final controller = GlobalSearchController(ref);
+                    controller.state = SearchState(
+                      query: 'Tour',
+                      allResults: [sampleSearchResult],
+                      filteredResults: [sampleSearchResult],
+                      recentSearches: const [
+                        'Berlin',
+                        'Museum Ticket',
+                        'Luggage Check',
+                      ],
+                    );
+                    return controller;
+                  }),
+                ],
+                child: MaterialApp(
+                  theme: theme,
+                  home: const GlobalSearchScreen(),
+                ),
               ),
-            ),
-          );
+            );
 
-          await tester.pumpAndSettle();
-          expect(find.byType(ProfileScreen), findsOneWidget);
-          expect(find.byType(ProfileHeaderCard), findsOneWidget);
-          final travelStatsFinder = find.byType(TravelStatsCard);
-          await tester.scrollUntilVisible(travelStatsFinder, 200);
-          expect(travelStatsFinder, findsOneWidget);
-          expect(tester.takeException(), isNull);
-        });
+            await tester.pumpAndSettle();
+            expect(find.byType(GlobalSearchScreen), findsOneWidget);
+            expect(find.byType(SearchResultTile), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
 
-        testWidgets('4. GlobalSearchScreen renders without overflow on $sizeName ($themeName)', (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
+        testWidgets(
+          '5. ItineraryScreen renders without overflow on $sizeName ($themeName)',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
 
-          await tester.pumpWidget(
-            ProviderScope(
-              overrides: [
-                globalSearchControllerProvider.overrideWith((ref) {
-                  final controller = GlobalSearchController(ref);
-                  controller.state = SearchState(
-                    query: 'Tour',
-                    allResults: [sampleSearchResult],
-                    filteredResults: [sampleSearchResult],
-                    recentSearches: const ['Berlin', 'Museum Ticket', 'Luggage Check'],
-                  );
-                  return controller;
-                }),
-              ],
-              child: MaterialApp(
-                theme: theme,
-                home: const GlobalSearchScreen(),
+            await tester.pumpWidget(
+              ProviderScope(
+                overrides: [
+                  tripControllerProvider.overrideWith((ref) {
+                    final c = TripController(ref);
+                    c.state = TripState(trips: [sampleTrip]);
+                    return c;
+                  }),
+                  itineraryControllerFamily(sampleTrip.id).overrideWith((ref) {
+                    final c = ItineraryController(ref, sampleTrip.id);
+                    c.state = ItineraryState(
+                      tripId: sampleTrip.id,
+                      selectedDay: 1,
+                      totalDays: 10,
+                      items: [sampleItineraryItem],
+                    );
+                    return c;
+                  }),
+                ],
+                child: MaterialApp(
+                  theme: theme,
+                  home: ItineraryScreen(trip: sampleTrip),
+                ),
               ),
-            ),
-          );
+            );
 
-          await tester.pumpAndSettle();
-          expect(find.byType(GlobalSearchScreen), findsOneWidget);
-          expect(find.byType(SearchResultTile), findsOneWidget);
-          expect(tester.takeException(), isNull);
-        });
-
-        testWidgets('5. ItineraryScreen renders without overflow on $sizeName ($themeName)', (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
-
-          await tester.pumpWidget(
-            ProviderScope(
-              overrides: [
-                tripControllerProvider.overrideWith((ref) {
-                  final c = TripController(ref);
-                  c.state = TripState(trips: [sampleTrip]);
-                  return c;
-                }),
-                itineraryControllerFamily(sampleTrip.id).overrideWith((ref) {
-                  final c = ItineraryController(ref, sampleTrip.id);
-                  c.state = ItineraryState(
-                    tripId: sampleTrip.id,
-                    selectedDay: 1,
-                    totalDays: 10,
-                    items: [sampleItineraryItem],
-                  );
-                  return c;
-                }),
-              ],
-              child: MaterialApp(
-                theme: theme,
-                home: ItineraryScreen(trip: sampleTrip),
-              ),
-            ),
-          );
-
-          await tester.pumpAndSettle();
-          expect(find.byType(ItineraryScreen), findsOneWidget);
-          expect(find.byType(DayTimelineCard), findsOneWidget);
-          expect(tester.takeException(), isNull);
-        });
+            await tester.pumpAndSettle();
+            expect(find.byType(ItineraryScreen), findsOneWidget);
+            expect(find.byType(DayTimelineCard), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
       }
     }
 
     test('6. All 20 Locales provide non-empty localized strings across all 5 features', () {
       final allLocales = [
-        'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
-        'ko', 'hi', 'ar', 'nl', 'el', 'sv', 'pl', 'id', 'th', 'vi',
+        'en',
+        'tr',
+        'de',
+        'es',
+        'fr',
+        'it',
+        'pt',
+        'ru',
+        'zh',
+        'ja',
+        'ko',
+        'hi',
+        'ar',
+        'nl',
+        'el',
+        'sv',
+        'pl',
+        'id',
+        'th',
+        'vi',
       ];
 
       for (final l in allLocales) {
@@ -361,17 +407,16 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        const MaterialApp(
-          locale: Locale('ar'),
-          home: HelpScreen(),
-        ),
+        const MaterialApp(locale: Locale('ar'), home: HelpScreen()),
       );
       await tester.pumpAndSettle();
       expect(find.byType(HelpScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('8. SyncStatusScreen RTL renders cleanly in Arabic', (tester) async {
+    testWidgets('8. SyncStatusScreen RTL renders cleanly in Arabic', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -397,7 +442,11 @@ void main() {
               );
               return controller;
             }),
-            syncEngineProvider.overrideWith((ref) => SyncEngineMock(const SyncState(status: SyncStatus.noInternet))),
+            syncEngineProvider.overrideWith(
+              (ref) => SyncEngineMock(
+                const SyncState(status: SyncStatus.noInternet),
+              ),
+            ),
           ],
           child: const MaterialApp(
             locale: Locale('ar'),
@@ -410,7 +459,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('9. ProfileScreen RTL renders cleanly in Arabic', (tester) async {
+    testWidgets('9. ProfileScreen RTL renders cleanly in Arabic', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -445,7 +496,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('10. GlobalSearchScreen RTL renders cleanly in Arabic', (tester) async {
+    testWidgets('10. GlobalSearchScreen RTL renders cleanly in Arabic', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -476,7 +529,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('11. ItineraryScreen RTL renders cleanly in Arabic', (tester) async {
+    testWidgets('11. ItineraryScreen RTL renders cleanly in Arabic', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);

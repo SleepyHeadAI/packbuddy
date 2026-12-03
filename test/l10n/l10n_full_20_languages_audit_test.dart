@@ -58,13 +58,36 @@ import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 // =============================================================================
 
 const all20Languages = [
-  'ar', 'de', 'el', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja',
-  'ko', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh',
+  'ar',
+  'de',
+  'el',
+  'en',
+  'es',
+  'fr',
+  'hi',
+  'id',
+  'it',
+  'ja',
+  'ko',
+  'nl',
+  'pl',
+  'pt',
+  'ru',
+  'sv',
+  'th',
+  'tr',
+  'vi',
+  'zh',
 ];
 
 /// Every critical screen is swept in all 20 languages at each of these sizes:
 /// smallest phone, the `< 360` small-screen breakpoint, large phone, tablet.
-const overflowAuditSizes = [Size(320, 568), Size(360, 640), Size(412, 915), Size(800, 1280)];
+const overflowAuditSizes = [
+  Size(320, 568),
+  Size(360, 640),
+  Size(412, 915),
+  Size(800, 1280),
+];
 
 /// Android resource folder per app language (Indonesian uses legacy `in`).
 String androidValuesFolder(String lang) {
@@ -98,21 +121,24 @@ class FakeLocaleNotifier extends LocaleNotifier {
   }
 }
 
-class FakeTripController extends StateNotifier<TripState> implements TripController {
+class FakeTripController extends StateNotifier<TripState>
+    implements TripController {
   FakeTripController(super.state);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakeChecklistNotifier extends StateNotifier<ChecklistState> implements ChecklistNotifier {
+class FakeChecklistNotifier extends StateNotifier<ChecklistState>
+    implements ChecklistNotifier {
   FakeChecklistNotifier(super.state);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakeVaultController extends StateNotifier<VaultState> implements VaultController {
+class FakeVaultController extends StateNotifier<VaultState>
+    implements VaultController {
   FakeVaultController(super.state);
 
   @override
@@ -138,7 +164,8 @@ class FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }
 
-class FakeRevenueCatNotifier extends StateNotifier<ProSubscriptionState> implements MockRevenueCatNotifier {
+class FakeRevenueCatNotifier extends StateNotifier<ProSubscriptionState>
+    implements MockRevenueCatNotifier {
   FakeRevenueCatNotifier(super.state);
 
   @override
@@ -153,7 +180,8 @@ class _QuickActionsOpener extends ConsumerStatefulWidget {
   final Future<void> Function(BuildContext context, WidgetRef ref) open;
 
   @override
-  ConsumerState<_QuickActionsOpener> createState() => _QuickActionsOpenerState();
+  ConsumerState<_QuickActionsOpener> createState() =>
+      _QuickActionsOpenerState();
 }
 
 class _QuickActionsOpenerState extends ConsumerState<_QuickActionsOpener> {
@@ -169,7 +197,8 @@ class _QuickActionsOpenerState extends ConsumerState<_QuickActionsOpener> {
   Widget build(BuildContext context) => const Scaffold(body: SizedBox.expand());
 }
 
-class FakePackingRemindersNotifier extends StateNotifier<bool> implements PackingRemindersNotifier {
+class FakePackingRemindersNotifier extends StateNotifier<bool>
+    implements PackingRemindersNotifier {
   FakePackingRemindersNotifier() : super(true);
 
   @override
@@ -201,7 +230,8 @@ Set<String> declaredPlaceholders(Map<String, dynamic> enArb, String key) {
   return const {};
 }
 
-bool isIcuMessage(String value) => RegExp(r'\{\s*\w+\s*,\s*(plural|select)\s*,').hasMatch(value);
+bool isIcuMessage(String value) =>
+    RegExp(r'\{\s*\w+\s*,\s*(plural|select)\s*,').hasMatch(value);
 
 Set<String> simplePlaceholderTokens(String value) =>
     RegExp(r'\{([A-Za-z_]\w*)\}').allMatches(value).map((m) => m[1]!).toSet();
@@ -231,7 +261,9 @@ Future<List<String>> captureOverflows(Future<void> Function() body) async {
       final source = RegExp(r'(lib/[\w/]+\.dart:\d+)')
           .firstMatch(details.toString().replaceAll('\\', '/'))
           ?.group(1);
-      overflows.add('${text.split('\n').first}${source != null ? ' @ $source' : ''}');
+      overflows.add(
+        '${text.split('\n').first}${source != null ? ' @ $source' : ''}',
+      );
     } else {
       previous?.call(details);
     }
@@ -263,69 +295,98 @@ void main() {
       final files = Directory('lib/l10n')
           .listSync()
           .whereType<File>()
-          .where((f) => RegExp(r'app_[a-z]{2}\.arb$').hasMatch(f.path.replaceAll('\\', '/')))
+          .where(
+            (f) =>
+                RegExp(r'app_[a-z]{2}\.arb$')
+                    .hasMatch(f.path.replaceAll('\\', '/')),
+          )
           .toList();
       expect(files.length, 20);
-      final supported = AppLocalizations.supportedLocales.map((l) => l.languageCode).toSet();
+      final supported = AppLocalizations.supportedLocales
+          .map((l) => l.languageCode)
+          .toSet();
       expect(supported, all20Languages.toSet());
     });
 
-    test('every language has the same keys as app_en.arb (0 missing, 0 orphan)', () {
-      final problems = <String>[];
-      for (final lang in all20Languages) {
-        final keys = messageKeys(arbs[lang]!);
-        final missing = enKeys.difference(keys);
-        final orphan = keys.difference(enKeys);
-        if (missing.isNotEmpty) problems.add('$lang missing ${missing.length}: ${missing.take(10).join(', ')}');
-        if (orphan.isNotEmpty) problems.add('$lang orphan ${orphan.length}: ${orphan.take(10).join(', ')}');
-      }
-      expect(problems, isEmpty, reason: problems.join('\n'));
-    });
+    test(
+      'every language has the same keys as app_en.arb (0 missing, 0 orphan)',
+      () {
+        final problems = <String>[];
+        for (final lang in all20Languages) {
+          final keys = messageKeys(arbs[lang]!);
+          final missing = enKeys.difference(keys);
+          final orphan = keys.difference(enKeys);
+          if (missing.isNotEmpty) {
+            problems.add(
+              '$lang missing ${missing.length}: ${missing.take(10).join(', ')}',
+            );
+          }
+          if (orphan.isNotEmpty) {
+            problems.add(
+              '$lang orphan ${orphan.length}: ${orphan.take(10).join(', ')}',
+            );
+          }
+        }
+        expect(problems, isEmpty, reason: problems.join('\n'));
+      },
+    );
 
     test('no empty values in any language', () {
       final problems = <String>[];
       for (final lang in all20Languages) {
         for (final key in messageKeys(arbs[lang]!)) {
           final value = arbs[lang]![key];
-          if (value is! String || value.trim().isEmpty) problems.add('$lang.$key');
+          if (value is! String || value.trim().isEmpty) {
+            problems.add('$lang.$key');
+          }
         }
       }
-      expect(problems, isEmpty, reason: 'Empty values: ${problems.take(30).join(', ')}');
+      expect(
+        problems,
+        isEmpty,
+        reason: 'Empty values: ${problems.take(30).join(', ')}',
+      );
     });
 
-    test('placeholders and ICU structure match app_en.arb in all 20 languages', () {
-      final en = arbs['en']!;
-      final problems = <String>[];
-      for (final key in enKeys) {
-        final enValue = en[key] as String;
-        final declared = declaredPlaceholders(en, key);
-        final enIcu = isIcuMessage(enValue);
-        for (final lang in all20Languages) {
-          final value = arbs[lang]![key];
-          if (value is! String) continue; // reported by the key-parity test
-          if (!bracesBalanced(value)) {
-            problems.add('$lang.$key: unbalanced braces');
-            continue;
-          }
-          for (final p in declared) {
-            if (!RegExp('\\{\\s*$p\\s*[,}]').hasMatch(value)) {
-              problems.add('$lang.$key: missing {$p}');
+    test(
+      'placeholders and ICU structure match app_en.arb in all 20 languages',
+      () {
+        final en = arbs['en']!;
+        final problems = <String>[];
+        for (final key in enKeys) {
+          final enValue = en[key] as String;
+          final declared = declaredPlaceholders(en, key);
+          final enIcu = isIcuMessage(enValue);
+          for (final lang in all20Languages) {
+            final value = arbs[lang]![key];
+            if (value is! String) continue; // reported by the key-parity test
+            if (!bracesBalanced(value)) {
+              problems.add('$lang.$key: unbalanced braces');
+              continue;
             }
-          }
-          if (enIcu != isIcuMessage(value)) {
-            problems.add('$lang.$key: ICU plural/select mismatch');
-          } else if (enIcu) {
-            if (!value.contains('other{') && !RegExp(r'other\s*\{').hasMatch(value)) {
-              problems.add('$lang.$key: ICU message without "other" branch');
+            for (final p in declared) {
+              if (!RegExp('\\{\\s*$p\\s*[,}]').hasMatch(value)) {
+                problems.add('$lang.$key: missing {$p}');
+              }
             }
-          } else {
-            final extra = simplePlaceholderTokens(value).difference(declared);
-            if (extra.isNotEmpty) problems.add('$lang.$key: unknown placeholder(s) $extra');
+            if (enIcu != isIcuMessage(value)) {
+              problems.add('$lang.$key: ICU plural/select mismatch');
+            } else if (enIcu) {
+              if (!value.contains('other{') &&
+                  !RegExp(r'other\s*\{').hasMatch(value)) {
+                problems.add('$lang.$key: ICU message without "other" branch');
+              }
+            } else {
+              final extra = simplePlaceholderTokens(value).difference(declared);
+              if (extra.isNotEmpty) {
+                problems.add('$lang.$key: unknown placeholder(s) $extra');
+              }
+            }
           }
         }
-      }
-      expect(problems, isEmpty, reason: problems.take(40).join('\n'));
-    });
+        expect(problems, isEmpty, reason: problems.take(40).join('\n'));
+      },
+    );
   });
 
   // ---------------------------------------------------------------------------
@@ -337,14 +398,20 @@ void main() {
     Map<String, String> parseStrings(String lang) {
       final file = File('$resRoot/${androidValuesFolder(lang)}/strings.xml');
       expect(file.existsSync(), isTrue, reason: 'missing ${file.path}');
-      final doc = XmlDocument.parse(file.readAsStringSync()); // throws on invalid XML
+      final doc = XmlDocument.parse(
+        file.readAsStringSync(),
+      ); // throws on invalid XML
       expect(doc.rootElement.name.local, 'resources');
       final map = <String, String>{};
       for (final el in doc.rootElement.findElements('string')) {
         if (el.getAttribute('translatable') == 'false') continue;
         final name = el.getAttribute('name');
         expect(name, isNotNull);
-        expect(map.containsKey(name), isFalse, reason: 'duplicate $name in $lang');
+        expect(
+          map.containsKey(name),
+          isFalse,
+          reason: 'duplicate $name in $lang',
+        );
         map[name!] = el.innerText;
       }
       return map;
@@ -363,14 +430,18 @@ void main() {
         map.forEach((k, v) {
           if (v.trim().isEmpty) problems.add('$lang.$k empty');
           final enHasFormat = en[k]?.contains(r'%1$d') ?? false;
-          if (enHasFormat != v.contains(r'%1$d')) problems.add('$lang.$k format arg mismatch');
+          if (enHasFormat != v.contains(r'%1$d')) {
+            problems.add('$lang.$k format arg mismatch');
+          }
         });
       }
       expect(problems, isEmpty, reason: problems.join('\n'));
     });
 
     test('brand string exists once in the default values only', () {
-      final doc = XmlDocument.parse(File('$resRoot/values/strings.xml').readAsStringSync());
+      final doc = XmlDocument.parse(
+        File('$resRoot/values/strings.xml').readAsStringSync(),
+      );
       final brand = doc.rootElement
           .findElements('string')
           .where((e) => e.getAttribute('name') == 'widget_brand')
@@ -380,23 +451,38 @@ void main() {
     });
 
     test('manifest widget labels and layouts reference string resources', () {
-      final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
       final widgetLabels = RegExp(r'android:label="([^"]*)"')
           .allMatches(manifest)
           .map((m) => m[1]!)
-          .where((l) => l.startsWith('PackBuddy:') || l.startsWith('@string/widget_label'))
+          .where(
+            (l) =>
+                l.startsWith('PackBuddy:') ||
+                l.startsWith('@string/widget_label'),
+          )
           .toList();
       expect(widgetLabels.length, 12);
-      expect(widgetLabels.every((l) => l.startsWith('@string/')), isTrue, reason: '$widgetLabels');
+      expect(
+        widgetLabels.every((l) => l.startsWith('@string/')),
+        isTrue,
+        reason: '$widgetLabels',
+      );
 
-      final turkishLiteral = RegExp(r'android:text="[^"@]*[çğışöüÇĞİŞÖÜ][^"]*"');
+      final turkishLiteral = RegExp(
+        r'android:text="[^"@]*[çğışöüÇĞİŞÖÜ][^"]*"',
+      );
       final offenders = Directory('$resRoot/layout')
           .listSync()
           .whereType<File>()
           .where((f) => turkishLiteral.hasMatch(f.readAsStringSync()))
           .map((f) => f.path)
           .toList();
-      expect(offenders, isEmpty, reason: 'Hard-coded Turkish layout text in $offenders');
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'Hard-coded Turkish layout text in $offenders',
+      );
     });
   });
 
@@ -408,14 +494,28 @@ void main() {
       const missingMarker = '__MISSING__';
       final missing = <String>[];
       for (final c in WorldCountriesData.allCountries) {
-        final en = CapitalNames.getCapitalName(c.code, 'en', fallback: missingMarker);
+        final en = CapitalNames.getCapitalName(
+          c.code,
+          'en',
+          fallback: missingMarker,
+        );
         if (en == missingMarker || en.trim().isEmpty) missing.add(c.code);
         for (final lang in all20Languages) {
-          final name = CapitalNames.getCapitalName(c.code, lang, fallback: missingMarker);
-          if (name == missingMarker || name.trim().isEmpty) missing.add('${c.code}/$lang');
+          final name = CapitalNames.getCapitalName(
+            c.code,
+            lang,
+            fallback: missingMarker,
+          );
+          if (name == missingMarker || name.trim().isEmpty) {
+            missing.add('${c.code}/$lang');
+          }
         }
       }
-      expect(missing, isEmpty, reason: 'Capitals missing: ${missing.take(30).join(', ')}');
+      expect(
+        missing,
+        isEmpty,
+        reason: 'Capitals missing: ${missing.take(30).join(', ')}',
+      );
     });
 
     test('CityNames has 285 cities with all 7 non-Latin scripts filled', () {
@@ -431,7 +531,11 @@ void main() {
           if (v == null || v.trim().isEmpty) missing.add('${city.id}/$script');
         }
       }
-      expect(missing, isEmpty, reason: 'Missing scripts: ${missing.take(40).join(', ')}');
+      expect(
+        missing,
+        isEmpty,
+        reason: 'Missing scripts: ${missing.take(40).join(', ')}',
+      );
     });
   });
 
@@ -446,7 +550,10 @@ void main() {
       });
       await PreferencesService.init();
       await PreferencesService.instance.setOnboardingCompleted(true);
-      await PreferencesService.instance.setLegalConsentAccepted(true, uid: 'test-user-id');
+      await PreferencesService.instance.setLegalConsentAccepted(
+        true,
+        uid: 'test-user-id',
+      );
     });
 
     final now = DateTime(2026, 6, 1);
@@ -500,8 +607,12 @@ void main() {
     );
     final countries = WorldCountriesData.allCountries.map((c) {
       if (c.code == 'TR') return c.copyWith(status: CountryStatus.lived);
-      if (['FR', 'DE', 'GR', 'JP', 'BR'].contains(c.code)) return c.copyWith(status: CountryStatus.visited);
-      if (['NO', 'IS', 'NZ'].contains(c.code)) return c.copyWith(status: CountryStatus.wishlist);
+      if (['FR', 'DE', 'GR', 'JP', 'BR'].contains(c.code)) {
+        return c.copyWith(status: CountryStatus.visited);
+      }
+      if (['NO', 'IS', 'NZ'].contains(c.code)) {
+        return c.copyWith(status: CountryStatus.wishlist);
+      }
       return c;
     }).toList();
 
@@ -517,19 +628,30 @@ void main() {
           localeProvider.overrideWith((ref) => FakeLocaleNotifier(locale)),
           authUserProvider.overrideWithValue(FakeUser()),
           tripControllerProvider.overrideWith(
-            (ref) => FakeTripController(TripState(isLoading: false, trips: [trip])),
+            (ref) =>
+                FakeTripController(TripState(isLoading: false, trips: [trip])),
           ),
           checklistControllerProvider.overrideWith(
-            (ref) => FakeChecklistNotifier(ChecklistState(isLoading: false, items: [item])),
+            (ref) => FakeChecklistNotifier(
+              ChecklistState(isLoading: false, items: [item]),
+            ),
           ),
           vaultControllerProvider.overrideWith(
-            (ref) => FakeVaultController(vault ?? VaultState(isLoading: false, documents: [doc])),
+            (ref) => FakeVaultController(
+              vault ?? VaultState(isLoading: false, documents: [doc]),
+            ),
           ),
-          syncEngineProvider.overrideWith((ref) => FakeSyncEngine(sync ?? failedSync)),
+          syncEngineProvider.overrideWith(
+            (ref) => FakeSyncEngine(sync ?? failedSync),
+          ),
           proSubscriptionProvider.overrideWith(
-            (ref) => FakeRevenueCatNotifier(const ProSubscriptionState(isPro: false)),
+            (ref) => FakeRevenueCatNotifier(
+              const ProSubscriptionState(isPro: false),
+            ),
           ),
-          packingRemindersProvider.overrideWith((ref) => FakePackingRemindersNotifier()),
+          packingRemindersProvider.overrideWith(
+            (ref) => FakePackingRemindersNotifier(),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.lightTheme,
@@ -543,103 +665,151 @@ void main() {
 
     /// name -> builder(lang). Each is rendered in every stress language.
     final cases = <String, Widget Function(String lang)>{
-      'PaywallSheet': (l) => scope(lang: l, home: const Scaffold(body: PaywallSheet())),
-      'LegalConsentScreen': (l) => scope(lang: l, home: const LegalConsentScreen(isMandatoryGate: true)),
+      'PaywallSheet': (l) => scope(
+        lang: l,
+        home: const Scaffold(body: PaywallSheet()),
+      ),
+      'LegalConsentScreen': (l) =>
+          scope(lang: l, home: const LegalConsentScreen(isMandatoryGate: true)),
       // Long labels: auth headline/subtitle, "Forgot Password?", Google button, language chip
       'AuthScreen (sign in)': (l) => scope(lang: l, home: const AuthScreen()),
-      'AuthScreen (sign up)': (l) => scope(lang: l, home: const AuthScreen(initialMode: AuthMode.signUp)),
+      'AuthScreen (sign up)': (l) => scope(
+        lang: l,
+        home: const AuthScreen(initialMode: AuthMode.signUp),
+      ),
       'WorldMapProfileCard (own)': (l) => scope(
-            lang: l,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: WorldMapProfileCard(countries: countries, isOwnProfile: true, onOpenMap: () {}),
-              ),
+        lang: l,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: WorldMapProfileCard(
+              countries: countries,
+              isOwnProfile: true,
+              onOpenMap: () {},
             ),
           ),
+        ),
+      ),
       'WorldMapProfileCard (friend)': (l) => scope(
-            lang: l,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: WorldMapProfileCard(
-                  countries: countries,
-                  isOwnProfile: false,
-                  friendName: 'Konstantinos Papadopoulos',
-                  mutualVisitedCodes: const ['TR', 'FR', 'DE'],
-                ),
-              ),
+        lang: l,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: WorldMapProfileCard(
+              countries: countries,
+              isOwnProfile: false,
+              friendName: 'Konstantinos Papadopoulos',
+              mutualVisitedCodes: const ['TR', 'FR', 'DE'],
             ),
           ),
+        ),
+      ),
       'CurrencyPickerSheet': (l) => scope(
-            lang: l,
-            home: const Scaffold(body: CurrencyPickerSheet(selectedCurrency: 'EUR', defaultCurrency: 'TRY')),
+        lang: l,
+        home: const Scaffold(
+          body: CurrencyPickerSheet(
+            selectedCurrency: 'EUR',
+            defaultCurrency: 'TRY',
           ),
+        ),
+      ),
       'EditProfileSheet': (l) => scope(
-            lang: l,
-            home: Scaffold(
-              body: EditProfileSheet(
-                profile: UserProfile(
-                  uid: 'test-user-id',
-                  displayName: 'Maximilian Schwarzenberger',
-                  email: 'tester@packbuddy.app',
-                  createdAt: DateTime(2025, 5, 1),
-                ),
-                languageCode: l,
-              ),
+        lang: l,
+        home: Scaffold(
+          body: EditProfileSheet(
+            profile: UserProfile(
+              uid: 'test-user-id',
+              displayName: 'Maximilian Schwarzenberger',
+              email: 'tester@packbuddy.app',
+              createdAt: DateTime(2025, 5, 1),
             ),
+            languageCode: l,
           ),
+        ),
+      ),
       'VaultLockView (PIN)': (l) => scope(
-            lang: l,
-            vault: const VaultState(isLoading: false, isLocked: true, hasPin: true),
-            home: const Scaffold(body: VaultLockView()),
-          ),
+        lang: l,
+        vault: const VaultState(isLoading: false, isLocked: true, hasPin: true),
+        home: const Scaffold(body: VaultLockView()),
+      ),
       'VaultLockView (no PIN)': (l) => scope(
-            lang: l,
-            vault: const VaultState(isLoading: false, isLocked: true, hasPin: false),
-            home: const Scaffold(body: VaultLockView()),
-          ),
+        lang: l,
+        vault: const VaultState(
+          isLoading: false,
+          isLocked: true,
+          hasPin: false,
+        ),
+        home: const Scaffold(body: VaultLockView()),
+      ),
       // Long labels: syncNow, lastSync, syncFailed
-      'SettingsScreen (sync failed)': (l) => scope(lang: l, home: const SettingsScreen()),
+      'SettingsScreen (sync failed)': (l) =>
+          scope(lang: l, home: const SettingsScreen()),
       // Long labels: syncNow, syncFailed, addTrip
-      'DashboardScreen (sync failed)': (l) => scope(lang: l, home: const DashboardScreen()),
+      'DashboardScreen (sync failed)': (l) =>
+          scope(lang: l, home: const DashboardScreen()),
       // Long labels: addTrip, flight
       'TripsScreen': (l) => scope(lang: l, home: const TripsScreen()),
       // Long label: ongoingTrip status badge next to the destination
-      'TripDetailScreen (ongoing trip)': (l) => scope(lang: l, home: TripDetailScreen(trip: ongoingTrip)),
+      'TripDetailScreen (ongoing trip)': (l) => scope(
+        lang: l,
+        home: TripDetailScreen(trip: ongoingTrip),
+      ),
       // Long label: addItem
-      'ChecklistScreen': (l) => scope(lang: l, home: const ChecklistScreen(tripId: 'trip-1', tripTitle: 'European Grand Tour')),
-      'AddPackingItemSheet (add)': (l) => scope(lang: l, home: const Scaffold(body: AddPackingItemSheet(tripId: 'trip-1'))),
+      'ChecklistScreen': (l) => scope(
+        lang: l,
+        home: const ChecklistScreen(
+          tripId: 'trip-1',
+          tripTitle: 'European Grand Tour',
+        ),
+      ),
+      'AddPackingItemSheet (add)': (l) => scope(
+        lang: l,
+        home: const Scaffold(body: AddPackingItemSheet(tripId: 'trip-1')),
+      ),
       // Long label: editItem
       'AddPackingItemSheet (edit)': (l) => scope(
-            lang: l,
-            home: Scaffold(body: AddPackingItemSheet(tripId: 'trip-1', itemToEdit: item)),
-          ),
+        lang: l,
+        home: Scaffold(
+          body: AddPackingItemSheet(tripId: 'trip-1', itemToEdit: item),
+        ),
+      ),
       // Long labels: tapToView, lockVault
       'VaultScreen (unlocked)': (l) => scope(
-            lang: l,
-            vault: VaultState(isLoading: false, isLocked: false, hasPin: true, documents: [doc]),
-            home: const VaultScreen(),
-          ),
+        lang: l,
+        vault: VaultState(
+          isLoading: false,
+          isLocked: false,
+          hasPin: true,
+          documents: [doc],
+        ),
+        home: const VaultScreen(),
+      ),
       // Long label: emailVerifyResendCooldown
-      'EmailVerificationScreen': (l) => scope(lang: l, home: const EmailVerificationScreen()),
+      'EmailVerificationScreen': (l) =>
+          scope(lang: l, home: const EmailVerificationScreen()),
       // Real quick-actions overlays (floating bubbles): every preset label.
       'QuickActions overlay (dashboard)': (l) => scope(
-            lang: l,
-            home: _QuickActionsOpener((c, ref) => QuickActionsSheet.showForDashboard(c, ref: ref)),
-          ),
+        lang: l,
+        home: _QuickActionsOpener(
+          (c, ref) => QuickActionsSheet.showForDashboard(c, ref: ref),
+        ),
+      ),
       'QuickActions overlay (trips)': (l) => scope(
-            lang: l,
-            home: _QuickActionsOpener((c, _) => QuickActionsSheet.showForTrips(c)),
-          ),
+        lang: l,
+        home: _QuickActionsOpener((c, _) => QuickActionsSheet.showForTrips(c)),
+      ),
       'QuickActions overlay (vault)': (l) => scope(
-            lang: l,
-            home: _QuickActionsOpener((c, _) => QuickActionsSheet.showForVault(c)),
-          ),
+        lang: l,
+        home: _QuickActionsOpener((c, _) => QuickActionsSheet.showForVault(c)),
+      ),
       'QuickActions overlay (checklist)': (l) => scope(
-            lang: l,
-            home: _QuickActionsOpener(
-              (c, _) => QuickActionsSheet.showForChecklist(c, tripId: 'trip-1', tripTitle: 'European Grand Tour'),
-            ),
+        lang: l,
+        home: _QuickActionsOpener(
+          (c, _) => QuickActionsSheet.showForChecklist(
+            c,
+            tripId: 'trip-1',
+            tripTitle: 'European Grand Tour',
           ),
+        ),
+      ),
       // Long labels: addTrip, addItem inside quick-action rows
       'QuickActionsSheet': (l) {
         final t = lookupAppLocalizations(Locale(l));
@@ -650,7 +820,14 @@ void main() {
               title: t.syncNow,
               subtitle: '${t.lastSync}: 01.06.2026 12:00',
               items: [
-                for (final label in [t.addTrip, t.addItem, t.editItem, t.lockVault, t.tapToView, t.flight])
+                for (final label in [
+                  t.addTrip,
+                  t.addItem,
+                  t.editItem,
+                  t.lockVault,
+                  t.tapToView,
+                  t.flight,
+                ])
                   QuickActionItem(
                     icon: Icons.add_rounded,
                     iconColor: Colors.blue,
@@ -669,48 +846,70 @@ void main() {
     for (final entry in cases.entries) {
       for (final size in overflowAuditSizes) {
         final sizeLabel = '${size.width.toInt()}x${size.height.toInt()}';
-        testWidgets('${entry.key} renders on $sizeLabel without overflow in all 20 languages', (tester) async {
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
-
-          final failures = <String>[];
-          for (final lang in all20Languages) {
-            final overflows = await captureOverflows(() async {
-              // Unique key per language: re-pumping an unkeyed ProviderScope
-              // reuses its container, so `localeProvider.overrideWith` (like every
-              // other `overrideWith` notifier) would stay on the first language.
-              await tester.pumpWidget(KeyedSubtree(key: ValueKey(lang), child: entry.value(lang)));
-              await tester.pump();
-              await tester.pump(const Duration(milliseconds: 300));
+        testWidgets(
+          '${entry.key} renders on $sizeLabel without overflow in all 20 languages',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(() {
+              tester.view.resetPhysicalSize();
+              tester.view.resetDevicePixelRatio();
             });
-            for (final o in overflows) {
-              failures.add('[$lang] $o');
+
+            final failures = <String>[];
+            for (final lang in all20Languages) {
+              final overflows = await captureOverflows(() async {
+                // Unique key per language: re-pumping an unkeyed ProviderScope
+                // reuses its container, so `localeProvider.overrideWith` (like every
+                // other `overrideWith` notifier) would stay on the first language.
+                await tester.pumpWidget(
+                  KeyedSubtree(key: ValueKey(lang), child: entry.value(lang)),
+                );
+                await tester.pump();
+                await tester.pump(const Duration(milliseconds: 300));
+              });
+              for (final o in overflows) {
+                failures.add('[$lang] $o');
+              }
+
+              // Harness guard: the fresh scope must really run in this language.
+              final container = ProviderScope.containerOf(
+                tester.element(find.byType(MaterialApp)),
+                listen: false,
+              );
+              final providerLang = container.read(localeProvider).languageCode;
+              if (providerLang != lang) {
+                failures.add('[$lang] localeProvider is still $providerLang');
+              }
+
+              // RTL: Arabic must lay out right-to-left inside the rendered tree.
+              final scaffoldFinder = find.byType(Scaffold);
+              if (scaffoldFinder.evaluate().isNotEmpty) {
+                final dir = Directionality.of(
+                  tester.element(scaffoldFinder.first),
+                );
+                final expected = lang == 'ar'
+                    ? TextDirection.rtl
+                    : TextDirection.ltr;
+                if (dir != expected) {
+                  failures.add(
+                    '[$lang] text direction is $dir, expected $expected',
+                  );
+                }
+              }
             }
 
-            // Harness guard: the fresh scope must really run in this language.
-            final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)), listen: false);
-            final providerLang = container.read(localeProvider).languageCode;
-            if (providerLang != lang) failures.add('[$lang] localeProvider is still $providerLang');
+            // Dispose timers/animations before the next case.
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(seconds: 1));
 
-            // RTL: Arabic must lay out right-to-left inside the rendered tree.
-            final scaffoldFinder = find.byType(Scaffold);
-            if (scaffoldFinder.evaluate().isNotEmpty) {
-              final dir = Directionality.of(tester.element(scaffoldFinder.first));
-              final expected = lang == 'ar' ? TextDirection.rtl : TextDirection.ltr;
-              if (dir != expected) failures.add('[$lang] text direction is $dir, expected $expected');
-            }
-          }
-
-          // Dispose timers/animations before the next case.
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pump(const Duration(seconds: 1));
-
-          expect(failures, isEmpty, reason: '${entry.key} @ $sizeLabel:\n${failures.join('\n')}');
-        });
+            expect(
+              failures,
+              isEmpty,
+              reason: '${entry.key} @ $sizeLabel:\n${failures.join('\n')}',
+            );
+          },
+        );
       }
     }
   });

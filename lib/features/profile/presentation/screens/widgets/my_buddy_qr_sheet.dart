@@ -30,10 +30,8 @@ class MyBuddyQrSheet extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => MyBuddyQrSheet(
-        profile: profile,
-        languageCode: languageCode,
-      ),
+      builder: (_) =>
+          MyBuddyQrSheet(profile: profile, languageCode: languageCode),
     );
   }
 
@@ -54,7 +52,8 @@ class MyBuddyQrSheet extends StatelessWidget {
   }
 
   void _shareLink(BuildContext context) {
-    final name = profile.displayName ?? AppLocalizations.of(context)!.emailDefaultName;
+    final name =
+        profile.displayName ?? AppLocalizations.of(context)!.emailDefaultName;
     ShareService.shareText(
       text: appL10nFor(languageCode).friendShareInviteText(name, _inviteUrl),
       subject: appL10nFor(languageCode).friendShareInviteSubject,
@@ -86,7 +85,9 @@ class MyBuddyQrSheet extends StatelessWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.3,
+                ),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -115,7 +116,9 @@ class MyBuddyQrSheet extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              profile.displayName?.isNotEmpty == true ? profile.displayName! : AppLocalizations.of(context)!.emailDefaultName,
+              profile.displayName?.isNotEmpty == true
+                  ? profile.displayName!
+                  : AppLocalizations.of(context)!.emailDefaultName,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
             if (profile.username != null && profile.username!.isNotEmpty) ...[
@@ -135,85 +138,109 @@ class MyBuddyQrSheet extends StatelessWidget {
               Text(
                 AppLocalizations.of(context)!.buddyQrNoUsername,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               )
             else ...[
-            // Standard, camera-scannable QR (dark modules on white for contrast in both themes)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
+              // Standard, camera-scannable QR (dark modules on white for contrast in both themes)
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.3 : 0.08,
+                      ),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: QrImageView(
+                  key: const Key('buddy_qr_code'),
+                  data: _inviteUrl,
+                  size: 192,
+                  backgroundColor: Colors.white,
+                  errorCorrectionLevel: QrErrorCorrectLevel.M,
+                  semanticsLabel: appL10nFor(languageCode).friendMyQrCode,
+                  eyeStyle: const QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: Color(0xFF0F172A),
+                  ),
+                  dataModuleStyle: const QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Share & Copy Actions
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _copyLink(context),
+                      icon: const Icon(Icons.copy_rounded, size: 16),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.center,
+                        child: Text(
+                          appL10nFor(languageCode).friendCopy,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => _shareLink(context),
+                      icon: const Icon(Icons.share_rounded, size: 16),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.center,
+                        child: Text(
+                          appL10nFor(languageCode).friendShare,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      style: FilledButton.styleFrom(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              child: QrImageView(
-                key: const Key('buddy_qr_code'),
-                data: _inviteUrl,
-                size: 192,
-                backgroundColor: Colors.white,
-                errorCorrectionLevel: QrErrorCorrectLevel.M,
-                semanticsLabel: appL10nFor(languageCode).friendMyQrCode,
-                eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF0F172A)),
-                dataModuleStyle: const QrDataModuleStyle(
-                  dataModuleShape: QrDataModuleShape.square,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Share & Copy Actions
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _copyLink(context),
-                    icon: const Icon(Icons.copy_rounded, size: 16),
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.center,
-                      child: Text(
-                        appL10nFor(languageCode).friendCopy,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => _shareLink(context),
-                    icon: const Icon(Icons.share_rounded, size: 16),
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.center,
-                      child: Text(
-                        appL10nFor(languageCode).friendShare,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    style: FilledButton.styleFrom(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
             ],
           ],
         ),

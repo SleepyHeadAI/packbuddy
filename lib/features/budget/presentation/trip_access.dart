@@ -11,7 +11,11 @@ import 'controllers/trip_controller.dart';
 bool blockIfReadOnlyTrip(BuildContext context, String? tripId) {
   if (tripId == null) return false;
   final container = ProviderScope.containerOf(context, listen: false);
-  final trip = container.read(tripControllerProvider).trips.where((t) => t.id == tripId).firstOrNull;
+  final trip = container
+      .read(tripControllerProvider)
+      .trips
+      .where((t) => t.id == tripId)
+      .firstOrNull;
   final me = container.read(authUserProvider);
   if (trip == null || trip.canEditBy(me?.uid, email: me?.email)) return false;
   final message = AppLocalizations.of(context)?.readOnlyBadge;

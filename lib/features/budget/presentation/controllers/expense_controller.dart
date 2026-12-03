@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../../../data/local_db/database_helper.dart';
 import '../../../../data/sync_engine/sync_engine.dart';
 import '../../../../core/services/telemetry_service.dart';
@@ -57,12 +58,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
   final DatabaseHelper _dbHelper;
   final _uuid = const Uuid();
 
-  ExpenseController(
-    this._ref,
-    this._tripId, {
-    DatabaseHelper? dbHelper,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        super(const ExpenseState()) {
+  ExpenseController(this._ref, this._tripId, {DatabaseHelper? dbHelper})
+    : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+      super(const ExpenseState()) {
     loadExpenses();
   }
 
@@ -74,7 +72,8 @@ class ExpenseController extends StateNotifier<ExpenseState> {
   Future<void> _checkBudget(Trip? trip, double total) async {
     if (trip == null) return;
     try {
-      await TravelReminders(_ref.read(notificationServiceProvider)).evaluateBudget(trip, total);
+      await TravelReminders(_ref.read(notificationServiceProvider))
+          .evaluateBudget(trip, total);
     } catch (e) {
       debugPrint('[ExpenseController] budget alert notice: $e');
     }
@@ -113,10 +112,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       await _checkBudget(trip, total);
     } catch (e) {
       if (!mounted) return;
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -135,7 +131,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
     Map<String, double>? splitAmounts,
   }) async {
     // Feature restriction guard (Phase 3)
-    if (PreferencesService.instance.getRestrictedFeatures().contains('expense_add')) {
+    if (PreferencesService.instance.getRestrictedFeatures().contains(
+      'expense_add',
+    )) {
       state = state.copyWith(errorMessage: 'restricted_expense_add');
       return null;
     }
@@ -153,8 +151,11 @@ class ExpenseController extends StateNotifier<ExpenseState> {
 
       final payer = paidByName?.trim();
       // Default payer = me, as the member id the split uses (an e-mail invite keeps the e-mail).
-      final payerId = paidByUid ??
-          (trip != null && currentUid.isNotEmpty ? trip.memberIdFor(currentUid, email: authUser?.email) : null);
+      final payerId =
+          paidByUid ??
+          (trip != null && currentUid.isNotEmpty
+              ? trip.memberIdFor(currentUid, email: authUser?.email)
+              : null);
       final lockedRate = Expense.rateAtEntry(currency, tripCurrency);
       final newExpense = Expense(
         id: _uuid.v4(),
@@ -192,10 +193,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       final newTotal = _sumIn(updatedList, tripCurrency);
 
       if (!mounted) return newExpense;
-      state = state.copyWith(
-        expenses: updatedList,
-        totalSpent: newTotal,
-      );
+      state = state.copyWith(expenses: updatedList, totalSpent: newTotal);
       await _checkBudget(trip, newTotal);
 
       // Log telemetry event
@@ -232,7 +230,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       // original currency, so it is re-captured only when the currency changed; legacy NULL
       // rows that keep their currency stay on live rates.
       var expenseToSave = updated.copyWith(updatedAt: DateTime.now());
-      final original = state.expenses.where((e) => e.id == updated.id).firstOrNull;
+      final original = state.expenses
+          .where((e) => e.id == updated.id)
+          .firstOrNull;
       if (original != null && original.currency != updated.currency) {
         final lockedRate = Expense.rateAtEntry(updated.currency, tripCurrency);
         expenseToSave = expenseToSave.copyWith(
@@ -261,10 +261,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       final newTotal = _sumIn(updatedList, tripCurrency);
 
       if (!mounted) return expenseToSave;
-      state = state.copyWith(
-        expenses: updatedList,
-        totalSpent: newTotal,
-      );
+      state = state.copyWith(expenses: updatedList, totalSpent: newTotal);
       await _checkBudget(trip, newTotal);
 
       // Trigger background two-way sync
@@ -291,13 +288,13 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       final trip = await _dbHelper.getTripById(_tripId);
       final tripCurrency = trip?.defaultCurrency ?? expense.currency;
 
-      final updatedList = [expense, ...state.expenses.where((e) => e.id != expense.id)];
+      final updatedList = [
+        expense,
+        ...state.expenses.where((e) => e.id != expense.id),
+      ];
       final newTotal = _sumIn(updatedList, tripCurrency);
 
-      state = state.copyWith(
-        expenses: updatedList,
-        totalSpent: newTotal,
-      );
+      state = state.copyWith(expenses: updatedList, totalSpent: newTotal);
       await _checkBudget(trip, newTotal);
 
       // Trigger background two-way sync
@@ -338,7 +335,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         updatedAt: now,
       );
       await _dbHelper.upsertSettlement(settlement);
-      if (mounted) state = state.copyWith(settlements: [settlement, ...state.settlements]);
+      if (mounted) {
+        state = state.copyWith(settlements: [settlement, ...state.settlements]);
+      }
       try {
         final sync = _ref.read(syncEngineProvider.notifier);
         await sync.pushSettlement(settlement);
@@ -356,7 +355,11 @@ class ExpenseController extends StateNotifier<ExpenseState> {
     try {
       await _dbHelper.softDeleteSettlement(settlementId);
       if (mounted) {
-        state = state.copyWith(settlements: state.settlements.where((s) => s.id != settlementId).toList());
+        state = state.copyWith(
+          settlements: state.settlements
+              .where((s) => s.id != settlementId)
+              .toList(),
+        );
       }
       try {
         final sync = _ref.read(syncEngineProvider.notifier);
@@ -375,14 +378,13 @@ class ExpenseController extends StateNotifier<ExpenseState> {
       final trip = await _dbHelper.getTripById(_tripId);
       final tripCurrency = trip?.defaultCurrency ?? 'USD';
 
-      final updatedList = state.expenses.where((e) => e.id != expenseId).toList();
+      final updatedList = state.expenses
+          .where((e) => e.id != expenseId)
+          .toList();
       final newTotal = _sumIn(updatedList, tripCurrency);
 
       if (!mounted) return true;
-      state = state.copyWith(
-        expenses: updatedList,
-        totalSpent: newTotal,
-      );
+      state = state.copyWith(expenses: updatedList, totalSpent: newTotal);
       // Dropping under a threshold re-arms it.
       await _checkBudget(trip, newTotal);
 
@@ -413,8 +415,9 @@ class ExpenseController extends StateNotifier<ExpenseState> {
 
 /// Family provider keyed by tripId
 final expenseControllerProvider =
-    StateNotifierProvider.family<ExpenseController, ExpenseState, String>(
-  (ref, tripId) {
-    return ExpenseController(ref, tripId);
-  },
-);
+    StateNotifierProvider.family<ExpenseController, ExpenseState, String>((
+      ref,
+      tripId,
+    ) {
+      return ExpenseController(ref, tripId);
+    });

@@ -40,9 +40,7 @@ class CurrencyConverterCard extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
           decoration: BoxDecoration(
             color: Theme.of(ctx).scaffoldBackgroundColor,
@@ -59,7 +57,8 @@ class CurrencyConverterCard extends StatefulWidget {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Theme.of(ctx).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      color: Theme.of(ctx).colorScheme.outlineVariant
+                          .withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -96,7 +95,8 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
   @override
   void initState() {
     super.initState();
-    final savedFrom = PreferencesService.instance.getLastConverterFromCurrency();
+    final savedFrom = PreferencesService.instance
+        .getLastConverterFromCurrency();
     final savedTo = PreferencesService.instance.getLastConverterToCurrency();
     final savedAmt = PreferencesService.instance.getLastConverterAmount();
 
@@ -107,7 +107,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
     }
     final initialAmt = widget.initialAmount ?? savedAmt;
     _amountController = TextEditingController(
-      text: (initialAmt % 1 == 0) ? initialAmt.toInt().toString() : initialAmt.toStringAsFixed(2),
+      text: (initialAmt % 1 == 0)
+          ? initialAmt.toInt().toString()
+          : initialAmt.toStringAsFixed(2),
     );
     _swapAnimController = AnimationController(
       vsync: this,
@@ -201,7 +203,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
               child: Center(
                 child: Icon(
                   Icons.currency_exchange_rounded,
-                  color: isDark ? AppColors.brandAccentDark : AppColors.brandPrimaryLight,
+                  color: isDark
+                      ? AppColors.brandAccentDark
+                      : AppColors.brandPrimaryLight,
                   size: 20,
                 ),
               ),
@@ -228,7 +232,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                         width: 5,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: isLive ? AppColors.successPastel : theme.colorScheme.onSurfaceVariant,
+                          color: isLive
+                              ? AppColors.successPastel
+                              : theme.colorScheme.onSurfaceVariant,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -240,7 +246,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                         style: AppTypography.caption.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isLive ? AppColors.successPastel : theme.colorScheme.onSurfaceVariant,
+                          color: isLive
+                              ? AppColors.successPastel
+                              : theme.colorScheme.onSurfaceVariant,
                           height: 1.15,
                         ),
                       ),
@@ -268,7 +276,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+            color: isDark
+                ? AppColors.surfaceVariantDark
+                : AppColors.surfaceVariantLight,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
@@ -301,7 +311,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                   icon: const Icon(Icons.swap_horiz_rounded, size: 20),
                   onPressed: _swapCurrencies,
                   style: IconButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                    backgroundColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.15,
+                    ),
                     foregroundColor: theme.colorScheme.primary,
                     padding: const EdgeInsets.all(8),
                     minimumSize: const Size(36, 36),
@@ -355,14 +367,19 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                   )
                 : null,
             filled: true,
-            fillColor: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+            fillColor: isDark
+                ? AppColors.surfaceVariantDark
+                : AppColors.surfaceVariantLight,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
                 color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
               ),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
           ),
           onChanged: (_) {
             setState(() {});
@@ -384,7 +401,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                     '${CurrencyService.getCurrencySymbol(_fromCurrency)}${preset.toInt()}',
                     style: AppTypography.mono(
                       fontSize: 11,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w500,
                       tabularFigures: true,
                     ),
                   ),
@@ -412,7 +431,9 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+            color: isDark
+                ? AppColors.surfaceVariantDark
+                : AppColors.surfaceVariantLight,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: isDark ? AppColors.outlineDark : AppColors.outlineLight,
@@ -436,12 +457,18 @@ class _CurrencyConverterCardState extends State<CurrencyConverterCard>
                     icon: const Icon(Icons.copy_rounded, size: 16),
                     visualDensity: VisualDensity.compact,
                     onPressed: () {
-                      final formatted = CurrencyFormatter.format(converted, currency: _toCurrency);
+                      final formatted = CurrencyFormatter.format(
+                        converted,
+                        currency: _toCurrency,
+                      );
                       Clipboard.setData(ClipboardData(text: formatted));
                       final l10n = AppLocalizations.of(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(l10n?.amountCopied(formatted) ?? '$formatted copied!'),
+                          content: Text(
+                            l10n?.amountCopied(formatted) ??
+                                '$formatted copied!',
+                          ),
                           duration: const Duration(seconds: 2),
                           behavior: SnackBarBehavior.floating,
                         ),

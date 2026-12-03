@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 
 /// Serene Voyage card container with soft diffusion shadow,
@@ -91,7 +92,8 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
             width: 0.5,
           );
 
-    final shadows = widget.customShadow ??
+    final shadows =
+        widget.customShadow ??
         [
           BoxShadow(
             color: isDark
@@ -115,7 +117,9 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: widget.gradient == null
-            ? (widget.backgroundColor ?? theme.cardTheme.color ?? theme.colorScheme.surface)
+            ? (widget.backgroundColor ??
+                  theme.cardTheme.color ??
+                  theme.colorScheme.surface)
             : null,
         gradient: widget.gradient,
         borderRadius: cardRadius,
@@ -124,14 +128,13 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
       child: widget.child,
     );
 
-    if (widget.onTap != null && _scaleAnimation != null && _controller != null) {
+    if (widget.onTap != null &&
+        _scaleAnimation != null &&
+        _controller != null) {
       return AnimatedBuilder(
         animation: _scaleAnimation!,
         builder: (context, child) {
-          return Transform.scale(
-            scale: _scaleAnimation!.value,
-            child: child,
-          );
+          return Transform.scale(scale: _scaleAnimation!.value, child: child);
         },
         child: Container(
           decoration: BoxDecoration(
@@ -161,10 +164,7 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
     }
 
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: cardRadius,
-        boxShadow: shadows,
-      ),
+      decoration: BoxDecoration(borderRadius: cardRadius, boxShadow: shadows),
       child: body,
     );
   }

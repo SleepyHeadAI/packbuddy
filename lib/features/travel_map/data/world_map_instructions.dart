@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+
 import 'package:countries_world_map/data/maps/world_map.dart';
 
 /// Centralized provider for world map vector instructions.
@@ -14,7 +15,8 @@ class WorldMapInstructions {
 
   static String _buildInstructions() {
     try {
-      final Map<String, dynamic> data = jsonDecode(SMapWorld.instructions) as Map<String, dynamic>;
+      final Map<String, dynamic> data =
+          jsonDecode(SMapWorld.instructions) as Map<String, dynamic>;
       final List items = List.from(data['i'] as List);
 
       Map<String, dynamic> createMicrostate(
@@ -34,11 +36,7 @@ class WorldMapInstructions {
           cmds.add(i == 0 ? 'm$x,$y' : 'l$x,$y');
         }
         cmds.add('c');
-        return {
-          'n': name,
-          'u': code.toLowerCase(),
-          'i': cmds,
-        };
+        return {'n': name, 'u': code.toLowerCase(), 'i': cmds};
       }
 
       final microstates = [

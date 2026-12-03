@@ -1,18 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/data/local_db/database_helper.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/features/search/domain/search_result.dart';
 
-enum SearchFilter {
-  all,
-  trips,
-  activities,
-  packing,
-  documents,
-  expenses,
-}
+enum SearchFilter { all, trips, activities, packing, documents, expenses }
 
 class SearchState {
   final String query;
@@ -64,9 +58,9 @@ class GlobalSearchController extends StateNotifier<SearchState> {
     this._ref, {
     DatabaseHelper? dbHelper,
     PreferencesService? prefs,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        _prefs = prefs ?? PreferencesService.instance,
-        super(const SearchState()) {
+  }) : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+       _prefs = prefs ?? PreferencesService.instance,
+       super(const SearchState()) {
     loadRecentSearches();
   }
 
@@ -128,21 +122,23 @@ class GlobalSearchController extends StateNotifier<SearchState> {
         loadRecentSearches();
       }
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
-  List<SearchResult> _applyFilter(List<SearchResult> list, SearchFilter filter) {
+  List<SearchResult> _applyFilter(
+    List<SearchResult> list,
+    SearchFilter filter,
+  ) {
     switch (filter) {
       case SearchFilter.trips:
         return list.where((r) => r.type == SearchResultType.trip).toList();
       case SearchFilter.activities:
         return list.where((r) => r.type == SearchResultType.itinerary).toList();
       case SearchFilter.packing:
-        return list.where((r) => r.type == SearchResultType.packingItem).toList();
+        return list
+            .where((r) => r.type == SearchResultType.packingItem)
+            .toList();
       case SearchFilter.documents:
         return list.where((r) => r.type == SearchResultType.document).toList();
       case SearchFilter.expenses:
@@ -171,5 +167,5 @@ class GlobalSearchController extends StateNotifier<SearchState> {
 
 final globalSearchControllerProvider =
     StateNotifierProvider<GlobalSearchController, SearchState>((ref) {
-  return GlobalSearchController(ref);
-});
+      return GlobalSearchController(ref);
+    });

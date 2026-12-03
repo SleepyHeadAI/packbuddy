@@ -30,7 +30,10 @@ class CollaboratorAvatarStack extends ConsumerWidget {
     final remaining = collaborators.length - maxDisplay;
 
     final overlap = size * 0.72;
-    final totalWidth = (displayItems.length - 1) * overlap + size + (remaining > 0 ? overlap : 0);
+    final totalWidth =
+        (displayItems.length - 1) * overlap +
+        size +
+        (remaining > 0 ? overlap : 0);
 
     Widget content = SizedBox(
       height: size,
@@ -90,10 +93,19 @@ class CollaboratorAvatarStack extends ConsumerWidget {
   }
 
   /// Friend behind a collaborator entry (@username, display name or uid), if any.
-  static FriendUserSummary? matchFriend(String collaborator, List<FriendUserSummary> friends) {
-    final clean = (collaborator.startsWith('@') ? collaborator.substring(1) : collaborator).toLowerCase();
+  static FriendUserSummary? matchFriend(
+    String collaborator,
+    List<FriendUserSummary> friends,
+  ) {
+    final clean =
+        (collaborator.startsWith('@')
+                ? collaborator.substring(1)
+                : collaborator)
+            .toLowerCase();
     for (final f in friends) {
-      if (f.username?.toLowerCase() == clean || f.displayName?.toLowerCase() == clean || f.uid == collaborator) {
+      if (f.username?.toLowerCase() == clean ||
+          f.displayName?.toLowerCase() == clean ||
+          f.uid == collaborator) {
         return f;
       }
     }
@@ -105,11 +117,14 @@ class CollaboratorAvatarStack extends ConsumerWidget {
     final friend = matchFriend(collaborator, friends);
     return friend?.displayName ??
         friend?.username ??
-        (collaborator.startsWith('@') ? collaborator.substring(1) : collaborator);
+        (collaborator.startsWith('@')
+            ? collaborator.substring(1)
+            : collaborator);
   }
 
   /// Raw Firebase uid entries (28 alphanumerics) are not meaningful to show as names.
-  static bool looksLikeUid(String collaborator) => RegExp(r'^[A-Za-z0-9]{28}$').hasMatch(collaborator);
+  static bool looksLikeUid(String collaborator) =>
+      RegExp(r'^[A-Za-z0-9]{28}$').hasMatch(collaborator);
 
   Widget _buildAvatar({
     required BuildContext context,
@@ -140,10 +155,7 @@ class CollaboratorAvatarStack extends ConsumerWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.2),
         shape: BoxShape.circle,
-        border: Border.all(
-          color: theme.colorScheme.surface,
-          width: 1.5,
-        ),
+        border: Border.all(color: theme.colorScheme.surface, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,

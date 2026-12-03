@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 
 /// Ultra-subtle 0.5px / 1px hairline divider for modern layered surfaces.
@@ -20,7 +21,9 @@ class AppDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dividerColor = color ?? (isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight);
+    final dividerColor =
+        color ??
+        (isDark ? AppColors.borderSubtleDark : AppColors.borderSubtleLight);
 
     return Divider(
       height: thickness,

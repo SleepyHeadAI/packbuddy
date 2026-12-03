@@ -33,9 +33,18 @@ void main() {
     });
 
     test('2. Typographic Hierarchy Font Families', () {
-      final headline = AppTheme.headlineFont(fontSize: 24, fontWeight: FontWeight.bold);
-      final body = AppTheme.bodyFont(fontSize: 14, fontWeight: FontWeight.normal);
-      final label = AppTheme.labelFont(fontSize: 12, fontWeight: FontWeight.w600);
+      final headline = AppTheme.headlineFont(
+        fontSize: 24,
+        fontWeight: FontWeight.bold,
+      );
+      final body = AppTheme.bodyFont(
+        fontSize: 14,
+        fontWeight: FontWeight.normal,
+      );
+      final label = AppTheme.labelFont(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      );
       final mono = AppTheme.monoFont(fontSize: 12, fontWeight: FontWeight.w600);
 
       expect(headline.fontFamily, 'Figtree');
@@ -61,7 +70,9 @@ void main() {
       expect(cardShape?.borderRadius, BorderRadius.circular(22));
 
       // Filled button radius 22
-      final btnShape = light.filledButtonTheme.style?.shape?.resolve({}) as RoundedRectangleBorder?;
+      final btnShape = light.filledButtonTheme.style?.shape?.resolve(
+        {},
+      ) as RoundedRectangleBorder?;
       expect(btnShape?.borderRadius, BorderRadius.circular(22));
 
       // Navigation bar indicator circular
@@ -69,7 +80,9 @@ void main() {
       expect(dark.navigationBarTheme.indicatorShape, const CircleBorder());
     });
 
-    testWidgets('4. Serene Voyage Custom Action Buttons Render Smoothly', (tester) async {
+    testWidgets('4. Serene Voyage Custom Action Buttons Render Smoothly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
@@ -77,11 +90,26 @@ void main() {
             body: Center(
               child: Row(
                 children: const [
-                  SereneCircleButton(icon: Icons.auto_awesome_rounded, variant: SereneActionVariant.gold),
-                  SereneCircleButton(icon: Icons.category_rounded, variant: SereneActionVariant.teal),
-                  SereneCircleButton(icon: Icons.label_rounded, variant: SereneActionVariant.slate),
-                  SereneCircleButton(icon: Icons.delete_outline_rounded, variant: SereneActionVariant.destructive),
-                  SereneCircleButton(icon: Icons.edit_rounded, variant: SereneActionVariant.periwinkle),
+                  SereneCircleButton(
+                    icon: Icons.auto_awesome_rounded,
+                    variant: SereneActionVariant.gold,
+                  ),
+                  SereneCircleButton(
+                    icon: Icons.category_rounded,
+                    variant: SereneActionVariant.teal,
+                  ),
+                  SereneCircleButton(
+                    icon: Icons.label_rounded,
+                    variant: SereneActionVariant.slate,
+                  ),
+                  SereneCircleButton(
+                    icon: Icons.delete_outline_rounded,
+                    variant: SereneActionVariant.destructive,
+                  ),
+                  SereneCircleButton(
+                    icon: Icons.edit_rounded,
+                    variant: SereneActionVariant.periwinkle,
+                  ),
                   SerenePillButton(label: 'Label', icon: Icons.edit_rounded),
                 ],
               ),
@@ -117,7 +145,9 @@ void main() {
       expect(badgeText.style?.fontFamily, 'JetBrains Mono');
     });
 
-    testWidgets('6. Search Bar & Input Decoration Pill Styling', (tester) async {
+    testWidgets('6. Search Bar & Input Decoration Pill Styling', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
@@ -142,4 +172,3 @@ void main() {
     });
   });
 }
-

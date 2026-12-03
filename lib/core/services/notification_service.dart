@@ -10,6 +10,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
+
 import 'preferences_service.dart';
 import 'push_notification_service.dart';
 import 'travel_reminders.dart';
@@ -75,12 +76,15 @@ abstract final class ReminderIds {
   static const int budgetEnd = 1300000000;
 
   /// Up to 10 reminders per document; [slot] is the index of the lead time.
-  static int document(String docId, int slot) => _id('doc:$docId', documentStart, documentEnd, 10, slot);
+  static int document(String docId, int slot) =>
+      _id('doc:$docId', documentStart, documentEnd, 10, slot);
 
-  static int activity(String itemId) => _id('act:$itemId', activityStart, activityEnd, 1, 0);
+  static int activity(String itemId) =>
+      _id('act:$itemId', activityStart, activityEnd, 1, 0);
 
   /// [slot] 0 = 80 % reached, 1 = budget exceeded.
-  static int budget(String tripId, int slot) => _id('bud:$tripId', budgetStart, budgetEnd, 10, slot);
+  static int budget(String tripId, int slot) =>
+      _id('bud:$tripId', budgetStart, budgetEnd, 10, slot);
 
   static int _id(String key, int start, int end, int slots, int slot) =>
       start + (_fnv1a(key) % ((end - start) ~/ slots)) * slots + slot;
@@ -105,8 +109,8 @@ class LocalNotificationService implements INotificationService {
   LocalNotificationService({
     FlutterLocalNotificationsPlugin? plugin,
     PreferencesService? preferencesService,
-  })  : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
-        _prefs = preferencesService ?? PreferencesService.instance;
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _prefs = preferencesService ?? PreferencesService.instance;
 
   /// Android notification channel identifiers
   static const String channelId = 'packbuddy_trip_reminders';
@@ -152,7 +156,9 @@ class LocalNotificationService implements INotificationService {
       }
 
       // 2. Platform initialization settings
-      const androidSettings = AndroidInitializationSettings('@drawable/ic_notification');
+      const androidSettings = AndroidInitializationSettings(
+        '@drawable/ic_notification',
+      );
       const darwinSettings = DarwinInitializationSettings(
         requestAlertPermission: true,
         requestBadgePermission: true,
@@ -167,14 +173,18 @@ class LocalNotificationService implements INotificationService {
       await _plugin.initialize(
         settings: initSettings,
         onDidReceiveNotificationResponse: (response) {
-          debugPrint('[LocalNotificationService] Notification tapped: ${response.payload}');
+          debugPrint(
+            '[LocalNotificationService] Notification tapped: ${response.payload}',
+          );
           PushNotificationService.handlePayloadRoute(response.payload);
         },
       );
 
       // 3. Pre-create high-priority notification channels on Android
-      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidPlugin != null) {
         final l10n = _l10n;
         final urgentChannel = AndroidNotificationChannel(
@@ -198,7 +208,9 @@ class LocalNotificationService implements INotificationService {
           await androidPlugin.createNotificationChannel(urgentChannel);
           await androidPlugin.createNotificationChannel(reminderChannel);
         } catch (e) {
-          debugPrint('[LocalNotificationService] Error creating notification channels: $e');
+          debugPrint(
+            '[LocalNotificationService] Error creating notification channels: $e',
+          );
         }
       }
 
@@ -207,7 +219,9 @@ class LocalNotificationService implements INotificationService {
       // 4. Gracefully request runtime permissions for Android 13+ and iOS
       await requestPermissions();
     } catch (e) {
-      debugPrint('[LocalNotificationService] Initialization error (continuing gracefully): $e');
+      debugPrint(
+        '[LocalNotificationService] Initialization error (continuing gracefully): $e',
+      );
     }
   }
 
@@ -217,16 +231,21 @@ class LocalNotificationService implements INotificationService {
       bool granted = false;
 
       // Android 13+ (API 33+) runtime permissions
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidImpl != null) {
-        final androidGranted = await androidImpl.requestNotificationsPermission();
+        final androidGranted = await androidImpl
+            .requestNotificationsPermission();
         granted = androidGranted ?? false;
       }
 
       // iOS Darwin permissions
-      final iosImpl = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
+      final iosImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
       if (iosImpl != null) {
         final iosGranted = await iosImpl.requestPermissions(
           alert: true,
@@ -287,7 +306,9 @@ class LocalNotificationService implements INotificationService {
       await _plugin.cancel(id: generateNotificationId(tripId, 48));
       await _plugin.cancel(id: generateNotificationId(tripId, 24));
     } catch (e) {
-      debugPrint('[LocalNotificationService] cancelReminder error for $tripId: $e');
+      debugPrint(
+        '[LocalNotificationService] cancelReminder error for $tripId: $e',
+      );
     }
   }
 
@@ -356,7 +377,9 @@ class LocalNotificationService implements INotificationService {
         payload: payload,
       );
     } catch (e) {
-      debugPrint('[LocalNotificationService] showInstantNotification error: $e');
+      debugPrint(
+        '[LocalNotificationService] showInstantNotification error: $e',
+      );
     }
   }
 
@@ -370,7 +393,13 @@ class LocalNotificationService implements INotificationService {
   }) async {
     if (!when.isAfter(DateTime.now())) return;
     if (!_isInitialized) await initialize();
-    await _scheduleSingleReminder(id: id, scheduledDate: when, title: title, body: body, payload: payload ?? '');
+    await _scheduleSingleReminder(
+      id: id,
+      scheduledDate: when,
+      title: title,
+      body: body,
+      payload: payload ?? '',
+    );
   }
 
   @override
@@ -388,7 +417,9 @@ class LocalNotificationService implements INotificationService {
   Future<void> cancelIdRange(int start, int end) async {
     try {
       final pending = await _plugin.pendingNotificationRequests();
-      await cancelIds(pending.map((p) => p.id).where((id) => id >= start && id < end));
+      await cancelIds(
+        pending.map((p) => p.id).where((id) => id >= start && id < end),
+      );
     } catch (e) {
       debugPrint('[LocalNotificationService] cancelIdRange error: $e');
     }
@@ -436,10 +467,14 @@ class LocalNotificationService implements INotificationService {
           payload: payload,
         );
       } catch (scheduleError) {
-        debugPrint('[LocalNotificationService] Inexact alarm schedule notice: $scheduleError');
+        debugPrint(
+          '[LocalNotificationService] Inexact alarm schedule notice: $scheduleError',
+        );
       }
     } catch (e) {
-      debugPrint('[LocalNotificationService] Failed to schedule notification #$id: $e');
+      debugPrint(
+        '[LocalNotificationService] Failed to schedule notification #$id: $e',
+      );
     }
   }
 
@@ -519,10 +554,12 @@ class FakeNotificationService implements INotificationService {
   }
 
   /// Instant alerts shown (budget thresholds), in order.
-  final List<({int id, String title, String body, String? payload})> instantNotifications = [];
+  final List<({int id, String title, String body, String? payload})>
+  instantNotifications = [];
 
   /// Pending reminders by id ([scheduleReminder]).
-  final Map<int, ({DateTime when, String title, String body, String? payload})> reminders = {};
+  final Map<int, ({DateTime when, String title, String body, String? payload})>
+  reminders = {};
   final List<(int, int)> cancelledRanges = [];
 
   @override
@@ -532,7 +569,12 @@ class FakeNotificationService implements INotificationService {
     required String body,
     String? payload,
   }) async {
-    instantNotifications.add((id: id, title: title, body: body, payload: payload));
+    instantNotifications.add((
+      id: id,
+      title: title,
+      body: body,
+      payload: payload,
+    ));
   }
 
   @override
@@ -547,13 +589,16 @@ class FakeNotificationService implements INotificationService {
   }
 
   @override
-  Future<void> cancelIds(Iterable<int> ids) async => ids.forEach(reminders.remove);
+  Future<void> cancelIds(Iterable<int> ids) async =>
+      ids.forEach(reminders.remove);
 
   @override
   Future<void> cancelIdRange(int start, int end) async {
     cancelledRanges.add((start, end));
     reminders.removeWhere((id, _) => id >= start && id < end);
-    if (start <= ReminderIds.tripStart && end >= ReminderIds.tripEnd) scheduledTripIds.clear();
+    if (start <= ReminderIds.tripStart && end >= ReminderIds.tripEnd) {
+      scheduledTripIds.clear();
+    }
   }
 }
 
@@ -571,7 +616,7 @@ class PackingRemindersNotifier extends StateNotifier<bool> {
   final Ref _ref;
 
   PackingRemindersNotifier(this._notificationService, this._prefs, this._ref)
-      : super(_prefs.isPackingRemindersEnabled());
+    : super(_prefs.isPackingRemindersEnabled());
 
   Future<void> toggle(bool enabled) async {
     state = enabled;
@@ -583,7 +628,10 @@ class PackingRemindersNotifier extends StateNotifier<bool> {
       await _notificationService.syncAllTripReminders(trips);
     } else {
       // Packing reminders only; the other reminder kinds have their own switches.
-      await _notificationService.cancelIdRange(ReminderIds.tripStart, ReminderIds.tripEnd);
+      await _notificationService.cancelIdRange(
+        ReminderIds.tripStart,
+        ReminderIds.tripEnd,
+      );
     }
   }
 }
@@ -595,17 +643,21 @@ class ReminderToggleNotifier extends StateNotifier<bool> {
   final ReminderKind kind;
 
   ReminderToggleNotifier(this._ref, this.kind)
-      : super(PreferencesService.instance.isReminderEnabled(kind.prefKey));
+    : super(PreferencesService.instance.isReminderEnabled(kind.prefKey));
 
   Future<void> toggle(bool enabled) async {
     state = enabled;
     await PreferencesService.instance.setReminderEnabled(kind.prefKey, enabled);
-    if (enabled) await _ref.read(notificationServiceProvider).requestPermissions();
+    if (enabled) {
+      await _ref.read(notificationServiceProvider).requestPermissions();
+    }
     switch (kind) {
       case ReminderKind.documentExpiry:
         await _ref.read(vaultControllerProvider.notifier).syncExpiryReminders();
       case ReminderKind.activity:
-        await _ref.read(tripControllerProvider.notifier).syncActivityReminders();
+        await _ref
+            .read(tripControllerProvider.notifier)
+            .syncActivityReminders();
       case ReminderKind.budget:
         break; // instant alerts only: nothing is scheduled ahead
     }
@@ -614,16 +666,16 @@ class ReminderToggleNotifier extends StateNotifier<bool> {
 
 final reminderToggleProvider =
     StateNotifierProvider.family<ReminderToggleNotifier, bool, ReminderKind>(
-  (ref, kind) => ReminderToggleNotifier(ref, kind),
-);
+      (ref, kind) => ReminderToggleNotifier(ref, kind),
+    );
 
 /// Riverpod provider for packing reminders preference toggle
 final packingRemindersProvider =
     StateNotifierProvider<PackingRemindersNotifier, bool>((ref) {
-  final notificationService = ref.watch(notificationServiceProvider);
-  return PackingRemindersNotifier(
-    notificationService,
-    PreferencesService.instance,
-    ref,
-  );
-});
+      final notificationService = ref.watch(notificationServiceProvider);
+      return PackingRemindersNotifier(
+        notificationService,
+        PreferencesService.instance,
+        ref,
+      );
+    });

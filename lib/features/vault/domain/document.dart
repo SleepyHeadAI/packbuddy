@@ -30,7 +30,11 @@ class Document {
     final e = expiryDate;
     if (e == null) return null;
     // UTC dates: no DST hour can turn a day difference into 23 h.
-    return DateTime.utc(e.year, e.month, e.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    return DateTime.utc(
+      e.year,
+      e.month,
+      e.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
   }
 
   /// A document is still valid on its expiry day.
@@ -38,7 +42,9 @@ class Document {
     final days = daysUntilExpiry(now);
     if (days == null) return DocumentExpiryStatus.none;
     if (days < 0) return DocumentExpiryStatus.expired;
-    return days <= expirySoonDays ? DocumentExpiryStatus.expiringSoon : DocumentExpiryStatus.valid;
+    return days <= expirySoonDays
+        ? DocumentExpiryStatus.expiringSoon
+        : DocumentExpiryStatus.valid;
   }
 
   const Document({
@@ -79,15 +85,36 @@ class Document {
     final t = title.toLowerCase().trim();
     final sub = (subCategory ?? '').toLowerCase().trim();
 
-    if (cat == 'privatephotos' || cat == 'private photos' || cat == 'private' || cat == 'özel') {
+    if (cat == 'privatephotos' ||
+        cat == 'private photos' ||
+        cat == 'private' ||
+        cat == 'özel') {
       return true;
     }
 
     const privateKeywords = [
-      'private', 'özel', 'ozel', 'الصور الخاصة', 'private fotos', 'προσωπικ',
-      'fotos privadas', 'foto privada', 'photos privées', 'photo privée',
-      'निजी', 'foto pribadi', 'foto private', 'プライベート', '비공개',
-      'privéfoto', 'prywatne', 'личные', 'privata foton', 'ส่วนตัว', 'riêng tư', '隐私'
+      'private',
+      'özel',
+      'ozel',
+      'الصور الخاصة',
+      'private fotos',
+      'προσωπικ',
+      'fotos privadas',
+      'foto privada',
+      'photos privées',
+      'photo privée',
+      'निजी',
+      'foto pribadi',
+      'foto private',
+      'プライベート',
+      '비공개',
+      'privéfoto',
+      'prywatne',
+      'личные',
+      'privata foton',
+      'ส่วนตัว',
+      'riêng tư',
+      '隐私',
     ];
 
     for (final kw in privateKeywords) {
@@ -141,7 +168,9 @@ class Document {
       fileType: fileType ?? this.fileType,
       notes: notes ?? this.notes,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
-      cloudDataBase64: clearCloudData ? null : (cloudDataBase64 ?? this.cloudDataBase64),
+      cloudDataBase64: clearCloudData
+          ? null
+          : (cloudDataBase64 ?? this.cloudDataBase64),
       storagePath: clearStoragePath ? null : (storagePath ?? this.storagePath),
       fileExtension: fileExtension ?? this.fileExtension,
       createdAt: createdAt ?? this.createdAt,
@@ -200,16 +229,28 @@ class Document {
       return DateTime.now();
     }
 
-    final localPath = (json['localImagePath'] ?? json['local_image_path'] ?? json['filePath'] ?? json['file_path'] ?? '') as String;
+    final localPath =
+        (json['localImagePath'] ??
+                json['local_image_path'] ??
+                json['filePath'] ??
+                json['file_path'] ??
+                '')
+            as String;
     final ext = (json['fileExtension'] ?? json['file_extension']) as String?;
-    final fType = (json['fileType'] as String?) ??
-        (ext == 'pdf' || localPath.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image');
+    final fType =
+        (json['fileType'] as String?) ??
+        (ext == 'pdf' || localPath.toLowerCase().endsWith('.pdf')
+            ? 'pdf'
+            : 'image');
 
     var cat = json['category'] as String? ?? 'Other';
-    final isExplicitlyPrivate = json['isPrivate'] == true ||
+    final isExplicitlyPrivate =
+        json['isPrivate'] == true ||
         json['is_private'] == true ||
         json['is_private'] == 1;
-    if (isExplicitlyPrivate && !cat.toLowerCase().contains('private') && !cat.toLowerCase().contains('özel')) {
+    if (isExplicitlyPrivate &&
+        !cat.toLowerCase().contains('private') &&
+        !cat.toLowerCase().contains('özel')) {
       cat = 'PrivatePhotos';
     }
 
@@ -223,8 +264,11 @@ class Document {
       tripId: json['tripId'] as String?,
       fileType: fType,
       notes: json['notes'] as String?,
-      fileSizeBytes: (json['file_size_bytes'] ?? json['fileSizeBytes'] as num?)?.toInt() ?? 0,
-      cloudDataBase64: (json['cloudDataBase64'] ?? json['cloud_data_base64']) as String?,
+      fileSizeBytes:
+          (json['file_size_bytes'] ?? json['fileSizeBytes'] as num?)?.toInt() ??
+          0,
+      cloudDataBase64:
+          (json['cloudDataBase64'] ?? json['cloud_data_base64']) as String?,
       storagePath: (json['storagePath'] ?? json['storage_path']) as String?,
       fileExtension: ext,
       createdAt: json['createdAt'] != null || json['created_at'] != null
@@ -233,7 +277,9 @@ class Document {
       updatedAt: json['updatedAt'] != null || json['updated_at'] != null
           ? parseDate(json['updatedAt'] ?? json['updated_at'])
           : DateTime.now(),
-      isDeleted: json['isDeleted'] as bool? ?? json['is_deleted'] == true || json['is_deleted'] == 1,
+      isDeleted:
+          json['isDeleted'] as bool? ??
+          json['is_deleted'] == true || json['is_deleted'] == 1,
       expiryDate: _expiry(json['expiry_date'] ?? json['expiryDate']),
     );
   }
@@ -273,14 +319,21 @@ class Document {
       return DateTime.now();
     }
 
-    final localPath = (map['local_image_path'] ?? map['file_path'] ?? '') as String;
+    final localPath =
+        (map['local_image_path'] ?? map['file_path'] ?? '') as String;
     final ext = (map['file_extension'] ?? map['fileExtension']) as String?;
-    final fType = (map['file_type'] ?? map['fileType'] as String?) ??
-        (ext == 'pdf' || localPath.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image');
+    final fType =
+        (map['file_type'] ?? map['fileType'] as String?) ??
+        (ext == 'pdf' || localPath.toLowerCase().endsWith('.pdf')
+            ? 'pdf'
+            : 'image');
 
     var cat = map['category'] as String? ?? 'Other';
-    final isExplicitlyPrivate = map['is_private'] == 1 || map['isPrivate'] == true;
-    if (isExplicitlyPrivate && !cat.toLowerCase().contains('private') && !cat.toLowerCase().contains('özel')) {
+    final isExplicitlyPrivate =
+        map['is_private'] == 1 || map['isPrivate'] == true;
+    if (isExplicitlyPrivate &&
+        !cat.toLowerCase().contains('private') &&
+        !cat.toLowerCase().contains('özel')) {
       cat = 'PrivatePhotos';
     }
 
@@ -294,8 +347,11 @@ class Document {
       tripId: (map['trip_id'] ?? map['tripId']) as String?,
       fileType: fType,
       notes: map['notes'] as String?,
-      fileSizeBytes: (map['file_size_bytes'] ?? map['fileSizeBytes'] as num?)?.toInt() ?? 0,
-      cloudDataBase64: (map['cloud_data_base64'] ?? map['cloudDataBase64']) as String?,
+      fileSizeBytes:
+          (map['file_size_bytes'] ?? map['fileSizeBytes'] as num?)?.toInt() ??
+          0,
+      cloudDataBase64:
+          (map['cloud_data_base64'] ?? map['cloudDataBase64']) as String?,
       storagePath: (map['storage_path'] ?? map['storagePath']) as String?,
       fileExtension: ext,
       createdAt: parseDate(map['created_at'] ?? map['createdAt']),

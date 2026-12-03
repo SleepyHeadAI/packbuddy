@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/services/app_widget_service.dart';
@@ -41,7 +42,8 @@ class TravelMapState {
     this.is3DMode = false,
   });
 
-  int get totalVisited => countries.where((c) => c.isVisited || c.isLived).length;
+  int get totalVisited =>
+      countries.where((c) => c.isVisited || c.isLived).length;
   int get totalWishlist => countries.where((c) => c.isWishlist).length;
   int get totalLived => countries.where((c) => c.isLived).length;
   int get visitedCount => totalVisited;
@@ -56,7 +58,9 @@ class TravelMapState {
     const continents = ['Europe', 'Asia', 'Americas', 'Africa', 'Oceania'];
     return continents.map((cont) {
       final inContinent = countries.where((c) => c.continent == cont).toList();
-      final explored = inContinent.where((c) => c.isVisited || c.isLived).length;
+      final explored = inContinent
+          .where((c) => c.isVisited || c.isLived)
+          .length;
       final total = inContinent.length;
       final pct = total > 0 ? (explored / total) * 100 : 0.0;
       return ContinentProgress(
@@ -83,11 +87,15 @@ class TravelMapState {
       if (searchQuery.isNotEmpty) {
         final q = searchQuery.toLowerCase().trim();
         final localizedName = c.getLocalizedName(langCode).toLowerCase();
-        final match = c.nameTr.toLowerCase().contains(q) ||
+        final match =
+            c.nameTr.toLowerCase().contains(q) ||
             c.nameEn.toLowerCase().contains(q) ||
             localizedName.contains(q) ||
             c.capital.toLowerCase().contains(q) ||
-            CapitalNames.getCapitalName(c.code, langCode).toLowerCase().contains(q) ||
+            CapitalNames.getCapitalName(
+              c.code,
+              langCode,
+            ).toLowerCase().contains(q) ||
             c.code.toLowerCase().contains(q);
         if (!match) return false;
       }
@@ -152,11 +160,13 @@ class TravelMapController extends StateNotifier<TravelMapState> {
   final Ref? _ref;
 
   TravelMapController([TravelMapService? service, this._ref])
-      : _service = service ?? TravelMapService.instance,
-        super(TravelMapState(
+    : _service = service ?? TravelMapService.instance,
+      super(
+        TravelMapState(
           isLoading: true,
           is3DMode: PreferencesService.instance.getTravelMapIs3D(),
-        )) {
+        ),
+      ) {
     loadCountries();
   }
 
@@ -184,7 +194,8 @@ class TravelMapController extends StateNotifier<TravelMapState> {
     var countries = await _service.getCountries(uid: effectiveUid);
 
     // If logged in and all countries are unvisited/empty locally (e.g. fresh install), sync from Firestore
-    if (effectiveUid != null && countries.every((c) => c.status == CountryStatus.none)) {
+    if (effectiveUid != null &&
+        countries.every((c) => c.status == CountryStatus.none)) {
       try {
         countries = await _service.syncWithCloud(uid: effectiveUid);
       } catch (_) {}
@@ -209,7 +220,10 @@ class TravelMapController extends StateNotifier<TravelMapState> {
     if (effectiveUid != null) {
       await _service.syncWithCloud(uid: effectiveUid);
     }
-    final countries = await _service.getCountries(uid: effectiveUid, forceRemote: true);
+    final countries = await _service.getCountries(
+      uid: effectiveUid,
+      forceRemote: true,
+    );
     state = state.copyWith(isLoading: false, countries: countries);
 
     if (_ref != null) {
@@ -236,7 +250,9 @@ class TravelMapController extends StateNotifier<TravelMapState> {
       if (c.code.toUpperCase().trim() == codeUpper) {
         return c.copyWith(
           status: status,
-          visitedDate: status == CountryStatus.none ? null : (visitedDate ?? c.visitedDate ?? DateTime.now()),
+          visitedDate: status == CountryStatus.none
+              ? null
+              : (visitedDate ?? c.visitedDate ?? DateTime.now()),
           notes: notes ?? c.notes,
         );
       }
@@ -281,18 +297,18 @@ final travelMapServiceProvider = Provider<TravelMapService>((ref) {
 
 final travelMapControllerProvider =
     StateNotifierProvider<TravelMapController, TravelMapState>((ref) {
-  final service = ref.watch(travelMapServiceProvider);
-  final controller = TravelMapController(service, ref);
+      final service = ref.watch(travelMapServiceProvider);
+      final controller = TravelMapController(service, ref);
 
-  if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-    ref.listen<User?>(authUserProvider, (prev, next) {
-      if (next != null) {
-        controller.loadCountries(userId: next.uid);
-      } else {
-        controller.resetState();
+      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+        ref.listen<User?>(authUserProvider, (prev, next) {
+          if (next != null) {
+            controller.loadCountries(userId: next.uid);
+          } else {
+            controller.resetState();
+          }
+        });
       }
-    });
-  }
 
-  return controller;
-});
+      return controller;
+    });

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -161,12 +162,21 @@ class FriendService {
       final List<FriendUserSummary> friends = [];
       for (final doc in query.docs) {
         final data = doc.data();
-        final users = (data['users'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-        final otherUid = users.firstWhere((u) => u != currentUid, orElse: () => '');
+        final users =
+            (data['users'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            [];
+        final otherUid = users.firstWhere(
+          (u) => u != currentUid,
+          orElse: () => '',
+        );
         if (otherUid.isNotEmpty) {
           final userDoc = await fs.collection('users').doc(otherUid).get();
           if (userDoc.exists && userDoc.data() != null) {
-            friends.add(FriendUserSummary.fromMap(userDoc.data()!, fallbackUid: otherUid));
+            friends.add(
+              FriendUserSummary.fromMap(userDoc.data()!, fallbackUid: otherUid),
+            );
           }
         }
       }
@@ -179,9 +189,8 @@ class FriendService {
   }
 
   /// Fetches pending incoming and outgoing requests
-  Future<({List<FriendRequestItem> incoming, List<FriendRequestItem> outgoing})> fetchRequests(
-    String currentUid,
-  ) async {
+  Future<({List<FriendRequestItem> incoming, List<FriendRequestItem> outgoing})>
+  fetchRequests(String currentUid) async {
     if (currentUid.isEmpty) {
       return (incoming: <FriendRequestItem>[], outgoing: <FriendRequestItem>[]);
     }
@@ -204,12 +213,17 @@ class FriendService {
       for (final doc in query.docs) {
         final friendship = Friendship.fromMap(doc.data(), docId: doc.id);
         final isIncoming = friendship.receiverId == currentUid;
-        final otherUid = isIncoming ? friendship.requesterId : friendship.receiverId;
+        final otherUid = isIncoming
+            ? friendship.requesterId
+            : friendship.receiverId;
 
         if (otherUid.isNotEmpty) {
           final userDoc = await fs.collection('users').doc(otherUid).get();
           if (userDoc.exists && userDoc.data() != null) {
-            final summary = FriendUserSummary.fromMap(userDoc.data()!, fallbackUid: otherUid);
+            final summary = FriendUserSummary.fromMap(
+              userDoc.data()!,
+              fallbackUid: otherUid,
+            );
             final item = FriendRequestItem(
               friendshipId: friendship.id,
               user: summary,

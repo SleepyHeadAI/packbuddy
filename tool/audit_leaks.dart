@@ -4,7 +4,11 @@ import 'dart:io';
 
 void main() {
   final arbDir = Directory('lib/l10n');
-  final arbFiles = arbDir.listSync().whereType<File>().where((f) => f.path.endsWith('.arb')).toList();
+  final arbFiles = arbDir
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.arb'))
+      .toList();
 
   final trFile = File('lib/l10n/app_tr.arb');
   final trJson = jsonDecode(trFile.readAsStringSync()) as Map<String, dynamic>;
@@ -28,11 +32,20 @@ void main() {
       final enVal = enJson[key]?.toString() ?? '';
       final targetVal = json[key]?.toString() ?? '';
 
-      final enMatches = placeholderRegex.allMatches(enVal).map((m) => m.group(1)!).toSet();
-      final targetMatches = placeholderRegex.allMatches(targetVal).map((m) => m.group(1)!).toSet();
+      final enMatches = placeholderRegex
+          .allMatches(enVal)
+          .map((m) => m.group(1)!)
+          .toSet();
+      final targetMatches = placeholderRegex
+          .allMatches(targetVal)
+          .map((m) => m.group(1)!)
+          .toSet();
 
-      if (!enMatches.containsAll(targetMatches) || !targetMatches.containsAll(enMatches)) {
-        print('  [PLACEHOLDER MISMATCH] $fileName -> $key: Expected $enMatches, found $targetMatches');
+      if (!enMatches.containsAll(targetMatches) ||
+          !targetMatches.containsAll(enMatches)) {
+        print(
+          '  [PLACEHOLDER MISMATCH] $fileName -> $key: Expected $enMatches, found $targetMatches',
+        );
         placeholderErrors++;
       }
     }
@@ -60,17 +73,15 @@ void main() {
         const cognates = {
           'PackBuddy', 'PackBuddy Pro', 'traveler@packbuddy.com',
           'Elektronik', // Valid in de, id, sv
-          'Tema',       // Valid in es, pt, it, id, sv
-          'Tren',       // Valid in es
-          'Bilet',      // Valid in pl
-          'Kategori',   // Valid in id, sv
+          'Tema', // Valid in es, pt, it, id, sv
+          'Tren', // Valid in es
+          'Bilet', // Valid in pl
+          'Kategori', // Valid in id, sv
           'PackBuddy Pro Aktif', // Valid in id (Aktif = active)
-          'Amerika',    // Valid in de, id, nl, sv
-          'Afrika',     // Valid in de, id, nl, sv
+          'Amerika', // Valid in de, id, nl, sv
+          'Afrika', // Valid in de, id, nl, sv
         };
-        if (v == trVal &&
-            trVal.length > 3 &&
-            !cognates.contains(trVal)) {
+        if (v == trVal && trVal.length > 3 && !cognates.contains(trVal)) {
           leaks.add('$k: "$v"');
         }
       }
@@ -101,7 +112,18 @@ void main() {
         final enVal = enJson[k] as String;
         if (v == enVal &&
             !k.startsWith('@') &&
-            !['PackBuddy', 'PackBuddy Pro', 'traveler@packbuddy.com', 'OK', 'PIN', 'PDF', 'TRY', 'EUR', 'USD', 'GBP'].contains(enVal) &&
+            ![
+              'PackBuddy',
+              'PackBuddy Pro',
+              'traveler@packbuddy.com',
+              'OK',
+              'PIN',
+              'PDF',
+              'TRY',
+              'EUR',
+              'USD',
+              'GBP',
+            ].contains(enVal) &&
             enVal.length > 3) {
           identical.add('$k: "$v"');
         }

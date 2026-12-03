@@ -90,13 +90,35 @@ void main() {
       expect(AnimalAvatar.all.length, equals(20));
 
       final langs = [
-        'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
-        'ko', 'hi', 'ar', 'nl', 'el', 'sv', 'pl', 'id', 'th', 'vi',
+        'en',
+        'tr',
+        'de',
+        'es',
+        'fr',
+        'it',
+        'pt',
+        'ru',
+        'zh',
+        'ja',
+        'ko',
+        'hi',
+        'ar',
+        'nl',
+        'el',
+        'sv',
+        'pl',
+        'id',
+        'th',
+        'vi',
       ];
 
       final ids = <String>{};
       for (final animal in AnimalAvatar.all) {
-        expect(ids.add(animal.id), isTrue, reason: 'Duplicate animal id: ${animal.id}');
+        expect(
+          ids.add(animal.id),
+          isTrue,
+          reason: 'Duplicate animal id: ${animal.id}',
+        );
         expect(animal.emoji.isNotEmpty, isTrue);
         expect(animal.trName.isNotEmpty, isTrue);
         expect(animal.enName.isNotEmpty, isTrue);
@@ -104,17 +126,26 @@ void main() {
 
         for (final lang in langs) {
           final localizedName = animal.getName(lang);
-          expect(localizedName.isNotEmpty, isTrue,
-              reason: 'Missing localization for ${animal.id} in $lang');
+          expect(
+            localizedName.isNotEmpty,
+            isTrue,
+            reason: 'Missing localization for ${animal.id} in $lang',
+          );
         }
       }
 
       // Verify category distribution
       expect(AnimalAvatar.getByCategory(AnimalCategory.all).length, equals(20));
       expect(AnimalAvatar.getByCategory(AnimalCategory.pets).length, equals(4));
-      expect(AnimalAvatar.getByCategory(AnimalCategory.forest).length, equals(7));
+      expect(
+        AnimalAvatar.getByCategory(AnimalCategory.forest).length,
+        equals(7),
+      );
       expect(AnimalAvatar.getByCategory(AnimalCategory.wild).length, equals(4));
-      expect(AnimalAvatar.getByCategory(AnimalCategory.special).length, equals(5));
+      expect(
+        AnimalAvatar.getByCategory(AnimalCategory.special).length,
+        equals(5),
+      );
     });
 
     test('AnimalAvatar helper methods work correctly', () {
@@ -128,19 +159,43 @@ void main() {
 
       expect(AnimalAvatar.isAnimalAvatar('avatar:animal_fox'), isTrue);
       expect(AnimalAvatar.isAnimalAvatar('animal_dog'), isTrue);
-      expect(AnimalAvatar.isAnimalAvatar('https://google.com/avatar.jpg'), isFalse);
+      expect(
+        AnimalAvatar.isAnimalAvatar('https://google.com/avatar.jpg'),
+        isFalse,
+      );
       expect(AnimalAvatar.isAnimalAvatar(null), isFalse);
 
       expect(AnimalAvatar.toUri('animal_koala'), equals('avatar:animal_koala'));
-      expect(AnimalAvatar.toUri('avatar:animal_koala'), equals('avatar:animal_koala'));
+      expect(
+        AnimalAvatar.toUri('avatar:animal_koala'),
+        equals('avatar:animal_koala'),
+      );
     });
   });
 
   group('Profile l10n Tests', () {
     test('Returns non-empty strings across all 20 supported languages', () {
       final langs = [
-        'en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja',
-        'ko', 'hi', 'ar', 'nl', 'el', 'sv', 'pl', 'id', 'th', 'vi',
+        'en',
+        'tr',
+        'de',
+        'es',
+        'fr',
+        'it',
+        'pt',
+        'ru',
+        'zh',
+        'ja',
+        'ko',
+        'hi',
+        'ar',
+        'nl',
+        'el',
+        'sv',
+        'pl',
+        'id',
+        'th',
+        'vi',
       ];
 
       for (final lang in langs) {
@@ -170,84 +225,92 @@ void main() {
   });
 
   group('Profile UI Widget Tests', () {
-    testWidgets('UserAvatar renders correctly with fallback initial and animal avatar', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                UserAvatar(
-                  displayName: 'Kemal Sunal',
-                  size: 64,
-                  showEditBadge: true,
-                ),
-                UserAvatar(
-                  photoUrl: 'avatar:animal_cat',
-                  size: 64,
-                ),
-              ],
+    testWidgets(
+      'UserAvatar renders correctly with fallback initial and animal avatar',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  UserAvatar(
+                    displayName: 'Kemal Sunal',
+                    size: 64,
+                    showEditBadge: true,
+                  ),
+                  UserAvatar(photoUrl: 'avatar:animal_cat', size: 64),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('K'), findsOneWidget);
-      expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
-      expect(find.byType(UserAvatar), findsNWidgets(2));
-    });
+        expect(find.text('K'), findsOneWidget);
+        expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+        expect(find.byType(UserAvatar), findsNWidgets(2));
+      },
+    );
 
-    testWidgets('ProfileHeaderCard displays traveler info, avatar and triggers onEditTap', (tester) async {
-      bool editTapped = false;
-      bool avatarTapped = false;
+    testWidgets(
+      'ProfileHeaderCard displays traveler info, avatar and triggers onEditTap',
+      (tester) async {
+        bool editTapped = false;
+        bool avatarTapped = false;
 
-      final profile = UserProfile(
-        uid: 'uid_test',
-        displayName: 'Batu Gezgin',
-        email: 'batu@packbuddy.com',
-        photoUrl: 'avatar:animal_panda',
-        homeCountryCode: 'DE',
-        homeCity: 'Berlin',
-        bio: 'Exploring every corner of the world 🌍',
-        createdAt: DateTime(2025, 3, 10),
-        isPro: true,
-      );
+        final profile = UserProfile(
+          uid: 'uid_test',
+          displayName: 'Batu Gezgin',
+          email: 'batu@packbuddy.com',
+          photoUrl: 'avatar:animal_panda',
+          homeCountryCode: 'DE',
+          homeCity: 'Berlin',
+          bio: 'Exploring every corner of the world 🌍',
+          createdAt: DateTime(2025, 3, 10),
+          isPro: true,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ProfileHeaderCard(
-              profile: profile,
-              languageCode: 'en',
-              onEditTap: () {
-                editTapped = true;
-              },
-              onAvatarTap: () {
-                avatarTapped = true;
-              },
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ProfileHeaderCard(
+                profile: profile,
+                languageCode: 'en',
+                onEditTap: () {
+                  editTapped = true;
+                },
+                onAvatarTap: () {
+                  avatarTapped = true;
+                },
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Batu Gezgin'), findsOneWidget);
-      expect(find.text('batu@packbuddy.com'), findsOneWidget);
-      expect(find.textContaining('Exploring every corner of the world 🌍'), findsOneWidget);
-      expect(find.textContaining('Berlin'), findsOneWidget);
+        expect(find.text('Batu Gezgin'), findsOneWidget);
+        expect(find.text('batu@packbuddy.com'), findsOneWidget);
+        expect(
+          find.textContaining('Exploring every corner of the world 🌍'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Berlin'), findsOneWidget);
 
-      final editBtn = find.byIcon(Icons.edit_rounded);
-      expect(editBtn, findsOneWidget);
-      await tester.tap(editBtn);
-      await tester.pump();
-      expect(editTapped, isTrue);
+        final editBtn = find.byIcon(Icons.edit_rounded);
+        expect(editBtn, findsOneWidget);
+        await tester.tap(editBtn);
+        await tester.pump();
+        expect(editTapped, isTrue);
 
-      final avatarFinder = find.byType(UserAvatar);
-      expect(avatarFinder, findsOneWidget);
-      await tester.tap(avatarFinder);
-      await tester.pump();
-      expect(avatarTapped, isTrue);
-    });
+        final avatarFinder = find.byType(UserAvatar);
+        expect(avatarFinder, findsOneWidget);
+        await tester.tap(avatarFinder);
+        await tester.pump();
+        expect(avatarTapped, isTrue);
+      },
+    );
 
-    testWidgets('TravelStatsCard displays all 4 traveler statistics', (tester) async {
+    testWidgets('TravelStatsCard displays all 4 traveler statistics', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -271,46 +334,51 @@ void main() {
       expect(find.text('Countries Visited'), findsOneWidget);
     });
 
-    testWidgets('AvatarPickerSheet renders gallery action and 20 animal avatars', (tester) async {
-      final profile = UserProfile(
-        uid: 'user_sheet_test',
-        displayName: 'Ezgi Doğa',
-        email: 'ezgi@packbuddy.com',
-        photoUrl: 'avatar:animal_cat',
-        createdAt: DateTime(2025, 4, 1),
-      );
+    testWidgets(
+      'AvatarPickerSheet renders gallery action and 20 animal avatars',
+      (tester) async {
+        final profile = UserProfile(
+          uid: 'user_sheet_test',
+          displayName: 'Ezgi Doğa',
+          email: 'ezgi@packbuddy.com',
+          photoUrl: 'avatar:animal_cat',
+          createdAt: DateTime(2025, 4, 1),
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: AvatarPickerSheet(
-                profile: profile,
-                languageCode: 'tr',
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AvatarPickerSheet(profile: profile, languageCode: 'tr'),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Gallery button
-      expect(find.text('Galeriden Fotoğraf Seç'), findsOneWidget);
-      expect(find.byIcon(Icons.photo_library_rounded), findsOneWidget);
+        // Gallery button
+        expect(find.text('Galeriden Fotoğraf Seç'), findsOneWidget);
+        expect(find.byIcon(Icons.photo_library_rounded), findsOneWidget);
 
-      // Remove photo button is present because photoUrl is set
-      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+        // Remove photo button is present because photoUrl is set
+        expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
 
-      // Title & 20 animals count badge
-      expect(find.text('20 ✨'), findsOneWidget);
-      expect(find.text('Tatlı Hayvan Avatarları (20 Karakter)'), findsOneWidget);
+        // Title & 20 animals count badge
+        expect(find.text('20 ✨'), findsOneWidget);
+        expect(
+          find.text('Tatlı Hayvan Avatarları (20 Karakter)'),
+          findsOneWidget,
+        );
 
-      // Check some animal names
-      expect(find.text('Pamuk Kedi'), findsOneWidget);
-      expect(find.text('Neşeli Köpek'), findsOneWidget);
-      expect(find.text('Bambu Panda'), findsOneWidget);
-    });
+        // Check some animal names
+        expect(find.text('Pamuk Kedi'), findsOneWidget);
+        expect(find.text('Neşeli Köpek'), findsOneWidget);
+        expect(find.text('Bambu Panda'), findsOneWidget);
+      },
+    );
 
-    testWidgets('EditProfileSheet renders UserAvatar and change photo button', (tester) async {
+    testWidgets('EditProfileSheet renders UserAvatar and change photo button', (
+      tester,
+    ) async {
       final profile = UserProfile(
         uid: 'user_edit_test',
         displayName: 'Caner Kurt',
@@ -322,10 +390,7 @@ void main() {
         ProviderScope(
           child: MaterialApp(
             home: Scaffold(
-              body: EditProfileSheet(
-                profile: profile,
-                languageCode: 'tr',
-              ),
+              body: EditProfileSheet(profile: profile, languageCode: 'tr'),
             ),
           ),
         ),
@@ -336,59 +401,62 @@ void main() {
       expect(find.byType(UserAvatar), findsOneWidget);
     });
 
-    testWidgets('ProfileScreen renders profile state with Pro badge and stats', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'ProfileScreen renders profile state with Pro badge and stats',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final testProfile = UserProfile(
-        uid: 'uid_user_pro',
-        displayName: 'Selin Yıldız',
-        email: 'selin@travel.io',
-        photoUrl: 'avatar:animal_bunny',
-        bio: 'Solo backpacker',
-        isPro: true,
-        createdAt: DateTime(2025, 6, 1),
-      );
+        final testProfile = UserProfile(
+          uid: 'uid_user_pro',
+          displayName: 'Selin Yıldız',
+          email: 'selin@travel.io',
+          photoUrl: 'avatar:animal_bunny',
+          bio: 'Solo backpacker',
+          isPro: true,
+          createdAt: DateTime(2025, 6, 1),
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authUserProvider.overrideWith((ref) => null),
-            profileControllerProvider.overrideWith((ref) {
-              final controller = ProfileController(ref);
-              controller.state = ProfileState(
-                profile: testProfile,
-                totalTrips: 12,
-                totalCountriesVisited: 5,
-                totalPackingItems: 120,
-                totalDocuments: 8,
-              );
-              return controller;
-            }),
-          ],
-          // WorldMapProfileCard resolves its labels via AppLocalizations, so the
-          // app must register the same delegates as production (main.dart).
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: ProfileScreen(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authUserProvider.overrideWith((ref) => null),
+              profileControllerProvider.overrideWith((ref) {
+                final controller = ProfileController(ref);
+                controller.state = ProfileState(
+                  profile: testProfile,
+                  totalTrips: 12,
+                  totalCountriesVisited: 5,
+                  totalPackingItems: 120,
+                  totalDocuments: 8,
+                );
+                return controller;
+              }),
+            ],
+            // WorldMapProfileCard resolves its labels via AppLocalizations, so the
+            // app must register the same delegates as production (main.dart).
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: ProfileScreen(),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Selin Yıldız'), findsOneWidget);
-      expect(find.textContaining('Solo backpacker'), findsOneWidget);
-      expect(find.byIcon(Icons.workspace_premium_rounded), findsOneWidget);
-      expect(find.text('12'), findsOneWidget);
-      expect(find.text('5'), findsOneWidget);
-      // Both AppBar title and ProfileHeaderCard display the user's chosen avatar
-      expect(find.byType(UserAvatar), findsNWidgets(2));
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Selin Yıldız'), findsOneWidget);
+        expect(find.textContaining('Solo backpacker'), findsOneWidget);
+        expect(find.byIcon(Icons.workspace_premium_rounded), findsOneWidget);
+        expect(find.text('12'), findsOneWidget);
+        expect(find.text('5'), findsOneWidget);
+        // Both AppBar title and ProfileHeaderCard display the user's chosen avatar
+        expect(find.byType(UserAvatar), findsNWidgets(2));
+      },
+    );
   });
 
   group('Multi-Screen Size, RTL & Localization Layout Tests', () {
@@ -412,163 +480,176 @@ void main() {
     );
 
     for (final size in testSizes) {
-      testWidgets('ProfileHeaderCard renders at ${size.width}x${size.height} in DE and AR without overflow', (tester) async {
-        tester.view.physicalSize = size;
+      testWidgets(
+        'ProfileHeaderCard renders at ${size.width}x${size.height} in DE and AR without overflow',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          for (final lang in ['de', 'ar']) {
+            await tester.pumpWidget(
+              MaterialApp(
+                locale: Locale(lang),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: ProfileHeaderCard(
+                    profile: complexProfile,
+                    languageCode: lang,
+                    onEditTap: () {},
+                  ),
+                ),
+              ),
+            );
+
+            expect(tester.takeException(), isNull);
+            expect(find.byType(ProfileHeaderCard), findsOneWidget);
+            expect(find.byType(UserAvatar), findsOneWidget);
+          }
+        },
+      );
+    }
+
+    testWidgets(
+      'TravelStatsCard renders with 1.5x font scale without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        for (final lang in ['de', 'ar']) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: const Scaffold(
+                body: SingleChildScrollView(
+                  child: TravelStatsCard(
+                    totalTrips: 15,
+                    totalCountries: 28,
+                    totalItems: 340,
+                    totalDocuments: 12,
+                    languageCode: 'de',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('15'), findsOneWidget);
+        expect(find.text('28'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'AvatarPickerSheet adapts layout for compact screen (320px) and tablet (800px)',
+      (tester) async {
+        for (final width in [320.0, 800.0]) {
+          tester.view.physicalSize = Size(width, 700);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
           await tester.pumpWidget(
-            MaterialApp(
-              locale: Locale(lang),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: ProfileHeaderCard(
-                  profile: complexProfile,
-                  languageCode: lang,
-                  onEditTap: () {},
+            ProviderScope(
+              child: MaterialApp(
+                locale: const Locale('ar'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: AvatarPickerSheet(
+                    profile: complexProfile,
+                    languageCode: 'ar',
+                  ),
                 ),
               ),
             ),
           );
 
           expect(tester.takeException(), isNull);
-          expect(find.byType(ProfileHeaderCard), findsOneWidget);
-          expect(find.byType(UserAvatar), findsOneWidget);
+          expect(find.byType(AvatarPickerSheet), findsOneWidget);
+          expect(find.byType(GridView), findsOneWidget);
         }
-      });
-    }
+      },
+    );
 
-    testWidgets('TravelStatsCard renders with 1.5x font scale without overflow', (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(
-              textScaler: TextScaler.linear(1.5),
-            ),
-            child: const Scaffold(
-              body: SingleChildScrollView(
-                child: TravelStatsCard(
-                  totalTrips: 15,
-                  totalCountries: 28,
-                  totalItems: 340,
-                  totalDocuments: 12,
-                  languageCode: 'de',
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('15'), findsOneWidget);
-      expect(find.text('28'), findsOneWidget);
-    });
-
-    testWidgets('AvatarPickerSheet adapts layout for compact screen (320px) and tablet (800px)', (tester) async {
-      for (final width in [320.0, 800.0]) {
-        tester.view.physicalSize = Size(width, 700);
+    testWidgets(
+      'ProfileScreen renders across sizes and locales without RenderFlex errors',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              locale: const Locale('ar'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: AvatarPickerSheet(
-                  profile: complexProfile,
-                  languageCode: 'ar',
-                ),
+        for (final lang in ['tr', 'en', 'ar', 'ru']) {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                authUserProvider.overrideWith((ref) => null),
+                profileControllerProvider.overrideWith((ref) {
+                  final controller = ProfileController(ref);
+                  controller.state = ProfileState(
+                    profile: complexProfile,
+                    totalTrips: 9,
+                    totalCountriesVisited: 11,
+                    totalPackingItems: 145,
+                    totalDocuments: 4,
+                  );
+                  return controller;
+                }),
+              ],
+              child: MaterialApp(
+                locale: Locale(lang),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: const ProfileScreen(),
               ),
             ),
-          ),
-        );
+          );
 
-        expect(tester.takeException(), isNull);
-        expect(find.byType(AvatarPickerSheet), findsOneWidget);
-        expect(find.byType(GridView), findsOneWidget);
-      }
-    });
-
-    testWidgets('ProfileScreen renders across sizes and locales without RenderFlex errors', (tester) async {
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      for (final lang in ['tr', 'en', 'ar', 'ru']) {
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              authUserProvider.overrideWith((ref) => null),
-              profileControllerProvider.overrideWith((ref) {
-                final controller = ProfileController(ref);
-                controller.state = ProfileState(
-                  profile: complexProfile,
-                  totalTrips: 9,
-                  totalCountriesVisited: 11,
-                  totalPackingItems: 145,
-                  totalDocuments: 4,
-                );
-                return controller;
-              }),
-            ],
-            child: MaterialApp(
-              locale: Locale(lang),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: const ProfileScreen(),
-            ),
-          ),
-        );
-
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        expect(find.byType(ProfileScreen), findsOneWidget);
-      }
-    });
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.byType(ProfileScreen), findsOneWidget);
+        }
+      },
+    );
   });
 
   group('Phase 1: Travel Badges, Styles & Handles Tests', () {
-    test('UserProfile handles username, travelStatus and travelStyles correctly', () {
-      final profile = UserProfile(
-        uid: 'user_ph1',
-        displayName: 'Caner Gezgin',
-        username: 'caner_traveler',
-        travelStatus: '🧳 Roma için bavul topluyor',
-        travelStyles: const ['backpacker', 'photographer'],
-        createdAt: DateTime(2026, 1, 1),
-      );
+    test(
+      'UserProfile handles username, travelStatus and travelStyles correctly',
+      () {
+        final profile = UserProfile(
+          uid: 'user_ph1',
+          displayName: 'Caner Gezgin',
+          username: 'caner_traveler',
+          travelStatus: '🧳 Roma için bavul topluyor',
+          travelStyles: const ['backpacker', 'photographer'],
+          createdAt: DateTime(2026, 1, 1),
+        );
 
-      final map = profile.toMap();
-      expect(map['username'], equals('caner_traveler'));
-      expect(map['travelStatus'], equals('🧳 Roma için bavul topluyor'));
-      expect(map['travelStyles'], equals(['backpacker', 'photographer']));
+        final map = profile.toMap();
+        expect(map['username'], equals('caner_traveler'));
+        expect(map['travelStatus'], equals('🧳 Roma için bavul topluyor'));
+        expect(map['travelStyles'], equals(['backpacker', 'photographer']));
 
-      final fromMap = UserProfile.fromMap(map);
-      expect(fromMap.username, equals('caner_traveler'));
-      expect(fromMap.travelStatus, equals('🧳 Roma için bavul topluyor'));
-      expect(fromMap.travelStyles, equals(['backpacker', 'photographer']));
+        final fromMap = UserProfile.fromMap(map);
+        expect(fromMap.username, equals('caner_traveler'));
+        expect(fromMap.travelStatus, equals('🧳 Roma için bavul topluyor'));
+        expect(fromMap.travelStyles, equals(['backpacker', 'photographer']));
 
-      final updated = profile.copyWith(
-        username: 'caner_nomad',
-        travelStyles: ['nature', 'foodie'],
-      );
-      expect(updated.username, equals('caner_nomad'));
-      expect(updated.travelStyles, equals(['nature', 'foodie']));
-    });
+        final updated = profile.copyWith(
+          username: 'caner_nomad',
+          travelStyles: ['nature', 'foodie'],
+        );
+        expect(updated.username, equals('caner_nomad'));
+        expect(updated.travelStyles, equals(['nature', 'foodie']));
+      },
+    );
 
     test('TravelStyle catalog contains 10 distinct styles with valid localizations', () {
       expect(TravelStyle.catalog.length, equals(10));
@@ -583,125 +664,143 @@ void main() {
       expect(TravelStyle.findById('unknown_id'), isNull);
     });
 
-    test('TravelBadge calculator computes unlock status and ratios accurately', () {
-      final badges = TravelBadge.calculateBadges(
-        totalTrips: 6,
-        totalCountries: 10,
-        totalItems: 120,
-        totalDocuments: 2,
-      );
+    test(
+      'TravelBadge calculator computes unlock status and ratios accurately',
+      () {
+        final badges = TravelBadge.calculateBadges(
+          totalTrips: 6,
+          totalCountries: 10,
+          totalItems: 120,
+          totalDocuments: 2,
+        );
 
-      expect(badges.isNotEmpty, isTrue);
+        expect(badges.isNotEmpty, isTrue);
 
-      // Countries
-      final explorerBronze = badges.firstWhere((b) => b.id == 'explorer_bronze');
-      expect(explorerBronze.isUnlocked, isTrue);
-      final explorerGold = badges.firstWhere((b) => b.id == 'explorer_gold');
-      expect(explorerGold.isUnlocked, isTrue);
-      final explorerDiamond = badges.firstWhere((b) => b.id == 'explorer_diamond');
-      expect(explorerDiamond.isUnlocked, isFalse);
-      expect(explorerDiamond.progressRatio, equals(10 / 25));
+        // Countries
+        final explorerBronze = badges.firstWhere(
+          (b) => b.id == 'explorer_bronze',
+        );
+        expect(explorerBronze.isUnlocked, isTrue);
+        final explorerGold = badges.firstWhere((b) => b.id == 'explorer_gold');
+        expect(explorerGold.isUnlocked, isTrue);
+        final explorerDiamond = badges.firstWhere(
+          (b) => b.id == 'explorer_diamond',
+        );
+        expect(explorerDiamond.isUnlocked, isFalse);
+        expect(explorerDiamond.progressRatio, equals(10 / 25));
 
-      // Trips
-      final tripsBronze = badges.firstWhere((b) => b.id == 'trips_bronze');
-      expect(tripsBronze.isUnlocked, isTrue);
-      final tripsSilver = badges.firstWhere((b) => b.id == 'trips_silver');
-      expect(tripsSilver.isUnlocked, isTrue);
-      final tripsGold = badges.firstWhere((b) => b.id == 'trips_gold');
-      expect(tripsGold.isUnlocked, isFalse);
+        // Trips
+        final tripsBronze = badges.firstWhere((b) => b.id == 'trips_bronze');
+        expect(tripsBronze.isUnlocked, isTrue);
+        final tripsSilver = badges.firstWhere((b) => b.id == 'trips_silver');
+        expect(tripsSilver.isUnlocked, isTrue);
+        final tripsGold = badges.firstWhere((b) => b.id == 'trips_gold');
+        expect(tripsGold.isUnlocked, isFalse);
 
-      // Packing
-      final packingSilver = badges.firstWhere((b) => b.id == 'packing_silver');
-      expect(packingSilver.isUnlocked, isTrue);
+        // Packing
+        final packingSilver = badges.firstWhere(
+          (b) => b.id == 'packing_silver',
+        );
+        expect(packingSilver.isUnlocked, isTrue);
 
-      // Vault
-      final vaultBronze = badges.firstWhere((b) => b.id == 'vault_bronze');
-      expect(vaultBronze.isUnlocked, isTrue);
-      final vaultSilver = badges.firstWhere((b) => b.id == 'vault_silver');
-      expect(vaultSilver.isUnlocked, isFalse);
-    });
+        // Vault
+        final vaultBronze = badges.firstWhere((b) => b.id == 'vault_bronze');
+        expect(vaultBronze.isUnlocked, isTrue);
+        final vaultSilver = badges.firstWhere((b) => b.id == 'vault_silver');
+        expect(vaultSilver.isUnlocked, isFalse);
+      },
+    );
 
-    testWidgets('ProfileHeaderCard displays @username and travel status chips', (tester) async {
-      final profile = UserProfile(
-        uid: 'user_display_test',
-        displayName: 'Merve Bulut',
-        username: 'merve_b',
-        travelStatus: '✈️ Yolda / Havada',
-        createdAt: DateTime(2026, 2, 1),
-      );
+    testWidgets(
+      'ProfileHeaderCard displays @username and travel status chips',
+      (tester) async {
+        final profile = UserProfile(
+          uid: 'user_display_test',
+          displayName: 'Merve Bulut',
+          username: 'merve_b',
+          travelStatus: '✈️ Yolda / Havada',
+          createdAt: DateTime(2026, 2, 1),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ProfileHeaderCard(
-              profile: profile,
-              languageCode: 'tr',
-              onEditTap: () {},
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('@merve_b'), findsOneWidget);
-      expect(find.text('✈️ Yolda / Havada'), findsOneWidget);
-    });
-
-    testWidgets('TravelBadgesCard renders travel styles and badges seamlessly', (tester) async {
-      final profile = UserProfile(
-        uid: 'user_badges_test',
-        displayName: 'Selin Kaya',
-        travelStyles: const ['backpacker', 'beach'],
-        createdAt: DateTime(2026, 1, 1),
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: TravelBadgesCard(
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ProfileHeaderCard(
                 profile: profile,
-                totalTrips: 5,
-                totalCountries: 3,
-                totalItems: 80,
-                totalDocuments: 1,
                 languageCode: 'tr',
+                onEditTap: () {},
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(TravelBadgesCard), findsOneWidget);
-      expect(find.text('Sırt Çantalı'), findsOneWidget);
-      expect(find.text('Deniz & Plaj'), findsOneWidget);
-    });
+        expect(find.text('@merve_b'), findsOneWidget);
+        expect(find.text('✈️ Yolda / Havada'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'TravelBadgesCard renders travel styles and badges seamlessly',
+      (tester) async {
+        final profile = UserProfile(
+          uid: 'user_badges_test',
+          displayName: 'Selin Kaya',
+          travelStyles: const ['backpacker', 'beach'],
+          createdAt: DateTime(2026, 1, 1),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TravelBadgesCard(
+                  profile: profile,
+                  totalTrips: 5,
+                  totalCountries: 3,
+                  totalItems: 80,
+                  totalDocuments: 1,
+                  languageCode: 'tr',
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.byType(TravelBadgesCard), findsOneWidget);
+        expect(find.text('Sırt Çantalı'), findsOneWidget);
+        expect(find.text('Deniz & Plaj'), findsOneWidget);
+      },
+    );
   });
 
   group('Phase 2: Travel Buddies, Requests & QR Tests', () {
-    test('Friendship canonical ID and status serialization works accurately', () {
-      final id1 = Friendship.generateId('user_alpha', 'user_beta');
-      final id2 = Friendship.generateId('user_beta', 'user_alpha');
-      expect(id1, equals('user_alpha_user_beta'));
-      expect(id2, equals('user_alpha_user_beta'));
+    test(
+      'Friendship canonical ID and status serialization works accurately',
+      () {
+        final id1 = Friendship.generateId('user_alpha', 'user_beta');
+        final id2 = Friendship.generateId('user_beta', 'user_alpha');
+        expect(id1, equals('user_alpha_user_beta'));
+        expect(id2, equals('user_alpha_user_beta'));
 
-      final friendship = Friendship(
-        id: id1,
-        users: const ['user_alpha', 'user_beta'],
-        requesterId: 'user_alpha',
-        receiverId: 'user_beta',
-        status: FriendshipStatus.pending,
-        createdAt: DateTime(2026, 2, 10),
-        updatedAt: DateTime(2026, 2, 10),
-      );
+        final friendship = Friendship(
+          id: id1,
+          users: const ['user_alpha', 'user_beta'],
+          requesterId: 'user_alpha',
+          receiverId: 'user_beta',
+          status: FriendshipStatus.pending,
+          createdAt: DateTime(2026, 2, 10),
+          updatedAt: DateTime(2026, 2, 10),
+        );
 
-      final map = friendship.toMap();
-      expect(map['status'], equals('pending'));
-      expect(map['users'], equals(['user_alpha', 'user_beta']));
+        final map = friendship.toMap();
+        expect(map['status'], equals('pending'));
+        expect(map['users'], equals(['user_alpha', 'user_beta']));
 
-      final fromMap = Friendship.fromMap(map);
-      expect(fromMap.status, equals(FriendshipStatus.pending));
-      expect(fromMap.id, equals(id1));
-    });
+        final fromMap = Friendship.fromMap(map);
+        expect(fromMap.status, equals(FriendshipStatus.pending));
+        expect(fromMap.id, equals(id1));
+      },
+    );
 
     test('FriendUserSummary serializes and parses json cleanly', () {
       final summary = FriendUserSummary(
@@ -729,19 +828,37 @@ void main() {
       expect(fromJson.travelStyles, equals(['beach', 'foodie']));
     });
 
-    test('Friend l10n returns non-empty strings across all supported languages', () {
-      const langs = ['tr', 'en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja', 'ko', 'ar'];
-      for (final l in langs) {
-        expect(appL10nFor(l).friendFriends.isNotEmpty, isTrue);
-        expect(appL10nFor(l).friendFriendRequests.isNotEmpty, isTrue);
-        expect(appL10nFor(l).friendAddFriend.isNotEmpty, isTrue);
-        expect(appL10nFor(l).friendSearchHint.isNotEmpty, isTrue);
-        expect(appL10nFor(l).friendNoFriendsTitle.isNotEmpty, isTrue);
-        expect(appL10nFor(l).friendMyQrCode.isNotEmpty, isTrue);
-      }
-    });
+    test(
+      'Friend l10n returns non-empty strings across all supported languages',
+      () {
+        const langs = [
+          'tr',
+          'en',
+          'de',
+          'es',
+          'fr',
+          'it',
+          'pt',
+          'ru',
+          'zh',
+          'ja',
+          'ko',
+          'ar',
+        ];
+        for (final l in langs) {
+          expect(appL10nFor(l).friendFriends.isNotEmpty, isTrue);
+          expect(appL10nFor(l).friendFriendRequests.isNotEmpty, isTrue);
+          expect(appL10nFor(l).friendAddFriend.isNotEmpty, isTrue);
+          expect(appL10nFor(l).friendSearchHint.isNotEmpty, isTrue);
+          expect(appL10nFor(l).friendNoFriendsTitle.isNotEmpty, isTrue);
+          expect(appL10nFor(l).friendMyQrCode.isNotEmpty, isTrue);
+        }
+      },
+    );
 
-    testWidgets('FriendTile renders friend details and status chip properly', (tester) async {
+    testWidgets('FriendTile renders friend details and status chip properly', (
+      tester,
+    ) async {
       final friend = FriendUserSummary(
         uid: 'friend_1',
         displayName: 'Deniz Demir',
@@ -753,10 +870,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: FriendTile(
-              friend: friend,
-              languageCode: 'tr',
-            ),
+            body: FriendTile(friend: friend, languageCode: 'tr'),
           ),
         ),
       );
@@ -766,7 +880,9 @@ void main() {
       expect(find.text('🧳 Bavul topluyor'), findsOneWidget);
     });
 
-    testWidgets('MyBuddyQrSheet renders QR visual, handle and action buttons', (tester) async {
+    testWidgets('MyBuddyQrSheet renders QR visual, handle and action buttons', (
+      tester,
+    ) async {
       final profile = UserProfile(
         uid: 'user_qr_test',
         displayName: 'Barış Yıldız',
@@ -777,10 +893,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: MyBuddyQrSheet(
-              profile: profile,
-              languageCode: 'tr',
-            ),
+            body: MyBuddyQrSheet(profile: profile, languageCode: 'tr'),
           ),
         ),
       );
@@ -791,7 +904,9 @@ void main() {
       expect(find.text('Kopyala'), findsOneWidget);
     });
 
-    testWidgets('FriendsScreen renders tabs, empty state and switches tabs', (tester) async {
+    testWidgets('FriendsScreen renders tabs, empty state and switches tabs', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -800,10 +915,7 @@ void main() {
               return FriendsController(ref);
             }),
           ],
-          child: const MaterialApp(
-            locale: Locale('tr'),
-            home: FriendsScreen(),
-          ),
+          child: const MaterialApp(locale: Locale('tr'), home: FriendsScreen()),
         ),
       );
 
@@ -833,12 +945,18 @@ void main() {
 
       // 30 min -> 30m ago
       final thirtyMin = now.subtract(const Duration(minutes: 30));
-      expect(appL10nFor('tr').presence(thirtyMin), equals('🟡 30 dk önce aktifti'));
+      expect(
+        appL10nFor('tr').presence(thirtyMin),
+        equals('🟡 30 dk önce aktifti'),
+      );
       expect(appL10nFor('en').presence(thirtyMin), equals('🟡 Active 30m ago'));
 
       // 4 hours -> 4h ago
       final fourHours = now.subtract(const Duration(hours: 4));
-      expect(appL10nFor('tr').presence(fourHours), equals('🟡 4 saat önce aktifti'));
+      expect(
+        appL10nFor('tr').presence(fourHours),
+        equals('🟡 4 saat önce aktifti'),
+      );
       expect(appL10nFor('en').presence(fourHours), equals('🟡 Active 4h ago'));
 
       // 1 day -> yesterday
@@ -848,57 +966,61 @@ void main() {
 
       // 3 days -> 3d ago
       final threeDays = now.subtract(const Duration(days: 3));
-      expect(appL10nFor('tr').presence(threeDays), equals('⚪ 3 gün önce aktifti'));
+      expect(
+        appL10nFor('tr').presence(threeDays),
+        equals('⚪ 3 gün önce aktifti'),
+      );
       expect(appL10nFor('en').presence(threeDays), equals('⚪ Active 3d ago'));
     });
 
-    testWidgets('FriendProfileScreen renders friend info, presence, badges and invite button', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'FriendProfileScreen renders friend info, presence, badges and invite button',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      final summary = FriendUserSummary(
-        uid: 'friend_view_test',
-        displayName: 'Okan Yurt',
-        username: 'okan_y',
-        photoUrl: 'avatar:animal_owl',
-        travelStatus: '🗺️ Yeni rota planlıyor',
-        homeCountryCode: 'TR',
-        homeCity: 'Izmir',
-        lastActiveAt: DateTime.now().subtract(const Duration(minutes: 1)),
-        isPro: true,
-        travelStyles: const ['backpacker', 'nature'],
-      );
+        final summary = FriendUserSummary(
+          uid: 'friend_view_test',
+          displayName: 'Okan Yurt',
+          username: 'okan_y',
+          photoUrl: 'avatar:animal_owl',
+          travelStatus: '🗺️ Yeni rota planlıyor',
+          homeCountryCode: 'TR',
+          homeCity: 'Izmir',
+          lastActiveAt: DateTime.now().subtract(const Duration(minutes: 1)),
+          isPro: true,
+          travelStyles: const ['backpacker', 'nature'],
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authUserProvider.overrideWith((ref) => null),
-          ],
-          child: MaterialApp(
-            locale: const Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: FriendProfileScreen(
-              friendUid: 'friend_view_test',
-              fallbackSummary: summary,
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authUserProvider.overrideWith((ref) => null)],
+            child: MaterialApp(
+              locale: const Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: FriendProfileScreen(
+                friendUid: 'friend_view_test',
+                fallbackSummary: summary,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Okan Yurt'), findsWidgets);
-      expect(find.text('@okan_y'), findsOneWidget);
-      expect(find.text('🟢 Şu an aktif'), findsOneWidget);
-      expect(find.text('🗺️ Yeni rota planlıyor'), findsOneWidget);
-      expect(find.text('Sırt Çantalı'), findsOneWidget);
-      expect(find.text('Doğa & Kamp'), findsOneWidget);
-      expect(find.byType(FilledButton), findsWidgets);
-    });
+        expect(find.text('Okan Yurt'), findsWidgets);
+        expect(find.text('@okan_y'), findsOneWidget);
+        expect(find.text('🟢 Şu an aktif'), findsOneWidget);
+        expect(find.text('🗺️ Yeni rota planlıyor'), findsOneWidget);
+        expect(find.text('Sırt Çantalı'), findsOneWidget);
+        expect(find.text('Doğa & Kamp'), findsOneWidget);
+        expect(find.byType(FilledButton), findsWidgets);
+      },
+    );
   });
 }

@@ -10,40 +10,58 @@ void main() {
   }
 
   final metadata = {
-    'passportSummaryShared': {'description': 'Toast notification when passport summary is shared'},
-    'sharePassportTooltip': {'description': 'Tooltip for passport sharing action button'},
-    'visitedCountryStatus': {'description': 'Status indicating user has visited this country'},
+    'passportSummaryShared': {
+      'description': 'Toast notification when passport summary is shared',
+    },
+    'sharePassportTooltip': {
+      'description': 'Tooltip for passport sharing action button',
+    },
+    'visitedCountryStatus': {
+      'description': 'Status indicating user has visited this country',
+    },
     'worldTravelMapTitle': {'description': 'Header title for World Travel Map'},
-    'worldTravelMapSubtitle': {'description': 'Subtitle explaining map colorization'},
+    'worldTravelMapSubtitle': {
+      'description': 'Subtitle explaining map colorization',
+    },
     'worldTravelMapStats': {
       'description': 'Formatted summary stats on travel map showcase',
       'placeholders': {
         'visited': {'type': 'int'},
         'wishlist': {'type': 'int'},
-        'percentage': {'type': 'String'}
-      }
+        'percentage': {'type': 'String'},
+      },
     },
     'mapLegendBeen': {'description': 'Legend label for visited countries'},
     'mapLegendWant': {'description': 'Legend label for wishlist countries'},
-    'mapLegendUnvisited': {'description': 'Legend label for unvisited countries'},
+    'mapLegendUnvisited': {
+      'description': 'Legend label for unvisited countries',
+    },
     'mapLegendVisitedCity': {'description': 'Legend label for visited cities'},
-    'mapLegendWishlistCity': {'description': 'Legend label for wishlist cities'},
+    'mapLegendWishlistCity': {
+      'description': 'Legend label for wishlist cities',
+    },
     'mapLegendCapital': {'description': 'Legend label for capital cities'},
     'zoomIn': {'description': 'Zoom in button tooltip'},
     'zoomOut': {'description': 'Zoom out button tooltip'},
     'resetZoom': {'description': 'Reset zoom button tooltip'},
     'countriesTab': {'description': 'Tab title for countries view'},
     'citiesTab': {'description': 'Tab title for cities view'},
-    'searchCountryOrCapital': {'description': 'Hint text in travel map search box'},
-    'basedOnUnCountries': {'description': 'Footnote indicating 195 UN countries baseline'},
-    'countriesAndTerritories': {'description': 'Card header for countries and territories list'},
+    'searchCountryOrCapital': {
+      'description': 'Hint text in travel map search box',
+    },
+    'basedOnUnCountries': {
+      'description': 'Footnote indicating 195 UN countries baseline',
+    },
+    'countriesAndTerritories': {
+      'description': 'Card header for countries and territories list',
+    },
     'visitedStat': {'description': 'Short label for visited status'},
     'countryUnit': {'description': 'Unit label for countries'},
     'moreCountries': {
       'description': 'Badge text for additional visited countries count',
       'placeholders': {
-        'count': {'type': 'int'}
-      }
+        'count': {'type': 'int'},
+      },
     },
     'tripsUnit': {'description': 'Unit label for trips'},
     'citiesUnit': {'description': 'Unit label for cities'},
@@ -58,34 +76,50 @@ void main() {
     'continentAmericas': {'description': 'Continent name Americas'},
     'continentAfrica': {'description': 'Continent name Africa'},
     'continentOceania': {'description': 'Continent name Oceania'},
-    'markAsVisitedTooltip': {'description': 'Tooltip to mark country as visited'},
-    'markAsWishlistTooltip': {'description': 'Tooltip to mark country as wishlist'},
+    'markAsVisitedTooltip': {
+      'description': 'Tooltip to mark country as visited',
+    },
+    'markAsWishlistTooltip': {
+      'description': 'Tooltip to mark country as wishlist',
+    },
     'visitDateLabel': {'description': 'Label for visit date'},
     'coordinatesLabel': {'description': 'Label for geographical coordinates'},
     'airlineSelectedMessage': {
-      'description': 'Toast notification when airline baggage policy is selected',
+      'description':
+          'Toast notification when airline baggage policy is selected',
       'placeholders': {
         'airline': {'type': 'String'},
-        'limit': {'type': 'String'}
-      }
+        'limit': {'type': 'String'},
+      },
     },
     'amountCopied': {
       'description': 'Toast notification when converted amount is copied',
       'placeholders': {
-        'amount': {'type': 'String'}
-      }
+        'amount': {'type': 'String'},
+      },
     },
     'noticeMessage': {
       'description': 'Informational notice message',
       'placeholders': {
-        'error': {'type': 'String'}
-      }
+        'error': {'type': 'String'},
+      },
     },
-    'collaboratorEmailOrNameHint': {'description': 'Hint text for inviting trip collaborator'},
-    'tripCodePlaceholder': {'description': 'Hint text for entering trip invite code'},
-    'authAppleSignInComingSoon': {'description': 'Notice explaining Apple Sign In is coming soon'},
-    'proStoreComingSoonTitle': {'description': 'Dialog title for upcoming store in-app purchase release'},
-    'proStoreComingSoonDesc': {'description': 'Dialog description for upcoming store in-app purchase release'},
+    'collaboratorEmailOrNameHint': {
+      'description': 'Hint text for inviting trip collaborator',
+    },
+    'tripCodePlaceholder': {
+      'description': 'Hint text for entering trip invite code',
+    },
+    'authAppleSignInComingSoon': {
+      'description': 'Notice explaining Apple Sign In is coming soon',
+    },
+    'proStoreComingSoonTitle': {
+      'description': 'Dialog title for upcoming store in-app purchase release',
+    },
+    'proStoreComingSoonDesc': {
+      'description':
+          'Dialog description for upcoming store in-app purchase release',
+    },
   };
 
   final Map<String, Map<String, String>> translations = {
@@ -95,7 +129,8 @@ void main() {
       'visitedCountryStatus': 'You visited this country',
       'worldTravelMapTitle': 'World Travel Map',
       'worldTravelMapSubtitle': 'Colorize visited & wishlist countries',
-      'worldTravelMapStats': '{visited} Visited • {wishlist} Wishlist • %{percentage} Explored',
+      'worldTravelMapStats':
+          '{visited} Visited • {wishlist} Wishlist • %{percentage} Explored',
       'mapLegendBeen': 'Visited',
       'mapLegendWant': 'Wishlist',
       'mapLegendUnvisited': 'Unvisited',
@@ -107,7 +142,8 @@ void main() {
       'resetZoom': 'Reset',
       'countriesTab': 'Countries',
       'citiesTab': 'Cities',
-      'searchCountryOrCapital': 'Search country or capital (e.g. Italy, Japan)...',
+      'searchCountryOrCapital':
+          'Search country or capital (e.g. Italy, Japan)...',
       'basedOnUnCountries': 'Based on 195 UN countries',
       'countriesAndTerritories': 'Countries & Territories',
       'visitedStat': 'visited',
@@ -145,7 +181,8 @@ void main() {
       'visitedCountryStatus': 'Bu ülkeyi ziyaret ettiniz',
       'worldTravelMapTitle': 'Dünya Seyahat Haritam',
       'worldTravelMapSubtitle': 'Gezdiğin ve hedeflediğin ülkeleri renklendir',
-      'worldTravelMapStats': '{visited} Gezilen • {wishlist} Hedef • %{percentage} Keşfedildi',
+      'worldTravelMapStats':
+          '{visited} Gezilen • {wishlist} Hedef • %{percentage} Keşfedildi',
       'mapLegendBeen': 'Gezdim (Been)',
       'mapLegendWant': 'Hedef (Want)',
       'mapLegendUnvisited': 'Gezilmedi',
@@ -158,7 +195,8 @@ void main() {
       'countriesTab': 'Ülkeler',
       'citiesTab': 'Şehirler',
       'searchCountryOrCapital': 'Ülke veya şehir ara (örn. İtalya, Japonya)...',
-      'basedOnUnCountries': '195 BM (Birleşmiş Milletler) ülkesi baz alınmıştır',
+      'basedOnUnCountries':
+          '195 BM (Birleşmiş Milletler) ülkesi baz alınmıştır',
       'countriesAndTerritories': 'Ülkeler & Bölgeler',
       'visitedStat': 'Ziyaret Edildi',
       'countryUnit': 'ülke',
@@ -195,7 +233,8 @@ void main() {
       'visitedCountryStatus': 'Sie haben dieses Land besucht',
       'worldTravelMapTitle': 'Meine Weltreisekarte',
       'worldTravelMapSubtitle': 'Bereiste & Wunschländer einfärben',
-      'worldTravelMapStats': '{visited} Bereist • {wishlist} Wunsch • %{percentage} Entdeckt',
+      'worldTravelMapStats':
+          '{visited} Bereist • {wishlist} Wunsch • %{percentage} Entdeckt',
       'mapLegendBeen': 'Bereist',
       'mapLegendWant': 'Wunsch',
       'mapLegendUnvisited': 'Nicht bereist',
@@ -207,7 +246,8 @@ void main() {
       'resetZoom': 'Zurücksetzen',
       'countriesTab': 'Länder',
       'citiesTab': 'Städte',
-      'searchCountryOrCapital': 'Land oder Hauptstadt suchen (z. B. Italien, Japan)...',
+      'searchCountryOrCapital':
+          'Land oder Hauptstadt suchen (z. B. Italien, Japan)...',
       'basedOnUnCountries': 'Basierend auf 195 UN-Ländern',
       'countriesAndTerritories': 'Länder & Gebiete',
       'visitedStat': 'besucht',
@@ -245,7 +285,8 @@ void main() {
       'visitedCountryStatus': 'Vous avez visité ce pays',
       'worldTravelMapTitle': 'Ma carte de voyage du monde',
       'worldTravelMapSubtitle': 'Coloriez les pays visités et souhaités',
-      'worldTravelMapStats': '{visited} Visités • {wishlist} Souhaits • %{percentage} Explorés',
+      'worldTravelMapStats':
+          '{visited} Visités • {wishlist} Souhaits • %{percentage} Explorés',
       'mapLegendBeen': 'Visité',
       'mapLegendWant': 'Envie',
       'mapLegendUnvisited': 'Non visité',
@@ -257,7 +298,8 @@ void main() {
       'resetZoom': 'Réinitialiser',
       'countriesTab': 'Pays',
       'citiesTab': 'Villes',
-      'searchCountryOrCapital': 'Rechercher un pays ou une capitale (ex. Italie, Japon)...',
+      'searchCountryOrCapital':
+          'Rechercher un pays ou une capitale (ex. Italie, Japon)...',
       'basedOnUnCountries': 'Basé sur 195 pays de l\'ONU',
       'countriesAndTerritories': 'Pays et territoires',
       'visitedStat': 'visité',
@@ -295,7 +337,8 @@ void main() {
       'visitedCountryStatus': 'Has visitado este país',
       'worldTravelMapTitle': 'Mi mapa de viajes mundial',
       'worldTravelMapSubtitle': 'Colorea países visitados y deseados',
-      'worldTravelMapStats': '{visited} Visitados • {wishlist} Deseados • %{percentage} Explorado',
+      'worldTravelMapStats':
+          '{visited} Visitados • {wishlist} Deseados • %{percentage} Explorado',
       'mapLegendBeen': 'Visitado',
       'mapLegendWant': 'Deseado',
       'mapLegendUnvisited': 'No visitado',
@@ -340,7 +383,8 @@ void main() {
       'proStoreComingSoonDesc': 'Las suscripciones a PackBuddy Pro no están activas en este momento. Estarán disponibles muy pronto en Google Play y App Store.',
     },
     'it': {
-      'passportSummaryShared': 'Riepilogo del passaporto pronto per la condivisione!',
+      'passportSummaryShared':
+          'Riepilogo del passaporto pronto per la condivisione!',
       'sharePassportTooltip': 'Condividi passaporto',
       'visitedCountryStatus': 'Hai visitato questo paese',
       'worldTravelMapTitle': 'La mia mappa dei viaggi nel mondo',
@@ -357,7 +401,8 @@ void main() {
       'resetZoom': 'Ripristina',
       'countriesTab': 'Paesi',
       'citiesTab': 'Città',
-      'searchCountryOrCapital': 'Cerca paese o capitale (es. Italia, Giappone)...',
+      'searchCountryOrCapital':
+          'Cerca paese o capitale (es. Italia, Giappone)...',
       'basedOnUnCountries': 'Basato su 195 paesi dell\'ONU',
       'countriesAndTerritories': 'Paesi e territori',
       'visitedStat': 'visitato',
@@ -407,7 +452,8 @@ void main() {
       'resetZoom': 'Сбросить',
       'countriesTab': 'Страны',
       'citiesTab': 'Города',
-      'searchCountryOrCapital': 'Поиск страны или столицы (напр. Италия, Япония)...',
+      'searchCountryOrCapital':
+          'Поиск страны или столицы (напр. Италия, Япония)...',
       'basedOnUnCountries': 'На основе 195 стран ООН',
       'countriesAndTerritories': 'Страны и территории',
       'visitedStat': 'посещено',
@@ -457,7 +503,8 @@ void main() {
       'resetZoom': 'Redefinir',
       'countriesTab': 'Países',
       'citiesTab': 'Cidades',
-      'searchCountryOrCapital': 'Pesquisar país ou capital (ex. Itália, Japão)...',
+      'searchCountryOrCapital':
+          'Pesquisar país ou capital (ex. Itália, Japão)...',
       'basedOnUnCountries': 'Baseado em 195 países da ONU',
       'countriesAndTerritories': 'Países e territórios',
       'visitedStat': 'visitado',
@@ -495,7 +542,8 @@ void main() {
       'visitedCountryStatus': 'Je hebt dit land bezocht',
       'worldTravelMapTitle': 'Mijn wereldreiskaart',
       'worldTravelMapSubtitle': 'Kleur bezochte en gewenste landen in',
-      'worldTravelMapStats': '{visited} Bezocht • {wishlist} Wensenlijst • %{percentage} Ontdekt',
+      'worldTravelMapStats':
+          '{visited} Bezocht • {wishlist} Wensenlijst • %{percentage} Ontdekt',
       'mapLegendBeen': 'Bezocht',
       'mapLegendWant': 'Wensenlijst',
       'mapLegendUnvisited': 'Niet bezocht',
@@ -507,7 +555,8 @@ void main() {
       'resetZoom': 'Herstellen',
       'countriesTab': 'Landen',
       'citiesTab': 'Steden',
-      'searchCountryOrCapital': 'Zoek land of hoofdstad (bijv. Italië, Japan)...',
+      'searchCountryOrCapital':
+          'Zoek land of hoofdstad (bijv. Italië, Japan)...',
       'basedOnUnCountries': 'Gebaseerd op 195 VN-landen',
       'countriesAndTerritories': 'Landen & Gebieden',
       'visitedStat': 'bezocht',
@@ -540,12 +589,14 @@ void main() {
       'proStoreComingSoonDesc': 'PackBuddy Pro-winkelabonnementen zijn momenteel niet actief. Ze zullen zeer binnenkort beschikbaar zijn in Google Play en de App Store.',
     },
     'pl': {
-      'passportSummaryShared': 'Podsumowanie paszportu gotowe do udostępnienia!',
+      'passportSummaryShared':
+          'Podsumowanie paszportu gotowe do udostępnienia!',
       'sharePassportTooltip': 'Udostępnij paszport',
       'visitedCountryStatus': 'Odwiedziłeś ten kraj',
       'worldTravelMapTitle': 'Moja mapa podróży po świecie',
       'worldTravelMapSubtitle': 'Pokoloruj odwiedzone i wymarzone kraje',
-      'worldTravelMapStats': '{visited} Odwiedzone • {wishlist} Wymarzone • %{percentage} Odkryte',
+      'worldTravelMapStats':
+          '{visited} Odwiedzone • {wishlist} Wymarzone • %{percentage} Odkryte',
       'mapLegendBeen': 'Odwiedzone',
       'mapLegendWant': 'Wymarzone',
       'mapLegendUnvisited': 'Nieodwiedzone',
@@ -557,7 +608,8 @@ void main() {
       'resetZoom': 'Resetuj',
       'countriesTab': 'Kraje',
       'citiesTab': 'Miasta',
-      'searchCountryOrCapital': 'Szukaj kraju lub stolicy (np. Włochy, Japonia)...',
+      'searchCountryOrCapital':
+          'Szukaj kraju lub stolicy (np. Włochy, Japonia)...',
       'basedOnUnCountries': 'Na podstawie 195 krajów ONZ',
       'countriesAndTerritories': 'Kraje i terytoria',
       'visitedStat': 'odwiedzono',
@@ -607,7 +659,8 @@ void main() {
       'resetZoom': 'إعادة تعيين',
       'countriesTab': 'البلدان',
       'citiesTab': 'المدن',
-      'searchCountryOrCapital': 'ابحث عن بلد أو عاصمة (مثل إيطاليا، اليابان)...',
+      'searchCountryOrCapital':
+          'ابحث عن بلد أو عاصمة (مثل إيطاليا، اليابان)...',
       'basedOnUnCountries': 'بناءً على 195 دولة من دول الأمم المتحدة',
       'countriesAndTerritories': 'البلدان والأقاليم',
       'visitedStat': 'تمت زيارتها',
@@ -645,7 +698,8 @@ void main() {
       'visitedCountryStatus': '您已到访过该国家',
       'worldTravelMapTitle': '我的世界旅行地图',
       'worldTravelMapSubtitle': '点亮去过的和想去的国家',
-      'worldTravelMapStats': '{visited} 已到访 • {wishlist} 想去 • %{percentage} 已探索',
+      'worldTravelMapStats':
+          '{visited} 已到访 • {wishlist} 想去 • %{percentage} 已探索',
       'mapLegendBeen': '去过',
       'mapLegendWant': '想去',
       'mapLegendUnvisited': '未去过',
@@ -687,7 +741,8 @@ void main() {
       'tripCodePlaceholder': '例如 PB-A1B2C',
       'authAppleSignInComingSoon': '通过 Apple 登录功能目前尚未启用，即将推出。',
       'proStoreComingSoonTitle': 'PackBuddy Pro 即将推出',
-      'proStoreComingSoonDesc': 'PackBuddy Pro 商店订阅功能目前尚未启用，即将登陆 Google Play 和 App Store。',
+      'proStoreComingSoonDesc':
+          'PackBuddy Pro 商店订阅功能目前尚未启用，即将登陆 Google Play 和 App Store。',
     },
     'ja': {
       'passportSummaryShared': 'パスポートの概要を共有する準備ができました！',
@@ -695,7 +750,8 @@ void main() {
       'visitedCountryStatus': 'この国を訪れました',
       'worldTravelMapTitle': '世界旅行マップ',
       'worldTravelMapSubtitle': '訪れた国と行きたい国を色分け',
-      'worldTravelMapStats': '{visited} 訪問済み • {wishlist} 行きたい • %{percentage} 探索済み',
+      'worldTravelMapStats':
+          '{visited} 訪問済み • {wishlist} 行きたい • %{percentage} 探索済み',
       'mapLegendBeen': '訪問済み',
       'mapLegendWant': '行きたい',
       'mapLegendUnvisited': '未訪問',
@@ -745,7 +801,8 @@ void main() {
       'visitedCountryStatus': '이 국가를 방문했습니다',
       'worldTravelMapTitle': '세계 여행 지도',
       'worldTravelMapSubtitle': '방문한 국가와 위시리스트 국가 색칠하기',
-      'worldTravelMapStats': '{visited} 방문함 • {wishlist} 위시리스트 • %{percentage} 탐험함',
+      'worldTravelMapStats':
+          '{visited} 방문함 • {wishlist} 위시리스트 • %{percentage} 탐험함',
       'mapLegendBeen': '방문함',
       'mapLegendWant': '위시리스트',
       'mapLegendUnvisited': '미방문',
@@ -795,7 +852,8 @@ void main() {
       'visitedCountryStatus': 'आप इस देश की यात्रा कर चुके हैं',
       'worldTravelMapTitle': 'मेरा विश्व यात्रा मानचित्र',
       'worldTravelMapSubtitle': 'देखे गए और पसंदीदा देशों को रंगीन करें',
-      'worldTravelMapStats': '{visited} घूमे गए • {wishlist} इच्छा सूची • %{percentage} खोजे गए',
+      'worldTravelMapStats':
+          '{visited} घूमे गए • {wishlist} इच्छा सूची • %{percentage} खोजे गए',
       'mapLegendBeen': 'घूमा हुआ',
       'mapLegendWant': 'इच्छा',
       'mapLegendUnvisited': 'नहीं घूमा',
@@ -845,7 +903,8 @@ void main() {
       'visitedCountryStatus': 'คุณได้ไปเยือนประเทศนี้แล้ว',
       'worldTravelMapTitle': 'แผนที่การเดินทางทั่วโลกของฉัน',
       'worldTravelMapSubtitle': 'ระบายสีประเทศที่เคยไปและประเทศในฝัน',
-      'worldTravelMapStats': '{visited} เคยไป • {wishlist} อยากไป • %{percentage} สำรวจแล้ว',
+      'worldTravelMapStats':
+          '{visited} เคยไป • {wishlist} อยากไป • %{percentage} สำรวจแล้ว',
       'mapLegendBeen': 'เคยไป',
       'mapLegendWant': 'อยากไป',
       'mapLegendUnvisited': 'ยังไม่เคยไป',
@@ -857,7 +916,8 @@ void main() {
       'resetZoom': 'รีเซ็ต',
       'countriesTab': 'ประเทศ',
       'citiesTab': 'เมือง',
-      'searchCountryOrCapital': 'ค้นหาประเทศหรือเมืองหลวง (เช่น อิตาลี, ญี่ปุ่น)...',
+      'searchCountryOrCapital':
+          'ค้นหาประเทศหรือเมืองหลวง (เช่น อิตาลี, ญี่ปุ่น)...',
       'basedOnUnCountries': 'อ้างอิงจาก 195 ประเทศสมาชิกสหประชาชาติ',
       'countriesAndTerritories': 'ประเทศและดินแดน',
       'visitedStat': 'เคยไป',
@@ -895,7 +955,8 @@ void main() {
       'visitedCountryStatus': 'Bạn đã đến thăm quốc gia này',
       'worldTravelMapTitle': 'Bản đồ du lịch thế giới của tôi',
       'worldTravelMapSubtitle': 'Tô màu các quốc gia đã đến và muốn đến',
-      'worldTravelMapStats': '{visited} Đã đến • {wishlist} Muốn đến • %{percentage} Đã khám phá',
+      'worldTravelMapStats':
+          '{visited} Đã đến • {wishlist} Muốn đến • %{percentage} Đã khám phá',
       'mapLegendBeen': 'Đã đi',
       'mapLegendWant': 'Muốn đi',
       'mapLegendUnvisited': 'Chưa đi',
@@ -907,7 +968,8 @@ void main() {
       'resetZoom': 'Đặt lại',
       'countriesTab': 'Quốc gia',
       'citiesTab': 'Thành phố',
-      'searchCountryOrCapital': 'Tìm kiếm quốc gia hoặc thủ đô (vd: Ý, Nhật Bản)...',
+      'searchCountryOrCapital':
+          'Tìm kiếm quốc gia hoặc thủ đô (vd: Ý, Nhật Bản)...',
       'basedOnUnCountries': 'Dựa trên 195 quốc gia thuộc Liên Hợp Quốc',
       'countriesAndTerritories': 'Quốc gia & Vùng lãnh thổ',
       'visitedStat': 'đã đến',
@@ -935,7 +997,8 @@ void main() {
       'noticeMessage': 'Thông báo: {error}',
       'collaboratorEmailOrNameHint': 'vd: alex@example.com / Tên',
       'tripCodePlaceholder': 'vd: PB-A1B2C',
-      'authAppleSignInComingSoon': 'Đăng nhập bằng Apple hiện chưa khả dụng. Tính năng sẽ sớm ra mắt.',
+      'authAppleSignInComingSoon':
+          'Đăng nhập bằng Apple hiện chưa khả dụng. Tính năng sẽ sớm ra mắt.',
       'proStoreComingSoonTitle': 'PackBuddy Pro sắp ra mắt',
       'proStoreComingSoonDesc': 'Gói đăng ký PackBuddy Pro trên cửa hàng hiện chưa khả dụng. Sẽ sớm có mặt trên Google Play và App Store.',
     },
@@ -944,8 +1007,10 @@ void main() {
       'sharePassportTooltip': 'Bagikan Paspor',
       'visitedCountryStatus': 'Anda telah mengunjungi negara ini',
       'worldTravelMapTitle': 'Peta Perjalanan Dunia Saya',
-      'worldTravelMapSubtitle': 'Warnai negara yang telah dikunjungi & diimpikan',
-      'worldTravelMapStats': '{visited} Dikunjungi • {wishlist} Impian • %{percentage} Dijelajahi',
+      'worldTravelMapSubtitle':
+          'Warnai negara yang telah dikunjungi & diimpikan',
+      'worldTravelMapStats':
+          '{visited} Dikunjungi • {wishlist} Impian • %{percentage} Dijelajahi',
       'mapLegendBeen': 'Dikunjungi',
       'mapLegendWant': 'Impian',
       'mapLegendUnvisited': 'Belum dikunjungi',
@@ -957,7 +1022,8 @@ void main() {
       'resetZoom': 'Atur Ulang',
       'countriesTab': 'Negara',
       'citiesTab': 'Kota',
-      'searchCountryOrCapital': 'Cari negara atau ibu kota (misal: Italia, Jepang)...',
+      'searchCountryOrCapital':
+          'Cari negara atau ibu kota (misal: Italia, Jepang)...',
       'basedOnUnCountries': 'Berdasarkan 195 negara anggota PBB',
       'countriesAndTerritories': 'Negara & Wilayah',
       'visitedStat': 'dikunjungi',
@@ -995,7 +1061,8 @@ void main() {
       'visitedCountryStatus': 'Du har besökt detta land',
       'worldTravelMapTitle': 'Min världskarta över resor',
       'worldTravelMapSubtitle': 'Färglägg besökta länder och önskeländer',
-      'worldTravelMapStats': '{visited} Besökta • {wishlist} Önskade • %{percentage} Utforskade',
+      'worldTravelMapStats':
+          '{visited} Besökta • {wishlist} Önskade • %{percentage} Utforskade',
       'mapLegendBeen': 'Besökt',
       'mapLegendWant': 'Önskelista',
       'mapLegendUnvisited': 'Icke besökt',
@@ -1007,7 +1074,8 @@ void main() {
       'resetZoom': 'Återställ',
       'countriesTab': 'Länder',
       'citiesTab': 'Städer',
-      'searchCountryOrCapital': 'Sök land eller huvudstad (t.ex. Italien, Japan)...',
+      'searchCountryOrCapital':
+          'Sök land eller huvudstad (t.ex. Italien, Japan)...',
       'basedOnUnCountries': 'Baserat på 195 FN-länder',
       'countriesAndTerritories': 'Länder & Territorier',
       'visitedStat': 'besökt',
@@ -1040,11 +1108,13 @@ void main() {
       'proStoreComingSoonDesc': 'PackBuddy Pro-butiksprenumerationer är inte aktiva just nu. De kommer snart att finnas i Google Play och App Store.',
     },
     'el': {
-      'passportSummaryShared': 'Η σύνοψη διαβατηρίου είναι έτοιμη για κοινοποίηση!',
+      'passportSummaryShared':
+          'Η σύνοψη διαβατηρίου είναι έτοιμη για κοινοποίηση!',
       'sharePassportTooltip': 'Κοινοποίηση διαβατηρίου',
       'visitedCountryStatus': 'Έχετε επισκεφθεί αυτή τη χώρα',
       'worldTravelMapTitle': 'Ο παγκόσμιος ταξιδιωτικός μου χάρτης',
-      'worldTravelMapSubtitle': 'Χρωματίστε τις χώρες που επισκεφθήκατε και επιθυμείτε',
+      'worldTravelMapSubtitle':
+          'Χρωματίστε τις χώρες που επισκεφθήκατε και επιθυμείτε',
       'worldTravelMapStats': '{visited} Επισκεφθείσες • {wishlist} Επιθυμητές • %{percentage} Εξερευνήθηκαν',
       'mapLegendBeen': 'Επισκέφθηκα',
       'mapLegendWant': 'Επιθυμητό',
@@ -1057,7 +1127,8 @@ void main() {
       'resetZoom': 'Επαναφορά',
       'countriesTab': 'Χώρες',
       'citiesTab': 'Πόλεις',
-      'searchCountryOrCapital': 'Αναζήτηση χώρας ή πρωτεύουσας (π.χ. Ιταλία, Ιαπωνία)...',
+      'searchCountryOrCapital':
+          'Αναζήτηση χώρας ή πρωτεύουσας (π.χ. Ιταλία, Ιαπωνία)...',
       'basedOnUnCountries': 'Βασισμένο σε 195 χώρες του ΟΗΕ',
       'countriesAndTerritories': 'Χώρες και Εδάφη',
       'visitedStat': 'επισκέφθηκαν',

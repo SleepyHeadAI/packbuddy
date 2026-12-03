@@ -1,5 +1,6 @@
 // ignore_for_file: subtype_of_sealed_class, must_be_immutable
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,9 +63,10 @@ class FakeDocumentReference extends Fake
 
   FakeDocumentReference({this.storedData});
 
-
   @override
-  Future<DocumentSnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+  Future<DocumentSnapshot<Map<String, dynamic>>> get([
+    GetOptions? options,
+  ]) async {
     return FakeDocumentSnapshot(storedData, storedData != null);
   }
 
@@ -101,7 +103,6 @@ class FakeCollectionReference extends Fake
     implements CollectionReference<Map<String, dynamic>> {
   final Map<String, FakeDocumentReference> docs = {};
 
-
   @override
   DocumentReference<Map<String, dynamic>> doc([String? path]) {
     final key = path ?? 'default';
@@ -113,18 +114,21 @@ class FakeCollectionReference extends Fake
 class FakeFirebaseFirestore extends Fake implements FirebaseFirestore {
   final Map<String, FakeCollectionReference> collections = {};
 
-
   @override
   CollectionReference<Map<String, dynamic>> collection(String collectionPath) {
-    return collections.putIfAbsent(collectionPath, () => FakeCollectionReference());
+    return collections.putIfAbsent(
+      collectionPath,
+      () => FakeCollectionReference(),
+    );
   }
 }
 
 /// Fake DatabaseHelper for SyncEngine tests
 class FakeSyncDbHelper extends Fake implements DatabaseHelper {
-
   @override
-  Future<int?> getLastSyncedAt({String key = 'sync_engine_last_synced_at'}) async => 0;
+  Future<int?> getLastSyncedAt({
+    String key = 'sync_engine_last_synced_at',
+  }) async => 0;
   @override
   Future<List<Trip>> getDeletedTrips({String? userId}) async => [];
   @override
@@ -132,7 +136,8 @@ class FakeSyncDbHelper extends Fake implements DatabaseHelper {
   @override
   Future<List<Document>> getDeletedDocuments({String? userId}) async => [];
   @override
-  Future<List<PackingItem>> getDeletedChecklistItems({String? userId}) async => [];
+  Future<List<PackingItem>> getDeletedChecklistItems({String? userId}) async =>
+      [];
 }
 
 void main() {
@@ -152,39 +157,49 @@ void main() {
   });
 
   group('1. Remote Pro Status Preservation in syncUserProfile', () {
-    test('Preserves remote isPremium: true granted by Admin when local is false', () async {
-      // 1. Arrange: Firestore already has isPremium: true (Admin granted it)
-      final userDocRef = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
-      userDocRef.storedData = {
-        'uid': testUser.uid,
-        'email': testUser.email,
-        'isPremium': true,
-        'createdAt': '2026-01-01T00:00:00.000Z',
-      };
+    test(
+      'Preserves remote isPremium: true granted by Admin when local is false',
+      () async {
+        // 1. Arrange: Firestore already has isPremium: true (Admin granted it)
+        final userDocRef =
+            fakeFirestore.collection('users').doc(testUser.uid)
+                as FakeDocumentReference;
+        userDocRef.storedData = {
+          'uid': testUser.uid,
+          'email': testUser.email,
+          'isPremium': true,
+          'createdAt': '2026-01-01T00:00:00.000Z',
+        };
 
-      // Local is false
-      expect(PreferencesService.instance.isProUser(), isFalse);
+        // Local is false
+        expect(PreferencesService.instance.isProUser(), isFalse);
 
-      final authService = FirebaseAuthService(firestore: fakeFirestore);
+        final authService = FirebaseAuthService(firestore: fakeFirestore);
 
-      // 2. Act: User logs in, triggering syncUserProfile
-      final isPro = await authService.syncUserProfile(testUser);
+        // 2. Act: User logs in, triggering syncUserProfile
+        final isPro = await authService.syncUserProfile(testUser);
 
-      // 3. Assert:
-      // a) Return value is true
-      expect(isPro, isTrue);
-      // b) Local PreferencesService is immediately updated to true (unlocked)
-      expect(PreferencesService.instance.isProUser(uid: testUser.uid), isTrue);
-      // c) Remote Firestore document keeps isPremium: true (never overwritten to false)
-      expect(userDocRef.storedData!['isPremium'], isTrue);
-    });
+        // 3. Assert:
+        // a) Return value is true
+        expect(isPro, isTrue);
+        // b) Local PreferencesService is immediately updated to true (unlocked)
+        expect(
+          PreferencesService.instance.isProUser(uid: testUser.uid),
+          isTrue,
+        );
+        // c) Remote Firestore document keeps isPremium: true (never overwritten to false)
+        expect(userDocRef.storedData!['isPremium'], isTrue);
+      },
+    );
 
     test('Enforces remote isPremium as source of truth and prevents local Pro contagion', () async {
       // 1. Arrange: Stale device Pro flag was true from a previous user session
       await PreferencesService.instance.setProUser(true);
       expect(PreferencesService.instance.isProUser(), isTrue);
 
-      final userDocRef = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDocRef =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       userDocRef.storedData = {
         'uid': testUser.uid,
         'email': testUser.email,
@@ -213,7 +228,9 @@ void main() {
 
       // 3. Assert:
       expect(isPro, isFalse);
-      final userDocRef = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDocRef =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       expect(userDocRef.storedData!['isPremium'], isFalse);
     });
   });
@@ -221,7 +238,9 @@ void main() {
   group('2. AuthController & proSubscriptionProvider reactive integration', () {
     test('AuthController updates proSubscriptionProvider when syncUserProfile resolves', () async {
       // 1. Arrange: Firestore has isPremium: true
-      final userDocRef = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
+      final userDocRef =
+          fakeFirestore.collection('users').doc(testUser.uid)
+              as FakeDocumentReference;
       userDocRef.storedData = {
         'uid': testUser.uid,
         'email': testUser.email,
@@ -231,9 +250,7 @@ void main() {
       final authService = FirebaseAuthService(firestore: fakeFirestore);
 
       final container = ProviderContainer(
-        overrides: [
-          authServiceProvider.overrideWithValue(authService),
-        ],
+        overrides: [authServiceProvider.overrideWithValue(authService)],
       );
       addTearDown(container.dispose);
 
@@ -242,7 +259,9 @@ void main() {
 
       // 2. Act: Trigger profile sync
       final isProResult = await authService.syncUserProfile(testUser);
-      await container.read(proSubscriptionProvider.notifier).updateProStatus(isProResult);
+      await container
+          .read(proSubscriptionProvider.notifier)
+          .updateProStatus(isProResult);
 
       // 3. Assert: Riverpod state is reactively unlocked
       expect(container.read(proSubscriptionProvider).isPro, isTrue);
@@ -250,50 +269,55 @@ void main() {
   });
 
   group('3. SyncEngine Remote Pro Synchronization', () {
-    test('SyncEngine synchronizes remote Pro status and notifies listener', () async {
-      // 1. Arrange: Firestore has isPremium: true
-      final userDocRef = fakeFirestore.collection('users').doc(testUser.uid) as FakeDocumentReference;
-      userDocRef.storedData = {
-        'uid': testUser.uid,
-        'email': testUser.email,
-        'isPremium': true,
-      };
+    test(
+      'SyncEngine synchronizes remote Pro status and notifies listener',
+      () async {
+        // 1. Arrange: Firestore has isPremium: true
+        final userDocRef =
+            fakeFirestore.collection('users').doc(testUser.uid)
+                as FakeDocumentReference;
+        userDocRef.storedData = {
+          'uid': testUser.uid,
+          'email': testUser.email,
+          'isPremium': true,
+        };
 
-      bool? proCallbackValue;
-      final engine = SyncEngine(
-        dbHelper: FakeSyncDbHelper(),
-        firestore: fakeFirestore,
-        onProStatusSynced: (isPro) {
-          proCallbackValue = isPro;
-        },
-      );
-      addTearDown(engine.dispose);
+        bool? proCallbackValue;
+        final engine = SyncEngine(
+          dbHelper: FakeSyncDbHelper(),
+          firestore: fakeFirestore,
+          onProStatusSynced: (isPro) {
+            proCallbackValue = isPro;
+          },
+        );
+        addTearDown(engine.dispose);
 
-      // 2. Act: listen to real-time doc changes
-      engine.listenToUserDoc(testUser.uid);
+        // 2. Act: listen to real-time doc changes
+        engine.listenToUserDoc(testUser.uid);
 
-      // Emit new snapshot with isPremium: true
-      userDocRef.emitSnapshot({
-        'uid': testUser.uid,
-        'isPremium': true,
-      });
+        // Emit new snapshot with isPremium: true
+        userDocRef.emitSnapshot({'uid': testUser.uid, 'isPremium': true});
 
-      await Future.delayed(const Duration(milliseconds: 50));
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      // 3. Assert:
-      expect(proCallbackValue, isTrue);
-      expect(PreferencesService.instance.isProUser(uid: testUser.uid), isTrue);
+        // 3. Assert:
+        expect(proCallbackValue, isTrue);
+        expect(
+          PreferencesService.instance.isProUser(uid: testUser.uid),
+          isTrue,
+        );
 
-      // 4. Admin revokes Pro status remotely
-      userDocRef.emitSnapshot({
-        'uid': testUser.uid,
-        'isPremium': false,
-      });
+        // 4. Admin revokes Pro status remotely
+        userDocRef.emitSnapshot({'uid': testUser.uid, 'isPremium': false});
 
-      await Future.delayed(const Duration(milliseconds: 50));
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      expect(proCallbackValue, isFalse);
-      expect(PreferencesService.instance.isProUser(uid: testUser.uid), isFalse);
-    });
+        expect(proCallbackValue, isFalse);
+        expect(
+          PreferencesService.instance.isProUser(uid: testUser.uid),
+          isFalse,
+        );
+      },
+    );
   });
 }

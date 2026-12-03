@@ -24,7 +24,7 @@ void main() {
   group('Startup Date Formatting & Locale Safety Tests', () {
     test('AppDateFormatter formats safely in tr locale without throwing', () {
       final date = DateTime(2026, 9, 14, 15, 30);
-      
+
       final mmmd = AppDateFormatter.formatMMMd(date, locale: 'tr');
       expect(mmmd, isNotEmpty);
       expect(mmmd.toLowerCase(), contains('eyl'));
@@ -40,7 +40,10 @@ void main() {
 
     test('AppDateFormatter falls back safely when locale is invalid or uninitialized', () {
       final date = DateTime(2026, 5, 20);
-      final formatted = AppDateFormatter.formatMMMd(date, locale: 'invalid_locale_xyz');
+      final formatted = AppDateFormatter.formatMMMd(
+        date,
+        locale: 'invalid_locale_xyz',
+      );
       expect(formatted, isNotEmpty);
 
       final dateRange = AppDateFormatter.formatDateRange(
@@ -55,10 +58,18 @@ void main() {
     test('AppDateFormatter formatDateRange handles same-day and multi-day ranges properly', () {
       final start = DateTime(2026, 7, 10);
       final end = DateTime(2026, 7, 10);
-      final singleDay = AppDateFormatter.formatDateRange(start, end, locale: 'tr');
+      final singleDay = AppDateFormatter.formatDateRange(
+        start,
+        end,
+        locale: 'tr',
+      );
       expect(singleDay, isNotEmpty);
 
-      final multiDay = AppDateFormatter.formatDateRange(start, DateTime(2026, 7, 15), locale: 'tr');
+      final multiDay = AppDateFormatter.formatDateRange(
+        start,
+        DateTime(2026, 7, 15),
+        locale: 'tr',
+      );
       expect(multiDay, isNotEmpty);
       expect(multiDay, contains('-'));
     });
@@ -74,207 +85,229 @@ void main() {
       expect(CurrencyFormatter.getSymbol('USD'), equals('\$'));
     });
 
-    test('Expenses under a TRY trip preserve TRY currency symbol and amount', () {
-      final trip = Trip(
-        id: 'trip-try',
-        title: 'Antalya Tatili',
-        destination: 'Antalya, TR',
-        startDate: DateTime(2026, 8, 1),
-        endDate: DateTime(2026, 8, 7),
-        budgetLimit: 25000.0,
-        defaultCurrency: 'TRY',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+    test(
+      'Expenses under a TRY trip preserve TRY currency symbol and amount',
+      () {
+        final trip = Trip(
+          id: 'trip-try',
+          title: 'Antalya Tatili',
+          destination: 'Antalya, TR',
+          startDate: DateTime(2026, 8, 1),
+          endDate: DateTime(2026, 8, 7),
+          budgetLimit: 25000.0,
+          defaultCurrency: 'TRY',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      final expense = Expense(
-        id: 'exp-1',
-        tripId: trip.id,
-        title: 'Otel Konaklama',
-        amount: 12500.0,
-        currency: trip.defaultCurrency,
-        category: 'Accommodation',
-        date: DateTime(2026, 8, 2),
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+        final expense = Expense(
+          id: 'exp-1',
+          tripId: trip.id,
+          title: 'Otel Konaklama',
+          amount: 12500.0,
+          currency: trip.defaultCurrency,
+          category: 'Accommodation',
+          date: DateTime(2026, 8, 2),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      final formatted = CurrencyFormatter.format(expense.amount, currency: trip.defaultCurrency);
-      expect(formatted, contains('₺'));
-      expect(formatted, contains('12,500'));
-      expect(formatted, isNot(contains('\$')));
-      expect(formatted, isNot(contains('€')));
-    });
+        final formatted = CurrencyFormatter.format(
+          expense.amount,
+          currency: trip.defaultCurrency,
+        );
+        expect(formatted, contains('₺'));
+        expect(formatted, contains('12,500'));
+        expect(formatted, isNot(contains('\$')));
+        expect(formatted, isNot(contains('€')));
+      },
+    );
 
-    test('Expenses under a USD trip preserve USD currency symbol and amount', () {
-      final trip = Trip(
-        id: 'trip-usd',
-        title: 'New York Trip',
-        destination: 'New York, USA',
-        startDate: DateTime(2026, 10, 1),
-        endDate: DateTime(2026, 10, 7),
-        budgetLimit: 3000.0,
-        defaultCurrency: 'USD',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+    test(
+      'Expenses under a USD trip preserve USD currency symbol and amount',
+      () {
+        final trip = Trip(
+          id: 'trip-usd',
+          title: 'New York Trip',
+          destination: 'New York, USA',
+          startDate: DateTime(2026, 10, 1),
+          endDate: DateTime(2026, 10, 7),
+          budgetLimit: 3000.0,
+          defaultCurrency: 'USD',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      final expense = Expense(
-        id: 'exp-2',
-        tripId: trip.id,
-        title: 'Flight Ticket',
-        amount: 850.0,
-        currency: trip.defaultCurrency,
-        category: 'Transport',
-        date: DateTime(2026, 10, 1),
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+        final expense = Expense(
+          id: 'exp-2',
+          tripId: trip.id,
+          title: 'Flight Ticket',
+          amount: 850.0,
+          currency: trip.defaultCurrency,
+          category: 'Transport',
+          date: DateTime(2026, 10, 1),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      final formatted = CurrencyFormatter.format(expense.amount, currency: trip.defaultCurrency);
-      expect(formatted, contains('\$'));
-      expect(formatted, isNot(contains('₺')));
-      expect(formatted, isNot(contains('€')));
-    });
+        final formatted = CurrencyFormatter.format(
+          expense.amount,
+          currency: trip.defaultCurrency,
+        );
+        expect(formatted, contains('\$'));
+        expect(formatted, isNot(contains('₺')));
+        expect(formatted, isNot(contains('€')));
+      },
+    );
   });
 
   group('UI Overflow & RenderFlex Safety Tests', () {
-    testWidgets('StatusBadge handles long labels within narrow row without overflow stripes',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(320, 600));
+    testWidgets(
+      'StatusBadge handles long labels within narrow row without overflow stripes',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 600));
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              width: 320,
-              child: Row(
-                children: const [
-                  Expanded(
-                    child: Text(
-                      'Very long greeting text that takes almost all space in greeting card',
-                      overflow: TextOverflow.ellipsis,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 320,
+                child: Row(
+                  children: const [
+                    Expanded(
+                      child: Text(
+                        'Very long greeting text that takes almost all space in greeting card',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 8),
-                  StatusBadge(
-                    label: 'Very Long Status Text Label Here',
-                    icon: Icons.sync_rounded,
-                    backgroundColor: Colors.blue,
-                    textColor: Colors.white,
-                  ),
-                ],
+                    SizedBox(width: 8),
+                    StatusBadge(
+                      label: 'Very Long Status Text Label Here',
+                      icon: Icons.sync_rounded,
+                      backgroundColor: Colors.blue,
+                      textColor: Colors.white,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('BudgetProgressCard renders cleanly on 320px width without overflow',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(320, 600));
+    testWidgets(
+      'BudgetProgressCard renders cleanly on 320px width without overflow',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 600));
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('tr'),
-          home: const Scaffold(
-            body: Padding(
-              padding: EdgeInsets.all(8.0),
-              child: BudgetProgressCard(
-                budgetLimit: 150000.0,
-                totalSpent: 98750.50,
-                currency: 'TRY',
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.text('Bütçe'), findsOneWidget);
-    });
-
-    testWidgets('AddExpenseSheet renders locked currency badge and inputs without overflow',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(360, 800));
-
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
+        await tester.pumpWidget(
+          MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('tr'),
-            home: Scaffold(
-              body: Builder(
-                builder: (context) {
-                  return ElevatedButton(
-                    onPressed: () {
-                      AddExpenseSheet.show(
-                        context,
-                        tripId: 'test-trip-1',
-                        defaultCurrency: 'TRY',
-                      );
-                    },
-                    child: const Text('Harcama Ekle'),
-                  );
-                },
+            home: const Scaffold(
+              body: Padding(
+                padding: EdgeInsets.all(8.0),
+                child: BudgetProgressCard(
+                  budgetLimit: 150000.0,
+                  totalSpent: 98750.50,
+                  currency: 'TRY',
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
-      // Tap button to open bottom sheet
-      await tester.tap(find.text('Harcama Ekle'));
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Bütçe'), findsOneWidget);
+      },
+    );
 
-      expect(tester.takeException(), isNull);
-      // Verify locked currency badge is displayed showing TRY symbol
-      expect(find.text('₺'), findsWidgets);
-      expect(find.text('TRY'), findsWidgets);
-    });
+    testWidgets(
+      'AddExpenseSheet renders locked currency badge and inputs without overflow',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 800));
 
-    testWidgets('DashboardScreen renders cleanly with PRO badge and all actions on 320px width without overflow',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(320, 600));
-      SharedPreferences.setMockInitialValues({});
-      await PreferencesService.init();
-
-      // Pro is resolved from the uid-scoped secure entitlement (Keystore), not
-      // the legacy device-global prefs flag, so pin the Pro state explicitly.
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            proSubscriptionProvider.overrideWith(
-              (ref) => _FakeProNotifier(const ProSubscriptionState(isPro: true)),
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('tr'),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    return ElevatedButton(
+                      onPressed: () {
+                        AddExpenseSheet.show(
+                          context,
+                          tripId: 'test-trip-1',
+                          defaultCurrency: 'TRY',
+                        );
+                      },
+                      child: const Text('Harcama Ekle'),
+                    );
+                  },
+                ),
+              ),
             ),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('tr'),
-            home: DashboardScreen(),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.text('PRO'), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+        // Tap button to open bottom sheet
+        await tester.tap(find.text('Harcama Ekle'));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        // Verify locked currency badge is displayed showing TRY symbol
+        expect(find.text('₺'), findsWidgets);
+        expect(find.text('TRY'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'DashboardScreen renders cleanly with PRO badge and all actions on 320px width without overflow',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 600));
+        SharedPreferences.setMockInitialValues({});
+        await PreferencesService.init();
+
+        // Pro is resolved from the uid-scoped secure entitlement (Keystore), not
+        // the legacy device-global prefs flag, so pin the Pro state explicitly.
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              proSubscriptionProvider.overrideWith(
+                (ref) =>
+                    _FakeProNotifier(const ProSubscriptionState(isPro: true)),
+              ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('tr'),
+              home: DashboardScreen(),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('PRO'), findsOneWidget);
+      },
+    );
   });
 }
 
-class _FakeProNotifier extends StateNotifier<ProSubscriptionState> implements MockRevenueCatNotifier {
+class _FakeProNotifier extends StateNotifier<ProSubscriptionState>
+    implements MockRevenueCatNotifier {
   _FakeProNotifier(super.state);
 
   @override

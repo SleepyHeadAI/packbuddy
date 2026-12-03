@@ -13,7 +13,10 @@ class DebtTransfer {
 
   @override
   bool operator ==(Object other) =>
-      other is DebtTransfer && other.fromId == fromId && other.toId == toId && other.cents == cents;
+      other is DebtTransfer &&
+      other.fromId == fromId &&
+      other.toId == toId &&
+      other.cents == cents;
 
   @override
   int get hashCode => Object.hash(fromId, toId, cents);
@@ -31,7 +34,11 @@ class SettleUp {
   /// Payer member id of [e]: [Expense.paidByUid]; on legacy rows the named payer when the name
   /// matches a member, else the creator (their uid when it is a member id, else the member their
   /// name matches, else the bare uid). [idByName] maps lowercase known names to member ids.
-  static String payerOf(Expense e, {required List<String> members, Map<String, String> idByName = const {}}) {
+  static String payerOf(
+    Expense e, {
+    required List<String> members,
+    Map<String, String> idByName = const {},
+  }) {
     final explicit = e.paidByUid?.trim() ?? '';
     if (explicit.isNotEmpty) return explicit;
     String? byName(String? name) {
@@ -41,7 +48,8 @@ class SettleUp {
 
     final payerName = e.paidByName?.trim() ?? '';
     final creatorName = e.createdByName?.trim() ?? '';
-    if (payerName.isNotEmpty && payerName.toLowerCase() != creatorName.toLowerCase()) {
+    if (payerName.isNotEmpty &&
+        payerName.toLowerCase() != creatorName.toLowerCase()) {
       final matched = byName(payerName);
       if (matched != null) return matched;
     }
@@ -51,11 +59,18 @@ class SettleUp {
   }
 
   /// Cents each participant owes for [e] (in [currency]), summing exactly to the expense total.
-  static Map<String, int> sharesOf(Expense e, {required List<String> members, required String currency}) {
+  static Map<String, int> sharesOf(
+    Expense e, {
+    required List<String> members,
+    required String currency,
+  }) {
     final total = (e.amountIn(currency) * 100).round();
     final custom = e.splitAmounts;
     if (custom != null && custom.values.any((v) => v > 0)) {
-      return allocate(total, {for (final s in custom.entries) if (s.value > 0) s.key: s.value});
+      return allocate(total, {
+        for (final s in custom.entries)
+          if (s.value > 0) s.key: s.value,
+      });
     }
     final among = e.splitAmong ?? const <String>[];
     final participants = among.isNotEmpty ? among : members;
@@ -64,8 +79,12 @@ class SettleUp {
 
   /// Splits [totalCents] by [weights] (largest remainder). Leftover cents go to the largest
   /// remainders, ties by member id, so every device computes the same result.
-  static Map<String, int> allocate(int totalCents, Map<String, double> weights) {
-    final ids = weights.keys.where((id) => (weights[id] ?? 0) > 0).toList()..sort();
+  static Map<String, int> allocate(
+    int totalCents,
+    Map<String, double> weights,
+  ) {
+    final ids = weights.keys.where((id) => (weights[id] ?? 0) > 0).toList()
+      ..sort();
     final weightSum = ids.fold<double>(0, (sum, id) => sum + weights[id]!);
     if (ids.isEmpty || weightSum <= 0) return {};
     final sign = totalCents < 0 ? -1 : 1;
@@ -80,7 +99,8 @@ class SettleUp {
       remainders[id] = exact - whole;
       assigned += whole;
     }
-    final order = [...ids]..sort((a, b) {
+    final order = [...ids]
+      ..sort((a, b) {
         final byRemainder = remainders[b]!.compareTo(remainders[a]!);
         return byRemainder != 0 ? byRemainder : a.compareTo(b);
       });
@@ -107,7 +127,10 @@ class SettleUp {
       final shares = sharesOf(e, members: members, currency: currency);
       if (shares.isEmpty) continue;
       // The payer is credited with exactly what the shares add up to (= the rounded total).
-      add(payerOf(e, members: members, idByName: idByName), shares.values.fold(0, (a, b) => a + b));
+      add(
+        payerOf(e, members: members, idByName: idByName),
+        shares.values.fold(0, (a, b) => a + b),
+      );
       shares.forEach((id, cents) => add(id, -cents));
     }
     for (final s in settlements.where((s) => !s.isDeleted)) {
@@ -121,12 +144,22 @@ class SettleUp {
   /// Fewest-transfers rebalancing (greedy: largest debtor pays largest creditor), at most
   /// n−1 transfers. Ties break by member id for a stable order on every device.
   static List<DebtTransfer> simplify(Map<String, int> balances) {
-    final credit = {for (final e in balances.entries) if (e.value > 0) e.key: e.value};
-    final debt = {for (final e in balances.entries) if (e.value < 0) e.key: -e.value};
-    String largest(Map<String, int> m) => (m.entries.toList()
-          ..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key)))
-        .first
-        .key;
+    final credit = {
+      for (final e in balances.entries)
+        if (e.value > 0) e.key: e.value,
+    };
+    final debt = {
+      for (final e in balances.entries)
+        if (e.value < 0) e.key: -e.value,
+    };
+    String largest(Map<String, int> m) =>
+        (m.entries.toList()..sort(
+              (a, b) => b.value != a.value
+                  ? b.value.compareTo(a.value)
+                  : a.key.compareTo(b.key),
+            ))
+            .first
+            .key;
 
     final transfers = <DebtTransfer>[];
     while (credit.isNotEmpty && debt.isNotEmpty) {

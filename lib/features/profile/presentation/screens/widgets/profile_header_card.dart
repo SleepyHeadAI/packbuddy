@@ -32,7 +32,8 @@ class ProfileHeaderCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     String? countryDisplay;
-    if (profile.homeCountryCode != null && profile.homeCountryCode!.isNotEmpty) {
+    if (profile.homeCountryCode != null &&
+        profile.homeCountryCode!.isNotEmpty) {
       final c = Country.findByCode(profile.homeCountryCode!);
       if (c != null) {
         countryDisplay = '${c.flag} ${c.getLocalizedName(languageCode)}';
@@ -103,12 +104,15 @@ class ProfileHeaderCard extends StatelessWidget {
                       color: const Color(0xFFF59E0B),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isDark ? theme.colorScheme.surface : Colors.white,
+                        color: isDark
+                            ? theme.colorScheme.surface
+                            : Colors.white,
                         width: 2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                          color: const Color(0xFFF59E0B)
+                              .withValues(alpha: 0.35),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -143,9 +147,14 @@ class ProfileHeaderCard extends StatelessWidget {
           if (profile.username != null && profile.username!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2.5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 2.5,
+              ),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.45,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -172,15 +181,21 @@ class ProfileHeaderCard extends StatelessWidget {
             ),
 
           // Travel Status Badge
-          if (profile.travelStatus != null && profile.travelStatus!.isNotEmpty) ...[
+          if (profile.travelStatus != null &&
+              profile.travelStatus!.isNotEmpty) ...[
             const SizedBox(height: 8),
             InkWell(
               onTap: onEditTap,
               borderRadius: BorderRadius.circular(12),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.6,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: theme.colorScheme.outline.withValues(alpha: 0.15),
@@ -205,7 +220,9 @@ class ProfileHeaderCard extends StatelessWidget {
                     Icon(
                       Icons.edit_outlined,
                       size: 12,
-                      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.7,
+                      ),
                     ),
                   ],
                 ),
@@ -219,7 +236,9 @@ class ProfileHeaderCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                color: theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -279,13 +298,18 @@ class ProfileHeaderCard extends StatelessWidget {
                     icon: const Icon(Icons.people_alt_rounded, size: 16),
                     label: Text(
                       appL10nFor(languageCode).friendFriends,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -297,13 +321,18 @@ class ProfileHeaderCard extends StatelessWidget {
                   icon: const Icon(Icons.edit_rounded, size: 16),
                   label: Text(
                     appL10nFor(languageCode).profileEditProfile,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),

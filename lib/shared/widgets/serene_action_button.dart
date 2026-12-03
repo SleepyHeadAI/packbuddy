@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'bouncy_pressable.dart';
 
-enum SereneActionVariant {
-  gold,
-  teal,
-  slate,
-  destructive,
-  periwinkle,
-}
+enum SereneActionVariant { gold, teal, slate, destructive, periwinkle }
 
 /// Serene Voyage Circular Action Button
 /// Exact replication of the circular action buttons from the Serene Voyage design system:
@@ -82,19 +77,12 @@ class SereneCircleButton extends StatelessWidget {
           ],
         ),
         alignment: Alignment.center,
-        child: Icon(
-          icon,
-          size: iconSize,
-          color: fg,
-        ),
+        child: Icon(icon, size: iconSize, color: fg),
       ),
     );
 
     if (tooltip != null) {
-      return Tooltip(
-        message: tooltip!,
-        child: button,
-      );
+      return Tooltip(message: tooltip!, child: button);
     }
     return button;
   }
@@ -162,4 +150,3 @@ class SerenePillButton extends StatelessWidget {
     );
   }
 }
-

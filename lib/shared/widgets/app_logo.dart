@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 /// dark surfaces, the terracotta mark on light ones.
 class AppLogo extends StatelessWidget {
   /// Off-white P + amber needle, for dark surfaces.
-  static const String forDarkAsset = 'assets/images/logo_transparent_for_dark.png';
+  static const String forDarkAsset =
+      'assets/images/logo_transparent_for_dark.png';
 
   /// Terracotta P + amber needle, for light surfaces.
-  static const String forLightAsset = 'assets/images/logo_transparent_for_light.png';
+  static const String forLightAsset =
+      'assets/images/logo_transparent_for_light.png';
 
   /// Explicit width & height if square
   final double? size;

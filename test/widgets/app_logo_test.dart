@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:packbuddy/shared/widgets/app_logo.dart';
@@ -12,11 +13,17 @@ void main() {
       for (final path in [AppLogo.forDarkAsset, AppLogo.forLightAsset]) {
         final file = File(path);
         expect(file.existsSync(), isTrue, reason: '$path must exist');
-        expect(file.lengthSync(), greaterThan(1000), reason: '$path must not be empty');
+        expect(
+          file.lengthSync(),
+          greaterThan(1000),
+          reason: '$path must not be empty',
+        );
       }
     });
 
-    testWidgets('AppLogo uses the terracotta mark on light themes', (tester) async {
+    testWidgets('AppLogo uses the terracotta mark on light themes', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(home: Scaffold(body: AppLogo(size: 64))),
       );
@@ -28,7 +35,9 @@ void main() {
       expect(imageWidget.height, equals(64));
     });
 
-    testWidgets('AppLogo uses the off-white mark on dark themes', (tester) async {
+    testWidgets('AppLogo uses the off-white mark on dark themes', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
@@ -39,7 +48,9 @@ void main() {
       expect(_assetOf(tester), equals(AppLogo.forDarkAsset));
     });
 
-    testWidgets('AppLogo.transparent follows the theme like AppLogo', (tester) async {
+    testWidgets('AppLogo.transparent follows the theme like AppLogo', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(home: Scaffold(body: AppLogo.transparent(size: 48))),
       );

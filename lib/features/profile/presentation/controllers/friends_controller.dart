@@ -37,7 +37,9 @@ class FriendsState {
       friends: friends ?? this.friends,
       incomingRequests: incomingRequests ?? this.incomingRequests,
       outgoingRequests: outgoingRequests ?? this.outgoingRequests,
-      searchResult: clearSearchResult ? null : (searchResult ?? this.searchResult),
+      searchResult: clearSearchResult
+          ? null
+          : (searchResult ?? this.searchResult),
       isSearching: isSearching ?? this.isSearching,
       isLoading: isLoading ?? this.isLoading,
       errorMessage: errorMessage,
@@ -51,8 +53,8 @@ class FriendsController extends StateNotifier<FriendsState> {
   final FriendService _friendService;
 
   FriendsController(this._ref, {FriendService? service})
-      : _friendService = service ?? FriendService(),
-        super(const FriendsState()) {
+    : _friendService = service ?? FriendService(),
+      super(const FriendsState()) {
     loadData();
   }
 
@@ -74,10 +76,7 @@ class FriendsController extends StateNotifier<FriendsState> {
         isLoading: false,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -88,18 +87,16 @@ class FriendsController extends StateNotifier<FriendsState> {
       return;
     }
 
-    state = state.copyWith(isSearching: true, clearSearchResult: true, errorMessage: null);
+    state = state.copyWith(
+      isSearching: true,
+      clearSearchResult: true,
+      errorMessage: null,
+    );
     try {
       final result = await _friendService.searchUserByUsername(clean);
-      state = state.copyWith(
-        searchResult: result,
-        isSearching: false,
-      );
+      state = state.copyWith(searchResult: result, isSearching: false);
     } catch (e) {
-      state = state.copyWith(
-        isSearching: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isSearching: false, errorMessage: e.toString());
     }
   }
 
@@ -131,7 +128,9 @@ class FriendsController extends StateNotifier<FriendsState> {
   }
 
   Future<bool> declineOrCancelRequest(String friendshipId) async {
-    final success = await _friendService.declineOrCancelFriendRequest(friendshipId);
+    final success = await _friendService.declineOrCancelFriendRequest(
+      friendshipId,
+    );
     if (success) {
       await loadData();
     }
@@ -161,5 +160,5 @@ final pendingBuddyHandleProvider = StateProvider<String?>((ref) => null);
 /// Global Riverpod provider for Friends network
 final friendsControllerProvider =
     StateNotifierProvider<FriendsController, FriendsState>((ref) {
-  return FriendsController(ref);
-});
+      return FriendsController(ref);
+    });

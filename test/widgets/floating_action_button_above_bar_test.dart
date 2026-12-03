@@ -15,9 +15,10 @@ import 'package:packbuddy/features/vault/domain/document.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 
-class _FakeTripController extends StateNotifier<TripState> implements TripController {
+class _FakeTripController extends StateNotifier<TripState>
+    implements TripController {
   _FakeTripController(List<Trip> trips)
-      : super(TripState(isLoading: false, trips: trips));
+    : super(TripState(isLoading: false, trips: trips));
 
   @override
   Future<void> loadTrips({String? userId}) async {}
@@ -25,25 +26,26 @@ class _FakeTripController extends StateNotifier<TripState> implements TripContro
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeVaultController extends StateNotifier<VaultState> implements VaultController {
+class _FakeVaultController extends StateNotifier<VaultState>
+    implements VaultController {
   _FakeVaultController()
-      : super(
-          VaultState(
-            isLoading: false,
-            isLocked: false,
-            hasPin: false,
-            documents: [
-              Document(
-                id: 'doc-1',
-                title: 'Flight Ticket',
-                category: 'Ticket',
-                localImagePath: '/tmp/doc.pdf',
-                createdAt: DateTime(2026, 1, 1),
-                updatedAt: DateTime(2026, 1, 1),
-              ),
-            ],
-          ),
-        );
+    : super(
+        VaultState(
+          isLoading: false,
+          isLocked: false,
+          hasPin: false,
+          documents: [
+            Document(
+              id: 'doc-1',
+              title: 'Flight Ticket',
+              category: 'Ticket',
+              localImagePath: '/tmp/doc.pdf',
+              createdAt: DateTime(2026, 1, 1),
+              updatedAt: DateTime(2026, 1, 1),
+            ),
+          ],
+        ),
+      );
 
   @override
   void lockVault() {}
@@ -53,9 +55,12 @@ class _FakeVaultController extends StateNotifier<VaultState> implements VaultCon
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeExpenseController extends StateNotifier<ExpenseState> implements ExpenseController {
+class _FakeExpenseController extends StateNotifier<ExpenseState>
+    implements ExpenseController {
   _FakeExpenseController()
-      : super(const ExpenseState(isLoading: false, expenses: [], totalSpent: 0.0));
+    : super(
+        const ExpenseState(isLoading: false, expenses: [], totalSpent: 0.0),
+      );
 
   @override
   Future<void> loadExpenses() async {}
@@ -63,22 +68,23 @@ class _FakeExpenseController extends StateNotifier<ExpenseState> implements Expe
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeChecklistController extends StateNotifier<ChecklistState> implements ChecklistNotifier {
+class _FakeChecklistController extends StateNotifier<ChecklistState>
+    implements ChecklistNotifier {
   _FakeChecklistController()
-      : super(
-          ChecklistState(
-            isLoading: false,
-            items: [
-              PackingItem(
-                id: 'item-1',
-                name: 'T-Shirt',
-                category: 'Kıyafet',
-                createdAt: DateTime.now(),
-                updatedAt: DateTime.now(),
-              ),
-            ],
-          ),
-        );
+    : super(
+        ChecklistState(
+          isLoading: false,
+          items: [
+            PackingItem(
+              id: 'item-1',
+              name: 'T-Shirt',
+              category: 'Kıyafet',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+          ],
+        ),
+      );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -97,17 +103,19 @@ final _sampleTrip = Trip(
   updatedAt: DateTime.now(),
 );
 
-Widget _buildMainApp({
-  required String lang,
-  List<Trip>? trips,
-}) {
+Widget _buildMainApp({required String lang, List<Trip>? trips}) {
   final tripList = trips ?? [_sampleTrip];
   return ProviderScope(
     overrides: [
-      tripControllerProvider.overrideWith((ref) => _FakeTripController(tripList)),
+      tripControllerProvider.overrideWith(
+        (ref) => _FakeTripController(tripList),
+      ),
       vaultControllerProvider.overrideWith((ref) => _FakeVaultController()),
-      expenseControllerProvider(_sampleTrip.id).overrideWith((ref) => _FakeExpenseController()),
-      checklistControllerProvider.overrideWith((ref) => _FakeChecklistController()),
+      expenseControllerProvider(_sampleTrip.id)
+          .overrideWith((ref) => _FakeExpenseController()),
+      checklistControllerProvider.overrideWith(
+        (ref) => _FakeChecklistController(),
+      ),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -129,78 +137,90 @@ void main() {
   });
 
   const testScreenSizes = [
-    Size(320, 568),  // iPhone SE 1st gen
-    Size(390, 844),  // iPhone 14
-    Size(412, 915),  // Pixel 7
+    Size(320, 568), // iPhone SE 1st gen
+    Size(390, 844), // iPhone 14
+    Size(412, 915), // Pixel 7
     Size(800, 1280), // Tablet
   ];
 
   group('Floating Action Button Position Tests Above Floating Navigation Bar', () {
     for (final size in testScreenSizes) {
-      testWidgets('FAB is positioned strictly ABOVE the floating bottom bar at ${size.width}x${size.height} across tabs', (tester) async {
-        tester.view.physicalSize = size;
+      testWidgets(
+        'FAB is positioned strictly ABOVE the floating bottom bar at ${size.width}x${size.height} across tabs',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await tester.pumpWidget(_buildMainApp(lang: 'tr'));
+          await tester.pumpAndSettle();
+
+          // 1. Switch to Baggage / Checklist Tab (index 2)
+          await tester.tap(find.byIcon(AppIcons.checklistOutlined));
+          await tester.pumpAndSettle();
+
+          final fabFinderChecklist = find.byType(FloatingActionButton);
+          expect(fabFinderChecklist, findsOneWidget);
+
+          final fabRectChecklist = tester.getRect(fabFinderChecklist);
+          final navBarFinder = find.byType(ClipRRect);
+          final navBarRect = tester.getRect(navBarFinder.last);
+          expect(
+            fabRectChecklist.bottom,
+            lessThanOrEqualTo(navBarRect.top),
+            reason:
+                'Checklist FAB bottom (${fabRectChecklist.bottom}) must be <= Nav bar top (${navBarRect.top}) at ${size.width}x${size.height}',
+          );
+
+          // 2. Switch to Vault Tab (index 3)
+          await tester.tap(find.byIcon(AppIcons.vaultOutlined));
+          await tester.pumpAndSettle();
+
+          final fabFinderVault = find.byType(FloatingActionButton);
+          if (fabFinderVault.evaluate().isNotEmpty) {
+            final fabRectVault = tester.getRect(fabFinderVault);
+            expect(
+              fabRectVault.bottom,
+              lessThanOrEqualTo(navBarRect.top),
+              reason:
+                  'Vault FAB bottom (${fabRectVault.bottom}) must be <= Nav bar top (${navBarRect.top}) at ${size.width}x${size.height}',
+            );
+          }
+        },
+      );
+    }
+
+    testWidgets(
+      'FAB RTL mirroring: on Arabic (ar) locale, FAB is positioned cleanly without clipping',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(_buildMainApp(lang: 'tr'));
+        await tester.pumpWidget(_buildMainApp(lang: 'ar'));
         await tester.pumpAndSettle();
 
-        // 1. Switch to Baggage / Checklist Tab (index 2)
         await tester.tap(find.byIcon(AppIcons.checklistOutlined));
         await tester.pumpAndSettle();
 
-        final fabFinderChecklist = find.byType(FloatingActionButton);
-        expect(fabFinderChecklist, findsOneWidget);
+        final fabFinder = find.byType(FloatingActionButton);
+        expect(fabFinder, findsOneWidget);
 
-        final fabRectChecklist = tester.getRect(fabFinderChecklist);
+        final fabRect = tester.getRect(fabFinder);
         final navBarFinder = find.byType(ClipRRect);
         final navBarRect = tester.getRect(navBarFinder.last);
+
+        // In Arabic (RTL), FAB is mirrored to the left edge of the screen!
         expect(
-          fabRectChecklist.bottom,
-          lessThanOrEqualTo(navBarRect.top),
-          reason: 'Checklist FAB bottom (${fabRectChecklist.bottom}) must be <= Nav bar top (${navBarRect.top}) at ${size.width}x${size.height}',
+          fabRect.left,
+          lessThan(100.0),
+          reason: 'In RTL locale, FAB should align to the start edge (left)',
         );
-
-        // 2. Switch to Vault Tab (index 3)
-        await tester.tap(find.byIcon(AppIcons.vaultOutlined));
-        await tester.pumpAndSettle();
-
-        final fabFinderVault = find.byType(FloatingActionButton);
-        if (fabFinderVault.evaluate().isNotEmpty) {
-          final fabRectVault = tester.getRect(fabFinderVault);
-          expect(
-            fabRectVault.bottom,
-            lessThanOrEqualTo(navBarRect.top),
-            reason: 'Vault FAB bottom (${fabRectVault.bottom}) must be <= Nav bar top (${navBarRect.top}) at ${size.width}x${size.height}',
-          );
-        }
-      });
-    }
-
-    testWidgets('FAB RTL mirroring: on Arabic (ar) locale, FAB is positioned cleanly without clipping', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(_buildMainApp(lang: 'ar'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byIcon(AppIcons.checklistOutlined));
-      await tester.pumpAndSettle();
-
-      final fabFinder = find.byType(FloatingActionButton);
-      expect(fabFinder, findsOneWidget);
-
-      final fabRect = tester.getRect(fabFinder);
-      final navBarFinder = find.byType(ClipRRect);
-      final navBarRect = tester.getRect(navBarFinder.last);
-
-      // In Arabic (RTL), FAB is mirrored to the left edge of the screen!
-      expect(fabRect.left, lessThan(100.0), reason: 'In RTL locale, FAB should align to the start edge (left)');
-      // And still strictly above the bottom bar!
-      expect(fabRect.bottom, lessThanOrEqualTo(navBarRect.top));
-    });
+        // And still strictly above the bottom bar!
+        expect(fabRect.bottom, lessThanOrEqualTo(navBarRect.top));
+      },
+    );
   });
 }

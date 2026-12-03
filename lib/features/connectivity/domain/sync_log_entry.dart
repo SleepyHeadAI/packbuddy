@@ -33,7 +33,9 @@ class SyncLogEntry {
     return SyncLogEntry(
       id: map['id']?.toString() ?? '',
       timestamp: map['timestamp'] != null
-          ? DateTime.fromMillisecondsSinceEpoch((map['timestamp'] as num).toInt())
+          ? DateTime.fromMillisecondsSinceEpoch(
+              (map['timestamp'] as num).toInt(),
+            )
           : DateTime.now(),
       status: map['status']?.toString() ?? 'upToDate',
       itemsSynced: (map['itemsSynced'] as num?)?.toInt() ?? 0,
@@ -47,4 +49,3 @@ class SyncLogEntry {
   factory SyncLogEntry.fromJson(String source) =>
       SyncLogEntry.fromMap(jsonDecode(source) as Map<String, dynamic>);
 }
-

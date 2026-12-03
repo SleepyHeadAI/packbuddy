@@ -53,16 +53,29 @@ class HelpTopicSelector extends StatelessWidget {
               onTap: () => onCategorySelected(cat),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? activeBg
-                      : (isDark ? theme.colorScheme.surfaceContainer : theme.colorScheme.surface),
+                      : (isDark
+                            ? theme.colorScheme.surfaceContainer
+                            : theme.colorScheme.surface),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
-                        ? (isDark ? theme.colorScheme.primary : theme.colorScheme.primary.withValues(alpha: 0.4))
-                        : (isDark ? theme.colorScheme.outlineVariant.withValues(alpha: 0.2) : theme.colorScheme.outlineVariant),
+                        ? (isDark
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.4,
+                                ))
+                        : (isDark
+                              ? theme.colorScheme.outlineVariant.withValues(
+                                  alpha: 0.2,
+                                )
+                              : theme.colorScheme.outlineVariant),
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -72,15 +85,21 @@ class HelpTopicSelector extends StatelessWidget {
                     Icon(
                       icon,
                       size: 16,
-                      color: isSelected ? activeFg : theme.colorScheme.onSurfaceVariant,
+                      color: isSelected
+                          ? activeFg
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       label,
                       style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? activeFg : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? activeFg
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

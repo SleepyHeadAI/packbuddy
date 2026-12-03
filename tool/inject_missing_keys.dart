@@ -4,11 +4,7 @@ import 'dart:io';
 
 void main() {
   final Map<String, Map<String, String>> additions = {
-    'en': {
-      'total': 'Total',
-      'totalSpent': 'Total Spent',
-      'confirm': 'Confirm',
-    },
+    'en': {'total': 'Total', 'totalSpent': 'Total Spent', 'confirm': 'Confirm'},
     'tr': {
       'total': 'Toplam',
       'totalSpent': 'Toplam Harcama',
@@ -49,31 +45,15 @@ void main() {
       'totalSpent': 'Всего потрачено',
       'confirm': 'Подтвердить',
     },
-    'zh': {
-      'total': '总计',
-      'totalSpent': '总支出',
-      'confirm': '确认',
-    },
-    'ja': {
-      'total': '合計',
-      'totalSpent': '総支出',
-      'confirm': '確認',
-    },
-    'ko': {
-      'total': '총합',
-      'totalSpent': '총 지출',
-      'confirm': '확인',
-    },
+    'zh': {'total': '总计', 'totalSpent': '总支出', 'confirm': '确认'},
+    'ja': {'total': '合計', 'totalSpent': '総支出', 'confirm': '確認'},
+    'ko': {'total': '총합', 'totalSpent': '총 지출', 'confirm': '확인'},
     'ar': {
       'total': 'المجموع',
       'totalSpent': 'إجمالي الإنفاق',
       'confirm': 'تأكيد',
     },
-    'hi': {
-      'total': 'कुल',
-      'totalSpent': 'कुल खर्च',
-      'confirm': 'पुष्टि करें',
-    },
+    'hi': {'total': 'कुल', 'totalSpent': 'कुल खर्च', 'confirm': 'पुष्टि करें'},
     'id': {
       'total': 'Total',
       'totalSpent': 'Total Pengeluaran',

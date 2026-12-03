@@ -24,7 +24,8 @@ class MockUser extends Fake implements User {
   final bool emailVerified = true;
 }
 
-class FakeAuthController extends StateNotifier<AuthState> implements AuthController {
+class FakeAuthController extends StateNotifier<AuthState>
+    implements AuthController {
   FakeAuthController() : super(AuthState(user: MockUser()));
 
   @override
@@ -32,7 +33,8 @@ class FakeAuthController extends StateNotifier<AuthState> implements AuthControl
 }
 
 class FakeSyncEngine extends StateNotifier<SyncState> implements SyncEngine {
-  FakeSyncEngine([SyncState? state]) : super(state ?? const SyncState(status: SyncStatus.upToDate));
+  FakeSyncEngine([SyncState? state])
+    : super(state ?? const SyncState(status: SyncStatus.upToDate));
 
   int syncCallCount = 0;
   int forceSyncCallCount = 0;
@@ -64,7 +66,9 @@ Widget buildTestWidget({
   return ProviderScope(
     overrides: [
       authControllerProvider.overrideWith((ref) => FakeAuthController()),
-      syncEngineProvider.overrideWith((ref) => engine ?? FakeSyncEngine(SyncState(status: syncStatus))),
+      syncEngineProvider.overrideWith(
+        (ref) => engine ?? FakeSyncEngine(SyncState(status: syncStatus)),
+      ),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -97,117 +101,143 @@ void main() {
   });
 
   group('Sync Header Alignment & Layout Symmetry Tests', () {
-    testWidgets('StatusBadge fits full text "Eşitleniyor..." without being truncated into "Eşitleniyo..."', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: StatusBadge(
-                label: 'Eşitleniyor...',
-                icon: Icons.sync_rounded,
-                backgroundColor: Color(0x263B82F6),
-                textColor: Color(0xFF3B82F6),
-                maxWidth: 140,
-                isSpinning: true,
+    testWidgets(
+      'StatusBadge fits full text "Eşitleniyor..." without being truncated into "Eşitleniyo..."',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: StatusBadge(
+                  label: 'Eşitleniyor...',
+                  icon: Icons.sync_rounded,
+                  backgroundColor: Color(0x263B82F6),
+                  textColor: Color(0xFF3B82F6),
+                  maxWidth: 140,
+                  isSpinning: true,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      // Ensure the text widget with the full string exists
-      expect(find.text('Eşitleniyor...'), findsOneWidget);
+        // Ensure the text widget with the full string exists
+        expect(find.text('Eşitleniyor...'), findsOneWidget);
 
-      // Verify the rendered box width accommodates the text and icon comfortably
-      final badgeFinder = find.byType(StatusBadge);
-      final size = tester.getSize(badgeFinder);
-      expect(size.width, greaterThan(90));
-      expect(size.width, lessThanOrEqualTo(140));
-    });
+        // Verify the rendered box width accommodates the text and icon comfortably
+        final badgeFinder = find.byType(StatusBadge);
+        final size = tester.getSize(badgeFinder);
+        expect(size.width, greaterThan(90));
+        expect(size.width, lessThanOrEqualTo(140));
+      },
+    );
 
-    testWidgets('Header right buttons remain pinned to the far right edge without empty gap when switching from syncing to upToDate', (tester) async {
-      final fakeEngine = FakeSyncEngine(const SyncState(status: SyncStatus.syncing));
+    testWidgets(
+      'Header right buttons remain pinned to the far right edge without empty gap when switching from syncing to upToDate',
+      (tester) async {
+        final fakeEngine = FakeSyncEngine(
+          const SyncState(status: SyncStatus.syncing),
+        );
 
-      await tester.pumpWidget(
-        buildTestWidget(
-          screenSize: const Size(390, 844),
-          langCode: 'tr',
-          syncStatus: SyncStatus.syncing,
-          engine: fakeEngine,
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+        await tester.pumpWidget(
+          buildTestWidget(
+            screenSize: const Size(390, 844),
+            langCode: 'tr',
+            syncStatus: SyncStatus.syncing,
+            engine: fakeEngine,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // 1. In 'syncing' state:
-      expect(find.text('Eşitleniyor...'), findsOneWidget);
-      final tuneIconSyncing = find.byIcon(AppIcons.tune);
-      expect(tuneIconSyncing, findsOneWidget);
-      final tuneRightSyncing = tester.getTopRight(tuneIconSyncing).dx;
+        // 1. In 'syncing' state:
+        expect(find.text('Eşitleniyor...'), findsOneWidget);
+        final tuneIconSyncing = find.byIcon(AppIcons.tune);
+        expect(tuneIconSyncing, findsOneWidget);
+        final tuneRightSyncing = tester.getTopRight(tuneIconSyncing).dx;
 
-      // 2. Change state to 'upToDate':
-      fakeEngine.setStatus(SyncStatus.upToDate);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+        // 2. Change state to 'upToDate':
+        fakeEngine.setStatus(SyncStatus.upToDate);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('Güncel'), findsOneWidget);
-      final tuneIconUpToDate = find.byIcon(AppIcons.tune);
-      expect(tuneIconUpToDate, findsOneWidget);
-      final tuneRightUpToDate = tester.getTopRight(tuneIconUpToDate).dx;
+        expect(find.text('Güncel'), findsOneWidget);
+        final tuneIconUpToDate = find.byIcon(AppIcons.tune);
+        expect(tuneIconUpToDate, findsOneWidget);
+        final tuneRightUpToDate = tester.getTopRight(tuneIconUpToDate).dx;
 
-      // Crucial assertion: Tune button must NOT move to the left and create a void!
-      // Its right coordinate should remain anchored at the exact same right boundary!
-      expect(
-        tuneRightUpToDate,
-        equals(tuneRightSyncing),
-        reason: 'Tune button shifted to the left when status changed to "Güncel", causing a gap!',
-      );
-    });
+        // Crucial assertion: Tune button must NOT move to the left and create a void!
+        // Its right coordinate should remain anchored at the exact same right boundary!
+        expect(
+          tuneRightUpToDate,
+          equals(tuneRightSyncing),
+          reason: 'Tune button shifted to the left when status changed to "Güncel", causing a gap!',
+        );
+      },
+    );
 
-    testWidgets('Buttons stay anchored to right across various languages and screen widths', (tester) async {
-      final testSizes = [
-        const Size(320, 568),
-        const Size(360, 640),
-        const Size(390, 844),
-        const Size(412, 915),
-      ];
+    testWidgets(
+      'Buttons stay anchored to right across various languages and screen widths',
+      (tester) async {
+        final testSizes = [
+          const Size(320, 568),
+          const Size(360, 640),
+          const Size(390, 844),
+          const Size(412, 915),
+        ];
 
-      final testLangs = ['tr', 'en', 'de', 'fr', 'es', 'it', 'ru'];
+        final testLangs = ['tr', 'en', 'de', 'fr', 'es', 'it', 'ru'];
 
-      for (final size in testSizes) {
-        for (final lang in testLangs) {
-          final fakeEngine = FakeSyncEngine(const SyncState(status: SyncStatus.syncing));
+        for (final size in testSizes) {
+          for (final lang in testLangs) {
+            final fakeEngine = FakeSyncEngine(
+              const SyncState(status: SyncStatus.syncing),
+            );
 
-          await tester.pumpWidget(
-            buildTestWidget(
-              screenSize: size,
-              langCode: lang,
-              syncStatus: SyncStatus.syncing,
-              engine: fakeEngine,
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 50));
+            await tester.pumpWidget(
+              buildTestWidget(
+                screenSize: size,
+                langCode: lang,
+                syncStatus: SyncStatus.syncing,
+                engine: fakeEngine,
+              ),
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 50));
 
-          expect(tester.takeException(), isNull, reason: 'Overflow in $lang at $size');
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'Overflow in $lang at $size',
+            );
 
-          final tuneRightSyncing = tester.getTopRight(find.byIcon(AppIcons.tune)).dx;
+            final tuneRightSyncing = tester
+                .getTopRight(find.byIcon(AppIcons.tune))
+                .dx;
 
-          fakeEngine.setStatus(SyncStatus.upToDate);
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 50));
+            fakeEngine.setStatus(SyncStatus.upToDate);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 50));
 
-          expect(tester.takeException(), isNull, reason: 'Overflow in $lang at $size (upToDate)');
-          final tuneRightUpToDate = tester.getTopRight(find.byIcon(AppIcons.tune)).dx;
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'Overflow in $lang at $size (upToDate)',
+            );
+            final tuneRightUpToDate = tester
+                .getTopRight(find.byIcon(AppIcons.tune))
+                .dx;
 
-          expect(
-            tuneRightUpToDate,
-            equals(tuneRightSyncing),
-            reason: 'Mismatch at $size in $lang: $tuneRightUpToDate != $tuneRightSyncing',
-          );
+            expect(
+              tuneRightUpToDate,
+              equals(tuneRightSyncing),
+              reason:
+                  'Mismatch at $size in $lang: $tuneRightUpToDate != $tuneRightSyncing',
+            );
+          }
         }
-      }
-    });
+      },
+    );
   });
 }

@@ -6,6 +6,7 @@ import 'package:packbuddy/core/utils/date_formatter.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
+
 import 'notification_service.dart';
 import 'preferences_service.dart';
 
@@ -26,9 +27,12 @@ class TravelReminders {
   final PreferencesService _prefs;
   final DateTime Function() _now;
 
-  TravelReminders(this._notifications, {PreferencesService? prefs, DateTime Function()? clock})
-      : _prefs = prefs ?? PreferencesService.instance,
-        _now = clock ?? DateTime.now;
+  TravelReminders(
+    this._notifications, {
+    PreferencesService? prefs,
+    DateTime Function()? clock,
+  }) : _prefs = prefs ?? PreferencesService.instance,
+       _now = clock ?? DateTime.now;
 
   /// Days before expiry; the index is the id slot ([ReminderIds.document]).
   static const List<int> documentLeadDays = [Document.expirySoonDays, 7];
@@ -43,23 +47,34 @@ class TravelReminders {
   // ---------------------------------------------------------------- documents
 
   /// Future reminder times of [doc]: 09:00 local, [documentLeadDays] before expiry.
-  static List<({int id, DateTime when, int daysLeft})> documentSchedule(Document doc, DateTime now) {
+  static List<({int id, DateTime when, int daysLeft})> documentSchedule(
+    Document doc,
+    DateTime now,
+  ) {
     final expiry = doc.expiryDate;
     if (expiry == null || doc.isDeleted) return const [];
     return [
       for (var slot = 0; slot < documentLeadDays.length; slot++)
         (
           id: ReminderIds.document(doc.id, slot),
-          when: DateTime(expiry.year, expiry.month, expiry.day - documentLeadDays[slot], documentReminderHour),
+          when: DateTime(
+            expiry.year,
+            expiry.month,
+            expiry.day - documentLeadDays[slot],
+            documentReminderHour,
+          ),
           daysLeft: documentLeadDays[slot],
         ),
     ].where((r) => r.when.isAfter(now)).toList();
   }
 
-  static List<int> _documentIds(String docId) =>
-      [for (var slot = 0; slot < documentLeadDays.length; slot++) ReminderIds.document(docId, slot)];
+  static List<int> _documentIds(String docId) => [
+    for (var slot = 0; slot < documentLeadDays.length; slot++)
+      ReminderIds.document(docId, slot),
+  ];
 
-  Future<void> cancelDocument(String docId) => _notifications.cancelIds(_documentIds(docId));
+  Future<void> cancelDocument(String docId) =>
+      _notifications.cancelIds(_documentIds(docId));
 
   Future<void> syncDocument(Document doc) async {
     await cancelDocument(doc.id);
@@ -68,7 +83,10 @@ class TravelReminders {
 
   /// Full resync: also drops reminders of documents that no longer exist on this device.
   Future<void> resyncDocuments(Iterable<Document> docs) async {
-    await _notifications.cancelIdRange(ReminderIds.documentStart, ReminderIds.documentEnd);
+    await _notifications.cancelIdRange(
+      ReminderIds.documentStart,
+      ReminderIds.documentEnd,
+    );
     if (!_enabled(ReminderKind.documentExpiry)) return;
     for (final doc in docs) {
       await _scheduleDocument(doc);
@@ -77,7 +95,10 @@ class TravelReminders {
 
   Future<void> _scheduleDocument(Document doc) async {
     final l10n = appL10nFor();
-    final date = AppDateFormatter.formatYMMMd(doc.expiryDate ?? _now(), locale: l10n.localeName);
+    final date = AppDateFormatter.formatYMMMd(
+      doc.expiryDate ?? _now(),
+      locale: l10n.localeName,
+    );
     for (final r in documentSchedule(doc, _now())) {
       await _notifications.scheduleReminder(
         id: r.id,
@@ -107,14 +128,24 @@ class TravelReminders {
       _prefs.getActivityReminderMinutes(itemId) ?? defaultActivityLeadMinutes;
 
   /// When to remind about [item], or null (no time, off, done, deleted or already past).
-  static DateTime? activityReminderTime(ItineraryItem item, int leadMinutes, DateTime now) {
+  static DateTime? activityReminderTime(
+    ItineraryItem item,
+    int leadMinutes,
+    DateTime now,
+  ) {
     final start = activityStart(item);
-    if (start == null || leadMinutes <= 0 || item.isCompleted || item.isDeleted) return null;
+    if (start == null ||
+        leadMinutes <= 0 ||
+        item.isCompleted ||
+        item.isDeleted) {
+      return null;
+    }
     final when = start.subtract(Duration(minutes: leadMinutes));
     return when.isAfter(now) ? when : null;
   }
 
-  Future<void> cancelActivity(String itemId) => _notifications.cancelIds([ReminderIds.activity(itemId)]);
+  Future<void> cancelActivity(String itemId) =>
+      _notifications.cancelIds([ReminderIds.activity(itemId)]);
 
   Future<void> syncActivities(Iterable<ItineraryItem> items) async {
     for (final item in items) {
@@ -125,7 +156,10 @@ class TravelReminders {
 
   /// Full resync over every activity this device can see (drops deleted trips / items too).
   Future<void> resyncActivities(Iterable<ItineraryItem> items) async {
-    await _notifications.cancelIdRange(ReminderIds.activityStart, ReminderIds.activityEnd);
+    await _notifications.cancelIdRange(
+      ReminderIds.activityStart,
+      ReminderIds.activityEnd,
+    );
     if (!_enabled(ReminderKind.activity)) return;
     for (final item in items) {
       await _scheduleActivity(item);
@@ -133,10 +167,17 @@ class TravelReminders {
   }
 
   Future<void> _scheduleActivity(ItineraryItem item) async {
-    final when = activityReminderTime(item, activityLeadMinutes(item.id), _now());
+    final when = activityReminderTime(
+      item,
+      activityLeadMinutes(item.id),
+      _now(),
+    );
     if (when == null) return;
     final l10n = appL10nFor();
-    final time = item.time!.split('-').first.trim(); // start of a legacy "09:30 - 11:00" range
+    final time = item.time!
+        .split('-')
+        .first
+        .trim(); // start of a legacy "09:30 - 11:00" range
     final place = item.location?.trim() ?? '';
     await _notifications.scheduleReminder(
       id: ReminderIds.activity(item.id),
@@ -174,22 +215,39 @@ class TravelReminders {
   /// A trip whose last day is before today: its thresholds are recorded but never announced.
   static bool tripEnded(Trip trip, DateTime now) {
     final end = trip.endDate;
-    return DateTime(end.year, end.month, end.day).isBefore(DateTime(now.year, now.month, now.day));
+    return DateTime(
+      end.year,
+      end.month,
+      end.day,
+    ).isBefore(DateTime(now.year, now.month, now.day));
   }
 
   /// [spent] is the trip-currency total of expenses only (settlements are not spending).
   Future<void> evaluateBudget(Trip trip, double spent) async {
     final budget = trip.budgetLimit ?? 0;
     final last = _prefs.getBudgetAlertState(trip.id);
-    final result = budgetAlert(spent: spent, budget: budget, lastLevel: last.level, lastBudget: last.limit);
+    final result = budgetAlert(
+      spent: spent,
+      budget: budget,
+      lastLevel: last.level,
+      lastBudget: last.limit,
+    );
     if (result.level != last.level || budget != last.limit) {
       await _prefs.setBudgetAlertState(trip.id, result.level, budget);
     }
     final announce = result.announce;
-    if (announce == null || !_enabled(ReminderKind.budget) || tripEnded(trip, _now())) return;
+    if (announce == null ||
+        !_enabled(ReminderKind.budget) ||
+        tripEnded(trip, _now())) {
+      return;
+    }
 
     final l10n = appL10nFor();
-    String money(double v) => CurrencyFormatter.format(v, currency: trip.defaultCurrency, locale: l10n.localeName);
+    String money(double v) => CurrencyFormatter.format(
+      v,
+      currency: trip.defaultCurrency,
+      locale: l10n.localeName,
+    );
     final title = announce == 100
         ? l10n.notificationBudgetExceededTitle(trip.title)
         : l10n.notificationBudget80Title(trip.title);
@@ -200,12 +258,14 @@ class TravelReminders {
       body: body,
       payload: 'trip:${trip.id}',
     );
-    await _prefs.addNotificationHistoryItem(jsonEncode({
-      'id': 'budget_${trip.id}_${announce}_${_now().millisecondsSinceEpoch}',
-      'title': title,
-      'body': body,
-      'timestamp': _now().millisecondsSinceEpoch,
-      'type': 'reminder',
-    }));
+    await _prefs.addNotificationHistoryItem(
+      jsonEncode({
+        'id': 'budget_${trip.id}_${announce}_${_now().millisecondsSinceEpoch}',
+        'title': title,
+        'body': body,
+        'timestamp': _now().millisecondsSinceEpoch,
+        'type': 'reminder',
+      }),
+    );
   }
 }

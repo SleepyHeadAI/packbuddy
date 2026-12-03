@@ -219,7 +219,11 @@ class CurrencyFormatter {
       (List<String>.from(currencySymbols.keys)..sort());
 
   /// Formats an amount with the corresponding currency symbol and locale formatting
-  static String format(double amount, {String currency = 'USD', String locale = 'en'}) {
+  static String format(
+    double amount, {
+    String currency = 'USD',
+    String locale = 'en',
+  }) {
     final symbol = currencySymbols[currency] ?? currency;
     if (amount.isNaN || amount.isInfinite) {
       return '$symbol 0';
@@ -257,7 +261,9 @@ class CurrencyFormatter {
   static String getCurrencyLabel(String code) {
     final flag = getFlag(code);
     final symbol = getSymbol(code);
-    final name = cleanCurrencyNames[code.toUpperCase().trim()] ?? (currencyNames[code] ?? code);
+    final name =
+        cleanCurrencyNames[code.toUpperCase().trim()] ??
+        (currencyNames[code] ?? code);
     return '$flag $code ($symbol) · $name';
   }
 }

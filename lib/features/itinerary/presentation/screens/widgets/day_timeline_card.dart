@@ -15,6 +15,7 @@ class DayTimelineCard extends StatelessWidget {
   final bool isCollaborative;
   final String? currentUserId;
   final String? currentUserName;
+
   /// Null = read-only (viewer of a shared trip): the state is shown but cannot change.
   final VoidCallback? onToggleCompleted;
   final VoidCallback? onEdit;
@@ -71,7 +72,9 @@ class DayTimelineCard extends StatelessWidget {
                       : categoryColor.withValues(alpha: isDark ? 0.25 : 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: item.isCompleted ? const Color(0xFF10B981) : categoryColor,
+                    color: item.isCompleted
+                        ? const Color(0xFF10B981)
+                        : categoryColor,
                     width: 1.5,
                   ),
                 ),
@@ -82,7 +85,9 @@ class DayTimelineCard extends StatelessWidget {
                         ScaleTransition(scale: animation, child: child),
                     child: Icon(
                       item.isCompleted ? Icons.check_rounded : item.icon,
-                      key: ValueKey('itinerary_icon_${item.id}_${item.isCompleted}'),
+                      key: ValueKey(
+                        'itinerary_icon_${item.id}_${item.isCompleted}',
+                      ),
                       size: 18,
                       color: item.isCompleted ? Colors.white : categoryColor,
                     ),
@@ -115,17 +120,23 @@ class DayTimelineCard extends StatelessWidget {
                       Expanded(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
-                            final maxTextWidth = (constraints.maxWidth - 36).clamp(35.0, 140.0);
+                            final maxTextWidth = (constraints.maxWidth - 36)
+                                .clamp(35.0, 140.0);
                             return Wrap(
                               spacing: 6,
                               runSpacing: 4,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                if (displayTime != null && displayTime.isNotEmpty)
+                                if (displayTime != null &&
+                                    displayTime.isNotEmpty)
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2.5,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Row(
@@ -138,7 +149,9 @@ class DayTimelineCard extends StatelessWidget {
                                         ),
                                         const SizedBox(width: 4),
                                         ConstrainedBox(
-                                          constraints: BoxConstraints(maxWidth: maxTextWidth),
+                                          constraints: BoxConstraints(
+                                            maxWidth: maxTextWidth,
+                                          ),
                                           child: Text(
                                             displayTime,
                                             style: AppTypography.mono(
@@ -157,15 +170,23 @@ class DayTimelineCard extends StatelessWidget {
 
                                 // Category Pill
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2.5,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: categoryColor.withValues(alpha: 0.12),
+                                    color: categoryColor.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: ConstrainedBox(
-                                    constraints: BoxConstraints(maxWidth: maxTextWidth),
+                                    constraints: BoxConstraints(
+                                      maxWidth: maxTextWidth,
+                                    ),
                                     child: Text(
-                                      appL10nFor(languageCode).itinCategoryLabel(item.category),
+                                      appL10nFor(languageCode)
+                                          .itinCategoryLabel(item.category),
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
@@ -181,20 +202,43 @@ class DayTimelineCard extends StatelessWidget {
                                 if (isCollaborative) ...[
                                   Builder(
                                     builder: (context) {
-                                      final isMe = (currentUserId != null && item.userId.isNotEmpty && item.userId == currentUserId) ||
-                                          (currentUserName != null && item.createdByName != null && item.createdByName!.trim().toLowerCase() == currentUserName!.trim().toLowerCase());
-                                      final label = appL10nFor(languageCode).attribution(item.createdByName, isMe: isMe);
+                                      final isMe =
+                                          (currentUserId != null &&
+                                              item.userId.isNotEmpty &&
+                                              item.userId == currentUserId) ||
+                                          (currentUserName != null &&
+                                              item.createdByName != null &&
+                                              item.createdByName!
+                                                      .trim()
+                                                      .toLowerCase() ==
+                                                  currentUserName!
+                                                      .trim()
+                                                      .toLowerCase());
+                                      final label = appL10nFor(languageCode)
+                                          .attribution(
+                                            item.createdByName,
+                                            isMe: isMe,
+                                          );
                                       return Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 2.5,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: isMe
-                                              ? const Color(0xFF6366F1).withValues(alpha: 0.12)
-                                              : const Color(0xFF0EA5E9).withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(6),
+                                              ? const Color(0xFF6366F1)
+                                                    .withValues(alpha: 0.12)
+                                              : const Color(0xFF0EA5E9)
+                                                    .withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                           border: Border.all(
                                             color: isMe
-                                                ? const Color(0xFF6366F1).withValues(alpha: 0.25)
-                                                : const Color(0xFF0EA5E9).withValues(alpha: 0.25),
+                                                ? const Color(0xFF6366F1)
+                                                      .withValues(alpha: 0.25)
+                                                : const Color(0xFF0EA5E9)
+                                                      .withValues(alpha: 0.25),
                                             width: 0.8,
                                           ),
                                         ),
@@ -202,19 +246,28 @@ class DayTimelineCard extends StatelessWidget {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
-                                              isMe ? Icons.person_rounded : Icons.person_outline_rounded,
+                                              isMe
+                                                  ? Icons.person_rounded
+                                                  : Icons
+                                                        .person_outline_rounded,
                                               size: 11,
-                                              color: isMe ? const Color(0xFF6366F1) : const Color(0xFF0EA5E9),
+                                              color: isMe
+                                                  ? const Color(0xFF6366F1)
+                                                  : const Color(0xFF0EA5E9),
                                             ),
                                             const SizedBox(width: 3.5),
                                             ConstrainedBox(
-                                              constraints: BoxConstraints(maxWidth: maxTextWidth),
+                                              constraints: BoxConstraints(
+                                                maxWidth: maxTextWidth,
+                                              ),
                                               child: Text(
                                                 label,
                                                 style: TextStyle(
                                                   fontSize: 10.5,
                                                   fontWeight: FontWeight.w600,
-                                                  color: isMe ? const Color(0xFF6366F1) : const Color(0xFF0EA5E9),
+                                                  color: isMe
+                                                      ? const Color(0xFF6366F1)
+                                                      : const Color(0xFF0EA5E9),
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -250,7 +303,8 @@ class DayTimelineCard extends StatelessWidget {
                                 size: 20,
                                 color: item.isCompleted
                                     ? const Color(0xFF10B981)
-                                    : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                                    : theme.colorScheme.onSurfaceVariant
+                                          .withValues(alpha: 0.8),
                               ),
                             ),
                           ),
@@ -265,7 +319,9 @@ class DayTimelineCard extends StatelessWidget {
                                 child: Icon(
                                   Icons.edit_outlined,
                                   size: 18,
-                                  color: theme.colorScheme.primary.withValues(alpha: 0.85),
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: 0.85,
+                                  ),
                                 ),
                               ),
                             ),
@@ -281,7 +337,9 @@ class DayTimelineCard extends StatelessWidget {
                                 child: Icon(
                                   Icons.delete_outline_rounded,
                                   size: 18,
-                                  color: theme.colorScheme.error.withValues(alpha: 0.75),
+                                  color: theme.colorScheme.error.withValues(
+                                    alpha: 0.75,
+                                  ),
                                 ),
                               ),
                             ),
@@ -314,7 +372,8 @@ class DayTimelineCard extends StatelessWidget {
                   ),
 
                   // Location + one-tap "Open in Maps" (read-only action: viewers get it too)
-                  if (item.location != null && item.location!.trim().isNotEmpty) ...[
+                  if (item.location != null &&
+                      item.location!.trim().isNotEmpty) ...[
                     const SizedBox(height: 4),
                     InkWell(
                       key: ValueKey('open_in_maps_${item.id}'),
@@ -341,7 +400,8 @@ class DayTimelineCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Tooltip(
-                            message: appL10nFor(languageCode).itineraryOpenInMaps,
+                            message: appL10nFor(languageCode)
+                                .itineraryOpenInMaps,
                             child: Padding(
                               padding: const EdgeInsets.all(4),
                               child: Icon(
@@ -357,13 +417,16 @@ class DayTimelineCard extends StatelessWidget {
                   ],
 
                   // Description / Notes
-                  if (item.description != null && item.description!.isNotEmpty) ...[
+                  if (item.description != null &&
+                      item.description!.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Text(
                       item.description!,
                       style: TextStyle(
                         fontSize: 12,
-                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.85),
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.85,
+                        ),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -376,9 +439,13 @@ class DayTimelineCard extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                            color: const Color(0xFF10B981)
+                                .withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
@@ -402,4 +469,3 @@ class DayTimelineCard extends StatelessWidget {
     );
   }
 }
-

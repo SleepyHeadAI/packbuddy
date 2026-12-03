@@ -1,9 +1,11 @@
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../local_db/database_helper.dart';
 import 'sync_merge.dart';
 import '../../core/constants/app_constants.dart';
@@ -41,13 +44,7 @@ import '../../features/checklist/presentation/controllers/checklist_controller.d
 import '../../features/connectivity/domain/sync_log_entry.dart';
 
 /// Sync Status enumeration for UI and State Management
-enum SyncStatus {
-  idle,
-  syncing,
-  upToDate,
-  failed,
-  noInternet,
-}
+enum SyncStatus { idle, syncing, upToDate, failed, noInternet }
 
 /// State representation of the Sync Engine
 class SyncState {
@@ -130,8 +127,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   final FirebaseStorage? _storageInstance;
   final Ref? ref;
   final void Function(bool isPro)? onProStatusSynced;
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _userDocSubscription;
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _broadcastSubscription;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
+  _userDocSubscription;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+  _broadcastSubscription;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   final Map<String, List<StreamSubscription>> _sharedTripSubscriptions = {};
   final Set<String> _leavingTripIds = {};
@@ -148,11 +147,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     FirebaseStorage? storage,
     this.ref,
     this.onProStatusSynced,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        _firestoreInstance = firestore,
-        _authInstance = auth,
-        _storageInstance = storage,
-        super(const SyncState()) {
+  }) : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+       _firestoreInstance = firestore,
+       _authInstance = auth,
+       _storageInstance = storage,
+       super(const SyncState()) {
     _initConnectivityListener();
     _registerLifecycleObserver();
     _startPeriodicHeartbeat();
@@ -189,7 +188,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
   bool get _isTestEnvironment {
     return Platform.environment.containsKey('FLUTTER_TEST') ||
-        WidgetsBinding.instance.runtimeType.toString().toLowerCase().contains('test');
+        WidgetsBinding.instance.runtimeType.toString().toLowerCase().contains(
+          'test',
+        );
   }
 
   /// Automatically monitors device network connectivity and schedules sync ONLY on genuine offline-to-online reconnection
@@ -201,7 +202,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           final isConnected = results.any((r) => r != ConnectivityResult.none);
           if (!isConnected) {
             _wasOffline = true;
-            debugPrint('[SyncEngine] Connectivity lost -> state set to noInternet');
+            debugPrint(
+              '[SyncEngine] Connectivity lost -> state set to noInternet',
+            );
             if (mounted && state.status != SyncStatus.syncing) {
               state = state.copyWith(status: SyncStatus.noInternet);
             }
@@ -209,7 +212,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             // Only trigger sync if we were previously offline (reconnection event)
             if (_wasOffline) {
               _wasOffline = false;
-              debugPrint('[SyncEngine] Connectivity restored from offline -> scheduling debounced auto-sync');
+              debugPrint(
+                '[SyncEngine] Connectivity restored from offline -> scheduling debounced auto-sync',
+              );
               _scheduleDebouncedSync(delay: const Duration(milliseconds: 2000));
             }
           }
@@ -224,7 +229,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   }
 
   /// Debounces rapid network triggers or back-to-back writes
-  void _scheduleDebouncedSync({Duration delay = const Duration(milliseconds: 1500)}) {
+  void _scheduleDebouncedSync({
+    Duration delay = const Duration(milliseconds: 1500),
+  }) {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(delay, () {
       if (mounted && !_isSyncing) {
@@ -239,7 +246,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     _heartbeatTimer?.cancel();
     if (!_isAppInForeground) return;
     _heartbeatTimer = Timer.periodic(heartbeatInterval, (_) {
-      if (mounted && _isAppInForeground && !_isSyncing && state.status != SyncStatus.syncing) {
+      if (mounted &&
+          _isAppInForeground &&
+          !_isSyncing &&
+          state.status != SyncStatus.syncing) {
         performSync();
       }
     });
@@ -252,7 +262,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     if (_retryCount < 5) {
       _retryCount++;
       final delaySeconds = _retryCount * 15;
-      debugPrint('[SyncEngine] Scheduling automatic retry #$_retryCount in $delaySeconds seconds...');
+      debugPrint(
+        '[SyncEngine] Scheduling automatic retry #$_retryCount in $delaySeconds seconds...',
+      );
       _retryTimer = Timer(Duration(seconds: delaySeconds), () {
         if (mounted && !_isSyncing) {
           forceSync();
@@ -276,159 +288,226 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .doc(uid)
         .snapshots()
         .listen(
-      (snapshot) async {
-        if (snapshot.exists && snapshot.data() != null) {
-          final data = snapshot.data()!;
-          _latestUserDocData = Map<String, dynamic>.from(data);
-          _latestUserDocUid = uid;
-          // A1: only react when a Pro entitlement field is actually present; a false remote
-          // flag never revokes a store (Google Play) purchase.
-          if (ProEntitlementService.hasRemoteProKey(data)) {
-            final isPro = await ProEntitlementService.instance.applyRemoteEntitlement(
-              remoteIsPro: ProEntitlementService.remoteProValue(data),
-              expiresAt: ProEntitlementService.remoteExpiresAt(data),
-              source: data['adminGrantedPro'] == true ? 'admin_live_grant' : 'firestore_live_sync',
-              uid: uid,
-            );
-            onProStatusSynced?.call(isPro);
-            final r = ref;
-            if (r != null) {
-              r.read(proSubscriptionProvider.notifier).setResolvedProStatus(isPro);
-            }
-          }
-          if (data.containsKey('restrictedFeatures')) {
-            final feats = (data['restrictedFeatures'] as List<dynamic>?)
-                    ?.map((e) => e.toString())
-                    .toList() ??
-                <String>[];
-            PreferencesService.instance.setRestrictedFeatures(feats, uid: uid);
-          }
-          if (data.containsKey('banStatus')) {
-            PreferencesService.instance.setBanStatus((data['banStatus'] as String?) ?? 'none', uid: uid);
-            PreferencesService.instance.setBanExpiresAt(data['banExpiresAt'] as String?, uid: uid);
-            PreferencesService.instance.setBanReason(data['banReason'] as String?, uid: uid);
-          }
-          if (data.containsKey('latestAdminWarning')) {
-            final warningMap = data['latestAdminWarning'];
-            if (warningMap is Map) {
-              final wId = warningMap['id']?.toString() ?? 'warn_${warningMap['timestamp'] ?? DateTime.now().millisecondsSinceEpoch}';
-              final wTitle = warningMap['title']?.toString() ?? appL10nFor().notificationDefaultTitle;
-              final wBody = warningMap['message']?.toString() ?? '';
-              final wTimestamp = (warningMap['timestamp'] as num?)?.toInt() ?? 0;
-              final cloudLastSeen = (data['lastSeenAdminWarningAt'] as num?)?.toInt() ?? 0;
-              final localLastSeen = PreferencesService.instance.getLastSeenAdminWarningAt(uid: uid);
-              final effectiveLastSeen = cloudLastSeen > localLastSeen ? cloudLastSeen : localLastSeen;
+          (snapshot) async {
+            if (snapshot.exists && snapshot.data() != null) {
+              final data = snapshot.data()!;
+              _latestUserDocData = Map<String, dynamic>.from(data);
+              _latestUserDocUid = uid;
+              // A1: only react when a Pro entitlement field is actually present; a false remote
+              // flag never revokes a store (Google Play) purchase.
+              if (ProEntitlementService.hasRemoteProKey(data)) {
+                final isPro = await ProEntitlementService.instance
+                    .applyRemoteEntitlement(
+                      remoteIsPro: ProEntitlementService.remoteProValue(data),
+                      expiresAt: ProEntitlementService.remoteExpiresAt(data),
+                      source: data['adminGrantedPro'] == true
+                          ? 'admin_live_grant'
+                          : 'firestore_live_sync',
+                      uid: uid,
+                    );
+                onProStatusSynced?.call(isPro);
+                final r = ref;
+                if (r != null) {
+                  r
+                      .read(proSubscriptionProvider.notifier)
+                      .setResolvedProStatus(isPro);
+                }
+              }
+              if (data.containsKey('restrictedFeatures')) {
+                final feats =
+                    (data['restrictedFeatures'] as List<dynamic>?)
+                        ?.map((e) => e.toString())
+                        .toList() ??
+                    <String>[];
+                PreferencesService.instance.setRestrictedFeatures(
+                  feats,
+                  uid: uid,
+                );
+              }
+              if (data.containsKey('banStatus')) {
+                PreferencesService.instance.setBanStatus(
+                  (data['banStatus'] as String?) ?? 'none',
+                  uid: uid,
+                );
+                PreferencesService.instance.setBanExpiresAt(
+                  data['banExpiresAt'] as String?,
+                  uid: uid,
+                );
+                PreferencesService.instance.setBanReason(
+                  data['banReason'] as String?,
+                  uid: uid,
+                );
+              }
+              if (data.containsKey('latestAdminWarning')) {
+                final warningMap = data['latestAdminWarning'];
+                if (warningMap is Map) {
+                  final wId =
+                      warningMap['id']?.toString() ??
+                      'warn_${warningMap['timestamp'] ?? DateTime.now().millisecondsSinceEpoch}';
+                  final wTitle =
+                      warningMap['title']?.toString() ??
+                      appL10nFor().notificationDefaultTitle;
+                  final wBody = warningMap['message']?.toString() ?? '';
+                  final wTimestamp =
+                      (warningMap['timestamp'] as num?)?.toInt() ?? 0;
+                  final cloudLastSeen =
+                      (data['lastSeenAdminWarningAt'] as num?)?.toInt() ?? 0;
+                  final localLastSeen = PreferencesService.instance
+                      .getLastSeenAdminWarningAt(uid: uid);
+                  final effectiveLastSeen = cloudLastSeen > localLastSeen
+                      ? cloudLastSeen
+                      : localLastSeen;
 
-              // Anti-repeat deduplication: Ensure each warning ID is delivered exactly once
-              final bool isDelivered = PreferencesService.instance.hasDeliveredNotification(wId);
-              final bool isNewTimestamp = wTimestamp > effectiveLastSeen;
+                  // Anti-repeat deduplication: Ensure each warning ID is delivered exactly once
+                  final bool isDelivered = PreferencesService.instance
+                      .hasDeliveredNotification(wId);
+                  final bool isNewTimestamp = wTimestamp > effectiveLastSeen;
 
-              if (!isDelivered && (isNewTimestamp || effectiveLastSeen == 0)) {
-                await PreferencesService.instance.markNotificationDelivered(wId);
-                await PreferencesService.instance.setLastSeenAdminWarningAt(wTimestamp, uid: uid);
-                try {
-                  firestore.collection('users').doc(uid).set({
-                    'lastSeenAdminWarningAt': wTimestamp,
-                  }, SetOptions(merge: true));
-                } catch (_) {}
+                  if (!isDelivered &&
+                      (isNewTimestamp || effectiveLastSeen == 0)) {
+                    await PreferencesService.instance.markNotificationDelivered(
+                      wId,
+                    );
+                    await PreferencesService.instance.setLastSeenAdminWarningAt(
+                      wTimestamp,
+                      uid: uid,
+                    );
+                    try {
+                      firestore.collection('users').doc(uid).set({
+                        'lastSeenAdminWarningAt': wTimestamp,
+                      }, SetOptions(merge: true));
+                    } catch (_) {}
 
-                final recordJson = jsonEncode({
-                  'id': wId.isNotEmpty ? wId : '${DateTime.now().millisecondsSinceEpoch}',
-                  'title': wTitle,
-                  'body': wBody,
-                  'timestamp': wTimestamp > 0 ? wTimestamp : DateTime.now().millisecondsSinceEpoch,
-                  'type': 'admin_warning',
-                });
-                await PreferencesService.instance.addNotificationHistoryItem(recordJson);
+                    final recordJson = jsonEncode({
+                      'id': wId.isNotEmpty
+                          ? wId
+                          : '${DateTime.now().millisecondsSinceEpoch}',
+                      'title': wTitle,
+                      'body': wBody,
+                      'timestamp': wTimestamp > 0
+                          ? wTimestamp
+                          : DateTime.now().millisecondsSinceEpoch,
+                      'type': 'admin_warning',
+                    });
+                    await PreferencesService.instance
+                        .addNotificationHistoryItem(recordJson);
 
-                // Show phone notification immediately so user ALWAYS receives it
-                try {
-                  final notifService = ref?.read(notificationServiceProvider);
-                  await notifService?.showInstantNotification(
-                    id: (wId.hashCode % 1000000000).abs(),
-                    title: wTitle,
-                    body: wBody,
-                    payload: 'admin_warning:$wId',
-                  );
-                } catch (e) {
-                  debugPrint('[SyncEngine] Warning notification error: $e');
+                    // Show phone notification immediately so user ALWAYS receives it
+                    try {
+                      final notifService = ref?.read(
+                        notificationServiceProvider,
+                      );
+                      await notifService?.showInstantNotification(
+                        id: (wId.hashCode % 1000000000).abs(),
+                        title: wTitle,
+                        body: wBody,
+                        payload: 'admin_warning:$wId',
+                      );
+                    } catch (e) {
+                      debugPrint('[SyncEngine] Warning notification error: $e');
+                    }
+                  }
                 }
               }
             }
-          }
-        }
-      },
-      onError: (err) {
-        debugPrint('[SyncEngine] userDoc subscription error: $err');
-      },
-    );
+          },
+          onError: (err) {
+            debugPrint('[SyncEngine] userDoc subscription error: $err');
+          },
+        );
 
     // Also start real-time listener for active broadcast announcements & marketing campaigns
     _listenToBroadcastAnnouncements(uid, firestore);
   }
 
   /// Listens to active broadcast campaigns & announcements with deduplication
-  void _listenToBroadcastAnnouncements(String uid, FirebaseFirestore firestore) {
+  void _listenToBroadcastAnnouncements(
+    String uid,
+    FirebaseFirestore firestore,
+  ) {
     _broadcastSubscription?.cancel();
     try {
       _broadcastSubscription = firestore
           .collection('broadcast_announcements')
           .where('active', isEqualTo: true)
           .snapshots()
-          .listen((snapshot) async {
-        for (final doc in snapshot.docs) {
-          final data = doc.data();
-          final bId = doc.id;
-          final targetAudience = data['targetAudience']?.toString() ?? 'all';
-          final isPro = PreferencesService.instance.isProUser(uid: uid);
+          .listen(
+            (snapshot) async {
+              for (final doc in snapshot.docs) {
+                final data = doc.data();
+                final bId = doc.id;
+                final targetAudience =
+                    data['targetAudience']?.toString() ?? 'all';
+                final isPro = PreferencesService.instance.isProUser(uid: uid);
 
-          // Target audience segmentation filter
-          if (targetAudience == 'free_only' && isPro) continue;
-          if (targetAudience == 'pro_only' && !isPro) continue;
+                // Target audience segmentation filter
+                if (targetAudience == 'free_only' && isPro) continue;
+                if (targetAudience == 'pro_only' && !isPro) continue;
 
-          // Deduplication: Only alert if not already delivered to this device
-          if (!PreferencesService.instance.hasDeliveredNotification(bId)) {
-            await PreferencesService.instance.markNotificationDelivered(bId);
+                // Deduplication: Only alert if not already delivered to this device
+                if (!PreferencesService.instance.hasDeliveredNotification(
+                  bId,
+                )) {
+                  await PreferencesService.instance.markNotificationDelivered(
+                    bId,
+                  );
 
-            final title = data['title']?.toString() ?? 'PackBuddy Fırsatı 🚀';
-            final body = data['message']?.toString() ?? data['body']?.toString() ?? '';
-            final type = data['type']?.toString() ?? 'broadcast_discount';
-            final targetAction = data['targetAction']?.toString() ?? 'paywall';
-            final discount = (data['discountPercent'] as num?)?.toInt();
-            final ts = (data['timestamp'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+                  final title =
+                      data['title']?.toString() ?? 'PackBuddy Fırsatı 🚀';
+                  final body =
+                      data['message']?.toString() ??
+                      data['body']?.toString() ??
+                      '';
+                  final type = data['type']?.toString() ?? 'broadcast_discount';
+                  final targetAction =
+                      data['targetAction']?.toString() ?? 'paywall';
+                  final discount = (data['discountPercent'] as num?)?.toInt();
+                  final ts =
+                      (data['timestamp'] as num?)?.toInt() ??
+                      DateTime.now().millisecondsSinceEpoch;
 
-            final recordJson = jsonEncode({
-              'id': bId,
-              'title': title,
-              'body': body,
-              'timestamp': ts,
-              'type': type,
-              'targetAction': targetAction,
-              'discountPercent': ?discount,
-            });
-            await PreferencesService.instance.addNotificationHistoryItem(recordJson);
+                  final recordJson = jsonEncode({
+                    'id': bId,
+                    'title': title,
+                    'body': body,
+                    'timestamp': ts,
+                    'type': type,
+                    'targetAction': targetAction,
+                    'discountPercent': ?discount,
+                  });
+                  await PreferencesService.instance.addNotificationHistoryItem(
+                    recordJson,
+                  );
 
-            // ETK/KVKK, same rule as the broadcastPush Cloud Function: only a plain announcement
-            // that doesn't open the paywall may alert without marketing consent.
-            final isMarketing = data['type'] != 'announcement' || targetAction == 'paywall';
-            if (isMarketing && !PreferencesService.instance.isMarketingNotificationsOptIn()) continue;
+                  // ETK/KVKK, same rule as the broadcastPush Cloud Function: only a plain announcement
+                  // that doesn't open the paywall may alert without marketing consent.
+                  final isMarketing =
+                      data['type'] != 'announcement' ||
+                      targetAction == 'paywall';
+                  if (isMarketing &&
+                      !PreferencesService.instance
+                          .isMarketingNotificationsOptIn()) {
+                    continue;
+                  }
 
-            try {
-              final notifService = ref?.read(notificationServiceProvider);
-              await notifService?.showInstantNotification(
-                id: (bId.hashCode % 1000000000).abs(),
-                title: title,
-                body: body,
-                payload: 'broadcast:$targetAction:$bId',
-              );
-            } catch (e) {
-              debugPrint('[SyncEngine] Broadcast notification error: $e');
-            }
-          }
-        }
-      }, onError: (err) {
-        debugPrint('[SyncEngine] Broadcast listener notice: $err');
-      });
+                  try {
+                    final notifService = ref?.read(notificationServiceProvider);
+                    await notifService?.showInstantNotification(
+                      id: (bId.hashCode % 1000000000).abs(),
+                      title: title,
+                      body: body,
+                      payload: 'broadcast:$targetAction:$bId',
+                    );
+                  } catch (e) {
+                    debugPrint('[SyncEngine] Broadcast notification error: $e');
+                  }
+                }
+              }
+            },
+            onError: (err) {
+              debugPrint('[SyncEngine] Broadcast listener notice: $err');
+            },
+          );
     } catch (e) {
       debugPrint('[SyncEngine] Error attaching broadcast listener: $e');
     }
@@ -445,7 +524,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
   /// Subscribes to real-time changes for a shared trip and its items & expenses (Phase 2)
   void listenToSharedTrip(String tripId) {
-    if (_sharedTripSubscriptions.containsKey(tripId) || _leavingTripIds.contains(tripId)) return;
+    if (_sharedTripSubscriptions.containsKey(tripId) ||
+        _leavingTripIds.contains(tripId)) {
+      return;
+    }
     bool isFirebaseReady = false;
     try {
       isFirebaseReady = Firebase.apps.isNotEmpty;
@@ -456,33 +538,57 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     final subs = <StreamSubscription>[];
 
     // 1. Listen to shared trip document itself
-    final tripSub = firestore.collection('trips').doc(tripId).snapshots().listen((snap) async {
-      if (!snap.exists || snap.data() == null) return;
-      try {
-        final updatedTrip = Trip.fromJson(snap.data()!);
-        final currentUid = _currentUid;
-        if (updatedTrip.isDeleted) {
-          await _dbHelper.hardDeleteTrip(tripId);
-        } else {
-          final localDeleted = await _dbHelper.getDeletedTrips();
-          final isLocallyDeleted = localDeleted.any((d) => d.id == updatedTrip.id && !updatedTrip.updatedAt.isAfter(d.updatedAt));
-          if (!isLocallyDeleted) {
-            final local = await _dbHelper.getTripById(tripId, userId: currentUid);
-            await _dbHelper.insertTrip(Trip.fromJson(await _absorbRemote('trips', updatedTrip.toJson(), local?.toJson())));
-          }
-        }
-        if (currentUid != null) {
-          ref?.read(tripControllerProvider.notifier).loadTrips(userId: currentUid);
-        }
-      } catch (e) {
-        debugPrint('[SyncEngine] Real-time trip update error: $e');
-      }
-    }, onError: (e) {
-      debugPrint('[SyncEngine] Trip snapshot error: $e');
-      if (e is FirebaseException && e.code == 'permission-denied') {
-        purgeIfRemovedFromSharedTrip(tripId);
-      }
-    });
+    final tripSub = firestore
+        .collection('trips')
+        .doc(tripId)
+        .snapshots()
+        .listen(
+          (snap) async {
+            if (!snap.exists || snap.data() == null) return;
+            try {
+              final updatedTrip = Trip.fromJson(snap.data()!);
+              final currentUid = _currentUid;
+              if (updatedTrip.isDeleted) {
+                await _dbHelper.hardDeleteTrip(tripId);
+              } else {
+                final localDeleted = await _dbHelper.getDeletedTrips();
+                final isLocallyDeleted = localDeleted.any(
+                  (d) =>
+                      d.id == updatedTrip.id &&
+                      !updatedTrip.updatedAt.isAfter(d.updatedAt),
+                );
+                if (!isLocallyDeleted) {
+                  final local = await _dbHelper.getTripById(
+                    tripId,
+                    userId: currentUid,
+                  );
+                  await _dbHelper.insertTrip(
+                    Trip.fromJson(
+                      await _absorbRemote(
+                        'trips',
+                        updatedTrip.toJson(),
+                        local?.toJson(),
+                      ),
+                    ),
+                  );
+                }
+              }
+              if (currentUid != null) {
+                ref
+                    ?.read(tripControllerProvider.notifier)
+                    .loadTrips(userId: currentUid);
+              }
+            } catch (e) {
+              debugPrint('[SyncEngine] Real-time trip update error: $e');
+            }
+          },
+          onError: (e) {
+            debugPrint('[SyncEngine] Trip snapshot error: $e');
+            if (e is FirebaseException && e.code == 'permission-denied') {
+              purgeIfRemovedFromSharedTrip(tripId);
+            }
+          },
+        );
     subs.add(tripSub);
 
     // 2. Listen to checklist items for this trip
@@ -490,41 +596,65 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .collection('checklist_items')
         .where('trip_id', isEqualTo: tripId)
         .snapshots()
-        .listen((snap) async {
-      bool changed = false;
-      for (final docChange in snap.docChanges) {
-        try {
-          final data = docChange.doc.data();
-          if (data == null) continue;
-          if (docChange.type == DocumentChangeType.removed) {
-            await _dbHelper.hardDeleteChecklistItem(docChange.doc.id);
-            changed = true;
-          } else {
-            final item = PackingItem.fromJson(data);
-            if (item.isDeleted) {
-              await _dbHelper.hardDeleteChecklistItem(docChange.doc.id);
-            } else {
-              final localDeleted = await _dbHelper.getDeletedChecklistItems();
-              final isLocallyDeleted = localDeleted.any((d) => d.id == item.id && !item.updatedAt.isAfter(d.updatedAt));
-              if (!isLocallyDeleted) {
-                final local = await _dbHelper.getChecklistItemById(item.id);
-                await _dbHelper.insertChecklistItem(
-                    PackingItem.fromJson(await _absorbRemote('checklist_items', item.toJson(), local?.toJson())));
+        .listen(
+          (snap) async {
+            bool changed = false;
+            for (final docChange in snap.docChanges) {
+              try {
+                final data = docChange.doc.data();
+                if (data == null) continue;
+                if (docChange.type == DocumentChangeType.removed) {
+                  await _dbHelper.hardDeleteChecklistItem(docChange.doc.id);
+                  changed = true;
+                } else {
+                  final item = PackingItem.fromJson(data);
+                  if (item.isDeleted) {
+                    await _dbHelper.hardDeleteChecklistItem(docChange.doc.id);
+                  } else {
+                    final localDeleted = await _dbHelper
+                        .getDeletedChecklistItems();
+                    final isLocallyDeleted = localDeleted.any(
+                      (d) =>
+                          d.id == item.id &&
+                          !item.updatedAt.isAfter(d.updatedAt),
+                    );
+                    if (!isLocallyDeleted) {
+                      final local = await _dbHelper.getChecklistItemById(
+                        item.id,
+                      );
+                      await _dbHelper.insertChecklistItem(
+                        PackingItem.fromJson(
+                          await _absorbRemote(
+                            'checklist_items',
+                            item.toJson(),
+                            local?.toJson(),
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                  changed = true;
+                }
+              } catch (e) {
+                debugPrint(
+                  '[SyncEngine] Real-time checklist item sync error: $e',
+                );
               }
             }
-            changed = true;
-          }
-        } catch (e) {
-          debugPrint('[SyncEngine] Real-time checklist item sync error: $e');
-        }
-      }
-      if (changed) {
-        final currentUid = _authInstance?.currentUser?.uid ?? FirebaseAuth.instance.currentUser?.uid;
-        if (currentUid != null) {
-          ref?.read(checklistControllerProvider.notifier).loadItems(userId: currentUid);
-        }
-      }
-    }, onError: (e) => debugPrint('[SyncEngine] Checklist snapshot error: $e'));
+            if (changed) {
+              final currentUid =
+                  _authInstance?.currentUser?.uid ??
+                  FirebaseAuth.instance.currentUser?.uid;
+              if (currentUid != null) {
+                ref
+                    ?.read(checklistControllerProvider.notifier)
+                    .loadItems(userId: currentUid);
+              }
+            }
+          },
+          onError: (e) =>
+              debugPrint('[SyncEngine] Checklist snapshot error: $e'),
+        );
     subs.add(itemsSub);
 
     // 3. Listen to expenses for this trip
@@ -532,39 +662,55 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .collection('expenses')
         .where('trip_id', isEqualTo: tripId)
         .snapshots()
-        .listen((snap) async {
-      bool changed = false;
-      for (final docChange in snap.docChanges) {
-        try {
-          final data = docChange.doc.data();
-          if (data == null) continue;
-          if (docChange.type == DocumentChangeType.removed) {
-            await _dbHelper.hardDeleteExpense(docChange.doc.id);
-            changed = true;
-          } else {
-            final exp = Expense.fromJson(data);
-            if (exp.isDeleted) {
-              await _dbHelper.hardDeleteExpense(docChange.doc.id);
-            } else {
-              final localDeleted = await _dbHelper.getDeletedExpenses();
-              final isLocallyDeleted = localDeleted.any((d) => d.id == exp.id && !exp.updatedAt.isAfter(d.updatedAt));
-              if (!isLocallyDeleted) {
-                final local = await _dbHelper.getExpenseById(exp.id);
-                await _dbHelper.insertExpense(Expense.fromJson(await _absorbRemote('expenses', exp.toJson(), local?.toJson())));
+        .listen(
+          (snap) async {
+            bool changed = false;
+            for (final docChange in snap.docChanges) {
+              try {
+                final data = docChange.doc.data();
+                if (data == null) continue;
+                if (docChange.type == DocumentChangeType.removed) {
+                  await _dbHelper.hardDeleteExpense(docChange.doc.id);
+                  changed = true;
+                } else {
+                  final exp = Expense.fromJson(data);
+                  if (exp.isDeleted) {
+                    await _dbHelper.hardDeleteExpense(docChange.doc.id);
+                  } else {
+                    final localDeleted = await _dbHelper.getDeletedExpenses();
+                    final isLocallyDeleted = localDeleted.any(
+                      (d) =>
+                          d.id == exp.id && !exp.updatedAt.isAfter(d.updatedAt),
+                    );
+                    if (!isLocallyDeleted) {
+                      final local = await _dbHelper.getExpenseById(exp.id);
+                      await _dbHelper.insertExpense(
+                        Expense.fromJson(
+                          await _absorbRemote(
+                            'expenses',
+                            exp.toJson(),
+                            local?.toJson(),
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                  changed = true;
+                }
+              } catch (e) {
+                debugPrint('[SyncEngine] Real-time expense sync error: $e');
               }
             }
-            changed = true;
-          }
-        } catch (e) {
-          debugPrint('[SyncEngine] Real-time expense sync error: $e');
-        }
-      }
-      if (changed) {
-        try {
-          ref?.read(expenseControllerProvider(tripId).notifier).loadExpenses();
-        } catch (_) {}
-      }
-    }, onError: (e) => debugPrint('[SyncEngine] Expense snapshot error: $e'));
+            if (changed) {
+              try {
+                ref
+                    ?.read(expenseControllerProvider(tripId).notifier)
+                    .loadExpenses();
+              } catch (_) {}
+            }
+          },
+          onError: (e) => debugPrint('[SyncEngine] Expense snapshot error: $e'),
+        );
     subs.add(expensesSub);
 
     // 4. Listen to itinerary items for this shared trip
@@ -572,45 +718,67 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .collection('itinerary_items')
         .where('trip_id', isEqualTo: tripId)
         .snapshots()
-        .listen((snap) async {
-      bool changed = false;
-      for (final docChange in snap.docChanges) {
-        try {
-          final data = docChange.doc.data();
-          if (data == null) continue;
-          if (docChange.type == DocumentChangeType.removed) {
-            await _dbHelper.hardDeleteItineraryItem(docChange.doc.id);
-            changed = true;
-          } else {
-            data['id'] = docChange.doc.id;
-            final item = ItineraryItem.fromMap(data);
-            if (item.isDeleted) {
-              await _dbHelper.hardDeleteItineraryItem(docChange.doc.id);
-            } else {
-              final localDeleted = await _dbHelper.getDeletedItineraryItems();
-              final isLocallyDeleted = localDeleted.any((d) =>
-                  d['id'] == item.id &&
-                  !item.updatedAt.isAfter(DateTime.fromMillisecondsSinceEpoch((d['updated_at'] as num).toInt())));
-              if (!isLocallyDeleted) {
-                final local = (await _dbHelper.getItineraryItemsByTrip(tripId))
-                    .where((row) => row['id'] == item.id)
-                    .map((row) => ItineraryItem.fromMap(row).toMap())
-                    .firstOrNull;
-                await _dbHelper.insertItineraryItem(await _absorbRemote('itinerary_items', item.toMap(), local));
+        .listen(
+          (snap) async {
+            bool changed = false;
+            for (final docChange in snap.docChanges) {
+              try {
+                final data = docChange.doc.data();
+                if (data == null) continue;
+                if (docChange.type == DocumentChangeType.removed) {
+                  await _dbHelper.hardDeleteItineraryItem(docChange.doc.id);
+                  changed = true;
+                } else {
+                  data['id'] = docChange.doc.id;
+                  final item = ItineraryItem.fromMap(data);
+                  if (item.isDeleted) {
+                    await _dbHelper.hardDeleteItineraryItem(docChange.doc.id);
+                  } else {
+                    final localDeleted = await _dbHelper
+                        .getDeletedItineraryItems();
+                    final isLocallyDeleted = localDeleted.any(
+                      (d) =>
+                          d['id'] == item.id &&
+                          !item.updatedAt.isAfter(
+                            DateTime.fromMillisecondsSinceEpoch(
+                              (d['updated_at'] as num).toInt(),
+                            ),
+                          ),
+                    );
+                    if (!isLocallyDeleted) {
+                      final local =
+                          (await _dbHelper.getItineraryItemsByTrip(tripId))
+                              .where((row) => row['id'] == item.id)
+                              .map((row) => ItineraryItem.fromMap(row).toMap())
+                              .firstOrNull;
+                      await _dbHelper.insertItineraryItem(
+                        await _absorbRemote(
+                          'itinerary_items',
+                          item.toMap(),
+                          local,
+                        ),
+                      );
+                    }
+                  }
+                  changed = true;
+                }
+              } catch (e) {
+                debugPrint(
+                  '[SyncEngine] Real-time itinerary item sync error: $e',
+                );
               }
             }
-            changed = true;
-          }
-        } catch (e) {
-          debugPrint('[SyncEngine] Real-time itinerary item sync error: $e');
-        }
-      }
-      if (changed) {
-        try {
-          ref?.read(itineraryControllerFamily(tripId).notifier).loadItinerary();
-        } catch (_) {}
-      }
-    }, onError: (e) => debugPrint('[SyncEngine] Itinerary snapshot error: $e'));
+            if (changed) {
+              try {
+                ref
+                    ?.read(itineraryControllerFamily(tripId).notifier)
+                    .loadItinerary();
+              } catch (_) {}
+            }
+          },
+          onError: (e) =>
+              debugPrint('[SyncEngine] Itinerary snapshot error: $e'),
+        );
     subs.add(itinSub);
 
     // 5. Listen to settlements ("mark as paid") for this shared trip (v17)
@@ -618,33 +786,49 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         .collection('settlements')
         .where('trip_id', isEqualTo: tripId)
         .snapshots()
-        .listen((snap) async {
-      bool changed = false;
-      for (final docChange in snap.docChanges) {
-        try {
-          final data = docChange.doc.data();
-          if (data == null) continue;
-          final settlement = Settlement.fromMap({...data, 'id': docChange.doc.id});
-          if (docChange.type == DocumentChangeType.removed || settlement.isDeleted) {
-            await _dbHelper.hardDeleteSettlement(settlement.id);
-          } else if (!(await _dbHelper.getDeletedSettlements()).any((d) => d.id == settlement.id)) {
-            await _dbHelper.upsertSettlement(settlement); // a pending local undo wins
-          }
-          changed = true;
-        } catch (e) {
-          debugPrint('[SyncEngine] Real-time settlement sync error: $e');
-        }
-      }
-      if (changed) {
-        try {
-          ref?.read(expenseControllerProvider(tripId).notifier).loadExpenses();
-        } catch (_) {}
-      }
-    }, onError: (e) => debugPrint('[SyncEngine] Settlement snapshot error: $e'));
+        .listen(
+          (snap) async {
+            bool changed = false;
+            for (final docChange in snap.docChanges) {
+              try {
+                final data = docChange.doc.data();
+                if (data == null) continue;
+                final settlement = Settlement.fromMap({
+                  ...data,
+                  'id': docChange.doc.id,
+                });
+                if (docChange.type == DocumentChangeType.removed ||
+                    settlement.isDeleted) {
+                  await _dbHelper.hardDeleteSettlement(settlement.id);
+                } else if (!(await _dbHelper.getDeletedSettlements()).any(
+                  (d) => d.id == settlement.id,
+                )) {
+                  await _dbHelper.upsertSettlement(
+                    settlement,
+                  ); // a pending local undo wins
+                }
+                changed = true;
+              } catch (e) {
+                debugPrint('[SyncEngine] Real-time settlement sync error: $e');
+              }
+            }
+            if (changed) {
+              try {
+                ref
+                    ?.read(expenseControllerProvider(tripId).notifier)
+                    .loadExpenses();
+              } catch (_) {}
+            }
+          },
+          onError: (e) =>
+              debugPrint('[SyncEngine] Settlement snapshot error: $e'),
+        );
     subs.add(settlementSub);
 
     _sharedTripSubscriptions[tripId] = subs;
-    debugPrint('[SyncEngine] Started real-time live stream for shared trip $tripId');
+    debugPrint(
+      '[SyncEngine] Started real-time live stream for shared trip $tripId',
+    );
   }
 
   /// Firestore when Firebase is configured (or a test instance was injected), otherwise null.
@@ -659,7 +843,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
   String? get _currentUid {
     try {
-      return _authInstance?.currentUser?.uid ?? FirebaseAuth.instance.currentUser?.uid;
+      return _authInstance?.currentUser?.uid ??
+          FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
       return null;
     }
@@ -668,7 +853,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   /// Sync v2 instant push: only the fields changed since the record's base are written
   /// (collaborators as arrayUnion/arrayRemove), so a concurrent edit of another field or a
   /// member joining on the server is never overwritten. A record without a base is sent whole.
-  Future<void> _pushRecord(String collection, Map<String, dynamic> json, {Set<String> exclude = const {}}) async {
+  Future<void> _pushRecord(
+    String collection,
+    Map<String, dynamic> json, {
+    Set<String> exclude = const {},
+  }) async {
     final firestore = _firestoreOrNull;
     if (firestore == null) return;
     final id = json['id'] as String;
@@ -694,7 +883,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     final id = remote['id'] as String;
     final base = await _dbHelper.getSyncBase(collection, id);
     await _dbHelper.setSyncBase(collection, id, remote);
-    if (local == null || (base != null && !SyncMerge.differs(local, base))) return remote;
+    if (local == null || (base != null && !SyncMerge.differs(local, base))) {
+      return remote;
+    }
     return SyncMerge.merge(local: local, remote: remote, base: base).merged;
   }
 
@@ -703,8 +894,13 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     try {
       final uid = _currentUid;
       // Membership fields are owner-only in firestore.rules.
-      await _pushRecord('trips', trip.toJson(),
-          exclude: uid == null || trip.isOwnedBy(uid) ? const {} : SyncMerge.ownerOnlyFields);
+      await _pushRecord(
+        'trips',
+        trip.toJson(),
+        exclude: uid == null || trip.isOwnedBy(uid)
+            ? const {}
+            : SyncMerge.ownerOnlyFields,
+      );
     } catch (e) {
       debugPrint('[SyncEngine] pushTrip error: $e');
     }
@@ -737,15 +933,12 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       } catch (_) {}
       if (!isFirebaseReady && _firestoreInstance == null) return;
       final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
-      await firestore
-          .collection('expenses')
-          .doc(id)
-          .set({
-            'is_deleted': 1,
-            'isDeleted': true,
-            'updated_at': DateTime.now().millisecondsSinceEpoch,
-            SyncMerge.serverStamp: FieldValue.serverTimestamp(),
-          }, SetOptions(merge: true));
+      await firestore.collection('expenses').doc(id).set({
+        'is_deleted': 1,
+        'isDeleted': true,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+        SyncMerge.serverStamp: FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     } catch (_) {}
   }
 
@@ -758,14 +951,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       } catch (_) {}
       if (!isFirebaseReady && _firestoreInstance == null) return;
       final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
-      await firestore
-          .collection('itinerary_items')
-          .doc(id)
-          .set({
-            'is_deleted': 1,
-            'updated_at': DateTime.now().millisecondsSinceEpoch,
-            SyncMerge.serverStamp: FieldValue.serverTimestamp(),
-          }, SetOptions(merge: true));
+      await firestore.collection('itinerary_items').doc(id).set({
+        'is_deleted': 1,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+        SyncMerge.serverStamp: FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     } catch (_) {}
   }
 
@@ -779,10 +969,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       if (!isFirebaseReady && _firestoreInstance == null) return;
       final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
       final json = settlement.toJson();
-      await firestore
-          .collection('settlements')
-          .doc(settlement.id)
-          .set({...json, SyncMerge.serverStamp: FieldValue.serverTimestamp()}, SetOptions(merge: true));
+      await firestore.collection('settlements').doc(settlement.id).set({
+        ...json,
+        SyncMerge.serverStamp: FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
       await _dbHelper.setSyncBase('settlements', settlement.id, json);
     } catch (e) {
       debugPrint('[SyncEngine] pushSettlement notice: $e');
@@ -816,7 +1006,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     try {
       isFirebaseReady = Firebase.apps.isNotEmpty;
     } catch (_) {}
-    if ((!isFirebaseReady && _firestoreInstance == null) || identities.isEmpty) return false;
+    if ((!isFirebaseReady && _firestoreInstance == null) ||
+        identities.isEmpty) {
+      return false;
+    }
     // Firestore queues offline writes and would apply the leave later; fail fast instead.
     if (!_isTestEnvironment && !await hasInternetConnection()) return false;
     final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
@@ -828,14 +1021,19 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       final now = DateTime.now();
       try {
         // Keys must stay within isSelfLeave()'s affectedKeys().hasOnly([...]).
-        await firestore.collection('trips').doc(tripId).update({
-          'collaborators': FieldValue.arrayRemove(identities),
-          // Own role entries go too (isSelfLeave allows removing only the caller's keys).
-          for (final id in identities) FieldPath(['memberRoles', id]): FieldValue.delete(),
-          'updated_at': now.millisecondsSinceEpoch,
-          'updatedAt': now.toIso8601String(),
-          SyncMerge.serverStamp: FieldValue.serverTimestamp(),
-        }).timeout(const Duration(seconds: 15));
+        await firestore
+            .collection('trips')
+            .doc(tripId)
+            .update({
+              'collaborators': FieldValue.arrayRemove(identities),
+              // Own role entries go too (isSelfLeave allows removing only the caller's keys).
+              for (final id in identities)
+                FieldPath(['memberRoles', id]): FieldValue.delete(),
+              'updated_at': now.millisecondsSinceEpoch,
+              'updatedAt': now.toIso8601String(),
+              SyncMerge.serverStamp: FieldValue.serverTimestamp(),
+            })
+            .timeout(const Duration(seconds: 15));
       } catch (e) {
         debugPrint('[SyncEngine] leaveSharedTrip failed: $e');
         _leavingTripIds.remove(tripId);
@@ -857,7 +1055,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   Future<void> purgeIfRemovedFromSharedTrip(String tripId) async {
     String? currentUid() {
       try {
-        return _authInstance?.currentUser?.uid ?? FirebaseAuth.instance.currentUser?.uid;
+        return _authInstance?.currentUser?.uid ??
+            FirebaseAuth.instance.currentUser?.uid;
       } catch (_) {
         return null;
       }
@@ -875,7 +1074,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             .collection('trips')
             .doc(tripId)
             .get(const GetOptions(source: Source.server));
-        if (snap.exists) return; // still readable → transient error, keep local data
+        if (snap.exists) {
+          return; // still readable → transient error, keep local data
+        }
       } on FirebaseException catch (e) {
         if (e.code != 'permission-denied') return;
       }
@@ -883,7 +1084,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
       cancelSharedTripListener(tripId);
       await _dbHelper.purgeLocalSharedTrip(tripId);
-      debugPrint('[SyncEngine] Removed from shared trip $tripId; local copy purged');
+      debugPrint(
+        '[SyncEngine] Removed from shared trip $tripId; local copy purged',
+      );
       ref?.read(tripControllerProvider.notifier).loadTrips(userId: uid);
     } catch (e) {
       debugPrint('[SyncEngine] purgeIfRemovedFromSharedTrip error: $e');
@@ -933,18 +1136,16 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       return false;
     }
     try {
-      final result = await InternetAddress.lookup('google.com').timeout(
-        const Duration(seconds: 6),
-      );
+      final result = await InternetAddress.lookup('google.com')
+          .timeout(const Duration(seconds: 6));
       if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
         return true;
       }
     } catch (_) {}
 
     try {
-      final result = await InternetAddress.lookup('cloudflare.com').timeout(
-        const Duration(seconds: 4),
-      );
+      final result = await InternetAddress.lookup('cloudflare.com')
+          .timeout(const Duration(seconds: 4));
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (_) {
       return false;
@@ -981,13 +1182,17 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         state.lastSyncTime != null) {
       final elapsed = DateTime.now().difference(state.lastSyncTime!).inSeconds;
       if (elapsed < 10) {
-        debugPrint('[SyncEngine] Skipping redundant sync (synced $elapsed s ago)');
+        debugPrint(
+          '[SyncEngine] Skipping redundant sync (synced $elapsed s ago)',
+        );
         return Future.value();
       }
     }
 
     if (_activeSyncFuture != null) {
-      debugPrint('[SyncEngine] Sync already in progress, queuing follow-up sync');
+      debugPrint(
+        '[SyncEngine] Sync already in progress, queuing follow-up sync',
+      );
       _hasPendingSyncRequest = true;
       return _activeSyncFuture!;
     }
@@ -1012,7 +1217,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       final isOnline = await hasInternetConnection();
       if (!isOnline) {
         state = state.copyWith(status: SyncStatus.noInternet);
-        _recordSyncLog(status: 'noInternet', itemsSynced: 0, errorMessage: 'No internet connection');
+        _recordSyncLog(
+          status: 'noInternet',
+          itemsSynced: 0,
+          errorMessage: 'No internet connection',
+        );
         _scheduleRetry();
         return;
       }
@@ -1036,7 +1245,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       }
 
       // User Isolation (Critical): Fetch current user UID; return early if null
-      final uid = _authInstance?.currentUser?.uid ??
+      final uid =
+          _authInstance?.currentUser?.uid ??
           (isFirebaseReady ? FirebaseAuth.instance.currentUser?.uid : null);
       if (uid == null) {
         state = state.copyWith(
@@ -1047,7 +1257,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       }
 
       // Feature restriction guard (Phase 3): Skip cloud sync if restricted by admin
-      if (PreferencesService.instance.getRestrictedFeatures(uid: uid).contains('cloud_sync')) {
+      if (PreferencesService.instance
+          .getRestrictedFeatures(uid: uid)
+          .contains('cloud_sync')) {
         state = state.copyWith(
           status: SyncStatus.idle,
           errorMessage: 'cloud_sync_restricted',
@@ -1060,7 +1272,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       // Update lastActiveAt in Firestore at most once per [lastActiveWriteInterval] (#3)
       final nowForActive = DateTime.now();
       if (_lastActiveWrittenAt == null ||
-          nowForActive.difference(_lastActiveWrittenAt!) >= lastActiveWriteInterval) {
+          nowForActive.difference(_lastActiveWrittenAt!) >=
+              lastActiveWriteInterval) {
         try {
           await firestore.collection('users').doc(uid).set({
             'lastActiveAt': nowForActive.toIso8601String(),
@@ -1075,7 +1288,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       try {
         // #4: reuse the live listener's snapshot when available instead of an extra get().
         Map<String, dynamic>? userData =
-            (_userDocSubscription != null && _latestUserDocUid == uid) ? _latestUserDocData : null;
+            (_userDocSubscription != null && _latestUserDocUid == uid)
+            ? _latestUserDocData
+            : null;
         if (userData == null) {
           final userDoc = await firestore.collection('users').doc(uid).get();
           userData = userDoc.exists ? userDoc.data() : null;
@@ -1083,25 +1298,32 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         bool? resolvedIsPro;
         if (userData != null) {
           if (ProEntitlementService.hasRemoteProKey(userData)) {
-            resolvedIsPro = await ProEntitlementService.instance.applyRemoteEntitlement(
-              remoteIsPro: ProEntitlementService.remoteProValue(userData),
-              expiresAt: ProEntitlementService.remoteExpiresAt(userData),
-              source: 'firestore_sync',
-              uid: uid,
-            );
+            resolvedIsPro = await ProEntitlementService.instance
+                .applyRemoteEntitlement(
+                  remoteIsPro: ProEntitlementService.remoteProValue(userData),
+                  expiresAt: ProEntitlementService.remoteExpiresAt(userData),
+                  source: 'firestore_sync',
+                  uid: uid,
+                );
           }
           // The vault PIN is device-local only (C3); never read it from Firestore.
           if (userData.containsKey('vaultBiometricEnabled')) {
             final remoteBio = userData['vaultBiometricEnabled'] == true;
-            await PreferencesService.instance.setVaultBiometricEnabled(remoteBio, uid: uid);
+            await PreferencesService.instance.setVaultBiometricEnabled(
+              remoteBio,
+              uid: uid,
+            );
           }
         }
         final effectiveIsPro =
-            resolvedIsPro ?? await ProEntitlementService.instance.resolveEffectivePro(uid: uid);
+            resolvedIsPro ??
+            await ProEntitlementService.instance.resolveEffectivePro(uid: uid);
         onProStatusSynced?.call(effectiveIsPro);
         final r = ref;
         if (r != null) {
-          r.read(proSubscriptionProvider.notifier).setResolvedProStatus(effectiveIsPro);
+          r
+              .read(proSubscriptionProvider.notifier)
+              .setResolvedProStatus(effectiveIsPro);
           r.read(vaultControllerProvider.notifier).refreshSecurityState();
         }
       } catch (e) {
@@ -1138,7 +1360,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           confirmedBases.addAll(pendingBases);
         } catch (e) {
           batchCommitFailed = true;
-          debugPrint('[SyncEngine] Batch commit FAILED (cursors will not advance): $e');
+          debugPrint(
+            '[SyncEngine] Batch commit FAILED (cursors will not advance): $e',
+          );
         } finally {
           pendingBases.clear();
           batch = firestore.batch();
@@ -1174,13 +1398,15 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
       // Viewer trips are read-only in firestore.rules: no write is ever queued for them, since a
       // single rejected write fails the whole batch and would stall every later sync.
-      final myEmail = _authInstance?.currentUser?.email ??
+      final myEmail =
+          _authInstance?.currentUser?.email ??
           (isFirebaseReady ? FirebaseAuth.instance.currentUser?.email : null);
       final readOnlyTripIds = (await _dbHelper.getTrips(userId: uid))
           .where((t) => !t.canEditBy(uid, email: myEmail))
           .map((t) => t.id)
           .toSet();
-      bool writable(String? tripId) => tripId == null || !readOnlyTripIds.contains(tripId);
+      bool writable(String? tripId) =>
+          tripId == null || !readOnlyTripIds.contains(tripId);
 
       // ===================================================================
       // ALGORITHM STEP 1: Process Soft-Deleted Records with LWW Conflict Check
@@ -1224,13 +1450,17 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       }
 
       // 1.2 Soft-deleted Expenses strictly filtered by user_id
-      final deletedExpenses =
-          (await _dbHelper.getDeletedExpenses(userId: uid)).where((e) => writable(e.tripId)).toList();
+      final deletedExpenses = (await _dbHelper.getDeletedExpenses(userId: uid))
+          .where((e) => writable(e.tripId))
+          .toList();
       if (deletedExpenses.isNotEmpty) {
         final expenseDocs = await Future.wait(
           deletedExpenses.map((expense) async {
             try {
-              return await firestore.collection('expenses').doc(expense.id).get();
+              return await firestore
+                  .collection('expenses')
+                  .doc(expense.id)
+                  .get();
             } catch (e) {
               debugPrint('[SyncEngine] fetch deleted expense notice: $e');
               return null;
@@ -1288,7 +1518,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             }
             // Delete any chunks subcollection in Firestore to keep database clean
             try {
-              final chunksSnap = await firestore.collection('documents').doc(doc.id).collection('chunks').get();
+              final chunksSnap = await firestore
+                  .collection('documents')
+                  .doc(doc.id)
+                  .collection('chunks')
+                  .get();
               for (final c in chunksSnap.docs) {
                 batch.delete(c.reference);
                 await queueBatchOp();
@@ -1299,7 +1533,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             if (isFirebaseReady) {
               try {
                 final storage = _storageInstance ?? FirebaseStorage.instance;
-                final sp = (doc.storagePath != null && doc.storagePath!.isNotEmpty)
+                final sp =
+                    (doc.storagePath != null && doc.storagePath!.isNotEmpty)
                     ? doc.storagePath!
                     : 'users/$uid/vault/${doc.id}.bin';
                 await storage.ref(sp).delete();
@@ -1315,11 +1550,14 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       }
 
       // 1.4 Soft-deleted Checklist Items strictly filtered by user_id
-      final deletedItems =
-          (await _dbHelper.getDeletedChecklistItems(userId: uid)).where((i) => writable(i.tripId)).toList();
+      final deletedItems = (await _dbHelper.getDeletedChecklistItems(
+        userId: uid,
+      )).where((i) => writable(i.tripId)).toList();
       final deletedCanonicalMap = <String, PackingItem>{};
       for (final di in deletedItems) {
-        final dKey = CanonicalPackingCatalog.resolveCanonicalKey(di.name) ?? CanonicalPackingCatalog.normalize(di.name);
+        final dKey =
+            CanonicalPackingCatalog.resolveCanonicalKey(di.name) ??
+            CanonicalPackingCatalog.normalize(di.name);
         deletedCanonicalMap['${di.tripId ?? ""}:::$dKey'] = di;
       }
 
@@ -1327,7 +1565,10 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         final itemDocs = await Future.wait(
           deletedItems.map((item) async {
             try {
-              return await firestore.collection('checklist_items').doc(item.id).get();
+              return await firestore
+                  .collection('checklist_items')
+                  .doc(item.id)
+                  .get();
             } catch (e) {
               debugPrint('[SyncEngine] fetch deleted item notice: $e');
               return null;
@@ -1357,9 +1598,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       }
 
       // 1.5 Soft-deleted Itinerary Items
-      final deletedItin = (await _dbHelper.getDeletedItineraryItems(userId: uid))
-          .where((raw) => writable(raw['trip_id'] as String?))
-          .toList();
+      final deletedItin = (await _dbHelper.getDeletedItineraryItems(
+        userId: uid,
+      )).where((raw) => writable(raw['trip_id'] as String?)).toList();
       if (deletedItin.isNotEmpty) {
         for (final raw in deletedItin) {
           final id = raw['id'] as String;
@@ -1399,17 +1640,27 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         List<String> cursorKeys,
         Query<Map<String, dynamic>> query,
       ) async {
-        final known = [for (final key in cursorKeys) await _dbHelper.getLastSyncedAt(key: 'cursor:$key')];
-        final since = known.any((c) => c == null || c <= 0) ? 0 : known.whereType<int>().reduce(math.min);
+        final known = [
+          for (final key in cursorKeys)
+            await _dbHelper.getLastSyncedAt(key: 'cursor:$key'),
+        ];
+        final since = known.any((c) => c == null || c <= 0)
+            ? 0
+            : known.whereType<int>().reduce(math.min);
         stats.queries++;
         QuerySnapshot<Map<String, dynamic>> snap;
         if (since > 0) {
           try {
             snap = await query
-                .where(SyncMerge.serverStamp, isGreaterThan: Timestamp.fromMicrosecondsSinceEpoch(since))
+                .where(
+                  SyncMerge.serverStamp,
+                  isGreaterThan: Timestamp.fromMicrosecondsSinceEpoch(since),
+                )
                 .get();
           } catch (e) {
-            debugPrint('[SyncEngine] Delta query fallback to full read (index missing?): $e');
+            debugPrint(
+              '[SyncEngine] Delta query fallback to full read (index missing?): $e',
+            );
             snap = await query.get();
           }
         } else {
@@ -1420,7 +1671,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         var newest = math.max(since, 1);
         for (final doc in snap.docs) {
           final stamp = doc.data()[SyncMerge.serverStamp];
-          if (stamp is Timestamp) newest = math.max(newest, stamp.microsecondsSinceEpoch);
+          if (stamp is Timestamp) {
+            newest = math.max(newest, stamp.microsecondsSinceEpoch);
+          }
         }
         for (var i = 0; i < cursorKeys.length; i++) {
           newCursors[cursorKeys[i]] = math.max(known[i] ?? 0, newest);
@@ -1444,7 +1697,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             data['id'] = (id != null && id.isNotEmpty) ? id : doc.id;
             into[doc.id] = normalize(data);
           } catch (e) {
-            debugPrint('[SyncEngine] ${doc.reference.parent.id} parsing notice: $e');
+            debugPrint(
+              '[SyncEngine] ${doc.reference.parent.id} parsing notice: $e',
+            );
           }
         }
       }
@@ -1470,7 +1725,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         var reference = base;
         Map<String, dynamic>? toStore;
         if (remote != null) {
-          final result = SyncMerge.merge(local: local, remote: remote, base: base);
+          final result = SyncMerge.merge(
+            local: local,
+            remote: remote,
+            base: base,
+          );
           stats.conflicts += result.conflicts;
           target = result.merged;
           reference = remote;
@@ -1478,7 +1737,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         } else if (base != null && !SyncMerge.differs(local, base)) {
           return null; // unchanged on both sides
         }
-        final writes = canPush ? SyncMerge.writes(target, reference, exclude: exclude) : const <Map<String, Object?>>[];
+        final writes = canPush
+            ? SyncMerge.writes(target, reference, exclude: exclude)
+            : const <Map<String, Object?>>[];
         if (writes.isEmpty) {
           if (reference != null) confirmedBases[(collection, id)] = reference;
         } else {
@@ -1491,7 +1752,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           pendingBases[(collection, id)] = {
             ...target,
             for (final key in exclude)
-              if (reference != null && reference.containsKey(key)) key: reference[key],
+              if (reference != null && reference.containsKey(key))
+                key: reference[key],
           };
           batchOpCount += writes.length - 1;
           await queueBatchOp();
@@ -1503,27 +1765,46 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       // 2.1 Trips: owned (canonical `user_id`) + shared where the user is a collaborator
       final tripBases = await _dbHelper.getSyncBases('trips');
       final remoteTrips = <String, Map<String, dynamic>>{};
-      Map<String, dynamic> tripFromDoc(Map<String, dynamic> d) => Trip.fromJson(d).toJson();
+      Map<String, dynamic> tripFromDoc(Map<String, dynamic> d) =>
+          Trip.fromJson(d).toJson();
       try {
-        collect(remoteTrips, await pull(['trips:owner'], firestore.collection('trips').where('user_id', isEqualTo: uid)),
-            tripFromDoc, tripIdsToHardDelete);
+        collect(
+          remoteTrips,
+          await pull([
+            'trips:owner',
+          ], firestore.collection('trips').where('user_id', isEqualTo: uid)),
+          tripFromDoc,
+          tripIdsToHardDelete,
+        );
       } catch (e) {
         debugPrint('[SyncEngine] Trip pull notice: $e');
       }
       final userEmail = myEmail;
-      for (final member in [uid, if (userEmail != null && userEmail.isNotEmpty) userEmail]) {
+      for (final member in [
+        uid,
+        if (userEmail != null && userEmail.isNotEmpty) userEmail,
+      ]) {
         try {
           collect(
-              remoteTrips,
-              await pull(['trips:member:$member'], firestore.collection('trips').where('collaborators', arrayContains: member)),
-              tripFromDoc,
-              tripIdsToHardDelete);
+            remoteTrips,
+            await pull(
+              ['trips:member:$member'],
+              firestore
+                  .collection('trips')
+                  .where('collaborators', arrayContains: member),
+            ),
+            tripFromDoc,
+            tripIdsToHardDelete,
+          );
         } catch (e) {
           debugPrint('[SyncEngine] Shared trip pull notice: $e');
         }
       }
 
-      final localTrips = await _dbHelper.getTrips(userId: uid, includeDeleted: false);
+      final localTrips = await _dbHelper.getTrips(
+        userId: uid,
+        includeDeleted: false,
+      );
       for (final localTrip in localTrips) {
         final stored = await syncRecord(
           'trips',
@@ -1533,12 +1814,21 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           base: tripBases[localTrip.id],
           canPush: writable(localTrip.id),
           // Membership fields are owner-only in the rules; other members never send them.
-          exclude: localTrip.isOwnedBy(uid) ? const {} : SyncMerge.ownerOnlyFields,
+          exclude: localTrip.isOwnedBy(uid)
+              ? const {}
+              : SyncMerge.ownerOnlyFields,
         );
         if (stored != null) tripsToUpsertLocal.add(Trip.fromJson(stored));
       }
       for (final entry in remoteTrips.entries) {
-        final stored = await syncRecord('trips', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        final stored = await syncRecord(
+          'trips',
+          entry.key,
+          local: null,
+          remote: entry.value,
+          base: null,
+          canPush: false,
+        );
         if (stored != null) tripsToUpsertLocal.add(Trip.fromJson(stored));
       }
 
@@ -1556,14 +1846,22 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         List<String> hardDeleted,
       ) async {
         for (var i = 0; i < sharedTripIds.length; i += whereInChunkSize) {
-          final chunk = sharedTripIds.sublist(i, math.min(i + whereInChunkSize, sharedTripIds.length));
+          final chunk = sharedTripIds.sublist(
+            i,
+            math.min(i + whereInChunkSize, sharedTripIds.length),
+          );
           try {
             collect(
-                into,
-                await pull([for (final id in chunk) '$collection:trip:$id'],
-                    firestore.collection(collection).where('trip_id', whereIn: chunk)),
-                normalize,
-                hardDeleted);
+              into,
+              await pull(
+                [for (final id in chunk) '$collection:trip:$id'],
+                firestore
+                    .collection(collection)
+                    .where('trip_id', whereIn: chunk),
+              ),
+              normalize,
+              hardDeleted,
+            );
           } catch (e) {
             debugPrint('[SyncEngine] Shared $collection pull notice: $e');
           }
@@ -1573,17 +1871,31 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       // 2.2 Expenses (owned + every expense of shared trips)
       final expenseBases = await _dbHelper.getSyncBases('expenses');
       final remoteExpenses = <String, Map<String, dynamic>>{};
-      Map<String, dynamic> expenseFromDoc(Map<String, dynamic> d) => Expense.fromJson(d).toJson();
+      Map<String, dynamic> expenseFromDoc(Map<String, dynamic> d) =>
+          Expense.fromJson(d).toJson();
       try {
-        collect(remoteExpenses,
-            await pull(['expenses:owner'], firestore.collection('expenses').where('user_id', isEqualTo: uid)),
-            expenseFromDoc, expenseIdsToHardDelete);
+        collect(
+          remoteExpenses,
+          await pull([
+            'expenses:owner',
+          ], firestore.collection('expenses').where('user_id', isEqualTo: uid)),
+          expenseFromDoc,
+          expenseIdsToHardDelete,
+        );
       } catch (e) {
         debugPrint('[SyncEngine] Expense pull notice: $e');
       }
-      await pullShared('expenses', remoteExpenses, expenseFromDoc, expenseIdsToHardDelete);
+      await pullShared(
+        'expenses',
+        remoteExpenses,
+        expenseFromDoc,
+        expenseIdsToHardDelete,
+      );
 
-      final localExpenses = await _dbHelper.getExpenses(userId: uid, includeDeleted: false);
+      final localExpenses = await _dbHelper.getExpenses(
+        userId: uid,
+        includeDeleted: false,
+      );
       for (final localExpense in localExpenses) {
         final stored = await syncRecord(
           'expenses',
@@ -1596,7 +1908,14 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         if (stored != null) expensesToUpsertLocal.add(Expense.fromJson(stored));
       }
       for (final entry in remoteExpenses.entries) {
-        final stored = await syncRecord('expenses', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        final stored = await syncRecord(
+          'expenses',
+          entry.key,
+          local: null,
+          remote: entry.value,
+          base: null,
+          canPush: false,
+        );
         if (stored != null) expensesToUpsertLocal.add(Expense.fromJson(stored));
       }
 
@@ -1604,17 +1923,28 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       final docBases = await _dbHelper.getSyncBases('documents');
       final remoteDocs = <String, Map<String, dynamic>>{};
       try {
-        collect(remoteDocs,
-            await pull(['documents:owner'], firestore.collection('documents').where('user_id', isEqualTo: uid)),
-            (d) => Document.fromJson(d).toJson(), docIdsToHardDelete);
+        collect(
+          remoteDocs,
+          await pull(
+            ['documents:owner'],
+            firestore.collection('documents').where('user_id', isEqualTo: uid),
+          ),
+          (d) => Document.fromJson(d).toJson(),
+          docIdsToHardDelete,
+        );
       } catch (e) {
         debugPrint('[SyncEngine] Document pull notice: $e');
       }
 
-      final localDocs = await _dbHelper.getDocuments(userId: uid, includeDeleted: false);
+      final localDocs = await _dbHelper.getDocuments(
+        userId: uid,
+        includeDeleted: false,
+      );
 
       final isProUser = PreferencesService.instance.isProUser(uid: uid);
-      int runningVaultBytes = await _dbHelper.getTotalVaultStorageBytes(userId: uid);
+      int runningVaultBytes = await _dbHelper.getTotalVaultStorageBytes(
+        userId: uid,
+      );
       int quotaSkippedFiles = 0;
 
       for (final localDoc in localDocs) {
@@ -1635,15 +1965,18 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               final alreadyGcm = security.isGcmEncrypted(bytes);
               final plainSize = alreadyGcm
                   ? bytes.length -
-                      SecurityService.headerLength -
-                      SecurityService.gcmNonceLength -
-                      SecurityService.gcmTagLength
+                        SecurityService.headerLength -
+                        SecurityService.gcmNonceLength -
+                        SecurityService.gcmTagLength
                   : null;
 
               Uint8List? rawBytes;
               if (!alreadyGcm) {
                 rawBytes = security.isEncrypted(bytes)
-                    ? await security.decryptBytes(bytes, userId: docToPush.userId)
+                    ? await security.decryptBytes(
+                        bytes,
+                        userId: docToPush.userId,
+                      )
                     : bytes;
               }
               final fileSize = plainSize ?? rawBytes!.length;
@@ -1651,33 +1984,49 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               // #14: 10 MB single-file limit & cloud quota (50MB Free / 5GB Pro). Skip ONLY the
               // file upload; metadata is still pushed below and the UI gets a quota flag.
               if (fileSize > ProFeatureGate.kMaxSingleFileBytes ||
-                  !ProFeatureGate.canSyncToCloud(isPro: isProUser, totalCloudBytes: runningVaultBytes + fileSize)) {
-                debugPrint('[SyncEngine] Cloud quota / file size limit reached for doc ${docToPush.id}. Skipping file upload only.');
+                  !ProFeatureGate.canSyncToCloud(
+                    isPro: isProUser,
+                    totalCloudBytes: runningVaultBytes + fileSize,
+                  )) {
+                debugPrint(
+                  '[SyncEngine] Cloud quota / file size limit reached for doc ${docToPush.id}. Skipping file upload only.',
+                );
                 quotaSkippedFiles++;
                 throw const _QuotaSkip();
               }
 
               runningVaultBytes += fileSize;
-              final encryptedBytes = alreadyGcm ? bytes : await security.encryptBytes(rawBytes!, userId: uid);
+              final encryptedBytes = alreadyGcm
+                  ? bytes
+                  : await security.encryptBytes(rawBytes!, userId: uid);
               final rawLength = fileSize;
-              final ext = p.extension(docToPush.localImagePath).replaceAll('.', '').toLowerCase();
+              final ext = p
+                  .extension(docToPush.localImagePath)
+                  .replaceAll('.', '')
+                  .toLowerCase();
               final storagePath = 'users/$uid/vault/${docToPush.id}.bin';
 
               try {
                 final storage = _storageInstance ?? FirebaseStorage.instance;
-                await storage.ref(storagePath).putData(
-                  encryptedBytes,
-                  SettableMetadata(contentType: 'application/octet-stream'),
-                );
+                await storage
+                    .ref(storagePath)
+                    .putData(
+                      encryptedBytes,
+                      SettableMetadata(contentType: 'application/octet-stream'),
+                    );
               } catch (storageErr) {
-                debugPrint('[SyncEngine] Storage upload failed for ${docToPush.id}; retry on next sync: $storageErr');
+                debugPrint(
+                  '[SyncEngine] Storage upload failed for ${docToPush.id}; retry on next sync: $storageErr',
+                );
                 runningVaultBytes -= rawLength;
                 continue;
               }
               docToPush = docToPush.copyWith(
                 storagePath: storagePath,
                 fileSizeBytes: rawLength,
-                fileExtension: ext.isNotEmpty ? ext : (docToPush.isPdf ? 'pdf' : 'jpg'),
+                fileExtension: ext.isNotEmpty
+                    ? ext
+                    : (docToPush.isPdf ? 'pdf' : 'jpg'),
                 clearCloudData: true,
               );
               docsToUpsertLocal.add(docToPush);
@@ -1685,7 +2034,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           } on _QuotaSkip {
             // Fall through: metadata push still happens (file stays local until space is available).
           } catch (e) {
-            debugPrint('[SyncEngine] Vault upload preparation failed for ${docToPush.id}; retry on next sync: $e');
+            debugPrint(
+              '[SyncEngine] Vault upload preparation failed for ${docToPush.id}; retry on next sync: $e',
+            );
             continue;
           }
         }
@@ -1703,7 +2054,14 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         if (stored != null) docsToUpsertLocal.add(Document.fromJson(stored));
       }
       for (final entry in remoteDocs.entries) {
-        final stored = await syncRecord('documents', entry.key, local: null, remote: entry.value, base: null, canPush: false);
+        final stored = await syncRecord(
+          'documents',
+          entry.key,
+          local: null,
+          remote: entry.value,
+          base: null,
+          canPush: false,
+        );
         if (stored != null) docsToUpsertLocal.add(Document.fromJson(stored));
       }
 
@@ -1714,36 +2072,55 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       final remoteItemJson = <String, Map<String, dynamic>>{};
       try {
         collect(
-            remoteItemJson,
-            await pull(['checklist_items:owner'], firestore.collection('checklist_items').where('user_id', isEqualTo: uid)),
-            (d) => PackingItem.fromJson(d).toJson(),
-            itemIdsToHardDelete);
+          remoteItemJson,
+          await pull(
+            ['checklist_items:owner'],
+            firestore
+                .collection('checklist_items')
+                .where('user_id', isEqualTo: uid),
+          ),
+          (d) => PackingItem.fromJson(d).toJson(),
+          itemIdsToHardDelete,
+        );
       } catch (e) {
         debugPrint('[SyncEngine] Checklist pull notice: $e');
       }
       for (final entry in remoteItemJson.entries) {
-        if (entry.value['is_deleted'] != 1) remoteItemsMap[entry.key] = PackingItem.fromJson(entry.value);
+        if (entry.value['is_deleted'] != 1) {
+          remoteItemsMap[entry.key] = PackingItem.fromJson(entry.value);
+        }
       }
 
-      final localItems = await _dbHelper.getChecklistItems(userId: uid, includeDeleted: false);
-      final localItemsMap = <String, PackingItem>{for (final i in localItems) i.id: i};
+      final localItems = await _dbHelper.getChecklistItems(
+        userId: uid,
+        includeDeleted: false,
+      );
+      final localItemsMap = <String, PackingItem>{
+        for (final i in localItems) i.id: i,
+      };
 
       // Map local items by canonical key for cross-id deduplication
       final localCanonicalMap = <String, PackingItem>{};
       for (final i in localItems) {
-        final key = CanonicalPackingCatalog.resolveCanonicalKey(i.name) ?? CanonicalPackingCatalog.normalize(i.name);
+        final key =
+            CanonicalPackingCatalog.resolveCanonicalKey(i.name) ??
+            CanonicalPackingCatalog.normalize(i.name);
         localCanonicalMap['${i.tripId ?? ""}:::$key'] = i;
       }
 
       // Remote items deduplication against duplicate Firestore documents
       final remoteGroups = <String, List<PackingItem>>{};
       for (final rItem in remoteItemsMap.values) {
-        final rKey = CanonicalPackingCatalog.resolveCanonicalKey(rItem.name) ?? CanonicalPackingCatalog.normalize(rItem.name);
+        final rKey =
+            CanonicalPackingCatalog.resolveCanonicalKey(rItem.name) ??
+            CanonicalPackingCatalog.normalize(rItem.name);
         final groupKey = '${rItem.tripId ?? ""}:::$rKey';
 
         // Check if this item was deleted locally
         final deletedMatch = deletedCanonicalMap[groupKey];
-        if (deletedMatch != null && !rItem.updatedAt.isAfter(deletedMatch.updatedAt) && writable(rItem.tripId)) {
+        if (deletedMatch != null &&
+            !rItem.updatedAt.isAfter(deletedMatch.updatedAt) &&
+            writable(rItem.tripId)) {
           // User deleted this canonical item locally and remote is not newer!
           // Purge duplicate remote doc from Firestore and skip upsert
           batch.delete(firestore.collection('checklist_items').doc(rItem.id));
@@ -1767,7 +2144,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           });
           // Delete remote duplicate docs from Firestore
           for (var i = 1; i < group.length; i++) {
-            batch.delete(firestore.collection('checklist_items').doc(group[i].id));
+            batch.delete(
+              firestore.collection('checklist_items').doc(group[i].id),
+            );
             await queueBatchOp();
           }
         }
@@ -1777,7 +2156,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       for (final localItem in localItems) {
         final remoteItem = sanitizedRemoteMap[localItem.id];
         if (remoteItem == null) {
-          final isCleared = PreferencesService.instance.hasClearedChecklist(uid: uid);
+          final isCleared = PreferencesService.instance.hasClearedChecklist(
+            uid: uid,
+          );
           if (isCleared && localItem.id.startsWith('default_')) {
             itemIdsToHardDelete.add(localItem.id);
             continue;
@@ -1788,35 +2169,47 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           localItem.id,
           local: localItem.copyWith(userId: uid).toJson(),
           // A remote soft-delete still merges in (it is filtered out of the dedup groups).
-          remote: (remoteItem != null || remoteItemJson[localItem.id]?['is_deleted'] == 1)
+          remote:
+              (remoteItem != null ||
+                  remoteItemJson[localItem.id]?['is_deleted'] == 1)
               ? remoteItemJson[localItem.id]
               : null,
           base: itemBases[localItem.id],
           canPush: writable(localItem.tripId),
         );
-        if (stored != null) itemsToUpsertLocal.add(PackingItem.fromJson(stored));
+        if (stored != null) {
+          itemsToUpsertLocal.add(PackingItem.fromJson(stored));
+        }
       }
 
       for (final entry in sanitizedRemoteMap.entries) {
         if (itemIdsToHardDelete.contains(entry.key)) continue;
         if (!localItemsMap.containsKey(entry.key)) {
           final rItem = entry.value;
-          final rKey = CanonicalPackingCatalog.resolveCanonicalKey(rItem.name) ?? CanonicalPackingCatalog.normalize(rItem.name);
+          final rKey =
+              CanonicalPackingCatalog.resolveCanonicalKey(rItem.name) ??
+              CanonicalPackingCatalog.normalize(rItem.name);
           final groupKey = '${rItem.tripId ?? ""}:::$rKey';
 
           final deletedMatch = deletedCanonicalMap[groupKey];
-          if (deletedMatch != null && !rItem.updatedAt.isAfter(deletedMatch.updatedAt) && writable(rItem.tripId)) {
+          if (deletedMatch != null &&
+              !rItem.updatedAt.isAfter(deletedMatch.updatedAt) &&
+              writable(rItem.tripId)) {
             batch.delete(firestore.collection('checklist_items').doc(rItem.id));
             await queueBatchOp();
             continue;
           }
 
-          if (localCanonicalMap.containsKey(groupKey) && writable(rItem.tripId)) {
+          if (localCanonicalMap.containsKey(groupKey) &&
+              writable(rItem.tripId)) {
             // Duplicate item with different ID between remote and local!
             // Prefer packed state and delete legacy remote doc from Firestore
             final matchingLocal = localCanonicalMap[groupKey]!;
             if (rItem.isPacked && !matchingLocal.isPacked) {
-              final updatedLocal = matchingLocal.copyWith(isPacked: true, updatedAt: DateTime.now());
+              final updatedLocal = matchingLocal.copyWith(
+                isPacked: true,
+                updatedAt: DateTime.now(),
+              );
               itemsToUpsertLocal.add(updatedLocal);
               await syncRecord(
                 'checklist_items',
@@ -1830,9 +2223,17 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             batch.delete(firestore.collection('checklist_items').doc(rItem.id));
             await queueBatchOp();
           } else {
-            final stored = await syncRecord('checklist_items', rItem.id,
-                local: null, remote: remoteItemJson[rItem.id], base: null, canPush: false);
-            if (stored != null) itemsToUpsertLocal.add(PackingItem.fromJson(stored));
+            final stored = await syncRecord(
+              'checklist_items',
+              rItem.id,
+              local: null,
+              remote: remoteItemJson[rItem.id],
+              base: null,
+              canPush: false,
+            );
+            if (stored != null) {
+              itemsToUpsertLocal.add(PackingItem.fromJson(stored));
+            }
           }
         }
       }
@@ -1840,17 +2241,34 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       // 2.5 Itinerary Items (owned + every item of shared trips)
       final itinBases = await _dbHelper.getSyncBases('itinerary_items');
       final remoteItin = <String, Map<String, dynamic>>{};
-      Map<String, dynamic> itinFromDoc(Map<String, dynamic> d) => ItineraryItem.fromMap(d).toMap();
+      Map<String, dynamic> itinFromDoc(Map<String, dynamic> d) =>
+          ItineraryItem.fromMap(d).toMap();
       try {
-        collect(remoteItin,
-            await pull(['itinerary_items:owner'], firestore.collection('itinerary_items').where('user_id', isEqualTo: uid)),
-            itinFromDoc, itinIdsToHardDelete);
+        collect(
+          remoteItin,
+          await pull(
+            ['itinerary_items:owner'],
+            firestore
+                .collection('itinerary_items')
+                .where('user_id', isEqualTo: uid),
+          ),
+          itinFromDoc,
+          itinIdsToHardDelete,
+        );
       } catch (e) {
         debugPrint('[SyncEngine] Itinerary pull notice: $e');
       }
-      await pullShared('itinerary_items', remoteItin, itinFromDoc, itinIdsToHardDelete);
+      await pullShared(
+        'itinerary_items',
+        remoteItin,
+        itinFromDoc,
+        itinIdsToHardDelete,
+      );
 
-      final rawLocalItin = await _dbHelper.getItineraryItems(userId: uid, includeDeleted: false);
+      final rawLocalItin = await _dbHelper.getItineraryItems(
+        userId: uid,
+        includeDeleted: false,
+      );
       for (final localItem in rawLocalItin.map(ItineraryItem.fromMap)) {
         final stored = await syncRecord(
           'itinerary_items',
@@ -1860,18 +2278,34 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           base: itinBases[localItem.id],
           canPush: writable(localItem.tripId),
         );
-        if (stored != null) itinToUpsertLocal.add(ItineraryItem.fromMap(stored));
+        if (stored != null) {
+          itinToUpsertLocal.add(ItineraryItem.fromMap(stored));
+        }
       }
       for (final entry in remoteItin.entries) {
-        final stored = await syncRecord('itinerary_items', entry.key, local: null, remote: entry.value, base: null, canPush: false);
-        if (stored != null) itinToUpsertLocal.add(ItineraryItem.fromMap(stored));
+        final stored = await syncRecord(
+          'itinerary_items',
+          entry.key,
+          local: null,
+          remote: entry.value,
+          base: null,
+          canPush: false,
+        );
+        if (stored != null) {
+          itinToUpsertLocal.add(ItineraryItem.fromMap(stored));
+        }
       }
 
       // 2.6 Settlements of shared trips (v17). Records are immutable, so only presence and the
       // undo flag sync: pull new ones, apply remote undos, push the ones this user recorded.
       final settlementBases = await _dbHelper.getSyncBases('settlements');
       final remoteSettlements = <String, Map<String, dynamic>>{};
-      await pullShared('settlements', remoteSettlements, (d) => Settlement.fromMap(d).toJson(), settlementIdsToHardDelete);
+      await pullShared(
+        'settlements',
+        remoteSettlements,
+        (d) => Settlement.fromMap(d).toJson(),
+        settlementIdsToHardDelete,
+      );
       final localSettlements = await _dbHelper.getSettlements();
       final localSettlementIds = localSettlements.map((e) => e.id).toSet();
       for (final settlement in localSettlements) {
@@ -1885,12 +2319,21 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         } else if (!settlementBases.containsKey(settlement.id) &&
             settlement.userId == uid &&
             writable(settlement.tripId)) {
-          await syncRecord('settlements', settlement.id,
-              local: settlement.toJson(), remote: null, base: null, canPush: true);
+          await syncRecord(
+            'settlements',
+            settlement.id,
+            local: settlement.toJson(),
+            remote: null,
+            base: null,
+            canPush: true,
+          );
         }
       }
       for (final entry in remoteSettlements.entries) {
-        if (localSettlementIds.contains(entry.key) || entry.value['is_deleted'] == 1) continue;
+        if (localSettlementIds.contains(entry.key) ||
+            entry.value['is_deleted'] == 1) {
+          continue;
+        }
         settlementsToUpsertLocal.add(Settlement.fromMap(entry.value));
         confirmedBases[('settlements', entry.key)] = entry.value;
         processedItems++;
@@ -1920,22 +2363,30 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             if (isFirebaseReady) {
               try {
                 final storage = _storageInstance ?? FirebaseStorage.instance;
-                final sp = (doc.storagePath != null && doc.storagePath!.isNotEmpty)
+                final sp =
+                    (doc.storagePath != null && doc.storagePath!.isNotEmpty)
                     ? doc.storagePath!
                     : 'users/${doc.userId}/vault/${doc.id}.bin';
                 final data = await storage.ref(sp).getData();
                 if (data != null && data.isNotEmpty) {
                   fileBytes = SecurityService.instance.isEncrypted(data)
-                      ? await SecurityService.instance.decryptBytes(data, userId: doc.userId)
+                      ? await SecurityService.instance.decryptBytes(
+                          data,
+                          userId: doc.userId,
+                        )
                       : data;
                 }
               } catch (e) {
-                debugPrint('[SyncEngine] Storage download notice, falling back to legacy chunks: $e');
+                debugPrint(
+                  '[SyncEngine] Storage download notice, falling back to legacy chunks: $e',
+                );
               }
             }
 
             // 2. Legacy fallback: cloudDataBase64
-            if (fileBytes == null && doc.cloudDataBase64 != null && doc.cloudDataBase64!.isNotEmpty) {
+            if (fileBytes == null &&
+                doc.cloudDataBase64 != null &&
+                doc.cloudDataBase64!.isNotEmpty) {
               try {
                 fileBytes = base64Decode(doc.cloudDataBase64!);
               } catch (_) {}
@@ -1951,7 +2402,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                       .orderBy('index')
                       .get();
                 } catch (e) {
-                  debugPrint('[SyncEngine] ordered chunks query notice, trying unindexed get: $e');
+                  debugPrint(
+                    '[SyncEngine] ordered chunks query notice, trying unindexed get: $e',
+                  );
                   chunksSnap = await firestore
                       .collection('documents')
                       .doc(doc.id)
@@ -1974,7 +2427,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   final chunkedStr = buffer.toString().trim();
                   if (chunkedStr.isNotEmpty) {
                     var cleanChunked = chunkedStr;
-                    if (cleanChunked.contains(',')) cleanChunked = cleanChunked.split(',').last;
+                    if (cleanChunked.contains(',')) {
+                      cleanChunked = cleanChunked.split(',').last;
+                    }
                     fileBytes = base64Decode(cleanChunked);
                   }
                 }
@@ -1985,25 +2440,42 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
             if (fileBytes != null) {
               try {
-                final ext = doc.fileExtension ?? (doc.filePath.split('.').length > 1 ? doc.filePath.split('.').last : 'bin');
-                final restoredPath = p.join(vaultDir.path, '${doc.id}_restored.$ext');
+                final ext =
+                    doc.fileExtension ??
+                    (doc.filePath.split('.').length > 1
+                        ? doc.filePath.split('.').last
+                        : 'bin');
+                final restoredPath = p.join(
+                  vaultDir.path,
+                  '${doc.id}_restored.$ext',
+                );
                 final restoredFile = File(restoredPath);
-                final encryptedBytes = await SecurityService.instance.encryptBytes(fileBytes, userId: doc.userId);
+                final encryptedBytes = await SecurityService.instance
+                    .encryptBytes(fileBytes, userId: doc.userId);
                 await restoredFile.writeAsBytes(encryptedBytes);
 
                 String? migratedStoragePath = doc.storagePath;
                 // Auto-migration: if document was recovered from legacy chunks/base64, migrate to Firebase Storage
-                if ((migratedStoragePath == null || migratedStoragePath.isEmpty) && isFirebaseReady) {
+                if ((migratedStoragePath == null ||
+                        migratedStoragePath.isEmpty) &&
+                    isFirebaseReady) {
                   try {
-                    final storage = _storageInstance ?? FirebaseStorage.instance;
+                    final storage =
+                        _storageInstance ?? FirebaseStorage.instance;
                     final sp = 'users/${doc.userId}/vault/${doc.id}.bin';
-                    await storage.ref(sp).putData(
-                      encryptedBytes,
-                      SettableMetadata(contentType: 'application/octet-stream'),
-                    );
+                    await storage
+                        .ref(sp)
+                        .putData(
+                          encryptedBytes,
+                          SettableMetadata(
+                            contentType: 'application/octet-stream',
+                          ),
+                        );
                     migratedStoragePath = sp;
                   } catch (migErr) {
-                    debugPrint('[SyncEngine] Auto-migration to Firebase Storage notice: $migErr');
+                    debugPrint(
+                      '[SyncEngine] Auto-migration to Firebase Storage notice: $migErr',
+                    );
                   }
                 }
 
@@ -2019,14 +2491,20 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           resolvedDocsToUpsert.add(updatedDoc);
         }
       } catch (e) {
-        debugPrint('[SyncEngine] Error preparing vault directory for restore: $e');
+        debugPrint(
+          '[SyncEngine] Error preparing vault directory for restore: $e',
+        );
         resolvedDocsToUpsert.addAll(docsToUpsertLocal);
       }
 
       // Final sanity filtering: ensure no queued deleted IDs are in upsert lists!
       tripsToUpsertLocal.removeWhere((t) => tripIdsToHardDelete.contains(t.id));
-      expensesToUpsertLocal.removeWhere((e) => expenseIdsToHardDelete.contains(e.id));
-      resolvedDocsToUpsert.removeWhere((d) => docIdsToHardDelete.contains(d.id));
+      expensesToUpsertLocal.removeWhere(
+        (e) => expenseIdsToHardDelete.contains(e.id),
+      );
+      resolvedDocsToUpsert.removeWhere(
+        (d) => docIdsToHardDelete.contains(d.id),
+      );
       itemsToUpsertLocal.removeWhere((i) => itemIdsToHardDelete.contains(i.id));
 
       // SQLite Transactions: Atomic update on local SQLite to avoid UI freezing
@@ -2069,13 +2547,19 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           );
         }
         for (final id in settlementIdsToHardDelete) {
-          await txn.delete(AppConstants.tableSettlements, where: 'id = ?', whereArgs: [id]);
+          await txn.delete(
+            AppConstants.tableSettlements,
+            where: 'id = ?',
+            whereArgs: [id],
+          );
         }
 
         // 2. Execute queued local upserts (LWW remote wins & new remote items)
         for (final trip in tripsToUpsertLocal) {
           try {
-            final effectiveTrip = trip.userId.isNotEmpty ? trip : trip.copyWith(userId: uid);
+            final effectiveTrip = trip.userId.isNotEmpty
+                ? trip
+                : trip.copyWith(userId: uid);
             await txn.insert(
               AppConstants.tableTrips,
               effectiveTrip.toMap(),
@@ -2087,7 +2571,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         }
         for (final expense in expensesToUpsertLocal) {
           try {
-            final effectiveExpense = expense.userId.isNotEmpty ? expense : expense.copyWith(userId: uid);
+            final effectiveExpense = expense.userId.isNotEmpty
+                ? expense
+                : expense.copyWith(userId: uid);
             await txn.insert(
               AppConstants.tableExpenses,
               effectiveExpense.toMap(),
@@ -2121,7 +2607,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         }
         for (final item in itinToUpsertLocal) {
           try {
-            final effectiveItem = item.userId.isNotEmpty ? item : item.copyWith(userId: uid);
+            final effectiveItem = item.userId.isNotEmpty
+                ? item
+                : item.copyWith(userId: uid);
             await txn.insert(
               AppConstants.tableItineraryItems,
               effectiveItem.toMap(),
@@ -2149,7 +2637,12 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
         // 3. Sync v2 bases: atomic with the upserts above, dropped for hard-deleted records
         for (final entry in confirmedBases.entries) {
-          await _dbHelper.setSyncBase(entry.key.$1, entry.key.$2, entry.value, executor: txn);
+          await _dbHelper.setSyncBase(
+            entry.key.$1,
+            entry.key.$2,
+            entry.value,
+            executor: txn,
+          );
         }
         for (final (collection, ids) in [
           ('trips', tripIdsToHardDelete),
@@ -2166,34 +2659,45 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
 
         // 4. Advance the delta cursors and last_synced_at only when every batch committed (D1)
         if (!batchCommitFailed) {
-          final syncedAt = DateTime.fromMillisecondsSinceEpoch(syncStartTime).toIso8601String();
-          for (final entry in {...newCursors.map((k, v) => MapEntry('cursor:$k', v)), 'sync_engine_last_synced_at': syncStartTime}.entries) {
-            await txn.insert(
-              AppConstants.tableSyncMetadata,
-              {'key': entry.key, 'value': syncedAt, 'last_synced_at': entry.value},
-              conflictAlgorithm: ConflictAlgorithm.replace,
-            );
+          final syncedAt = DateTime.fromMillisecondsSinceEpoch(syncStartTime)
+              .toIso8601String();
+          for (final entry in {
+            ...newCursors.map((k, v) => MapEntry('cursor:$k', v)),
+            'sync_engine_last_synced_at': syncStartTime,
+          }.entries) {
+            await txn.insert(AppConstants.tableSyncMetadata, {
+              'key': entry.key,
+              'value': syncedAt,
+              'last_synced_at': entry.value,
+            }, conflictAlgorithm: ConflictAlgorithm.replace);
           }
         } else {
-          debugPrint('[SyncEngine] Skipping cursor / last_synced_at update: at least one batch failed.');
+          debugPrint(
+            '[SyncEngine] Skipping cursor / last_synced_at update: at least one batch failed.',
+          );
         }
       });
 
       // 4. Meter and sync aggregate vault storage to users/{uid} profile in Firestore
       try {
-        final totalStorage = await _dbHelper.getTotalVaultStorageBytes(userId: uid);
+        final totalStorage = await _dbHelper.getTotalVaultStorageBytes(
+          userId: uid,
+        );
         // #3: only write when the value actually changed.
-        final cachedUserDoc = _latestUserDocUid == uid ? _latestUserDocData : null;
-        final remoteStorage = cachedUserDoc == null ? null : cachedUserDoc['totalVaultStorageBytes'];
-        final knownValue = _lastReportedVaultBytes ?? (remoteStorage is num ? remoteStorage.toInt() : null);
+        final cachedUserDoc = _latestUserDocUid == uid
+            ? _latestUserDocData
+            : null;
+        final remoteStorage = cachedUserDoc == null
+            ? null
+            : cachedUserDoc['totalVaultStorageBytes'];
+        final knownValue =
+            _lastReportedVaultBytes ??
+            (remoteStorage is num ? remoteStorage.toInt() : null);
         if (knownValue != totalStorage) {
-          await firestore.collection('users').doc(uid).set(
-            {
-              'totalVaultStorageBytes': totalStorage,
-              'storage_updated_at': syncStartTime,
-            },
-            SetOptions(merge: true),
-          );
+          await firestore.collection('users').doc(uid).set({
+            'totalVaultStorageBytes': totalStorage,
+            'storage_updated_at': syncStartTime,
+          }, SetOptions(merge: true));
         }
         _lastReportedVaultBytes = totalStorage;
       } catch (e) {
@@ -2249,12 +2753,17 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               r.read(itineraryControllerFamily(t.id).notifier).loadItinerary();
             }
           }
-          if (settlementsToUpsertLocal.isNotEmpty || settlementIdsToHardDelete.isNotEmpty) {
-            for (final tripId in {...settlementsToUpsertLocal.map((e) => e.tripId)}) {
+          if (settlementsToUpsertLocal.isNotEmpty ||
+              settlementIdsToHardDelete.isNotEmpty) {
+            for (final tripId in {
+              ...settlementsToUpsertLocal.map((e) => e.tripId),
+            }) {
               r.read(expenseControllerProvider(tripId).notifier).loadExpenses();
             }
           }
-          r.read(travelMapControllerProvider.notifier).loadCountries(userId: uid);
+          r
+              .read(travelMapControllerProvider.notifier)
+              .loadCountries(userId: uid);
         } catch (_) {}
       }
     } catch (e) {

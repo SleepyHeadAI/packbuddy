@@ -45,7 +45,9 @@ class SearchFilterBar extends StatelessWidget {
           final label = _getFilterLabel(context, filter, languageCode);
           final count = counts?[filter];
 
-          final displayText = count != null && count > 0 ? '$label ($count)' : label;
+          final displayText = count != null && count > 0
+              ? '$label ($count)'
+              : label;
 
           return InkWell(
             onTap: () => onFilterSelected(filter),
@@ -57,8 +59,9 @@ class SearchFilterBar extends StatelessWidget {
                 color: isSelected
                     ? theme.colorScheme.primary
                     : (isDark
-                        ? theme.colorScheme.surfaceContainer
-                        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)),
+                          ? theme.colorScheme.surfaceContainer
+                          : theme.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: 0.4)),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
@@ -86,14 +89,19 @@ class SearchFilterBar extends StatelessWidget {
     );
   }
 
-  String _getFilterLabel(BuildContext context, SearchFilter filter, String lang) {
+  String _getFilterLabel(
+    BuildContext context,
+    SearchFilter filter,
+    String lang,
+  ) {
     switch (filter) {
       case SearchFilter.all:
         return appL10nFor(lang).searchFilterAll;
       case SearchFilter.trips:
         return appL10nFor(lang).searchFilterTrips;
       case SearchFilter.activities:
-        return AppLocalizations.of(context)?.searchFilterActivities ?? 'Activities';
+        return AppLocalizations.of(context)?.searchFilterActivities ??
+            'Activities';
       case SearchFilter.packing:
         return appL10nFor(lang).searchFilterPacking;
       case SearchFilter.documents:
