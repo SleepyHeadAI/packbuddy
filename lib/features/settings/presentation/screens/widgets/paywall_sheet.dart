@@ -13,6 +13,8 @@ import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/services/legal_consent_content.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
+import 'package:packbuddy/shared/widgets/bouncy_pressable.dart';
 
 /// Modal bottom sheet showcasing PackBuddy Pro features and mock subscription plans
 class PaywallSheet extends ConsumerWidget {
@@ -146,6 +148,18 @@ class PaywallSheet extends ConsumerWidget {
         : fallbackAnnualPriceText;
     final annualSubPriceText = fallbackAnnualSubPriceText;
 
+    // Small underlined legal links, but with a full 48dp tap target.
+    final legalLinkStyle = TextButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      foregroundColor: theme.colorScheme.primary,
+      textStyle: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        decoration: TextDecoration.underline,
+      ),
+    );
+
     return SafeArea(
       top: false,
       child: Container(
@@ -175,16 +189,29 @@ class PaywallSheet extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Drag Handle
-              Container(
-                width: 44,
-                height: 4.5,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(3),
+              // Drag handle + always-visible close (the paywall must never trap the user)
+              SizedBox(
+                height: 48,
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    const AppSheetHandle(),
+                    PositionedDirectional(
+                      end: -12,
+                      child: IconButton(
+                        tooltip: l10n.close,
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 4),
 
               // Pro Crown / Star Badge
               Container(
@@ -246,7 +273,7 @@ class PaywallSheet extends ConsumerWidget {
                     triggerSource == 'trip_limit',
                 highlightBadge: l10n.proFeatureHighlightedBadge,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               _ProFeatureRow(
                 icon: Icons.cloud_sync_outlined,
                 title: l10n.proFeature2,
@@ -255,7 +282,7 @@ class PaywallSheet extends ConsumerWidget {
                     triggerSource == 'vault_limit',
                 highlightBadge: l10n.proFeatureHighlightedBadge,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               _ProFeatureRow(
                 icon: Icons.auto_awesome_rounded,
                 title: l10n.proFeature3,
@@ -266,7 +293,7 @@ class PaywallSheet extends ConsumerWidget {
                     triggerSource == 'story_layout_locked',
                 highlightBadge: l10n.proFeatureHighlightedBadge,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               _ProFeatureRow(
                 icon: Icons.widgets_outlined,
                 title: l10n.proFeature4,
@@ -275,7 +302,7 @@ class PaywallSheet extends ConsumerWidget {
                     triggerSource == 'widget_theme_locked',
                 highlightBadge: l10n.proFeatureHighlightedBadge,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               _ProFeatureRow(
                 icon: Icons.calendar_today_outlined,
                 title: l10n.proFeature5,
@@ -284,7 +311,7 @@ class PaywallSheet extends ConsumerWidget {
                     triggerSource == 'itinerary_limit',
                 highlightBadge: l10n.proFeatureHighlightedBadge,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               _ProFeatureRow(
                 icon: Icons.file_download_outlined,
                 title: l10n.proFeature6,
@@ -537,9 +564,10 @@ class PaywallSheet extends ConsumerWidget {
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    GestureDetector(
+                    TextButton(
                       key: const Key('paywall_terms_link'),
-                      onTap: () async {
+                      style: legalLinkStyle,
+                      onPressed: () async {
                         final uri = Uri.parse(
                           LegalConsentContent.termsOfServiceUrl,
                         );
@@ -555,12 +583,6 @@ class PaywallSheet extends ConsumerWidget {
                       child: Text(
                         appL10nFor(Localizations.localeOf(context).languageCode)
                             .legalTermsLink,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.primary,
-                          decoration: TextDecoration.underline,
-                        ),
                       ),
                     ),
                     Text(
@@ -570,9 +592,10 @@ class PaywallSheet extends ConsumerWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    GestureDetector(
+                    TextButton(
                       key: const Key('paywall_privacy_link'),
-                      onTap: () async {
+                      style: legalLinkStyle,
+                      onPressed: () async {
                         final uri = Uri.parse(
                           LegalConsentContent.privacyPolicyUrl,
                         );
@@ -588,12 +611,6 @@ class PaywallSheet extends ConsumerWidget {
                       child: Text(
                         appL10nFor(Localizations.localeOf(context).languageCode)
                             .legalPrivacyPolicyLink,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.primary,
-                          decoration: TextDecoration.underline,
-                        ),
                       ),
                     ),
                   ],
@@ -625,12 +642,11 @@ class _ProFeatureRow extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    // Same padding and border width in both states: the highlighted row must not shift its
+    // icon out of the column the other rows share.
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
-      padding: EdgeInsets.symmetric(
-        horizontal: isHighlighted ? 10 : 0,
-        vertical: isHighlighted ? 8 : 0,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: isHighlighted
             ? (isDark
@@ -638,12 +654,12 @@ class _ProFeatureRow extends StatelessWidget {
                   : AppColors.brandAccent.withValues(alpha: 0.12))
             : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: isHighlighted
-            ? Border.all(
-                color: isDark ? AppColors.primaryAmber : AppColors.brandAccent,
-                width: 1.4,
-              )
-            : null,
+        border: Border.all(
+          color: isHighlighted
+              ? (isDark ? AppColors.primaryAmber : AppColors.brandAccent)
+              : Colors.transparent,
+          width: 1.4,
+        ),
       ),
       child: Row(
         children: [
@@ -728,7 +744,9 @@ class _ProFeatureRow extends StatelessWidget {
           Icon(
             Icons.check_circle_rounded,
             color: isHighlighted
-                ? AppColors.primaryAmber
+                ? (isDark
+                      ? AppColors.primaryAmber
+                      : AppColors.brandAccentTextLight)
                 : AppColors.successPastel,
             size: 18,
           ),
@@ -760,128 +778,136 @@ class _PlanOptionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return InkWell(
-      onTap: () {
-        AppHaptics.selectionClick();
-        onTap();
-      },
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.surfaceRaisedDark : AppColors.surfaceLight)
-              : (isDark ? AppColors.surfaceDark : AppColors.surfaceRaisedLight),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
+    // BouncyPressable instead of InkWell: the card's own fill would hide an ink splash.
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: BouncyPressable(
+        onTap: () {
+          AppHaptics.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+                ? (isDark
+                      ? AppColors.surfaceRaisedDark
+                      : AppColors.surfaceLight)
                 : (isDark
-                      ? AppColors.borderSubtle(true)
-                      : AppColors.borderSubtle(false)),
-            width: isSelected ? 2 : 1,
+                      ? AppColors.surfaceDark
+                      : AppColors.surfaceRaisedLight),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(
+              color: isSelected
+                  ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+                  : (isDark
+                        ? AppColors.borderSubtle(true)
+                        : AppColors.borderSubtle(false)),
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color:
+                          (isDark
+                                  ? AppColors.primaryDark
+                                  : AppColors.primaryLight)
+                              .withValues(alpha: 0.16),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color:
-                        (isDark
-                                ? AppColors.primaryDark
-                                : AppColors.primaryLight)
-                            .withValues(alpha: 0.16),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.titleSmall.copyWith(
-                      fontWeight: FontWeight.bold,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.titleSmall.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
-                if (badge != null) ...[
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.surfaceRaisedDark
-                            : AppColors.brandAccent.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(AppRadius.xs),
-                        border: Border.all(
-                          color: isDark
-                              ? AppColors.borderSubtle(true)
-                              : AppColors.brandAccent.withValues(alpha: 0.35),
-                          width: 1,
+                  if (badge != null) ...[
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2.5,
                         ),
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          badge!,
-                          maxLines: 1,
-                          style: TextStyle(
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.surfaceRaisedDark
+                              : AppColors.brandAccent.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                          border: Border.all(
                             color: isDark
-                                ? AppColors.brandAccent
-                                : AppColors.brandAccentTextLight,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
+                                ? AppColors.borderSubtle(true)
+                                : AppColors.brandAccent.withValues(alpha: 0.35),
+                            width: 1,
+                          ),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            badge!,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: isDark
+                                  ? AppColors.brandAccent
+                                  : AppColors.brandAccentTextLight,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                price,
-                style: AppTypography.mono(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  tabularFigures: true,
-                  color: theme.colorScheme.onSurface,
-                ),
               ),
-            ),
-            if (subPrice != null) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: 8),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  subPrice!,
+                  price,
                   style: AppTypography.mono(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                     tabularFigures: true,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ),
+              if (subPrice != null) ...[
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    subPrice!,
+                    style: AppTypography.mono(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      tabularFigures: true,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
