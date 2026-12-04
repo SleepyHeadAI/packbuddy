@@ -1,5 +1,5 @@
 import {
-  collection, deleteDoc, doc, DocumentData, orderBy, query, Query, serverTimestamp, Timestamp, where, writeBatch,
+  collection, deleteDoc, deleteField, doc, DocumentData, orderBy, query, Query, serverTimestamp, Timestamp, where, writeBatch,
 } from 'firebase/firestore';
 import { callAdmin, db } from '../firebase';
 import { toMillis } from '../lib/format';
@@ -127,5 +127,41 @@ export async function removeFriendship(u: UserRow, friendshipId: string, otherUi
 
 export const sendNotice = (data: { uid: string; title: string; message: string; warningType: string; inApp: boolean; email: boolean }) =>
   callAdmin<{ inApp: boolean; emailQueued: boolean }>('adminSendUserNotice', data);
+
+export const NOTICE_LIMIT = 20;
+export type Notice = DocumentData & { id: string };
+
+/** The user's last [NOTICE_LIMIT] notices (users/{uid}/notifications), newest first. */
+export async function recentNotices(uid: string): Promise<Notice[]> {
+  const page = await pageOf(query(collection(db, 'users', uid, 'notifications'), orderBy('timestamp', 'desc')), undefined, NOTICE_LIMIT);
+  return page.docs.map(row);
+}
+
+/** State the app writes back on the notice (lib/core/services/admin_warning_delivery.dart). */
+export function noticeStatus(n: DocumentData): { label: string; tone: string } {
+  if (n.dismissedAt) return { label: 'Kullanıcı kapattı', tone: '' };
+  if (n.read === true) return { label: 'Okundu', tone: 'success' };
+  if (n.deliveredAt) return { label: 'Teslim edildi', tone: 'info' };
+  return { label: 'Teslim bekliyor', tone: 'warning' };
+}
+
+/**
+ * Withdraw a notice: deletes it and, when it is still the user's `latestAdminWarning`, that mirror
+ * too, so no device raises it any more. One batch with the audit entry.
+ * shortcut: the mirror check uses the page's copy of the user (reloaded after every action); upgrade
+ * to a transaction if two admins start notifying the same user at the same time.
+ */
+export async function deleteNotice(u: UserRow, n: Notice): Promise<void> {
+  const b = writeBatch(db);
+  b.delete(doc(db, 'users', u.id, 'notifications', n.id));
+  if (u.latestAdminWarning?.id === n.id) {
+    b.update(doc(db, 'users', u.id), { latestAdminWarning: deleteField(), updatedAt: new Date().toISOString() });
+  }
+  auditInBatch(b, {
+    action: 'delete_notice', actionTitle: 'Kullanıcı uyarısı silindi / geri çekildi', ...who(u),
+    details: { notificationId: n.id, title: typeof n.title === 'string' ? n.title : '', status: noticeStatus(n).label },
+  });
+  await b.commit();
+}
 
 export const purgeUser = (uid: string, reason: string) => callAdmin<{ purged: boolean }>('adminPurgeUser', { uid, confirm: uid, reason });

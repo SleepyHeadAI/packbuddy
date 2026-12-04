@@ -5,8 +5,8 @@ import { VaultViewer } from '../components/VaultViewer';
 import { STATE_LABELS } from '../config/featureRegistry';
 import { evalLive, labelFor } from '../data/metrics';
 import {
-  cancelDeletion, deleteVaultDocument, grantPro, moderate, Moderation, proStatus, purgeUser, removeFriendship, RESTRICTABLE,
-  revokePro, sendNotice, UserRow,
+  cancelDeletion, deleteNotice, deleteVaultDocument, grantPro, moderate, Moderation, Notice, NOTICE_LIMIT, noticeStatus, proStatus, purgeUser,
+  recentNotices, removeFriendship, RESTRICTABLE, revokePro, sendNotice, UserRow,
 } from '../data/users';
 import { db, reasonOf } from '../firebase';
 import { fmtBytes, fmtDate, fmtNumber, str } from '../lib/format';
@@ -149,6 +149,46 @@ function NoticeCard({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> 
       <label className="field">Mesaj<textarea value={message} maxLength={2000} required onChange={(e) => setMessage(e.target.value)} /></label>
       <div><button className="btn primary" type="submit" disabled={act.busy || (!inApp && !email)}>Gönder</button></div>
     </form>
+  );
+}
+
+/** Compact list under the notice form: what was sent, whether the app delivered it, and withdraw. */
+function NoticeHistory({ u, act }: { u: UserRow; act: ReturnType<typeof useAction> }) {
+  const [removed, setRemoved] = useState<string[]>([]);
+  // Reloads when a new in-app notice moves `latestAdminWarning` (and on "Yenile").
+  const list = useAsync(() => recentNotices(u.id), [u.id, str(u.latestAdminWarning?.id)]);
+  const rows = (list.data ?? []).filter((n) => !removed.includes(n.id));
+  const withdraw = (n: Notice) =>
+    confirm(`"${str(n.title)}" silinsin mi? Henüz almamış cihazlarda bildirim çıkmaz; telefonda zaten gösterildiyse oradan geri alınamaz.`) &&
+    act.run('Uyarı silindi', async () => {
+      await deleteNotice(u, n);
+      setRemoved((r) => [...r, n.id]);
+    });
+  return (
+    <div className="card stack" id="ud-notices">
+      <h3>Gönderilen uyarılar <span className="small muted">(son {NOTICE_LIMIT})</span></h3>
+      <ErrorNotice error={list.error} />
+      {list.loading && !list.data ? <span className="skeleton" style={{ width: '100%', height: 72 }} /> : !rows.length ? <Empty>Uygulama içi uyarı yok.</Empty> : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Uyarı</th><th>Gönderim</th><th>Durum</th><th /></tr></thead>
+            <tbody>
+              {rows.map((n) => {
+                const s = noticeStatus(n);
+                return (
+                  <tr key={n.id}>
+                    <td><b>{str(n.title)}</b><div className="small muted" style={{ maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={str(n.message)}>{str(n.message)}</div></td>
+                    <td className="small">{fmtDate(n.timestamp ?? n.createdAt)}</td>
+                    <td><span className={`badge ${s.tone}`}>{s.label}</span></td>
+                    <td className="actions"><button className="btn sm danger-soft" disabled={act.busy} onClick={() => withdraw(n)}>Sil / Geri çek</button></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -348,7 +388,10 @@ export function UserDetailPage({ uid }: { uid: string }) {
       ) : tab === 'actions' ? (
         <div className="grid-2">
           <ProCard u={u} act={act} />
-          <NoticeCard u={u} act={act} />
+          <div className="stack" style={{ minWidth: 0 }}>
+            <NoticeCard u={u} act={act} />
+            <NoticeHistory u={u} act={act} />
+          </div>
           <ModerationCard key={`${u.banStatus}-${u.banExpiresAt}`} u={u} act={act} />
           <DangerCard u={u} act={act} />
         </div>

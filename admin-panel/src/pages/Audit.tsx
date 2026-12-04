@@ -10,7 +10,7 @@ import { usePager } from '../lib/usePager';
 const ACTIONS: Record<string, string> = {
   view_vault_document: 'Kasa belgesi görüntüleme', delete_document: 'Belge silme', pro_grant: 'Pro tanımlama', pro_revoke: 'Pro kaldırma',
   ban_user: 'Kullanıcı engelleme', unban_user: 'Engel kaldırma', restrict_feature: 'Özellik kısıtlama', send_warning: 'Uyarı / bildirim gönderme',
-  cancel_deletion: 'Silme talebini iptal', purge_user: 'Hesabı kalıcı silme', remove_friendship: 'Arkadaşlık kaldırma',
+  delete_notice: 'Uyarı silme / geri çekme', cancel_deletion: 'Silme talebini iptal', purge_user: 'Hesabı kalıcı silme', remove_friendship: 'Arkadaşlık kaldırma',
   broadcast_sent: 'Toplu duyuru gönderme', broadcast_toggle: 'Duyuru açma / kapatma', broadcast_delete: 'Duyuru silme',
   feedback_status: 'Geri bildirim durumu', feedback_delete: 'Geri bildirim silme', remote_config_publish: 'Uzaktan Ayarlar yayını',
   inactivity_scan: 'İnaktiflik taraması', consent_residue_cleanup: 'Rızasız veri temizliği',
