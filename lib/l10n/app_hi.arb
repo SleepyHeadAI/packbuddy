@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "PackBuddy का यह संस्करण अब आपकी यात्राओं को सुरक्षित रूप से सिंक नहीं कर सकता। जारी रखने के लिए नवीनतम संस्करण इंस्टॉल करें।",
   "updateNowButton": "अभी अपडेट करें",
   "updateReadyMessage": "PackBuddy का नया संस्करण तैयार है।",
-  "updateRestartButton": "रीस्टार्ट करें"
+  "updateRestartButton": "रीस्टार्ट करें",
+  "errorFileTooLarge": "यह फ़ाइल 10 MB से बड़ी है। कृपया छोटी फ़ाइल चुनें।"
 }

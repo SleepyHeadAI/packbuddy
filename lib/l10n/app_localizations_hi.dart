@@ -4318,4 +4318,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'रीस्टार्ट करें';
+
+  @override
+  String get errorFileTooLarge =>
+      'यह फ़ाइल 10 MB से बड़ी है। कृपया छोटी फ़ाइल चुनें।';
 }

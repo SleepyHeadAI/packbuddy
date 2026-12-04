@@ -34,6 +34,9 @@ import 'package:packbuddy/shared/widgets/floating_action_button_location.dart';
 import 'package:packbuddy/features/vault/presentation/screens/widgets/private_photos_pin_sheet.dart';
 import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_document_actions.dart';
 import 'package:packbuddy/shared/widgets/app_empty_state.dart';
+import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/features/auth/auth_controller.dart';
+import 'package:packbuddy/shared/widgets/app_snackbars.dart';
 
 /// Redesigned Document Vault screen with pinned passport hero slot, trip filters, and format-specific windows
 class VaultScreen extends ConsumerStatefulWidget {
@@ -561,25 +564,16 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
     ref.listen<VaultState>(vaultControllerProvider, (previous, next) {
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.info_outline_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(next.errorMessage!)),
-              ],
-            ),
-            backgroundColor: AppColors.errorPastel,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+        // Codes and raw exceptions are never shown as-is: localize, with a retry for failed loads.
+        final loadFailed = previous?.isLoading == true && !next.isLoading;
+        showAppErrorSnackBar(
+          context,
+          localizeUserError(AppLocalizations.of(context)!, next.errorMessage),
+          onRetry: loadFailed
+              ? () => ref
+                    .read(vaultControllerProvider.notifier)
+                    .loadDocuments(userId: ref.read(authUserProvider)?.uid)
+              : null,
         );
       }
     });

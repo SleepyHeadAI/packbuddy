@@ -4344,4 +4344,8 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Mulai ulang';
+
+  @override
+  String get errorFileTooLarge =>
+      'File ini lebih besar dari 10 MB. Pilih file yang lebih kecil.';
 }

@@ -38,8 +38,13 @@ String localizeUserError(AppLocalizations l10n, String? code) {
       return l10n.restoreNoPurchasesFound;
     case 'pro_trip_limit_reached':
       return l10n.proTripLimitSubtitle;
+    case 'pro_vault_limit_reached':
+      return l10n.proVaultLimitSubtitle;
+    case 'file_too_large_10mb':
+      return l10n.errorFileTooLarge;
     case 'restricted_trip_create':
     case 'restricted_expense_add':
+    case 'restricted_vault_upload':
       return l10n.adminFeatureRestrictedNotice;
     case 'checklist_load_failed':
       return l10n.errorChecklistLoadFailed;

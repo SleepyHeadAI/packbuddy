@@ -4316,4 +4316,8 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'รีสตาร์ท';
+
+  @override
+  String get errorFileTooLarge =>
+      'ไฟล์นี้มีขนาดเกิน 10 MB โปรดเลือกไฟล์ที่เล็กกว่า';
 }

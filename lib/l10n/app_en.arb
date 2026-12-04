@@ -3821,5 +3821,7 @@
   "updateReadyMessage": "A new version of PackBuddy is ready.",
   "@updateReadyMessage": {"description": "Banner text when a background (flexible) update has finished downloading"},
   "updateRestartButton": "Restart",
-  "@updateRestartButton": {"description": "Banner button that installs the downloaded update and restarts the app"}
+  "@updateRestartButton": {"description": "Banner button that installs the downloaded update and restarts the app"},
+  "errorFileTooLarge": "This file is larger than 10 MB. Please choose a smaller file.",
+  "@errorFileTooLarge": {"description": "Vault upload rejected: the picked file is over the 10 MB single-file limit"}
 }

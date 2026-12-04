@@ -4345,4 +4345,8 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Uruchom ponownie';
+
+  @override
+  String get errorFileTooLarge =>
+      'Ten plik przekracza 10 MB. Wybierz mniejszy plik.';
 }

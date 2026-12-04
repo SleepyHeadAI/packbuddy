@@ -4205,4 +4205,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateRestartButton => '다시 시작';
+
+  @override
+  String get errorFileTooLarge => '이 파일은 10MB를 초과합니다. 더 작은 파일을 선택하세요.';
 }

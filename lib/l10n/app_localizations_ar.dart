@@ -4307,4 +4307,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'إعادة التشغيل';
+
+  @override
+  String get errorFileTooLarge =>
+      'حجم هذا الملف أكبر من 10 ميغابايت. يُرجى اختيار ملف أصغر.';
 }

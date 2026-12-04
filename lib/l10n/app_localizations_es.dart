@@ -4366,4 +4366,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Reiniciar';
+
+  @override
+  String get errorFileTooLarge =>
+      'Este archivo supera los 10 MB. Elige un archivo más pequeño.';
 }

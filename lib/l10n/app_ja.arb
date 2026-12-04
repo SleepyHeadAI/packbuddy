@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "このバージョンの PackBuddy では旅行データを安全に同期できなくなりました。続けるには最新バージョンをインストールしてください。",
   "updateNowButton": "今すぐ更新",
   "updateReadyMessage": "PackBuddy の新しいバージョンの準備ができました。",
-  "updateRestartButton": "再起動"
+  "updateRestartButton": "再起動",
+  "errorFileTooLarge": "このファイルは10 MBを超えています。小さいファイルを選択してください。"
 }

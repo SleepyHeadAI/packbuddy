@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "Αυτή η έκδοση του PackBuddy δεν μπορεί πλέον να συγχρονίζει με ασφάλεια τα ταξίδια σας. Εγκαταστήστε την τελευταία έκδοση για να συνεχίσετε.",
   "updateNowButton": "Ενημέρωση τώρα",
   "updateReadyMessage": "Μια νέα έκδοση του PackBuddy είναι έτοιμη.",
-  "updateRestartButton": "Επανεκκίνηση"
+  "updateRestartButton": "Επανεκκίνηση",
+  "errorFileTooLarge": "Το αρχείο είναι μεγαλύτερο από 10 MB. Επιλέξτε ένα μικρότερο αρχείο."
 }

@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "Den här versionen av PackBuddy kan inte längre synkronisera dina resor säkert. Installera den senaste versionen för att fortsätta.",
   "updateNowButton": "Uppdatera nu",
   "updateReadyMessage": "En ny version av PackBuddy är redo.",
-  "updateRestartButton": "Starta om"
+  "updateRestartButton": "Starta om",
+  "errorFileTooLarge": "Filen är större än 10 MB. Välj en mindre fil."
 }

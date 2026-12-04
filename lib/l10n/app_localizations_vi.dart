@@ -4340,4 +4340,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Khởi động lại';
+
+  @override
+  String get errorFileTooLarge =>
+      'Tệp này lớn hơn 10 MB. Vui lòng chọn tệp nhỏ hơn.';
 }

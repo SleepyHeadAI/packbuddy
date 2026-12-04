@@ -4344,4 +4344,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Перезапустить';
+
+  @override
+  String get errorFileTooLarge => 'Файл больше 10 МБ. Выберите файл поменьше.';
 }

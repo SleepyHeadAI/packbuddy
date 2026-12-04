@@ -39,6 +39,7 @@ import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_expe
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_expense_items.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_overview_hero_card.dart';
 import 'package:packbuddy/shared/widgets/app_empty_state.dart';
+import 'package:packbuddy/shared/widgets/app_snackbars.dart';
 
 /// Modern, intuitive Trip Management Hub & Budget Screen
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -739,27 +740,15 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     ) {
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.info_outline_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(localizeUserError(l10n, next.errorMessage)),
-                ),
-              ],
-            ),
-            backgroundColor: AppColors.errorPastel,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+        final loadFailed = previous?.isLoading == true && !next.isLoading;
+        showAppErrorSnackBar(
+          context,
+          localizeUserError(l10n, next.errorMessage),
+          onRetry: loadFailed
+              ? () => ref
+                    .read(expenseControllerProvider(currentTrip.id).notifier)
+                    .loadExpenses()
+              : null,
         );
       }
     });

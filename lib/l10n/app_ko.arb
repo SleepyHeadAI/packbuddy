@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "이 버전의 PackBuddy는 더 이상 여행을 안전하게 동기화할 수 없습니다. 계속하려면 최신 버전을 설치하세요.",
   "updateNowButton": "지금 업데이트",
   "updateReadyMessage": "PackBuddy 새 버전이 준비되었습니다.",
-  "updateRestartButton": "다시 시작"
+  "updateRestartButton": "다시 시작",
+  "errorFileTooLarge": "이 파일은 10MB를 초과합니다. 더 작은 파일을 선택하세요."
 }

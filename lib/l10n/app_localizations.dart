@@ -7483,6 +7483,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart'**
   String get updateRestartButton;
+
+  /// Vault upload rejected: the picked file is over the 10 MB single-file limit
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 10 MB. Please choose a smaller file.'**
+  String get errorFileTooLarge;
 }
 
 class _AppLocalizationsDelegate

@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "PackBuddy'nin bu sürümü seyahatlerinizi artık güvenle eşitleyemiyor. Devam etmek için en son sürümü yükleyin.",
   "updateNowButton": "Şimdi güncelle",
   "updateReadyMessage": "PackBuddy'nin yeni sürümü hazır.",
-  "updateRestartButton": "Yeniden başlat"
+  "updateRestartButton": "Yeniden başlat",
+  "errorFileTooLarge": "Bu dosya 10 MB'tan büyük. Lütfen daha küçük bir dosya seçin."
 }

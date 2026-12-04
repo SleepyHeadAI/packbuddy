@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "لم يعد بإمكان هذا الإصدار من PackBuddy مزامنة رحلاتك بأمان. ثبّت أحدث إصدار للمتابعة.",
   "updateNowButton": "حدّث الآن",
   "updateReadyMessage": "إصدار جديد من PackBuddy جاهز.",
-  "updateRestartButton": "إعادة التشغيل"
+  "updateRestartButton": "إعادة التشغيل",
+  "errorFileTooLarge": "حجم هذا الملف أكبر من 10 ميغابايت. يُرجى اختيار ملف أصغر."
 }

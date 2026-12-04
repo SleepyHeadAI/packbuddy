@@ -29,6 +29,8 @@ import 'package:packbuddy/shared/widgets/quick_actions_sheet.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/shared/widgets/app_empty_state.dart';
+import 'package:packbuddy/features/auth/auth_controller.dart';
+import 'package:packbuddy/shared/widgets/app_snackbars.dart';
 
 /// Modern, intuitive Trips Overview Screen listing upcoming, active, and past trips
 class TripsScreen extends ConsumerStatefulWidget {
@@ -242,27 +244,15 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     ref.listen<TripState>(tripControllerProvider, (previous, next) {
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.info_outline_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(localizeUserError(l10n, next.errorMessage)),
-                ),
-              ],
-            ),
-            backgroundColor: AppColors.errorPastel,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+        final loadFailed = previous?.isLoading == true && !next.isLoading;
+        showAppErrorSnackBar(
+          context,
+          localizeUserError(l10n, next.errorMessage),
+          onRetry: loadFailed
+              ? () => ref
+                    .read(tripControllerProvider.notifier)
+                    .loadTrips(userId: ref.read(authUserProvider)?.uid)
+              : null,
         );
       }
     });

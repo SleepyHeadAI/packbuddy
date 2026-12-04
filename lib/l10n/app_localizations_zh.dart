@@ -4184,4 +4184,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateRestartButton => '重新启动';
+
+  @override
+  String get errorFileTooLarge => '此文件超过 10 MB，请选择较小的文件。';
 }

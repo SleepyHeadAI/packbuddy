@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "PackBuddy เวอร์ชันนี้ไม่สามารถซิงค์ทริปของคุณได้อย่างปลอดภัยอีกต่อไป โปรดติดตั้งเวอร์ชันล่าสุดเพื่อใช้งานต่อ",
   "updateNowButton": "อัปเดตเลย",
   "updateReadyMessage": "PackBuddy เวอร์ชันใหม่พร้อมแล้ว",
-  "updateRestartButton": "รีสตาร์ท"
+  "updateRestartButton": "รีสตาร์ท",
+  "errorFileTooLarge": "ไฟล์นี้มีขนาดเกิน 10 MB โปรดเลือกไฟล์ที่เล็กกว่า"
 }

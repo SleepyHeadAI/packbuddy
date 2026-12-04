@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "Phiên bản PackBuddy này không còn đồng bộ chuyến đi của bạn một cách an toàn. Hãy cài đặt phiên bản mới nhất để tiếp tục.",
   "updateNowButton": "Cập nhật ngay",
   "updateReadyMessage": "Phiên bản mới của PackBuddy đã sẵn sàng.",
-  "updateRestartButton": "Khởi động lại"
+  "updateRestartButton": "Khởi động lại",
+  "errorFileTooLarge": "Tệp này lớn hơn 10 MB. Vui lòng chọn tệp nhỏ hơn."
 }

@@ -4330,4 +4330,8 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Starta om';
+
+  @override
+  String get errorFileTooLarge =>
+      'Filen är större än 10 MB. Välj en mindre fil.';
 }

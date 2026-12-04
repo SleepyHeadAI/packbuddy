@@ -4371,4 +4371,8 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get updateRestartButton => 'Επανεκκίνηση';
+
+  @override
+  String get errorFileTooLarge =>
+      'Το αρχείο είναι μεγαλύτερο από 10 MB. Επιλέξτε ένα μικρότερο αρχείο.';
 }

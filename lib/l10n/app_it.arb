@@ -1224,5 +1224,6 @@
   "updateRequiredBody": "Questa versione di PackBuddy non può più sincronizzare i tuoi viaggi in sicurezza. Installa l'ultima versione per continuare.",
   "updateNowButton": "Aggiorna ora",
   "updateReadyMessage": "Una nuova versione di PackBuddy è pronta.",
-  "updateRestartButton": "Riavvia"
+  "updateRestartButton": "Riavvia",
+  "errorFileTooLarge": "Questo file supera i 10 MB. Scegli un file più piccolo."
 }
