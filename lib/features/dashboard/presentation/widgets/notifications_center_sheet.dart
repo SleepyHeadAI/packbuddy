@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import 'package:packbuddy/core/services/admin_warning_delivery.dart';
 import 'package:packbuddy/core/services/notification_service.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
@@ -138,6 +139,8 @@ class _NotificationsCenterSheetState
           for (final doc in snap.docs) {
             final data = doc.data();
             final id = doc.id;
+            // Cleared by the user (on any install): stays out of the inbox.
+            if (data[AdminWarningDelivery.dismissedAt] != null) continue;
             if (!existingIds.contains(id)) {
               final title =
                   data['title'] as String? ??
@@ -200,8 +203,24 @@ class _NotificationsCenterSheetState
   }
 
   Future<void> _clearHistory() async {
+    final warningIds = _history
+        .where((r) => r.type == 'admin_warning')
+        .map((r) => r.id)
+        .toList();
     setState(() => _history.clear());
     await PreferencesService.instance.clearNotificationHistory();
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return;
+      for (final id in warningIds) {
+        AdminWarningDelivery.stamp(
+          FirebaseFirestore.instance,
+          uid,
+          id,
+          AdminWarningDelivery.dismissedAt,
+        );
+      }
+    } catch (_) {} // Firebase not initialized: local history is still cleared.
   }
 
   Future<void> _toggleReminders(bool val) async {

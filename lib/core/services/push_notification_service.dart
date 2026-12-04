@@ -8,6 +8,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:packbuddy/core/services/admin_warning_delivery.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/notification_service.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
@@ -388,6 +389,20 @@ class PushNotificationService {
         body: body,
         payload: 'broadcast:$targetAction:$notifId',
       );
+      // Server state so no other device / later reinstall shows this warning again.
+      final uid = _currentUid();
+      final firestore = _firestore;
+      if (type == 'admin_warning' &&
+          data['id'] != null &&
+          uid != null &&
+          firestore != null) {
+        AdminWarningDelivery.stamp(
+          firestore,
+          uid,
+          notifId,
+          AdminWarningDelivery.deliveredAt,
+        );
+      }
     } catch (e) {
       debugPrint(
         '[PushNotificationService] Foreground alert dispatch error: $e',

@@ -27,11 +27,11 @@ import '../../features/itinerary/presentation/controllers/itinerary_controller.d
 import '../../features/vault/domain/document.dart';
 import '../../features/checklist/domain/packing_item.dart';
 import '../../features/checklist/domain/canonical_packing_catalog.dart';
+import '../../core/services/admin_warning_delivery.dart';
 import '../../core/services/currency_service.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/services/security_service.dart';
 import '../../core/services/notification_service.dart';
-import '../../core/l10n/app_l10n_lookup.dart';
 import '../../core/services/pro_entitlement_service.dart';
 import '../../features/auth/auth_controller.dart';
 import '../../features/settings/data/mock_revenuecat_service.dart';
@@ -282,6 +282,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     } catch (_) {}
     if (!isFirebaseReady && _firestoreInstance == null) return;
     final firestore = _firestoreInstance ?? FirebaseFirestore.instance;
+    final sessionStart = DateTime.now();
 
     _userDocSubscription = firestore
         .collection('users')
@@ -338,76 +339,17 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   uid: uid,
                 );
               }
-              if (data.containsKey('latestAdminWarning')) {
-                final warningMap = data['latestAdminWarning'];
-                if (warningMap is Map) {
-                  final wId =
-                      warningMap['id']?.toString() ??
-                      'warn_${warningMap['timestamp'] ?? DateTime.now().millisecondsSinceEpoch}';
-                  final wTitle =
-                      warningMap['title']?.toString() ??
-                      appL10nFor().notificationDefaultTitle;
-                  final wBody = warningMap['message']?.toString() ?? '';
-                  final wTimestamp =
-                      (warningMap['timestamp'] as num?)?.toInt() ?? 0;
-                  final cloudLastSeen =
-                      (data['lastSeenAdminWarningAt'] as num?)?.toInt() ?? 0;
-                  final localLastSeen = PreferencesService.instance
-                      .getLastSeenAdminWarningAt(uid: uid);
-                  final effectiveLastSeen = cloudLastSeen > localLastSeen
-                      ? cloudLastSeen
-                      : localLastSeen;
-
-                  // Anti-repeat deduplication: Ensure each warning ID is delivered exactly once
-                  final bool isDelivered = PreferencesService.instance
-                      .hasDeliveredNotification(wId);
-                  final bool isNewTimestamp = wTimestamp > effectiveLastSeen;
-
-                  if (!isDelivered &&
-                      (isNewTimestamp || effectiveLastSeen == 0)) {
-                    await PreferencesService.instance.markNotificationDelivered(
-                      wId,
-                    );
-                    await PreferencesService.instance.setLastSeenAdminWarningAt(
-                      wTimestamp,
-                      uid: uid,
-                    );
-                    try {
-                      firestore.collection('users').doc(uid).set({
-                        'lastSeenAdminWarningAt': wTimestamp,
-                      }, SetOptions(merge: true));
-                    } catch (_) {}
-
-                    final recordJson = jsonEncode({
-                      'id': wId.isNotEmpty
-                          ? wId
-                          : '${DateTime.now().millisecondsSinceEpoch}',
-                      'title': wTitle,
-                      'body': wBody,
-                      'timestamp': wTimestamp > 0
-                          ? wTimestamp
-                          : DateTime.now().millisecondsSinceEpoch,
-                      'type': 'admin_warning',
-                    });
-                    await PreferencesService.instance
-                        .addNotificationHistoryItem(recordJson);
-
-                    // Show phone notification immediately so user ALWAYS receives it
-                    try {
-                      final notifService = ref?.read(
-                        notificationServiceProvider,
-                      );
-                      await notifService?.showInstantNotification(
-                        id: (wId.hashCode % 1000000000).abs(),
-                        title: wTitle,
-                        body: wBody,
-                        payload: 'admin_warning:$wId',
-                      );
-                    } catch (e) {
-                      debugPrint('[SyncEngine] Warning notification error: $e');
-                    }
-                  }
-                }
+              final warningMap = data['latestAdminWarning'];
+              if (warningMap is Map) {
+                await AdminWarningDelivery.handleLatest(
+                  firestore: firestore,
+                  uid: uid,
+                  warning: warningMap,
+                  cloudLastSeen:
+                      (data['lastSeenAdminWarningAt'] as num?)?.toInt() ?? 0,
+                  sessionStart: sessionStart,
+                  notifications: () => ref?.read(notificationServiceProvider),
+                );
               }
             }
           },
