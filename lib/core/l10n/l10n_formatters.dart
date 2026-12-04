@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../l10n/app_localizations.dart';
 
 /// Phrases that pick between several ARB messages (logic an ARB message cannot express).
@@ -38,6 +40,13 @@ extension L10nFormatters on AppLocalizations {
         ? friendSelectTripToInvite(friend)
         : friendSelectTripToInviteGeneric;
   }
+
+  /// [value] (0-100) as a percentage in this locale's form: "12.5%" (en), "%12,5" (tr), "12,5 %" (de).
+  String formatPercent(double value, {int decimals = 1}) =>
+      NumberFormat.decimalPercentPattern(
+        locale: localeName,
+        decimalDigits: decimals,
+      ).format(value / 100);
 
   /// Story card header with the explored share of the world, one decimal ("12.3%").
   String atlasArchiveHeader(double percent) =>

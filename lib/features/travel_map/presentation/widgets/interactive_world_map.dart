@@ -17,6 +17,7 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 import 'globe_3d_viewer.dart';
 
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Interactive vector-based World Travel Map widget with direct country polygon coloring,
 /// 2D / 3D Globe mode toggle, single-finger panning, pinch-to-zoom, and Cyprus/Kosovo support.
@@ -227,16 +228,7 @@ class _InteractiveWorldMapState extends State<InteractiveWorldMap> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black12,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
+                Center(child: const AppSheetHandle()),
                 const SizedBox(height: 14),
                 Text(
                   l10n.cyprusRegion,
@@ -884,11 +876,16 @@ class _InteractiveWorldMapState extends State<InteractiveWorldMap> {
           ),
         ),
         const SizedBox(width: 5),
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white70 : const Color(0xFF334155),
+        // A single long label (e.g. "Belum dikunjungi" at 1.3x) must not overflow the pill.
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption.copyWith(
+              fontWeight: FontWeight.w700,
+              color: isDark ? Colors.white70 : const Color(0xFF334155),
+            ),
           ),
         ),
       ],

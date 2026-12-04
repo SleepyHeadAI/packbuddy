@@ -30,6 +30,9 @@ import 'package:packbuddy/shared/widgets/app_animations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/l10n/l10n_formatters.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
+import 'package:packbuddy/shared/widgets/bouncy_pressable.dart';
 
 /// Full-screen interactive world travel map and country tracker
 class TravelMapScreen extends ConsumerStatefulWidget {
@@ -193,14 +196,7 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                     // Handle
                     Padding(
                       padding: const EdgeInsets.only(top: 12, bottom: 8),
-                      child: Container(
-                        width: 44,
-                        height: 4.5,
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.white24 : Colors.black12,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
+                      child: const AppSheetHandle(),
                     ),
 
                     // Header
@@ -829,18 +825,7 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Drag Handle
-                      Center(
-                        child: Container(
-                          width: 44,
-                          height: 4.5,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.2,
-                            ),
-                            borderRadius: BorderRadius.circular(AppRadius.full),
-                          ),
-                        ),
-                      ),
+                      Center(child: const AppSheetHandle()),
                       const SizedBox(height: 18),
 
                       // Country Header
@@ -1393,8 +1378,9 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                   ),
                                   Expanded(
                                     child: _buildBeenStat(
-                                      value:
-                                          '%${mapState.worldPercentage.toStringAsFixed(1)}',
+                                      value: l10n.formatPercent(
+                                        mapState.worldPercentage,
+                                      ),
                                       label: l10n.ofTheWorld,
                                       subLabel:
                                           '${mapState.totalVisited}/${mapState.totalCountries}',
@@ -1417,7 +1403,7 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                   minHeight: 6,
                                   backgroundColor: isDark
                                       ? Colors.white12
-                                      : const Color(0xFFF1F5F9),
+                                      : AppColors.surfaceOverlayLight,
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
                                         AppColors.brandAccent,
@@ -1458,52 +1444,37 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                       ),
                                     ],
                                   ),
-                                  // Inline Story Share Micro-Button
-                                  InkWell(
-                                    onTap: () {
+                                  // Inline story share: readable accent ink and a full 48dp target
+                                  TextButton.icon(
+                                    onPressed: () {
                                       AppHaptics.lightImpact();
                                       _openStoryShareModal(
                                         mapState,
                                         visitedContinentsCount,
                                       );
                                     },
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: Container(
+                                    style: TextButton.styleFrom(
+                                      minimumSize: const Size(48, 48),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 9,
-                                        vertical: 4,
+                                        horizontal: 10,
                                       ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.brandAccent.withValues(
-                                          alpha: isDark ? 0.2 : 0.1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
+                                      foregroundColor: isDark
+                                          ? AppColors.brandAccentTextDark
+                                          : AppColors.brandAccentTextLight,
+                                      textStyle: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      shape: StadiumBorder(
+                                        side: BorderSide(
                                           color: AppColors.brandAccent
-                                              .withValues(alpha: 0.35),
-                                          width: 0.5,
+                                              .withValues(alpha: 0.45),
+                                          width: 0.8,
                                         ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            AppIcons.share,
-                                            size: 11,
-                                            color: AppColors.brandAccent,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            l10n.shareStory,
-                                            style: const TextStyle(
-                                              color: AppColors.brandAccent,
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
                                       ),
                                     ),
+                                    icon: const Icon(AppIcons.share, size: 14),
+                                    label: Text(l10n.shareStory),
                                   ),
                                 ],
                               ),
@@ -1534,8 +1505,10 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
 
                               return Padding(
                                 padding: const EdgeInsets.only(right: 10),
-                                child: InkWell(
+                                // Scale feedback: the card's own fill would hide an InkWell splash.
+                                child: BouncyPressable(
                                   onTap: () {
+                                    AppHaptics.selection();
                                     final newFilter = isSelected
                                         ? 'all'
                                         : cp.continent;
@@ -1545,9 +1518,6 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                         )
                                         .setFilter(newFilter);
                                   },
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.card,
-                                  ),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
                                     width: 172,
@@ -1641,7 +1611,10 @@ class _TravelMapScreenState extends ConsumerState<TravelMapScreen> {
                                             ),
                                             const SizedBox(width: 4),
                                             Text(
-                                              '%${cp.percentage.toStringAsFixed(0)}',
+                                              l10n.formatPercent(
+                                                cp.percentage,
+                                                decimals: 0,
+                                              ),
                                               style: AppTypography.mono(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w800,
