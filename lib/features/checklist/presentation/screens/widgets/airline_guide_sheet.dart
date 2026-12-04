@@ -9,6 +9,7 @@ import 'package:packbuddy/features/checklist/domain/packing_tag.dart';
 import 'package:packbuddy/features/checklist/presentation/controllers/checklist_controller.dart';
 import 'package:packbuddy/core/widgets/legal_disclaimer_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Modal bottom sheet displaying airline baggage allowances and enabling quick limit sync
 class AirlineGuideSheet extends ConsumerStatefulWidget {
@@ -129,15 +130,7 @@ class _AirlineGuideSheetState extends ConsumerState<AirlineGuideSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Drag handle
-              Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 8),
-                width: 44,
-                height: 4.5,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
+              AppSheetHandle(margin: const EdgeInsets.only(top: 12, bottom: 8)),
 
               // Header
               Padding(

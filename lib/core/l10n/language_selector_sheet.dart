@@ -4,6 +4,7 @@ import 'package:packbuddy/core/l10n/l10n.dart';
 import 'package:packbuddy/core/l10n/locale_provider.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Displays the interactive modal bottom sheet to switch between the 20 supported languages
 void showLanguageSelectorSheet(
@@ -39,14 +40,7 @@ void showLanguageSelectorSheet(
             child: Column(
               children: [
                 const SizedBox(height: 12),
-                Container(
-                  width: 44,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
+                const AppSheetHandle(),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,

@@ -14,6 +14,7 @@ import 'package:packbuddy/features/vault/presentation/controllers/vault_controll
 import 'document_expiry_widgets.dart';
 
 import 'package:packbuddy/shared/widgets/replay_privacy_guard.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Modal bottom sheet to choose source (camera/gallery/PDF file) and add a document with category hierarchy
 class AddDocumentSheet extends ConsumerStatefulWidget {
@@ -596,16 +597,7 @@ class _AddDocumentSheetState extends ConsumerState<AddDocumentSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Handle
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
+                Center(child: const AppSheetHandle()),
                 const SizedBox(height: 14),
 
                 // Title Header

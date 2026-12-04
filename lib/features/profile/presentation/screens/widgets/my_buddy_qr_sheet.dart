@@ -8,6 +8,7 @@ import 'package:packbuddy/features/profile/domain/buddy_link.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Interactive modal sheet displaying a traveler's personal QR code and shareable invite link
 class MyBuddyQrSheet extends StatelessWidget {
@@ -81,16 +82,7 @@ class MyBuddyQrSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Handle bar
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurfaceVariant.withValues(
-                  alpha: 0.3,
-                ),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            const AppSheetHandle(),
             const SizedBox(height: 16),
 
             // Sheet Title

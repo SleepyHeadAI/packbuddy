@@ -10,6 +10,7 @@ import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Interactive Live Currency Converter Card & Modal
 /// Supports all 30 PackBuddy travel currencies with live/offline rates,
@@ -53,15 +54,7 @@ class CurrencyConverterCard extends StatefulWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Theme.of(ctx).colorScheme.outlineVariant
-                          .withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
+                  const AppSheetHandle(),
                   const SizedBox(height: 12),
                   CurrencyConverterCard(
                     initialFromCurrency: initialFromCurrency,

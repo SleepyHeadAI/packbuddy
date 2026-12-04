@@ -23,6 +23,7 @@ import 'package:packbuddy/features/profile/presentation/screens/widgets/collabor
 import 'package:packbuddy/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/constants/app_constants.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Interactive Sheet for Collaborative Trip Sharing (F-1) & Social Sharing (F-8)
 class ShareTripSheet extends ConsumerStatefulWidget {
@@ -145,18 +146,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Drag handle
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.outlineVariant.withValues(
-                      alpha: 0.5,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              Center(child: const AppSheetHandle()),
               const SizedBox(height: 16),
 
               // Title Header

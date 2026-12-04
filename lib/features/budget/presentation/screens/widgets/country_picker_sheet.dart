@@ -4,6 +4,7 @@ import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/country_flag.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Result representing user selection from CountryPickerSheet (country or city)
 class CountryPickerResult {
@@ -125,16 +126,7 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Drag handle
-            Center(
-              child: Container(
-                width: 44,
-                height: 4.5,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
+            Center(child: const AppSheetHandle()),
             const SizedBox(height: 16),
 
             // Title

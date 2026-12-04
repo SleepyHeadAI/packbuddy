@@ -10,6 +10,7 @@ import 'package:packbuddy/core/theme/app_colors.dart';
 import '../../data/feedback_service.dart';
 
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Modal bottom sheet for submitting user suggestions and feedback (max 1000 chars, optional image)
 class FeedbackSheet extends StatefulWidget {
@@ -154,16 +155,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Drag handle
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
+              Center(child: const AppSheetHandle()),
               const SizedBox(height: 16),
 
               // Header

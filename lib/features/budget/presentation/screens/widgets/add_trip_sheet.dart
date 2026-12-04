@@ -19,6 +19,8 @@ import 'package:packbuddy/shared/widgets/app_button.dart';
 
 import 'country_picker_sheet.dart';
 
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
+
 const _customPinColor = Color(0xFFE05A47);
 
 /// Modal bottom sheet to create or edit a trip with country picker, multi-stop itinerary, transport modes, and notes
@@ -616,16 +618,7 @@ class _AddTripSheetState extends ConsumerState<AddTripSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Drag handle
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
+                Center(child: const AppSheetHandle()),
                 const SizedBox(height: 18),
 
                 // Title

@@ -16,6 +16,7 @@ import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall
 import 'package:packbuddy/core/services/push_notification_service.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// In-app notification history record
 class InAppNotificationRecord {
@@ -317,15 +318,7 @@ class _NotificationsCenterSheetState
           mainAxisSize: MainAxisSize.min,
           children: [
             // Drag handle
-            Container(
-              margin: const EdgeInsets.only(top: 12, bottom: 8),
-              width: 44,
-              height: 4.5,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
+            AppSheetHandle(margin: const EdgeInsets.only(top: 12, bottom: 8)),
 
             // Header
             Padding(

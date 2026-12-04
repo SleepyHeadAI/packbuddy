@@ -5,6 +5,7 @@ import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Interactive, searchable modal bottom sheet displaying the top 50 world currencies
 /// with real-time filtering, flag emojis, symbols, and human-readable names.
@@ -118,16 +119,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
               children: [
                 const SizedBox(height: 12),
                 // Handle Bar
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
+                Center(child: const AppSheetHandle()),
                 const SizedBox(height: 12),
 
                 // Header Title & Currency Count

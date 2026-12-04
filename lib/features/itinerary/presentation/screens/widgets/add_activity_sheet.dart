@@ -9,6 +9,7 @@ import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/travel_reminders.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Modal bottom sheet for scheduling or editing an activity in the day planner
 class AddActivitySheet extends ConsumerStatefulWidget {
@@ -373,16 +374,8 @@ class _AddActivitySheetState extends ConsumerState<AddActivitySheet> {
             children: [
               // Top Drag Handle Indicator
               Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
+                child: AppSheetHandle(
                   margin: const EdgeInsets.only(bottom: 10),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.3,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
                 ),
               ),
 

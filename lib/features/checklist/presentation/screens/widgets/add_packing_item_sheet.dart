@@ -13,6 +13,7 @@ import 'package:packbuddy/features/checklist/presentation/controllers/checklist_
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Fast, snappy modal bottom sheet to add or edit a packing item in the checklist
 class AddPackingItemSheet extends StatefulWidget {
@@ -252,16 +253,7 @@ class _AddPackingItemSheetState extends State<AddPackingItemSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Handle pill
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
+                Center(child: const AppSheetHandle()),
                 const SizedBox(height: 14),
 
                 // Sheet Header

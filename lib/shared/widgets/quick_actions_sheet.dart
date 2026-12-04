@@ -26,6 +26,8 @@ import '../../core/constants/app_constants.dart';
 import '../../features/vault/presentation/screens/widgets/add_document_sheet.dart';
 import '../../features/budget/presentation/screens/widgets/share_trip_sheet.dart';
 
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
+
 /// Single action configuration for Quick Actions bottom sheet
 class QuickActionItem {
   final IconData icon;
@@ -436,18 +438,7 @@ class QuickActionsSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Grab Handle
-        Center(
-          child: Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.borderSubtleDark
-                  : AppColors.borderSubtleLight,
-              borderRadius: BorderRadius.circular(AppRadius.full),
-            ),
-          ),
-        ),
+        Center(child: const AppSheetHandle()),
         const SizedBox(height: AppSpacing.sm),
 
         // Header

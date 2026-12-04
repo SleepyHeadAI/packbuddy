@@ -5,6 +5,7 @@ import 'package:packbuddy/features/profile/domain/travel_style.dart';
 import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/shared/widgets/app_card.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Bento card showcasing the user's chosen travel personality styles
 /// and automatically computed gamified travel achievement badges.
@@ -46,16 +47,7 @@ class TravelBadgesCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.3,
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              const AppSheetHandle(),
               const SizedBox(height: 20),
               Container(
                 width: 72,
@@ -258,16 +250,7 @@ class TravelBadgesCard extends StatelessWidget {
                   children: [
                     const SizedBox(height: 12),
                     // Handle Bar
-                    Container(
-                      width: 44,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.3,
-                        ),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
+                    const AppSheetHandle(),
                     const SizedBox(height: 12),
 
                     // Header Row: Title & Close Button

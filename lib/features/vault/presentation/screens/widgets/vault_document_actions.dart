@@ -16,6 +16,7 @@ import 'package:packbuddy/features/vault/presentation/screens/widgets/add_docume
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 void openVaultPdfSafely(BuildContext context, Document doc) async {
   final file = File(doc.localImagePath);
@@ -200,16 +201,7 @@ void showPassportSlotOptions(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Handle
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
+              Center(child: const AppSheetHandle()),
               const SizedBox(height: 16),
 
               // Passport Header

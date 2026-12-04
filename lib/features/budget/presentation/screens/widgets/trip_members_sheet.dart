@@ -16,6 +16,7 @@ import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'share_trip_sheet.dart';
 
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Trip crew: owner + collaborators with their role (editor / viewer). The owner switches
 /// roles, removes members and invites new ones; a collaborator (any role) can leave the trip.
@@ -291,18 +292,7 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant.withValues(
-                    alpha: 0.5,
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+            Center(child: const AppSheetHandle()),
             const SizedBox(height: 16),
             Row(
               children: [

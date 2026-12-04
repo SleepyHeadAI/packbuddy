@@ -8,6 +8,7 @@ import 'package:packbuddy/features/checklist/domain/packing_templates.dart';
 import 'package:packbuddy/features/checklist/presentation/controllers/checklist_controller.dart';
 import 'package:packbuddy/features/checklist/domain/canonical_packing_catalog.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Modal bottom sheet allowing users to browse and import curated smart packing templates
 class SmartTemplatesSheet extends ConsumerStatefulWidget {
@@ -70,15 +71,7 @@ class _SmartTemplatesSheetState extends ConsumerState<SmartTemplatesSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Drag handle
-            Container(
-              margin: const EdgeInsets.only(top: 12, bottom: 8),
-              width: 44,
-              height: 4.5,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
+            AppSheetHandle(margin: const EdgeInsets.only(top: 12, bottom: 8)),
 
             // Header
             Padding(

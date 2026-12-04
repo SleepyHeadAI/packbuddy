@@ -9,6 +9,7 @@ import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/features/vault/data/vault_pin_reset_verifier.dart';
 import 'package:packbuddy/features/vault/presentation/controllers/vault_controller.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Vault PIN reset: the account owner proves identity (e-mailed code from the server, or
 /// password / Google re-authentication), then sets a new PIN. No code is generated or displayed
@@ -259,15 +260,7 @@ class _VaultPinRecoverySheetState extends ConsumerState<VaultPinRecoverySheet> {
           children: [
             // Handle bar
             Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              child: AppSheetHandle(margin: const EdgeInsets.only(bottom: 16)),
             ),
 
             // Header Row

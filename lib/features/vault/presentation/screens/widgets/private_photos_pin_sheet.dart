@@ -11,6 +11,7 @@ import 'package:packbuddy/features/vault/presentation/controllers/vault_controll
 import 'package:packbuddy/features/vault/presentation/screens/widgets/vault_pin_recovery_sheet.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_animations.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Secure PIN Verification Sheet specifically designed for Private Vault / Private Photos
 /// Provides real-time failed attempt limit visibility (out of 5),
@@ -250,15 +251,7 @@ class _PrivatePhotosPinSheetState extends ConsumerState<PrivatePhotosPinSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 20),
-                decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              AppSheetHandle(margin: const EdgeInsets.only(bottom: 20)),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(

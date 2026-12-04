@@ -15,6 +15,7 @@ import 'package:packbuddy/features/profile/domain/user_profile.dart';
 import 'package:packbuddy/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:packbuddy/features/profile/presentation/widgets/animal_avatar_widget.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Serene Voyage Modal Bottom Sheet allowing users to:
 /// 1) Pick custom photo from phone gallery
@@ -223,17 +224,7 @@ class _AvatarPickerSheetState extends ConsumerState<AvatarPickerSheet> {
         children: [
           // Drag handle bar
           Center(
-            child: Container(
-              width: 40,
-              height: 4.5,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurfaceVariant.withValues(
-                  alpha: 0.3,
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
+            child: AppSheetHandle(margin: const EdgeInsets.only(bottom: 12)),
           ),
 
           // Header Bar

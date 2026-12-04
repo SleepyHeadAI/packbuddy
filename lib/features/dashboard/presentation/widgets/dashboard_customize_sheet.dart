@@ -5,6 +5,7 @@ import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/app_colors.dart';
 
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 /// Interactive modal sheet allowing users to drag-and-drop reorder and toggle
 /// any dashboard section (including wide cards and mini boxes).
@@ -177,16 +178,7 @@ class _DashboardCustomizeSheetState extends State<DashboardCustomizeSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Grab Handle
-        Center(
-          child: Container(
-            width: 38,
-            height: 4,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        ),
+        Center(child: const AppSheetHandle()),
         const SizedBox(height: 14),
 
         // Header with Reset Button
