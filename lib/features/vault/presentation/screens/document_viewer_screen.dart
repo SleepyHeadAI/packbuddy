@@ -43,7 +43,6 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   int _pdfPagesCount = 0;
   int _pdfCurrentPage = 1;
   bool _pdfError = false;
-  String? _pdfErrorMessage;
   Uint8List? _decryptedBytes;
   bool _isLoading = true;
 
@@ -59,7 +58,6 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     setState(() {
       _isLoading = true;
       _pdfError = false;
-      _pdfErrorMessage = null;
     });
 
     try {
@@ -198,12 +196,18 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         } catch (_) {}
       }
 
-      if (!mounted) return;
+      if (!mounted) {
+        _wipe(resolvedBytes);
+        return;
+      }
 
+      final previousBytes = _decryptedBytes;
       setState(() {
         _decryptedBytes = resolvedBytes;
         _isLoading = false;
       });
+      // A reload replaced the plaintext on screen: the old buffer is no longer referenced.
+      if (!identical(previousBytes, resolvedBytes)) _wipe(previousBytes);
 
       if (resolvedBytes != null) {
         final isPdf =
@@ -215,29 +219,35 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               document: PdfDocument.openData(resolvedBytes),
             );
           } catch (e) {
-            if (mounted) {
-              setState(() {
-                _pdfError = true;
-                _pdfErrorMessage = e.toString();
-              });
-            }
+            debugPrint('[DocumentViewerScreen] PDF open notice: $e');
+            if (mounted) setState(() => _pdfError = true);
           }
         }
       }
     } catch (e) {
+      debugPrint('[DocumentViewerScreen] load notice: $e');
       if (mounted) {
         setState(() {
           _isLoading = false;
           _pdfError = true;
-          _pdfErrorMessage = e.toString();
         });
       }
     }
   }
 
+  /// Evicts the decoded image and overwrites the plaintext with zeros, so a closed document
+  /// does not linger in the heap or in [ImageCache] (same policy as VaultThumbnailCache.purge).
+  static void _wipe(Uint8List? bytes) {
+    if (bytes == null || bytes.isEmpty) return;
+    MemoryImage(bytes).evict();
+    bytes.fillRange(0, bytes.length, 0);
+  }
+
   @override
   void dispose() {
     _pdfController?.dispose();
+    _wipe(_decryptedBytes);
+    _decryptedBytes = null;
     SecurityService.instance.disableSecureScreen();
     super.dispose();
   }
@@ -777,7 +787,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              _pdfErrorMessage ?? l10n.fileNotFoundLocally,
+              l10n.errorGenericRetry,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.7),
@@ -785,13 +795,29 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFE53935),
-              ),
-              onPressed: () => _openFileExternally(context),
-              icon: const Icon(Icons.open_in_browser_rounded),
-              label: Text(l10n.openInExternalApp),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              alignment: WrapAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white38),
+                  ),
+                  onPressed: () => _loadFileBytes(forceCloud: true),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(appL10nFor(l10n.localeName).vaultReloadFromCloud),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFE53935),
+                  ),
+                  onPressed: () => _openFileExternally(context),
+                  icon: const Icon(Icons.open_in_browser_rounded),
+                  label: Text(l10n.openInExternalApp),
+                ),
+              ],
             ),
           ],
         ),
@@ -836,7 +862,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      '${l10n.pdfError}: $error',
+                      l10n.pdfError,
                       style: const TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 16),
