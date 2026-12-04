@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
+import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/budget/domain/emergency_guide.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
@@ -9,6 +10,7 @@ import 'package:packbuddy/core/widgets/legal_disclaimer_card.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
+import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 class EmergencyGuideSheet extends StatefulWidget {
   final Trip trip;
@@ -35,6 +37,7 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
 
   void _copyToClipboard(BuildContext context, String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
+    AppHaptics.selection();
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -106,14 +109,8 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
         children: [
           // Drag handle
           Center(
-            child: Container(
+            child: AppSheetHandle(
               margin: const EdgeInsets.only(top: 12, bottom: 8),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(2),
-              ),
             ),
           ),
 
@@ -225,11 +222,10 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                 ),
 
                 // Emergency Numbers Section
-                Text(
+                _sectionHeader(
+                  theme,
+                  Icons.phone_in_talk_rounded,
                   l10n.emergencyGeneralSos,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
                 ),
                 const SizedBox(height: 12),
 
@@ -343,25 +339,10 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                 const SizedBox(height: 24),
 
                 // Essential Phrases Section
-                Row(
-                  children: [
-                    Icon(
-                      Icons.record_voice_over_rounded,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.emergencyPhrases,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                _sectionHeader(
+                  theme,
+                  Icons.record_voice_over_rounded,
+                  l10n.emergencyPhrases,
                 ),
                 const SizedBox(height: 12),
 
@@ -430,22 +411,11 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                 }),
                 if (allGuides.length > 1) ...[
                   const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.public_rounded,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        appL10nFor(l10n.localeName)
-                            .budgetAllTripDestinations(allGuides.length),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  _sectionHeader(
+                    theme,
+                    Icons.public_rounded,
+                    appL10nFor(l10n.localeName)
+                        .budgetAllTripDestinations(allGuides.length),
                   ),
                   const SizedBox(height: 10),
                   ...allGuides.asMap().entries.map((entry) {
@@ -455,105 +425,98 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
                     final flag = _getCountryFlag(g);
                     final name = _getCountryDisplayName(g, context, l10n);
 
-                    return InkWell(
+                    return _InkTile(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      radius: 14,
+                      color: isCurrent
+                          ? AppColors.errorPastel.withValues(alpha: 0.12)
+                          : theme.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: 0.35),
+                      border: BorderSide(
+                        color: isCurrent
+                            ? AppColors.errorPastel.withValues(alpha: 0.5)
+                            : theme.colorScheme.outlineVariant.withValues(
+                                alpha: 0.3,
+                              ),
+                        width: isCurrent ? 1.5 : 1.0,
+                      ),
                       onTap: () {
+                        AppHaptics.selection();
                         setState(() => _selectedCountryIndex = idx);
                       },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isCurrent
-                              ? AppColors.errorPastel.withValues(alpha: 0.12)
-                              : theme.colorScheme.surfaceContainerHighest
-                                    .withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isCurrent
-                                ? AppColors.errorPastel.withValues(alpha: 0.5)
-                                : theme.colorScheme.outlineVariant.withValues(
-                                    alpha: 0.3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(flag, style: const TextStyle(fontSize: 18)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '$name (${g.countryCode})',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.5,
+                                    color: isCurrent
+                                        ? AppColors.errorPastel
+                                        : theme.colorScheme.onSurface,
                                   ),
-                            width: isCurrent ? 1.5 : 1.0,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  flag,
-                                  style: const TextStyle(fontSize: 18),
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
+                              ),
+                              if (isCurrent)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.errorPastel,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
                                   child: Text(
-                                    '$name (${g.countryCode})',
-                                    style: TextStyle(
+                                    l10n.activeStatus,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 13.5,
-                                      color: isCurrent
-                                          ? AppColors.errorPastel
-                                          : theme.colorScheme.onSurface,
                                     ),
                                   ),
                                 ),
-                                if (isCurrent)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.errorPastel,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      l10n.activeStatus,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: [
-                                _buildQuickSosChip(
-                                  context,
-                                  l10n.emergencyGeneralSos,
-                                  g.generalSos,
-                                  AppColors.errorPastel,
-                                ),
-                                _buildQuickSosChip(
-                                  context,
-                                  l10n.emergencyPolice,
-                                  g.police,
-                                  const Color(0xFF1976D2),
-                                ),
-                                _buildQuickSosChip(
-                                  context,
-                                  l10n.emergencyAmbulance,
-                                  g.ambulance,
-                                  const Color(0xFF388E3C),
-                                ),
-                                _buildQuickSosChip(
-                                  context,
-                                  l10n.emergencyFire,
-                                  g.fire,
-                                  const Color(0xFFF57C00),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              _buildQuickSosChip(
+                                context,
+                                l10n.emergencyGeneralSos,
+                                g.generalSos,
+                                AppColors.errorPastel,
+                              ),
+                              _buildQuickSosChip(
+                                context,
+                                l10n.emergencyPolice,
+                                g.police,
+                                const Color(0xFF1976D2),
+                              ),
+                              _buildQuickSosChip(
+                                context,
+                                l10n.emergencyAmbulance,
+                                g.ambulance,
+                                const Color(0xFF388E3C),
+                              ),
+                              _buildQuickSosChip(
+                                context,
+                                l10n.emergencyFire,
+                                g.fire,
+                                const Color(0xFFF57C00),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     );
                   }),
@@ -566,43 +529,64 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
     );
   }
 
+  Widget _sectionHeader(ThemeData theme, IconData icon, String title) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildQuickSosChip(
     BuildContext context,
     String label,
     String number,
     Color color,
   ) {
-    return InkWell(
+    // Small text stays on the theme ink (the hue tints alone failed 4.5:1); hue lives in the chip.
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return _InkTile(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      radius: 8,
+      color: color.withValues(alpha: 0.12),
+      border: BorderSide(color: color.withValues(alpha: 0.3)),
       onTap: () => _copyToClipboard(context, number, label),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The label yields to long translations; the number never truncates.
+          Flexible(
+            child: Text(
               '$label: ',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w500,
-                color: color,
+                color: ink,
               ),
             ),
-            Text(
-              number,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+          ),
+          Text(
+            number,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: ink,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -616,53 +600,91 @@ class _EmergencyGuideSheetState extends State<EmergencyGuideSheet> {
   }) {
     final theme = Theme.of(context);
 
-    return InkWell(
+    return _InkTile(
+      padding: const EdgeInsets.all(12),
+      radius: 14,
+      color: color.withValues(alpha: 0.1),
+      border: BorderSide(color: color.withValues(alpha: 0.3)),
       onTap: () => _copyToClipboard(context, number, label),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: color),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: color,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                Icon(
-                  Icons.copy_rounded,
-                  size: 14,
-                  color: color.withValues(alpha: 0.7),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              number,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: theme.colorScheme.onSurface,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              Icon(
+                Icons.copy_rounded,
+                size: 14,
+                color: color.withValues(alpha: 0.7),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            number,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.onSurface,
             ),
-          ],
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tinted, bordered tile whose fill is its own [Material], so the InkWell ripple paints
+/// above the tint (a tinted Container inside an InkWell hides the splash).
+class _InkTile extends StatelessWidget {
+  const _InkTile({
+    required this.color,
+    required this.border,
+    required this.radius,
+    required this.padding,
+    required this.onTap,
+    required this.child,
+    this.margin = EdgeInsets.zero,
+  });
+
+  final Color color;
+  final BorderSide border;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: border,
+    );
+    return Padding(
+      padding: margin,
+      child: Material(
+        color: color,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
