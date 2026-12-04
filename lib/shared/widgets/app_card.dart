@@ -87,9 +87,9 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
         ? Border.fromBorderSide(widget.border!)
         : Border.all(
             color: isDark
-                ? AppColors.borderSubtleDark
+                ? AppColors.cardHairlineDark
                 : AppColors.borderSubtleLight,
-            width: 0.5,
+            width: isDark ? 0.8 : 0.5,
           );
 
     final shadows =

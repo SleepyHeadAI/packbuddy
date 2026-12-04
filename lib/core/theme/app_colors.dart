@@ -70,6 +70,14 @@ class AppColors {
   ); // Interactive outline border #c5c4c2
   static const Color borderStrongDark = Color(0xFF423F3A);
 
+  // --- App Card Layer (dark) ---
+  // surfaceBaseDark sits at ~1.08:1 on the obsidian scaffold, so cards melted into the
+  // background. App cards get their own lifted tone and a visible hairline (>=1.5:1 on the
+  // scaffold); the shared surface/border tokens above stay as they are for the Home Screen
+  // widget preview.
+  static const Color cardSurfaceDark = Color(0xFF1E1D1B);
+  static const Color cardHairlineDark = Color(0xFF3A3733);
+
   // --- Dynamic Brightness Resolution Helpers ---
   static Color surfaceBase(bool isDark) =>
       isDark ? surfaceBaseDark : surfaceBaseLight;

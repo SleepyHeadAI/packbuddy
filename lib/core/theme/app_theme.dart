@@ -687,13 +687,13 @@ class AppTheme {
         iconTheme: const IconThemeData(color: AppColors.onSurfaceDark),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surfaceDark,
+        color: AppColors.cardSurfaceDark,
         elevation: 0,
         shadowColor: Colors.black.withValues(alpha: 0.25),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.borderSubtleDark, width: 0.5),
+          side: const BorderSide(color: AppColors.cardHairlineDark, width: 0.8),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(

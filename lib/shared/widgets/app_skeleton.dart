@@ -109,10 +109,10 @@ class AppSkeletonList extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cardColor = isDark
-        ? AppColors.surfaceBaseDark
+        ? AppColors.cardSurfaceDark
         : AppColors.surfaceBaseLight;
     final borderColor = isDark
-        ? AppColors.borderSubtleDark
+        ? AppColors.cardHairlineDark
         : AppColors.borderSubtleLight;
 
     Widget row() => Container(
