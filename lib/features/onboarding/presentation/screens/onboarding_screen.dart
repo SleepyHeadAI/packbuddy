@@ -12,6 +12,9 @@ import 'package:packbuddy/l10n/app_localizations.dart';
 class OnboardingPageData {
   final IconData icon;
   final Color iconColor;
+
+  /// Brighter variant for dark mode where [iconColor] is too dim on the obsidian scaffold.
+  final Color? darkIconColor;
   final String titleKey;
   final String descKey;
   final String defaultTitle;
@@ -20,6 +23,7 @@ class OnboardingPageData {
   const OnboardingPageData({
     required this.icon,
     required this.iconColor,
+    this.darkIconColor,
     required this.titleKey,
     required this.descKey,
     required this.defaultTitle,
@@ -54,6 +58,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     OnboardingPageData(
       icon: Icons.checklist_rtl_rounded,
       iconColor: AppColors.secondaryLight,
+      darkIconColor: AppColors.secondaryDark,
       titleKey: 'onboardingTitle2',
       descKey: 'onboardingDesc2',
       defaultTitle: 'Smart Packing Checklists',
@@ -62,6 +67,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     OnboardingPageData(
       icon: Icons.groups_rounded,
       iconColor: AppColors.tertiaryLight,
+      darkIconColor: AppColors.tertiaryDark,
       titleKey: 'onboardingTitle3',
       descKey: 'onboardingDesc3',
       defaultTitle: 'Collaborate in Real-Time',
@@ -94,14 +100,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     widget.onCompleted?.call();
 
-    if (widget.isReplay) {
-      if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
-      }
-    } else {
-      if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
-      }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -189,51 +189,58 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
                   // Language Selector Pill
                   InkWell(
+                    key: const Key('onboarding_language_pill'),
                     borderRadius: BorderRadius.circular(12),
                     onTap: () =>
                         showLanguageSelectorSheet(context, ref, activeLocale),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? theme.colorScheme.surfaceContainerHighest
-                            : theme.colorScheme.surfaceContainerHighest
-                                  .withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: theme.colorScheme.outline.withValues(
-                            alpha: 0.5,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Ink(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
                           ),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            L10n.getLanguageFlag(activeLocale.languageCode),
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            activeLocale.languageCode.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
-                              color: theme.colorScheme.onSurface,
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? theme.colorScheme.surfaceContainerHighest
+                                : theme.colorScheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: theme.colorScheme.outline.withValues(
+                                alpha: 0.5,
+                              ),
+                              width: 1,
                             ),
                           ),
-                          const SizedBox(width: 2),
-                          Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 15,
-                            color: theme.colorScheme.onSurfaceVariant,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                L10n.getLanguageFlag(activeLocale.languageCode),
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                activeLocale.languageCode.toUpperCase(),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.3,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 15,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -243,13 +250,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: TextButton(
                       onPressed: _completeOnboarding,
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        visualDensity: VisualDensity.compact,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        minimumSize: const Size(48, 48),
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -285,6 +287,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 },
                 itemBuilder: (context, index) {
                   final page = _pages[index];
+                  final iconColor = isDark
+                      ? (page.darkIconColor ?? page.iconColor)
+                      : page.iconColor;
                   final title = _resolveTitle(page, l10n);
                   final desc = _resolveDesc(page, l10n);
 
@@ -318,23 +323,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   shape: BoxShape.circle,
                                   gradient: LinearGradient(
                                     colors: [
-                                      page.iconColor.withValues(alpha: 0.22),
-                                      page.iconColor.withValues(alpha: 0.05),
+                                      iconColor.withValues(alpha: 0.22),
+                                      iconColor.withValues(alpha: 0.05),
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
                                   border: Border.all(
-                                    color: page.iconColor.withValues(
-                                      alpha: 0.35,
-                                    ),
+                                    color: iconColor.withValues(alpha: 0.35),
                                     width: 2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: page.iconColor.withValues(
-                                        alpha: 0.20,
-                                      ),
+                                      color: iconColor.withValues(alpha: 0.20),
                                       blurRadius: 28,
                                       offset: const Offset(0, 10),
                                     ),
@@ -344,30 +345,41 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   child: Icon(
                                     page.icon,
                                     size: iconSize * 0.46,
-                                    color: page.iconColor,
+                                    color: iconColor,
                                   ),
                                 ),
                               ),
                               SizedBox(height: spacing),
 
-                              // Title
-                              Text(
-                                title,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.5,
+                              // Title (capped measure: no edge-to-edge lines on tablets)
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 440,
+                                ),
+                                child: Text(
+                                  title,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: -0.5,
+                                      ),
                                 ),
                               ),
                               const SizedBox(height: 12),
 
                               // Subtitle
-                              Text(
-                                desc,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  height: 1.45,
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 440,
+                                ),
+                                child: Text(
+                                  desc,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    height: 1.45,
+                                  ),
                                 ),
                               ),
                             ],
@@ -391,6 +403,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: List.generate(_pages.length, (idx) {
                       final isActive = idx == _currentPage;
                       return AnimatedContainer(
+                        key: ValueKey('onboarding_page_dot_$idx'),
                         duration: const Duration(milliseconds: 250),
                         margin: const EdgeInsets.only(right: 6),
                         width: isActive ? 24 : 8,
@@ -398,8 +411,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         decoration: BoxDecoration(
                           color: isActive
                               ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant.withValues(
-                                  alpha: 0.5,
+                              : theme.colorScheme.onSurfaceVariant.withValues(
+                                  alpha: 0.3,
                                 ),
                           borderRadius: BorderRadius.circular(4),
                         ),
