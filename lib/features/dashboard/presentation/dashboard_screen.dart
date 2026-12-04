@@ -199,29 +199,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  /// Home pushes with the app-wide [PageTransitionsTheme] like every other screen
+  /// (a home-only fade+slide made navigation feel different from here, and slid the wrong way in RTL).
   static Route<T> _createSmoothRoute<T>(String screenName, Widget page) {
-    return PageRouteBuilder<T>(
+    return MaterialPageRoute<T>(
       settings: RouteSettings(name: screenName),
-      pageBuilder: (context, animation, secondaryAnimation) => page,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final curvedAnimation = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curvedAnimation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.04, 0),
-              end: Offset.zero,
-            ).animate(curvedAnimation),
-            child: child,
-          ),
-        );
-      },
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 200),
+      builder: (_) => page,
     );
   }
 
