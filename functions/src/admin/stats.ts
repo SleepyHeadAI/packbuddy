@@ -8,6 +8,7 @@ import { deps } from '../core/deps';
 import { isProUser, LIMITS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, requireAdmin } from '../core/guard';
 import { setBanClaim } from './claims';
+import { migrateRestrictionClaims } from './users';
 import { Mode, paged, projectRows, Projection } from './statsIndex';
 
 /**
@@ -165,7 +166,7 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     'createdAt', 'lastActiveAt', 'appPlatform', 'appVersion', 'appBuild', 'appLanguage', 'appThemeMode',
     'countryCode', 'liveCountryCode', 'liveCity', 'legalAnalyticsConsent', 'marketingNotificationsOptIn',
     'isPremium', 'is_premium', 'isPro', 'pro', 'adminGrantedPro', 'proExpiresAt', 'playSubscription',
-    'vaultUsage', 'totalVaultStorageBytes', 'deletionStatus', 'banStatus', 'restrictedFeatures', 'syncReads',
+    'vaultUsage', 'totalVaultStorageBytes', 'deletionStatus', 'banStatus', 'syncReads',
   ], (u, uid) => {
     add(totals, 'users');
     const created = toMillis(u.createdAt);
@@ -234,8 +235,14 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     if (str(u.deletionStatus) === 'pending_deletion') add(rates, 'pendingDeletion');
     const ban = str(u.banStatus);
     if (ban === 'temporary' || ban === 'permanent') count(c('moderation'), `ban_${ban}`);
-    if (Array.isArray(u.restrictedFeatures)) u.restrictedFeatures.forEach((f: unknown) => count(c('moderation'), `restrict_${str(f)}`));
   });
+  // Restrictions are a custom claim; user_moderation holds the admin copy (restricted users only).
+  const moderation = await db().collection('user_moderation').get();
+  reads += Math.max(1, moderation.size);
+  for (const d of moderation.docs) {
+    const feats = d.get('restrictedFeatures');
+    if (Array.isArray(feats)) feats.forEach((f: unknown) => count(c('moderation'), `restrict_${str(f)}`));
+  }
 
   rates.docsReadPerActiveUser = rates.syncReadUsers ? Math.round((rates.syncReadDocs ?? 0) / rates.syncReadUsers) : 0;
 
@@ -382,6 +389,7 @@ export const adminStatsNightly = onSchedule(
     // A failed cleanup must not skip the rollup; the next night retries it.
     await clearExpiredBans().catch((err) => logger.error('Expired ban cleanup failed', err));
     await backfillBanClaims().catch((err) => logger.error('Ban claim backfill failed', err));
+    await migrateRestrictionClaims().catch((err) => logger.error('Restriction claim migration failed', err));
     await runStatsRollup('system');
   },
 );

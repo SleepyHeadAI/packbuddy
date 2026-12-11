@@ -9,7 +9,7 @@ import { deps } from '../core/deps';
 import { LEGACY_PRO_KEYS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, fail, requireAdmin, requireObject, requireString } from '../core/guard';
 import { writeAudit } from './audit';
-import { setBanClaim } from './claims';
+import { setModerationClaims } from './claims';
 import { adminNoticeEmail, inactivityWarningEmail, purgedEmail } from './emails';
 
 const DAY = 86_400_000;
@@ -65,6 +65,38 @@ export async function purgeUser(uid: string, actor: AuthContext | 'system', reas
 export const BAN_STATUSES = ['none', 'temporary', 'permanent'] as const;
 const FEATURE_KEY = /^[A-Za-z0-9_]{1,40}$/;
 
+/** Valid, de-duplicated feature keys (at most 20, well inside the 1000-byte custom claims limit). */
+const featureKeys = (raw: unknown): string[] => Array.isArray(raw)
+  ? [...new Set(raw.filter((k): k is string => typeof k === 'string' && FEATURE_KEY.test(k)))].slice(0, 20)
+  : [];
+
+/**
+ * Restrictions live in the `restrictedFeatures` custom claim (setModerationClaims), not in the
+ * user-deletable profile. user_moderation/{uid} is the admin panel's server-written copy (removed
+ * when empty); the profile only gets `moderationUpdatedAt`, which makes the app refresh its token.
+ */
+async function writeRestrictions(uid: string, features: string[], profile: Record<string, unknown>): Promise<void> {
+  const now = new Date().toISOString();
+  const batch = db().batch();
+  batch.set(db().collection('users').doc(uid), { ...profile, restrictedFeatures: FieldValue.delete(), moderationUpdatedAt: now, updatedAt: now }, { merge: true });
+  const mirror = db().collection('user_moderation').doc(uid);
+  if (features.length) batch.set(mirror, { restrictedFeatures: features, updatedAt: now });
+  else batch.delete(mirror);
+  await batch.commit();
+}
+
+/** Moves restrictions written to the profile by older panels into the claim (nightly, idempotent). */
+export async function migrateRestrictionClaims(): Promise<number> {
+  const snap = await db().collection('users').where('restrictedFeatures', '!=', []).get();
+  for (const d of snap.docs) {
+    const features = featureKeys(d.get('restrictedFeatures'));
+    await setModerationClaims(getAuth(), d.id, { restrictedFeatures: features });
+    await writeRestrictions(d.id, features, {});
+  }
+  if (snap.size) logger.info('Restriction claims migrated', { count: snap.size });
+  return snap.size;
+}
+
 /**
  * Callable (web admin panel, O9): ban / unban plus feature restrictions. Writes the `banned`
  * custom claim (what firestore.rules checks), the profile moderation fields (what the app shows)
@@ -84,21 +116,16 @@ export const adminSetUserBan = onCall(async (req) => {
     expiresAt = new Date(at).toISOString();
   }
   const reason = banned && typeof data.banReason === 'string' ? data.banReason.trim().slice(0, 300) || null : null;
-  const restricted = Array.isArray(data.restrictedFeatures)
-    ? [...new Set(data.restrictedFeatures.filter((k): k is string => typeof k === 'string' && FEATURE_KEY.test(k)))].slice(0, 20)
-    : [];
+  const restricted = featureKeys(data.restrictedFeatures);
   if (banned && uid === admin.uid) fail('failed-precondition', 'cannot_ban_self');
   await enforceRateLimit(admin.uid, 'admin_ban', 60, 3600);
 
   const authUser = await authUserOrNull(uid);
   if (banned && authUser?.customClaims?.admin === true) fail('failed-precondition', 'target_is_admin');
   const auth = getAuth();
-  // Claim first: if it fails nothing changed; the rules never see a ban the profile does not show.
-  await setBanClaim(auth, uid, banned);
-  await db().collection('users').doc(uid).set({
-    banStatus: status, banExpiresAt: expiresAt, banReason: reason, restrictedFeatures: restricted,
-    updatedAt: new Date().toISOString(),
-  }, { merge: true });
+  // Claims first: if they fail nothing changed; the rules never see a ban the profile does not show.
+  await setModerationClaims(auth, uid, { banned, restrictedFeatures: restricted });
+  await writeRestrictions(uid, restricted, { banStatus: status, banExpiresAt: expiresAt, banReason: reason });
   if (banned && authUser) await auth.revokeRefreshTokens(uid);
   const action = banned ? 'ban_user' : restricted.length ? 'restrict_feature' : 'unban_user';
   await writeAudit(admin, {

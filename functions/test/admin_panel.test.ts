@@ -1,4 +1,4 @@
-import { call, rejectsWith, resetEmulators, TestAuth } from './helpers';
+import { call, GOOGLE_SIGN_IN, rejectsWith, resetEmulators, TestAuth } from './helpers';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { getAuth } from 'firebase-admin/auth';
@@ -15,10 +15,10 @@ import {
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
 import { backfillBanClaims, clearExpiredBans, computeAdminStats, estimateRevenue, runStatsRollup, syncReadsOn } from '../src/admin/stats';
 import { INDEX, projectRows, Row } from '../src/admin/statsIndex';
-import { adminPurgeUser, adminSendUserNotice, adminSetUserBan, inactivityExempt, runInactivityScan } from '../src/admin/users';
+import { adminPurgeUser, adminSendUserNotice, adminSetUserBan, inactivityExempt, migrateRestrictionClaims, runInactivityScan } from '../src/admin/users';
 
 const DAY = 86_400_000;
-const ADMIN: TestAuth = { uid: 'boss', email: 'boss@example.com', email_verified: true };
+const ADMIN: TestAuth = { uid: 'boss', email: 'boss@example.com', email_verified: true, ...GOOGLE_SIGN_IN };
 const adminCall = (fn: Parameters<typeof call>[0], data: unknown) =>
   call(fn, data, { ...ADMIN, admin: true } as TestAuth);
 const iso = (msAgo: number) => new Date(Date.now() - msAgo).toISOString();
@@ -301,6 +301,20 @@ describe('stats rollup', () => {
     assert.equal((await getAuth().getUser('legacy')).customClaims?.banned, true);
     assert.equal(await backfillBanClaims(now), 0); // idempotent
   });
+
+  it('moves profile restrictions from older panels into the claim and off the profile', async () => {
+    await getAuth().createUser({ uid: 'r1', email: 'r1@example.com' });
+    await getAuth().setCustomUserClaims('r1', { beta: true });
+    await db().doc('users/r1').set({ restrictedFeatures: ['vault_upload', 'bad key'], displayName: 'R' });
+
+    assert.equal(await migrateRestrictionClaims(), 1);
+    assert.deepEqual((await getAuth().getUser('r1')).customClaims, { beta: true, restrictedFeatures: ['vault_upload'] });
+    const profile = (await db().doc('users/r1').get()).data()!;
+    assert.equal(profile.restrictedFeatures, undefined);
+    assert.equal(profile.displayName, 'R');
+    assert.deepEqual((await db().doc('user_moderation/r1').get()).get('restrictedFeatures'), ['vault_upload']);
+    assert.equal(await migrateRestrictionClaims(), 0); // idempotent
+  });
 });
 
 describe('O9: adminSetUserBan', () => {
@@ -315,18 +329,23 @@ describe('O9: adminSetUserBan', () => {
 
     const user = await getAuth().getUser('bad');
     assert.equal(user.customClaims?.banned, true);
+    assert.deepEqual(user.customClaims?.restrictedFeatures, ['vault']);
     assert.notEqual(user.tokensValidAfterTime, before);
     const profile = (await db().doc('users/bad').get()).data()!;
     assert.equal(profile.banStatus, 'temporary');
     assert.equal(profile.banExpiresAt, expires);
     assert.equal(profile.banReason, 'spam');
-    assert.deepEqual(profile.restrictedFeatures, ['vault']);
+    assert.equal(profile.restrictedFeatures, undefined); // claim only: the user may delete their profile
+    assert.equal(typeof profile.moderationUpdatedAt, 'string');
+    assert.deepEqual((await db().doc('user_moderation/bad').get()).get('restrictedFeatures'), ['vault']);
     const logs = await db().collection('admin_audit_logs').where('targetUid', '==', 'bad').get();
     assert.equal(logs.docs[0].get('action'), 'ban_user');
     assert.equal(logs.docs[0].get('adminUid'), 'boss');
 
     await ban({ uid: 'bad', banStatus: 'none', restrictedFeatures: [] });
     assert.equal((await getAuth().getUser('bad')).customClaims?.banned, undefined);
+    assert.equal((await getAuth().getUser('bad')).customClaims?.restrictedFeatures, undefined);
+    assert.equal((await db().doc('user_moderation/bad').get()).exists, false);
     assert.equal((await db().doc('users/bad').get()).get('banStatus'), 'none');
   });
 
@@ -334,6 +353,9 @@ describe('O9: adminSetUserBan', () => {
     await getAuth().createUser({ uid: 'other-admin', email: 'oa@example.com' });
     await getAuth().setCustomUserClaims('other-admin', { admin: true });
     await rejectsWith(call(adminSetUserBan, { uid: 'x', banStatus: 'permanent' }, { uid: 'u1' }), 'permission-denied', 'admin_required');
+    // An admin claim without Google sign-in (e.g. e-mail / password) is refused.
+    await rejectsWith(call(adminSetUserBan, { uid: 'x', banStatus: 'none' }, { ...ADMIN, admin: true, firebase: { sign_in_provider: 'password' } } as TestAuth),
+      'permission-denied', 'admin_required');
     await rejectsWith(ban({ uid: 'x', banStatus: 'forever' }), 'invalid-argument', 'invalid_banStatus');
     await rejectsWith(ban({ uid: 'x', banStatus: 'temporary', banExpiresAt: iso(DAY) }), 'invalid-argument', 'invalid_banExpiresAt');
     await rejectsWith(ban({ uid: 'boss', banStatus: 'permanent' }), 'failed-precondition', 'cannot_ban_self');

@@ -33,6 +33,7 @@ async function seed() {
   await set('play_purchases/h1', { uid: UID });
   await set('trip_invites/PB-AAAA-BBBB', { ownerUid: UID, tripId: 'mine' });
   await set(`vault_pin_otps/${UID}`, { hash: 'h' });
+  await set(`user_moderation/${UID}`, { restrictedFeatures: ['trip_create'] });
   // Someone else's shared trip lists the leaver by uid and by (legacy) e-mail.
   await set('trips/shared', {
     user_id: OTHER,
@@ -65,7 +66,7 @@ describe('deleteAccount', () => {
     }
     for (const path of [`users/${UID}`, `users/${UID}/notifications/n1`, `users/${UID}/sessions/s1`, 'documents/d1/chunks/c1',
       `vault_keys/${UID}`, 'usernames/leaver', 'friendships/f1', 'user_feedback/fb1', 'play_purchases/h1',
-      'trip_invites/PB-AAAA-BBBB', `vault_pin_otps/${UID}`]) {
+      'trip_invites/PB-AAAA-BBBB', `vault_pin_otps/${UID}`, `user_moderation/${UID}`]) {
       assert.equal((await db().doc(path).get()).exists, false, path);
     }
     assert.deepEqual((await db().doc('trips/shared').get()).get('collaborators'), ['friend-uid']);

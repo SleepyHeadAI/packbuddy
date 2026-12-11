@@ -35,10 +35,14 @@ export async function listAdmins(auth: Auth): Promise<UserRecord[]> {
 }
 
 /**
- * `banned: true` custom claim read by `isUserBanned()` in firestore.rules (no profile read per
- * write). Other claims are kept; a missing Auth user is ignored (nothing left to sign in).
+ * Moderation custom claims: `banned: true` read by `isUserBanned()` in firestore.rules (no profile
+ * read per write) and `restrictedFeatures` read by the app (UserModerationState). Claims are not
+ * user-writable, so deleting / recreating the profile document cannot lift a restriction.
+ * Fields left undefined and other claims are kept; a missing Auth user is ignored.
  */
-export async function setBanClaim(auth: Auth, uid: string, banned: boolean): Promise<void> {
+export async function setModerationClaims(
+  auth: Auth, uid: string, change: { banned?: boolean; restrictedFeatures?: string[] },
+): Promise<void> {
   let user: UserRecord;
   try {
     user = await auth.getUser(uid);
@@ -47,8 +51,13 @@ export async function setBanClaim(auth: Auth, uid: string, banned: boolean): Pro
     throw err;
   }
   const claims: Record<string, unknown> = { ...(user.customClaims ?? {}) };
-  if ((claims.banned === true) === banned) return;
-  if (banned) claims.banned = true;
-  else delete claims.banned;
+  const before = JSON.stringify([claims.banned, claims.restrictedFeatures]);
+  if (change.banned === true) claims.banned = true;
+  else if (change.banned === false) delete claims.banned;
+  if (change.restrictedFeatures?.length) claims.restrictedFeatures = change.restrictedFeatures;
+  else if (change.restrictedFeatures) delete claims.restrictedFeatures;
+  if (JSON.stringify([claims.banned, claims.restrictedFeatures]) === before) return;
   await auth.setCustomUserClaims(uid, Object.keys(claims).length ? claims : null);
 }
+
+export const setBanClaim = (auth: Auth, uid: string, banned: boolean) => setModerationClaims(auth, uid, { banned });

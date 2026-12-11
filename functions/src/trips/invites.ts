@@ -33,7 +33,7 @@ export function tripTimestamps(now = new Date()) {
 }
 
 /** Callable: the trip owner gets a time- and use-limited invite code (an existing live one is reused). */
-export const createTripInvite = onCall(async (req) => {
+export const createTripInvite = onCall({ enforceAppCheck: true }, async (req) => {
   const { uid } = requireAuth(req);
   const tripId = requireString(requireObject(req.data), 'tripId', /^[A-Za-z0-9_-]+$/, 128);
   await enforceRateLimit(uid, 'create_invite', 20, 3600);

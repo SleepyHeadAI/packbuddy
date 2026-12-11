@@ -65,6 +65,7 @@ export async function purgeUserData(uid: string, email?: string): Promise<string
 
   await step('vault_keys', () => col('vault_keys').doc(uid).delete());
   await step('vault_pin_otps', () => col('vault_pin_otps').doc(uid).delete());
+  await step('user_moderation', () => col('user_moderation').doc(uid).delete());
   await step('usernames', async () => deleteAll(await refsOf(col('usernames').where('uid', '==', uid))));
   await step('friendships', async () => deleteAll(await refsOf(col('friendships').where('users', 'array-contains', uid))));
   await step('user_feedback', async () => deleteAll(await refsOf(col('user_feedback').where('user_id', '==', uid))));

@@ -1,11 +1,11 @@
-import { BUCKET, call, rejectsWith, resetEmulators, TestAuth } from './helpers';
+import { BUCKET, call, GOOGLE_SIGN_IN, rejectsWith, resetEmulators, TestAuth } from './helpers';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, it } from 'node:test';
 import { getStorage } from 'firebase-admin/storage';
 import { adminGetContent, adminPublishContent, Manifest, ManifestEntry, sanitizeContent, serveContent } from '../src/admin/content';
 
-const ADMIN = { uid: 'boss', email: 'boss@example.com', email_verified: true, admin: true } as TestAuth;
+const ADMIN = { uid: 'boss', email: 'boss@example.com', email_verified: true, admin: true, ...GOOGLE_SIGN_IN } as TestAuth;
 const airline = { airlineName: 'Test Air', iataCode: 'zz', countryFlag: '🏳️', cabinLimitKg: 8, checkedLimitKg: 23, notes: 'n', extra: 'dropped' };
 
 /** Runs the onRequest handler with a minimal req/res pair. */

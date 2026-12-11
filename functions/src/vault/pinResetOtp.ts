@@ -54,7 +54,7 @@ export const requestVaultPinResetCode = onCall({ enforceAppCheck: true }, async 
  * Callable: checks the code. Wrong codes count against [OTP_MAX_ATTEMPTS]; the code is deleted
  * when it is used, expired or exhausted.
  */
-export const verifyVaultPinResetCode = onCall(async (req) => {
+export const verifyVaultPinResetCode = onCall({ enforceAppCheck: true }, async (req) => {
   const { uid } = requireAuth(req);
   const code = requireString(requireObject(req.data), 'code', /^\d{6}$/, 6);
   await enforceRateLimit(uid, 'pin_otp_verify', 20, 3600);

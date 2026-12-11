@@ -29,10 +29,16 @@ export function requireAuth(req: CallableRequest<unknown>): AuthContext {
   };
 }
 
-/** Same test as `isAdmin()` in firestore.rules: `admin: true` custom claim on a verified e-mail. */
+/**
+ * Same test as `isAdmin()` in firestore.rules: `admin: true` custom claim on a verified e-mail,
+ * signed in with Google.
+ */
 export function requireAdmin(req: CallableRequest<unknown>): AuthContext {
   const ctx = requireAuth(req);
-  if (req.auth?.token.admin !== true || !ctx.emailVerified) fail('permission-denied', 'admin_required');
+  const token = req.auth?.token;
+  if (token?.admin !== true || !ctx.emailVerified || token.firebase?.sign_in_provider !== 'google.com') {
+    fail('permission-denied', 'admin_required');
+  }
   return ctx;
 }
 

@@ -6,12 +6,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Admin = `admin: true` custom claim (functions/src/cli/adminClaim.ts) on a verified e-mail.
-    // No e-mail address is hard-coded here any more; grant the claim BEFORE deploying these rules.
+    // Admin = `admin: true` custom claim (functions/src/cli/adminClaim.ts) on a verified e-mail,
+    // signed in with Google (the web admin panel's only sign-in method). No e-mail address is
+    // hard-coded here any more; grant the claim BEFORE deploying these rules.
     function isAdmin() {
       return isAuthenticated() &&
         request.auth.token.get('admin', false) == true &&
-        request.auth.token.get('email_verified', false) == true;
+        request.auth.token.get('email_verified', false) == true &&
+        request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
     // Written only by Cloud Functions (Admin SDK): verified Play subscription, vault usage counters,
@@ -279,8 +281,11 @@ service cloud.firestore {
     }
 
     // Usernames registry collection for unique handle reservation (@username)
+    // Handles are looked up one at a time (`get`); a `list` must be limited to the caller's own
+    // entries (account deletion cleanup), so the registry cannot be enumerated.
     match /usernames/{username} {
-      allow read: if isAuthenticated() || isAdmin();
+      allow get: if isAuthenticated() || isAdmin();
+      allow list: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
       allow create: if (isAuthenticated() && request.resource.data.uid == request.auth.uid) || isAdmin();
       allow update: if (isAuthenticated() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid) || isAdmin();
       allow delete: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
@@ -541,11 +546,13 @@ service cloud.firestore {
     // Fallback rule for any other path: admin only. vault_keys (owner + audited admin `get`,
     // see above), admin_audit_logs, the function-written admin summaries and the server-only
     // collections are excluded from writes so their own rules stay authoritative (C2).
+    // user_moderation/{uid} (admin-panel copy of the `restrictedFeatures` custom claim) is written
+    // only by adminSetUserBan (Admin SDK) so it never drifts from the claim; admins read it here.
     match /{document=**} {
       allow read: if isAdmin() && document[0] != 'vault_keys' &&
         !(document[0] in serverOnlyCollections());
       allow create, update, delete: if isAdmin() &&
-        !(document[0] in ['vault_keys', 'admin_audit_logs', 'admin_stats', 'admin_jobs', 'deleted_accounts_archive'].concat(serverOnlyCollections()));
+        !(document[0] in ['vault_keys', 'admin_audit_logs', 'admin_stats', 'admin_jobs', 'deleted_accounts_archive', 'user_moderation'].concat(serverOnlyCollections()));
     }
   }
 }

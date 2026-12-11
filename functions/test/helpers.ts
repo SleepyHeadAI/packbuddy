@@ -25,7 +25,11 @@ export interface TestAuth {
   email?: string;
   email_verified?: boolean;
   auth_time?: number;
+  firebase?: { sign_in_provider: string };
 }
+
+/** What the web admin panel's Google sign-in puts in the ID token. */
+export const GOOGLE_SIGN_IN = { firebase: { sign_in_provider: 'google.com' } } as const;
 
 type Runnable = { run(req: CallableRequest<unknown>): unknown };
 

@@ -9,13 +9,13 @@ import {
   RulesTestContext,
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteField, doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { collection, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const ROOT = resolve(__dirname, '..', '..', '..');
 let env: RulesTestEnvironment;
 
-const ADMIN_TOKEN = { email: 'boss@example.com', email_verified: true, admin: true };
+const ADMIN_TOKEN = { email: 'boss@example.com', email_verified: true, admin: true, firebase: { sign_in_provider: 'google.com' as const } };
 const OLD_ADMIN_EMAIL = { email: 'sleepyheadaitr@gmail.com', email_verified: true };
 const upload = (ctx: RulesTestContext, path: string, size = 100) =>
   uploadBytes(ref(ctx.storage(), path), new Uint8Array(size), { contentType: 'application/octet-stream' });
@@ -45,6 +45,22 @@ describe('firestore.rules: admin via custom claim', () => {
     await assertSucceeds(getDoc(doc(env.authenticatedContext('boss', ADMIN_TOKEN).firestore(), 'users/u1')));
     await assertFails(getDoc(doc(env.authenticatedContext('old', OLD_ADMIN_EMAIL).firestore(), 'users/u1')));
     await assertFails(getDoc(doc(env.authenticatedContext('boss', { ...ADMIN_TOKEN, email_verified: false }).firestore(), 'users/u1')));
+  });
+
+  it('the admin claim counts only with Google sign-in', async () => {
+    await seed('users/u1', { displayName: 'U1' });
+    const passwordAdmin = env.authenticatedContext('boss', { ...ADMIN_TOKEN, firebase: { sign_in_provider: 'password' } }).firestore();
+    await assertFails(getDoc(doc(passwordAdmin, 'users/u1')));
+    await assertFails(setDoc(doc(passwordAdmin, 'admin_audit_logs/l1'), { action: 'x', adminEmail: ADMIN_TOKEN.email, createdAt: serverTimestamp() }));
+  });
+
+  it('user_moderation is admin-read-only (written by adminSetUserBan only)', async () => {
+    await seed('user_moderation/u1', { restrictedFeatures: ['trip_create'] });
+    const admin = env.authenticatedContext('boss', ADMIN_TOKEN).firestore();
+    await assertSucceeds(getDoc(doc(admin, 'user_moderation/u1')));
+    await assertFails(setDoc(doc(admin, 'user_moderation/u1'), { restrictedFeatures: [] }));
+    await assertFails(getDoc(doc(env.authenticatedContext('u1').firestore(), 'user_moderation/u1')));
+    await assertFails(setDoc(doc(env.authenticatedContext('u1').firestore(), 'user_moderation/u1'), { restrictedFeatures: [] }));
   });
 
   it('vault support access and the append-only audit log are unchanged', async () => {
@@ -185,6 +201,19 @@ describe('storage.rules: vault quota from server-side usage', () => {
     await assertFails(getBytes(ref(env.authenticatedContext('old', OLD_ADMIN_EMAIL).storage(), path('u1', 'a'))));
     await assertFails(getBytes(ref(env.authenticatedContext('u2').storage(), path('u1', 'a'))));
     await assertFails(upload(env.authenticatedContext('boss', ADMIN_TOKEN), path('u1', 'a')));
+  });
+});
+
+describe('firestore.rules: usernames registry cannot be enumerated', () => {
+  it('single handle get works; listing is limited to the caller\'s own handles', async () => {
+    await seed('usernames/alice', { uid: 'u1' });
+    await seed('usernames/bob', { uid: 'u2' });
+    const u2 = env.authenticatedContext('u2').firestore();
+    await assertSucceeds(getDoc(doc(u2, 'usernames/alice')));
+    await assertFails(getDocs(collection(u2, 'usernames')));
+    await assertFails(getDocs(query(collection(u2, 'usernames'), where('uid', '==', 'u1'))));
+    await assertSucceeds(getDocs(query(collection(u2, 'usernames'), where('uid', '==', 'u2'))));
+    await assertSucceeds(getDocs(collection(env.authenticatedContext('boss', ADMIN_TOKEN).firestore(), 'usernames')));
   });
 });
 
