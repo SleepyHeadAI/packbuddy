@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -123,8 +124,11 @@ class MockAuthService implements AuthService {
     return FakeUserCredential(user: user);
   }
 
+  Object? googleSignInError;
+
   @override
   Future<UserCredential?> signInWithGoogle() async {
+    if (googleSignInError != null) throw googleSignInError!;
     final user = FakeUser(
       uid: 'uid-google-789',
       email: 'traveler@gmail.com',
@@ -314,6 +318,42 @@ void main() {
       await controller.reloadUser();
       expect(service.syncUserProfileCalled, isTrue);
       expect(service.syncedUser?.uid, 'uid-verified-1');
+    });
+
+    test('googleSignInErrorCode extracts the Play services status', () {
+      expect(
+        googleSignInErrorCode(
+          PlatformException(
+            code: 'sign_in_failed',
+            message: 'com.google.android.gms.common.api.ApiException: 10: ',
+          ),
+        ),
+        '10',
+      );
+      expect(
+        googleSignInErrorCode(PlatformException(code: 'network_error')),
+        'network_error',
+      );
+      expect(googleSignInErrorCode(StateError('x')), 'StateError');
+    });
+
+    test('signInWithGoogle failure keeps the short code for the UI', () async {
+      final controller = AuthController(mockAuthService);
+      mockAuthService.googleSignInError = FirebaseAuthException(
+        code: 'google-sign-in-failed',
+        message: '12500',
+      );
+      expect(await controller.signInWithGoogle(), isFalse);
+      expect(controller.state.errorMessage, 'google-sign-in-failed [12500]');
+
+      mockAuthService.googleSignInError = FirebaseAuthException(
+        code: 'invalid-credential',
+      );
+      await controller.signInWithGoogle();
+      expect(
+        controller.state.errorMessage,
+        'invalid-credential [invalid-credential]',
+      );
     });
   });
 

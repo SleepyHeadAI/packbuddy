@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -20,6 +21,17 @@ import '../../core/services/security_service.dart';
 import '../../data/local_db/database_helper.dart';
 import '../profile/domain/user_profile.dart';
 import '../travel_map/data/travel_map_service.dart';
+
+/// Short diagnostic code for a raw Google Sign-In failure: the Play services
+/// ApiException status when present (10 = DEVELOPER_ERROR / SHA-1 or client ID
+/// mismatch, 12500 = sign-in failed, 7 = network), else the PlatformException
+/// code, else the error type.
+String googleSignInErrorCode(Object error) {
+  final status = RegExp(r'ApiException: (\d+)').firstMatch('$error')?.group(1);
+  if (status != null) return status;
+  if (error is PlatformException) return error.code;
+  return error.runtimeType.toString();
+}
 
 /// Thrown when the account data purge did not complete; the Auth user is kept so the
 /// deletion can be retried without leaving orphaned data.
@@ -248,12 +260,14 @@ class FirebaseAuthService implements AuthService {
       );
       rethrow;
     } catch (e, stackTrace) {
+      final shortCode = googleSignInErrorCode(e);
       debugPrint(
-        '[FirebaseAuthService] Google Sign-In exception: $e\n$stackTrace',
+        '[FirebaseAuthService] Google Sign-In exception [$shortCode]: $e\n$stackTrace',
       );
+      // message carries only the short code; the UI appends it for diagnosis.
       throw FirebaseAuthException(
         code: 'google-sign-in-failed',
-        message: e.toString(),
+        message: shortCode,
       );
     }
   }

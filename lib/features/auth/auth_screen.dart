@@ -557,7 +557,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   /// Refined Error Alert Banner
   Widget _buildErrorBanner(String message, bool isDark, AppLocalizations l10n) {
-    final localizedMessage = _getLocalizedAuthError(message, l10n);
+    // Google sign-in errors carry a diagnostic code: "google-sign-in-failed [10]".
+    final split = message.indexOf(' [');
+    final localizedMessage = split < 0
+        ? _getLocalizedAuthError(message, l10n)
+        : '${_getLocalizedAuthError(message.substring(0, split), l10n)}'
+              '${message.substring(split)}';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(

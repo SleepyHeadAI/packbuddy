@@ -326,9 +326,13 @@ class AuthController extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
+      // Diagnostic suffix shown to the user, e.g. "google-sign-in-failed [10]".
+      final detail = e is FirebaseAuthException
+          ? (e.code == 'google-sign-in-failed' ? e.message : e.code)
+          : e.runtimeType.toString();
       state = state.copyWith(
         isLoading: false,
-        errorMessage: _formatAuthError(e),
+        errorMessage: '${_formatAuthError(e)} [$detail]',
       );
       return false;
     }
