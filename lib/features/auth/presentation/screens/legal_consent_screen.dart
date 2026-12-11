@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/services/preferences_service.dart';
+import '../../../../core/services/push_notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_logo.dart';
@@ -45,6 +46,8 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
   bool _acceptedTerms = false;
   bool _acceptedDataConsent = false;
   bool _acceptedAnalytics = false;
+  // Marketing push opt-in: optional, unchecked by default (KVKK/GDPR/ETK).
+  bool _acceptedMarketing = false;
   bool _showValidationError = false;
   bool _isSubmitting = false;
 
@@ -75,6 +78,11 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
     });
 
     try {
+      // Before acceptConsent flips the gate, so Settings opens with the switch on. Unchecked
+      // keeps any earlier choice; signed out it is recorded to users/{uid} on sign-in.
+      if (_acceptedMarketing) {
+        PushNotificationService.instance.setMarketingOptIn(true);
+      }
       await ref
           .read(legalConsentProvider.notifier)
           .acceptConsent(
@@ -936,6 +944,24 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
                     },
                     label: appL10nFor(lang).legalMandatoryDataConsentCheckbox,
                     isMandatory: true,
+                  ),
+
+                  // Optional Checkbox: offers & campaign pushes (unchecked by default, never required)
+                  Divider(height: isSmallScreen ? 10 : 16),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: _buildCheckboxRow(
+                      key: const Key('legal_marketing_checkbox'),
+                      value: _acceptedMarketing,
+                      isDark: isDark,
+                      isSmallScreen: isSmallScreen,
+                      onChanged: (val) =>
+                          setState(() => _acceptedMarketing = val ?? false),
+                      label:
+                          '${appL10nFor(lang).marketingNotificationsTitle}\n'
+                          '${appL10nFor(lang).marketingNotificationsSubtitle}',
+                      isMandatory: false,
+                    ),
                   ),
                   SizedBox(height: isSmallScreen ? 5 : 8),
 

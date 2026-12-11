@@ -327,9 +327,9 @@ void main() {
           findsOneWidget,
         );
 
-        // 2 mandatory checkboxes (terms, data processing) + 1 OPTIONAL analytics checkbox (KVKK/GDPR)
+        // 2 mandatory checkboxes (terms, data processing) + 2 OPTIONAL (marketing, analytics) (KVKK/GDPR)
         final checkboxes = find.byType(Checkbox);
-        expect(checkboxes, findsNWidgets(3));
+        expect(checkboxes, findsNWidgets(4));
 
         // Only one mandatory box ticked -> still blocked
         await tester.tap(checkboxes.at(0));

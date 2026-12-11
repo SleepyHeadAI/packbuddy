@@ -13,6 +13,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/services/app_info.dart';
 import '../../core/services/server_functions.dart';
 import '../../core/services/preferences_service.dart';
+import '../../core/services/push_notification_service.dart';
 import '../../core/services/currency_service.dart';
 import '../../core/services/live_location_service.dart';
 import '../../core/services/security_service.dart';
@@ -646,6 +647,21 @@ class FirebaseAuthService implements AuthService {
         );
       }
 
+      // MARKETING PUSH CONSENT (survives reinstall / device change): the profile record wins;
+      // an opt-in ticked while signed out (sign-up consent screen) is recorded now. Skipped when
+      // the fetch failed, so an offline launch never overwrites the record.
+      final remoteMarketing = remoteData?['marketingNotificationsOptIn'];
+      final localMarketing = PreferencesService.instance
+          .isMarketingNotificationsOptIn();
+      final recordLocalMarketingOptIn =
+          remoteMarketing is! bool && existingDoc != null && localMarketing;
+      if (remoteMarketing is bool && remoteMarketing != localMarketing) {
+        await PreferencesService.instance.setMarketingNotificationsOptIn(
+          remoteMarketing,
+        );
+        unawaited(PushNotificationService.instance.syncTopicSubscriptions());
+      }
+
       final remoteCreatedAt = remoteExists && remoteData != null
           ? remoteData['createdAt']
           : null;
@@ -779,6 +795,10 @@ class FirebaseAuthService implements AuthService {
         'banExpiresAt': banExpiresAt,
         'banReason': banReason,
         'restrictedFeatures': restrictedFeatures,
+        if (recordLocalMarketingOptIn) ...{
+          'marketingNotificationsOptIn': true,
+          'marketingConsentUpdatedAt': FieldValue.serverTimestamp(),
+        },
         ...await appInfoFields(),
       };
 

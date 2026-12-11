@@ -10,6 +10,7 @@ import '../../data/local_db/database_helper.dart';
 import '../../core/services/telemetry_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/preferences_service.dart';
+import '../../core/services/push_notification_service.dart';
 import '../../core/services/vault_pin_service.dart';
 import '../../core/services/currency_service.dart';
 import 'auth_service.dart';
@@ -407,6 +408,8 @@ class AuthController extends StateNotifier<AuthState> {
         await VaultPinService.instance.clearForUser(uid: user.uid);
         await PreferencesService.instance.setVaultBiometricEnabled(false);
         await PreferencesService.instance.setVaultLocked(false);
+        await PreferencesService.instance.setMarketingNotificationsOptIn(false);
+        unawaited(PushNotificationService.instance.syncTopicSubscriptions());
       } catch (_) {}
 
       if (r != null) {
@@ -462,6 +465,10 @@ class AuthController extends StateNotifier<AuthState> {
       }
 
       await _authService.signOut();
+      // Marketing consent belongs to the account (restored from users/{uid} on sign-in):
+      // drop it on the device so it never carries over to the next account.
+      await PreferencesService.instance.setMarketingNotificationsOptIn(false);
+      unawaited(PushNotificationService.instance.syncTopicSubscriptions());
       state = state.copyWith(
         clearUser: true,
         isLoading: false,
