@@ -22,6 +22,8 @@ import 'package:packbuddy/features/checklist/domain/packing_item.dart';
 import 'package:packbuddy/features/itinerary/domain/itinerary_item.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
 
+import '../support/unwrapped_source.dart';
+
 const _owner = 'owner-1';
 const _member = 'member-1';
 final _t0 = DateTime(2026, 11, 1, 10);
@@ -239,8 +241,7 @@ void main() {
       });
       expect(await db_.getExpenseById('legacy'), isNull);
 
-      final source = File('lib/data/sync_engine/sync_engine.dart')
-          .readAsStringSync();
+      final source = readSource('lib/data/sync_engine');
       expect(source, isNot(contains("where('userId'")));
       expect(source, isNot(contains('fetchDualDocs')));
     });

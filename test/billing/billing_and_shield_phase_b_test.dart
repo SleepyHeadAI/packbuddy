@@ -30,8 +30,8 @@ Trip _trip({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final sync = readUnwrappedSource('lib/data/sync_engine/sync_engine.dart');
-  final db = File('lib/data/local_db/database_helper.dart').readAsStringSync();
+  final sync = readUnwrappedSource('lib/data/sync_engine');
+  final db = readSource('lib/data/local_db');
 
   group('#1 Firebase billing: delta sync, indexes, heartbeat', () {
     test('collection reads page on the server stamp after the first full sync (Sync v2)', () {

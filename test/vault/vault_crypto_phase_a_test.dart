@@ -10,6 +10,8 @@ import 'package:packbuddy/core/services/security_service.dart';
 import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/unwrapped_source.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final security = SecurityService.instance;
@@ -128,8 +130,7 @@ void main() {
   });
 
   group('#10 / #14 sync robustness', () {
-    final sync = File('lib/data/sync_engine/sync_engine.dart')
-        .readAsStringSync();
+    final sync = readSource('lib/data/sync_engine');
     final vault = File(
       'lib/features/vault/presentation/controllers/vault_controller.dart',
     ).readAsStringSync();
@@ -146,7 +147,10 @@ void main() {
     test('#14: quota skips only the upload; metadata still pushed; UI flag exposed', () {
       expect(sync, contains('throw const _QuotaSkip();'));
       expect(sync, contains('on _QuotaSkip {'));
-      expect(sync, contains('isCloudQuotaExceeded: quotaSkippedFiles > 0'));
+      expect(
+        sync,
+        contains('isCloudQuotaExceeded: pass.quotaSkippedFiles > 0'),
+      );
 
       const s = SyncState();
       expect(s.isCloudQuotaExceeded, isFalse);

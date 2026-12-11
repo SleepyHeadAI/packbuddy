@@ -452,9 +452,7 @@ void main() {
     });
 
     test('in-app broadcast alerts follow the same marketing-consent rule as the push function', () {
-      final engine = readUnwrappedSource(
-        'lib/data/sync_engine/sync_engine.dart',
-      );
+      final engine = readUnwrappedSource('lib/data/sync_engine');
       expect(
         engine,
         contains("data['type'] != 'announcement' || targetAction == 'paywall'"),

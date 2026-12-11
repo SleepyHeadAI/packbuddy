@@ -7,6 +7,8 @@ import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/core/services/vault_pin_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/unwrapped_source.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -96,8 +98,7 @@ void main() {
   });
 
   group('Source guards (C3 / C4 / D1 / OOM)', () {
-    final syncEngine = File('lib/data/sync_engine/sync_engine.dart')
-        .readAsStringSync();
+    final syncEngine = readSource('lib/data/sync_engine');
     final vaultController = File(
       'lib/features/vault/presentation/controllers/vault_controller.dart',
     ).readAsStringSync();
