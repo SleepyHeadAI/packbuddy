@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "719651073535-439a6jc46dvdu7rba551vhiotvfppugl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sleepyhead.packbuddy",
+            "certificate_hash": "0a7a836a004898cf3cd8155f721a22803354c303"
+          }
+        },
+        {
+          "client_id": "719651073535-6vhfj0c6gu72qsh5653p0pj4epdpi8rq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sleepyhead.packbuddy",
+            "certificate_hash": "c573d755fe08313583692cb37f7f142f6212b47a"
+          }
+        },
+        {
           "client_id": "719651073535-k2i2qltulrebq0ck1rksvskv8nepmplj.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
