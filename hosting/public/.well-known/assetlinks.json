@@ -5,8 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.sleepyhead.packbuddy",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_APP_SIGNING_SHA256",
-        "REPLACE_WITH_UPLOAD_KEY_SHA256"
+        "5C:20:55:FF:06:D1:C1:42:64:47:CE:27:AC:38:09:08:FA:8B:BC:64:BF:FE:CA:69:E8:FC:13:2C:D5:C4:24:33"
       ]
     }
   }
