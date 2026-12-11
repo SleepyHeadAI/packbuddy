@@ -381,7 +381,7 @@ export const featureRegistry: readonly FeatureDef[] = [
   {
     id: 'freeLimits', section: 'revenue', title: 'Ücretsiz plan limitleri',
     params: [
-      { key: 'free_max_trips', label: 'Maks. seyahat', valueType: 'NUMBER', defaultValue: '2', description: 'Ücretsiz planda toplam seyahat.' },
+      { key: 'free_max_trips', label: 'Maks. toplam seyahat', valueType: 'NUMBER', defaultValue: '0', description: 'Ücretsiz planda toplam seyahat üst sınırı. 0 = sınırsız arşiv (yalnızca 1 aktif seyahat sınırı geçerli).' },
       { key: 'free_max_active_trips', label: 'Maks. aktif seyahat', valueType: 'NUMBER', defaultValue: '1', description: 'Aynı anda aktif seyahat.' },
       { key: 'free_max_itinerary_activities_per_day', label: 'Günlük maks. aktivite', valueType: 'NUMBER', defaultValue: '3', description: 'Gün başına plan aktivitesi.' },
       { key: 'free_max_vault_docs', label: 'Maks. kasa belgesi', valueType: 'NUMBER', defaultValue: '5', description: 'Sunucu kotası (5) yalnızca daraltılabilir.' },

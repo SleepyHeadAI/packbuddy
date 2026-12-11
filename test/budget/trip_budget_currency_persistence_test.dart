@@ -240,7 +240,9 @@ void main() {
         expect(makeBaseBtn, findsOneWidget);
         expect(find.text('Make USD Trip Currency'), findsOneWidget);
 
-        // Tap make base currency
+        // Tap make base currency (finished trips show the recap button above it)
+        await tester.ensureVisible(makeBaseBtn);
+        await tester.pumpAndSettle();
         await tester.tap(makeBaseBtn);
         await tester.pumpAndSettle();
 
@@ -282,6 +284,8 @@ void main() {
       expect(revertBtn, findsOneWidget);
 
       // Tap revert button
+      await tester.ensureVisible(revertBtn);
+      await tester.pumpAndSettle();
       await tester.tap(revertBtn);
       await tester.pumpAndSettle();
 

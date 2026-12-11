@@ -4352,4 +4352,125 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'PackBuddy-aanbieding 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dagen gratis proberen',
+      one: '1 dag gratis proberen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Start gratis proefperiode';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          '$days dagen gratis, daarna $price/jaar. Zeg op elk moment op in Google Play voordat de proefperiode eindigt, dan betaal je niets.',
+      one:
+          '1 dag gratis, daarna $price/jaar. Zeg op elk moment op in Google Play voordat de proefperiode eindigt, dan betaal je niets.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Bekijk abonnementen';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: nog $days dagen',
+      one: '$destination: nog 1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $count items in te pakken. Tik om je lijst af te maken.',
+      one: 'Nog 1 item in te pakken. Tik om je lijst af te maken.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'Alles is ingepakt. Goed gedaan, je bent klaar om te gaan!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Begin aan je paklijst zodat je niets vergeet.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'Goede reis naar $destination!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Je instapkaart en reisdocumenten staan klaar in de Kluis.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'Welkom terug uit $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'Je reisoverzichtskaart is klaar. Deel je route en reisdagen.';
+
+  @override
+  String get tripRecapTitle => 'Reisoverzicht';
+
+  @override
+  String get tripRecapShare => 'Overzicht delen';
+
+  @override
+  String get tripRecapShowSpending => 'Totale uitgaven tonen';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'Standaard uit, zodat je uitgaven privé blijven';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dagen',
+      one: 'dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'landen',
+      one: 'land',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Totaal uitgegeven';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Thema $number';
+  }
 }

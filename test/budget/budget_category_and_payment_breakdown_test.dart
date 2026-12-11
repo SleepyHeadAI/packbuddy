@@ -48,6 +48,17 @@ class FakeExpenseController extends StateNotifier<ExpenseState>
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
+    tester.scrollUntilVisible(
+      finder,
+      120,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -183,6 +194,12 @@ void main() {
         await tester.tap(find.byKey(const Key('expense_view_mode_1')));
         await tester.pumpAndSettle();
 
+        // Finished trips show the recap button first; scroll the last group into the build.
+        await _scrollTo(
+          tester,
+          find.byKey(const Key('category_group_Transport')),
+        );
+
         // Verify category groups exist
         expect(find.byKey(const Key('category_group_Food')), findsOneWidget);
         expect(
@@ -270,6 +287,8 @@ void main() {
         // Switch to Payment Method View Mode
         await tester.tap(find.byKey(const Key('expense_view_mode_2')));
         await tester.pumpAndSettle();
+
+        await _scrollTo(tester, find.byKey(const Key('payment_group_Cash')));
 
         // Verify payment groups exist
         expect(

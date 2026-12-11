@@ -88,6 +88,44 @@ class TripController extends StateNotifier<TripState> {
     }
   }
 
+  /// O1: (re)schedules [trip]'s reminder chain with its current packing progress and the
+  /// trip's ticket from the vault (opened by the trip-day reminder).
+  Future<void> syncTripChain(Trip trip) async {
+    try {
+      final reminders = TravelReminders(_notifications);
+      if (TravelReminders.tripChainSchedule(trip, DateTime.now()).isEmpty) {
+        await reminders.cancelTripChain(trip.id);
+        return;
+      }
+      final items = await _dbHelper.getChecklistItems(tripId: trip.id);
+      final docs = await _dbHelper.getDocuments(tripId: trip.id);
+      final ticket = docs
+          .where((d) => d.category.toLowerCase() == 'ticket')
+          .firstOrNull;
+      await reminders.syncTripChain(
+        trip,
+        packed: items.where((i) => i.isPacked).length,
+        total: items.length,
+        vaultDocId: ticket?.id,
+      );
+    } catch (e) {
+      debugPrint('[TripController] trip chain notice: $e');
+    }
+  }
+
+  /// Every trip's chain; also clears chains of trips no longer on this device.
+  Future<void> syncTripChains() async {
+    try {
+      await _notifications.cancelIdRange(
+        ReminderIds.tripChainStart,
+        ReminderIds.tripChainEnd,
+      );
+    } catch (_) {}
+    for (final trip in state.trips) {
+      await syncTripChain(trip);
+    }
+  }
+
   /// Resets controller state on logout or account switch
   void resetState() {
     state = const TripState();
@@ -109,6 +147,7 @@ class TripController extends StateNotifier<TripState> {
         _notifications.syncAllTripReminders(trips);
       } catch (_) {}
       syncActivityReminders();
+      syncTripChains();
 
       // Live listeners for shared trips in the 7-day window (K7); older ones use delta sync
       for (final t in trips) {
@@ -204,10 +243,11 @@ class TripController extends StateNotifier<TripState> {
         currency: defaultCurrency,
       );
 
-      // Schedule smart packing notifications (48h & 24h prior to departure)
+      // Reminder chain: packing 7 / 3 / 1 days before, trip day, recap (O1)
       try {
         await _notifications.scheduleTripReminder(newTrip);
       } catch (_) {}
+      await syncTripChain(newTrip);
 
       // Trigger background two-way sync safely
       try {
@@ -251,6 +291,7 @@ class TripController extends StateNotifier<TripState> {
         await _notifications.cancelReminder(tripToSave.id);
         await _notifications.scheduleTripReminder(tripToSave);
       } catch (_) {}
+      await syncTripChain(tripToSave);
 
       // Trigger background two-way sync safely
       try {
@@ -279,6 +320,7 @@ class TripController extends StateNotifier<TripState> {
       // Cancel associated packing and activity reminders
       try {
         await _notifications.cancelReminder(tripId);
+        await TravelReminders(_notifications).cancelTripChain(tripId);
       } catch (_) {}
       await syncActivityReminders();
 
@@ -507,6 +549,7 @@ class TripController extends StateNotifier<TripState> {
     }
     try {
       await _notifications.cancelReminder(tripId);
+      await TravelReminders(_notifications).cancelTripChain(tripId);
     } catch (_) {}
     await syncActivityReminders();
     AppWidgetService.syncCurrentState();

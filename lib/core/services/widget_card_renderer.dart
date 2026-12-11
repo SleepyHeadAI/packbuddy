@@ -3,6 +3,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:countries_world_map/countries_world_map.dart';
 import 'package:countries_world_map/data/maps/world_map.dart';
 
+import '../../features/budget/domain/trip_recap.dart';
 import '../../features/travel_map/domain/travel_country.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/currency_formatter.dart';
@@ -3145,5 +3146,181 @@ class WidgetCardRenderer {
         showLastExpense: showLastExpense,
       );
     }
+  }
+
+  // ===========================================================================
+  // 6. TRIP RECAP SHARE CARD (O11) — separate from the story / home widget designs
+  // ===========================================================================
+
+  /// Logical size of the recap card (9:16 story format); shared at 3x.
+  static const Size tripRecapSize = Size(360, 640);
+
+  static const Map<TripRecapTheme, List<Color>> tripRecapGradients = {
+    TripRecapTheme.standard: [Color(0xFF191817), Color(0xFF3A2A24)],
+    TripRecapTheme.sunset: [Color(0xFF3B1E54), Color(0xFFE8715A)],
+    TripRecapTheme.ocean: [Color(0xFF0B2545), Color(0xFF1B98A6)],
+    TripRecapTheme.forest: [Color(0xFF1B2D1F), Color(0xFF5C8D4F)],
+  };
+
+  /// Trip Recap card: route, days, countries and, only when [showSpending], the total spent.
+  /// [watermark] adds the PackBuddy mark (free plan).
+  static Widget buildTripRecapCard({
+    required TripRecap recap,
+    required AppLocalizations l10n,
+    TripRecapTheme theme = TripRecapTheme.standard,
+    bool showSpending = false,
+    bool watermark = true,
+  }) {
+    const onCard = Colors.white;
+    final muted = Colors.white.withValues(alpha: 0.72);
+    Widget stat(String value, String label) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: onCard,
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: muted, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+
+    return SizedBox.fromSize(
+      size: tripRecapSize,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: tripRecapGradients[theme]!,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(28, 40, 28, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.tripRecapTitle.toUpperCase(),
+                style: TextStyle(
+                  color: muted,
+                  fontSize: 13,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                recap.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: onCard,
+                  fontSize: 30,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 28),
+              for (final (i, stop) in recap.stops.take(5).indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Icon(
+                        i == 0
+                            ? Icons.flight_takeoff_rounded
+                            : Icons.place_rounded,
+                        color: onCard,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          stop,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: onCard, fontSize: 17),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const Spacer(),
+              if (recap.countryFlags.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    recap.countryFlags.take(8).join(' '),
+                    style: const TextStyle(fontSize: 26),
+                  ),
+                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  stat('${recap.days}', l10n.tripRecapDays(recap.days)),
+                  if (recap.countryFlags.isNotEmpty)
+                    stat(
+                      '${recap.countryFlags.length}',
+                      l10n.tripRecapCountries(recap.countryFlags.length),
+                    ),
+                ],
+              ),
+              if (showSpending) ...[
+                const SizedBox(height: 18),
+                Text(
+                  l10n.tripRecapSpent,
+                  style: TextStyle(color: muted, fontSize: 13),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    CurrencyFormatter.format(
+                      recap.totalSpent,
+                      currency: recap.currency,
+                      locale: l10n.localeName,
+                    ),
+                    style: const TextStyle(
+                      color: onCard,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              if (watermark)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    'PackBuddy',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.55),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

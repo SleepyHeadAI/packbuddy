@@ -26,6 +26,21 @@ class RemoteInt {
   }
 }
 
+/// A string Remote Config parameter restricted to [allowed] values; anything else (a typo in the
+/// console, a missing value) yields [fallback].
+class RemoteChoice {
+  final String key;
+  final String fallback;
+  final List<String> allowed;
+
+  const RemoteChoice(this.key, this.fallback, this.allowed);
+
+  String parse(String? raw) {
+    final value = raw?.trim() ?? '';
+    return allowed.contains(value) ? value : fallback;
+  }
+}
+
 /// Free-plan limits and in-app update thresholds, tunable (and A/B testable) from Firebase
 /// Remote Config without an app release.
 ///
@@ -42,7 +57,9 @@ class RemoteConfigService {
   RemoteConfigService._();
   static final RemoteConfigService instance = RemoteConfigService._();
 
-  static const freeMaxTrips = RemoteInt('free_max_trips', 2, min: 1, max: 50);
+  /// Total-trip cap for Free. 0 (default, O7) = no cap: 1 active trip + unlimited archive of
+  /// finished trips; any positive value restores a total cap.
+  static const freeMaxTrips = RemoteInt('free_max_trips', 0, min: 0, max: 50);
   static const freeMaxActiveTrips = RemoteInt(
     'free_max_active_trips',
     1,
@@ -91,6 +108,23 @@ class RemoteConfigService {
     max: 2100000000,
   );
 
+  /// Hours a gate-triggered paywall stays closed after the user dismissed one (0 = never).
+  static const paywallCooldownHours = RemoteInt(
+    'paywall_cooldown_hours',
+    24,
+    min: 0,
+    max: 720,
+  );
+
+  /// Paywall A/B arm (O8): preselected plan and card order. Sent as `paywall_variant`.
+  static const paywallVariant = RemoteChoice(
+    'paywall_variant',
+    'annual_default',
+    ['annual_default', 'monthly_default', 'monthly_first'],
+  );
+
+  static const List<RemoteChoice> choices = [paywallVariant];
+
   static const List<RemoteInt> all = [
     freeMaxTrips,
     freeMaxActiveTrips,
@@ -101,6 +135,7 @@ class RemoteConfigService {
     proMaxCloudGb,
     updateMinBuild,
     updateRecommendedBuild,
+    paywallCooldownHours,
   ];
 
   /// Raw values that came from the server; anything absent uses the parameter's default.
@@ -108,6 +143,9 @@ class RemoteConfigService {
   Future<void> _refresh = Future.value();
 
   int get(RemoteInt parameter) => parameter.parse(_remote[parameter.key]);
+
+  String choice(RemoteChoice parameter) =>
+      parameter.parse(_remote[parameter.key]);
 
   /// Completes once the background fetch started by [init] finished (or failed).
   Future<void> get refreshed => _refresh;
@@ -125,7 +163,10 @@ class RemoteConfigService {
     try {
       if (Firebase.apps.isEmpty) return;
       final config = FirebaseRemoteConfig.instance;
-      await config.setDefaults({for (final p in all) p.key: p.fallback});
+      await config.setDefaults({
+        for (final p in all) p.key: p.fallback,
+        for (final p in choices) p.key: p.fallback,
+      });
       await config.setConfigSettings(
         RemoteConfigSettings(
           fetchTimeout: const Duration(seconds: 10),
@@ -150,12 +191,15 @@ class RemoteConfigService {
   }
 
   void _read(FirebaseRemoteConfig config) {
-    for (final p in all) {
-      final value = config.getValue(p.key);
+    for (final key in [
+      ...all.map((p) => p.key),
+      ...choices.map((p) => p.key),
+    ]) {
+      final value = config.getValue(key);
       if (value.source == ValueSource.valueRemote) {
-        _remote[p.key] = value.asString();
+        _remote[key] = value.asString();
       } else {
-        _remote.remove(p.key);
+        _remote.remove(key);
       }
     }
   }

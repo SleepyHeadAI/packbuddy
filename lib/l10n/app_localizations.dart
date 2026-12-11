@@ -7507,6 +7507,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PackBuddy Deal 🚀'**
   String get broadcastDefaultTitle;
+
+  /// Annual plan card badge: length of the Google Play free trial
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1-day free trial} other{{days}-day free trial}}'**
+  String paywallTrialBadge(int days);
+
+  /// Paywall purchase button when the annual free trial is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Start free trial'**
+  String get paywallTrialCta;
+
+  /// Paywall: trial length, the yearly price charged after it and how to cancel
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Free for 1 day, then {price}/year. Cancel anytime in Google Play before the trial ends and you won\'t be charged.} other{Free for {days} days, then {price}/year. Cancel anytime in Google Play before the trial ends and you won\'t be charged.}}'**
+  String paywallTrialDisclosure(int days, String price);
+
+  /// Snackbar action that opens the paywall during its cooldown
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get paywallSeePlans;
+
+  /// Reminder title: days until the trip starts
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{{destination}: 1 day to go} other{{destination}: {days} days to go}}'**
+  String notificationTripCountdownTitle(int days, String destination);
+
+  /// Reminder body: packing items still unpacked
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item left to pack. Tap to finish your list.} other{{count} items left to pack. Tap to finish your list.}}'**
+  String notificationPackingLeftBody(int count);
+
+  /// Reminder body: every packing item is packed
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is packed. Nice work, you\'re ready to go!'**
+  String get notificationPackingDoneBody;
+
+  /// Reminder body: the trip has no packing list yet
+  ///
+  /// In en, this message translates to:
+  /// **'Start your packing list so nothing gets left behind.'**
+  String get notificationPackingEmptyBody;
+
+  /// Trip-day morning reminder title
+  ///
+  /// In en, this message translates to:
+  /// **'Have a great trip to {destination}!'**
+  String notificationTripDayTitle(String destination);
+
+  /// Trip-day reminder body: opens the vault
+  ///
+  /// In en, this message translates to:
+  /// **'Your boarding pass and travel documents are one tap away in the Vault.'**
+  String get notificationTripDayBody;
+
+  /// Reminder the day after a trip ends
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back from {destination}'**
+  String notificationRecapTitle(String destination);
+
+  /// Reminder body: the trip recap card is ready to share
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip recap card is ready. Share your route and days on the road.'**
+  String get notificationRecapBody;
+
+  /// Trip Recap share card / sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Trip recap'**
+  String get tripRecapTitle;
+
+  /// Button: share the Trip Recap card
+  ///
+  /// In en, this message translates to:
+  /// **'Share trip recap'**
+  String get tripRecapShare;
+
+  /// Switch: show the total spent on the recap card
+  ///
+  /// In en, this message translates to:
+  /// **'Show total spending'**
+  String get tripRecapShowSpending;
+
+  /// Switch subtitle: spending is hidden by default
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default to keep your spending private'**
+  String get tripRecapShowSpendingHint;
+
+  /// Recap card label under the number of days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days}}'**
+  String tripRecapDays(int count);
+
+  /// Recap card label under the number of countries
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{country} other{countries}}'**
+  String tripRecapCountries(int count);
+
+  /// Recap card label above the total spent
+  ///
+  /// In en, this message translates to:
+  /// **'Total spent'**
+  String get tripRecapSpent;
+
+  /// Accessibility label of a recap theme swatch
+  ///
+  /// In en, this message translates to:
+  /// **'Theme {number}'**
+  String tripRecapTheme(int number);
 }
 
 class _AppLocalizationsDelegate

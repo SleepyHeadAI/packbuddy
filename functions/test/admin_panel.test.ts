@@ -288,7 +288,7 @@ describe('Remote Config editor', () => {
   it('lists parameters and publishes a reviewed diff with an audit entry', async () => {
     const got = await adminCall(adminGetRemoteConfig, {}) as { etag: string; parameters: Array<{ key: string; bounds: unknown }> };
     assert.equal(got.etag, 'etag-1');
-    assert.deepEqual(got.parameters.find((p) => p.key === 'free_max_trips')?.bounds, { min: 1, max: 50 });
+    assert.deepEqual(got.parameters.find((p) => p.key === 'free_max_trips')?.bounds, { min: 0, max: 50 });
 
     await rejectsWith(adminCall(adminPublishRemoteConfig, { etag: 'old', changes: [{ key: 'free_max_trips', value: '3' }] }),
       'aborted', 'stale_template');

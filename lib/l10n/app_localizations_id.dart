@@ -4357,4 +4357,119 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'Promo PackBuddy 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Uji coba gratis $days hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Mulai uji coba gratis';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Gratis $days hari, lalu $price/tahun. Batalkan kapan saja di Google Play sebelum uji coba berakhir agar tidak ditagih.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Lihat paket';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: $days hari lagi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Tinggal $count barang lagi untuk dikemas. Ketuk untuk menyelesaikan daftar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'Semua sudah dikemas. Mantap, kamu siap berangkat!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Mulai daftar kemasmu agar tidak ada yang tertinggal.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'Selamat jalan ke $destination!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Boarding pass dan dokumen perjalananmu tinggal satu ketukan di Brankas.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'Selamat datang kembali dari $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'Kartu rekap perjalananmu sudah siap. Bagikan rute dan hari-hari perjalananmu.';
+
+  @override
+  String get tripRecapTitle => 'Rekap perjalanan';
+
+  @override
+  String get tripRecapShare => 'Bagikan rekap';
+
+  @override
+  String get tripRecapShowSpending => 'Tampilkan total pengeluaran';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'Nonaktif secara default agar pengeluaranmu tetap privat';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'negara',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Total pengeluaran';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Tema $number';
+  }
 }

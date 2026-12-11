@@ -4353,4 +4353,118 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'Ưu đãi PackBuddy 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dùng thử miễn phí $days ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Bắt đầu dùng thử miễn phí';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Miễn phí $days ngày, sau đó $price/năm. Hủy bất cứ lúc nào trên Google Play trước khi hết thời gian dùng thử để không bị tính phí.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Xem gói';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: còn $days ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count món cần xếp. Chạm để hoàn tất danh sách.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'Đã xếp xong mọi thứ. Tuyệt vời, bạn đã sẵn sàng lên đường!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Hãy bắt đầu danh sách đồ cần mang để không bỏ sót gì.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'Chúc chuyến đi $destination thật vui!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Thẻ lên máy bay và giấy tờ du lịch chỉ cách một chạm trong Két an toàn.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'Chào mừng trở về từ $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'Thẻ tóm tắt chuyến đi của bạn đã sẵn sàng. Chia sẻ lộ trình và số ngày trên đường.';
+
+  @override
+  String get tripRecapTitle => 'Tóm tắt chuyến đi';
+
+  @override
+  String get tripRecapShare => 'Chia sẻ tóm tắt';
+
+  @override
+  String get tripRecapShowSpending => 'Hiện tổng chi tiêu';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'Mặc định tắt để giữ kín chi tiêu của bạn';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'quốc gia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Tổng chi tiêu';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Chủ đề $number';
+  }
 }

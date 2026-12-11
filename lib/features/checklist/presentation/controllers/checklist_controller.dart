@@ -14,6 +14,7 @@ import '../../domain/packing_templates.dart';
 import '../../domain/airline_baggage_guide.dart';
 import '../../domain/canonical_packing_catalog.dart';
 import '../../../auth/auth_controller.dart';
+import '../../../budget/presentation/controllers/trip_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Baggage allowance selection mode: All bags, Cabin only, Checked only, or None
@@ -237,6 +238,10 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
       } catch (_) {}
       try {
         AppWidgetService.syncCurrentState();
+      } catch (_) {}
+      // O1: the reminder chain's "X items left" follows the list.
+      try {
+        _ref?.read(tripControllerProvider.notifier).syncTripChains();
       } catch (_) {}
     });
   }

@@ -190,6 +190,92 @@ class TravelReminders {
     );
   }
 
+  // ---------------------------------------------------------- trip chain (O1)
+
+  /// Days before departure of the packing reminders, at [documentReminderHour].
+  static const List<int> packingLeadDays = [7, 3, 1];
+  static const int tripDayHour = 8;
+  static const int recapHour = 10;
+  static const int _chainSlots = 5;
+
+  /// Future steps of [trip]'s chain. Slots 0-2: packing (7 / 3 / 1 days before), 3: trip-day
+  /// morning (opens the vault), 4: the day after the trip ends (offers the recap card).
+  static List<({int id, DateTime when, int slot})> tripChainSchedule(
+    Trip trip,
+    DateTime now,
+  ) {
+    if (trip.isDeleted) return const [];
+    final s = trip.startDate, e = trip.endDate;
+    final times = [
+      for (final d in packingLeadDays)
+        DateTime(s.year, s.month, s.day - d, documentReminderHour),
+      DateTime(s.year, s.month, s.day, tripDayHour),
+      DateTime(e.year, e.month, e.day + 1, recapHour),
+    ];
+    return [
+      for (var slot = 0; slot < times.length; slot++)
+        if (times[slot].isAfter(now))
+          (
+            id: ReminderIds.tripChain(trip.id, slot),
+            when: times[slot],
+            slot: slot,
+          ),
+    ];
+  }
+
+  Future<void> cancelTripChain(String tripId) => _notifications.cancelIds([
+    for (var slot = 0; slot < _chainSlots; slot++)
+      ReminderIds.tripChain(tripId, slot),
+  ]);
+
+  /// (Re)schedules [trip]'s chain with its packing progress now ([packed] of [total]), so the
+  /// text matches the list; callers resync whenever the list changes. [vaultDocId]: the trip's
+  /// ticket in the vault, opened on the trip day. Follows the packing reminders switch.
+  Future<void> syncTripChain(
+    Trip trip, {
+    required int packed,
+    required int total,
+    String? vaultDocId,
+  }) async {
+    await cancelTripChain(trip.id);
+    if (!_prefs.isPackingRemindersEnabled()) return;
+    final l10n = appL10nFor();
+    final place = trip.destination.trim().isNotEmpty
+        ? trip.destination.trim()
+        : trip.title;
+    final left = total - packed < 0 ? 0 : total - packed;
+    for (final r in tripChainSchedule(trip, _now())) {
+      final (title, body, payload) = switch (r.slot) {
+        < 3 => (
+          l10n.notificationTripCountdownTitle(packingLeadDays[r.slot], place),
+          total == 0
+              ? l10n.notificationPackingEmptyBody
+              : left == 0
+              ? l10n.notificationPackingDoneBody
+              : l10n.notificationPackingLeftBody(left),
+          'trip:${trip.id}',
+        ),
+        3 => (
+          l10n.notificationTripDayTitle(place),
+          l10n.notificationTripDayBody,
+          'vault:${vaultDocId ?? ''}',
+        ),
+        _ => (
+          l10n.notificationRecapTitle(place),
+          l10n.notificationRecapBody,
+          'recap:${trip.id}',
+        ),
+      };
+      await _notifications.scheduleReminder(
+        id: r.id,
+        when: r.when,
+        title: title,
+        body: body,
+        payload: payload,
+      );
+    }
+  }
+
   // ------------------------------------------------------------------- budget
 
   /// Threshold reached by [spent] against [budget]: 0, 80 or 100 (integer math, no float drift).

@@ -33,7 +33,7 @@ void main() {
     test(
       'without fetched values every limit is the current built-in default',
       () {
-        expect(ProFeatureGate.kFreeMaxTrips, 2);
+        expect(ProFeatureGate.kFreeMaxTrips, 0);
         expect(ProFeatureGate.kFreeMaxActiveTrips, 1);
         expect(ProFeatureGate.kFreeMaxVaultDocs, 5);
         expect(ProFeatureGate.kFreeMaxItineraryActivitiesPerDay, 3);
@@ -48,7 +48,7 @@ void main() {
     test('init without Firebase never throws and keeps the defaults', () async {
       await config.init();
       await config.refreshed;
-      expect(ProFeatureGate.kFreeMaxTrips, 2);
+      expect(ProFeatureGate.kFreeMaxTrips, 0);
     });
 
     test('every parameter default lies inside its own range', () {

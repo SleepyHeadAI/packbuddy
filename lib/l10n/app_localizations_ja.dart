@@ -4206,4 +4206,112 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'PackBuddy のお得情報 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日間無料トライアル',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => '無料トライアルを開始';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日間無料、その後は年額$price。トライアル終了前にGoogle Playでいつでも解約すれば料金はかかりません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'プランを見る';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destinationまであと$days日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'パッキング残り$count点。タップしてリストを仕上げましょう。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody => 'すべてパッキング完了。準備万端、いってらっしゃい！';
+
+  @override
+  String get notificationPackingEmptyBody => '忘れ物がないよう、パッキングリストを作り始めましょう。';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return '$destinationへの旅を楽しんで！';
+  }
+
+  @override
+  String get notificationTripDayBody => '搭乗券と旅行書類は金庫からワンタップで開けます。';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return '$destinationからおかえりなさい';
+  }
+
+  @override
+  String get notificationRecapBody => '旅のまとめカードができました。ルートと旅の日数をシェアしましょう。';
+
+  @override
+  String get tripRecapTitle => '旅のまとめ';
+
+  @override
+  String get tripRecapShare => 'まとめをシェア';
+
+  @override
+  String get tripRecapShowSpending => '合計支出を表示';
+
+  @override
+  String get tripRecapShowSpendingHint => '支出を非公開にするため、初期設定はオフです';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'か国',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => '合計支出';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'テーマ $number';
+  }
 }

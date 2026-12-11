@@ -14,7 +14,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ProFeatureGate Static Limits & Entitlement Logic', () {
-    test('Trip limit: Free allows 1 active and 2 total trips; Pro allows unlimited', () {
+    test('Trip limit: Free allows 1 active trip + unlimited archive; Pro allows unlimited', () {
       // Free tier: 0 trips -> Allowed
       expect(
         ProFeatureGate.canCreateTrip(
@@ -35,14 +35,14 @@ void main() {
         isFalse,
       );
 
-      // Free tier: 2 completed trips -> Blocked (max 2 total)
+      // Free tier: 12 completed trips, none active -> Allowed (archive is unlimited)
       expect(
         ProFeatureGate.canCreateTrip(
           isPro: false,
-          totalTrips: 2,
+          totalTrips: 12,
           activeTrips: 0,
         ),
-        isFalse,
+        isTrue,
       );
 
       // Pro tier: unlimited active and total trips
@@ -339,7 +339,10 @@ void main() {
           totalTrips: trips.length,
           activeTrips: 0,
         );
-        expect(canCreate6th, isFalse); // Gracefully blocked from creating new trips, but existing 5 are intact!
+        expect(
+          canCreate6th,
+          isTrue,
+        ); // All 5 are finished: the archive never blocks a new trip
 
         // Same for 10 vault documents
         final docs = List.generate(

@@ -32,6 +32,12 @@ class MockTripNotifier extends StateNotifier<TripState>
   Future<void> syncActivityReminders() async {}
 
   @override
+  Future<void> syncTripChain(Trip trip) async {}
+
+  @override
+  Future<void> syncTripChains() async {}
+
+  @override
   Future<void> loadTrips({String? userId}) async {}
 
   @override

@@ -15,6 +15,7 @@ import 'package:packbuddy/core/utils/currency_formatter.dart';
 import 'package:packbuddy/core/services/currency_service.dart';
 import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/currency_picker_sheet.dart';
+import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_recap_sheet.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
@@ -873,6 +874,25 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         onOpenCrew: () => _openTripCrew(currentTrip),
                       ),
                       const SizedBox(height: 16),
+
+                      // 1.2. TRIP RECAP (O11): finished trips get a shareable card
+                      if (currentTrip.isPast) ...[
+                        OutlinedButton.icon(
+                          key: const Key('trip_recap_button'),
+                          onPressed: () =>
+                              TripRecapSheet.show(context, currentTrip),
+                          icon: const Icon(Icons.auto_awesome_rounded),
+                          label: Text(
+                            l10n.tripRecapShare,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
 
                       // 1.5. ITINERARY / DAY-BY-DAY PLANNER CARD
                       _buildItineraryCard(currentTrip, theme, lang),

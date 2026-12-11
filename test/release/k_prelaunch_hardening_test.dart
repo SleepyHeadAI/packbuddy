@@ -152,6 +152,7 @@ void main() {
         expect(dismissed, {
           'trigger_source': 'settings',
           'feature_key': 'none',
+          'paywall_variant': 'annual_default',
         });
       },
     );

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../features/budget/domain/trip.dart';
@@ -119,6 +122,28 @@ class ShareService {
         '${t.inviteCode}: $inviteCode\n\n'
         '${t.shareInviteHowTo}';
     return await _shareText(text, subject: t.shareInviteSubject(title));
+  }
+
+  /// Shares a rendered PNG (e.g. the Trip Recap card, O11) from the temp directory.
+  static Future<bool> sharePng(
+    Uint8List png, {
+    required String fileName,
+    String? text,
+  }) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$fileName.png');
+      await file.writeAsBytes(png, flush: true);
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/png')],
+          text: text,
+        ),
+      );
+      return result.status == ShareResultStatus.success;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Public helper to share arbitrary text across channels with clipboard fallback

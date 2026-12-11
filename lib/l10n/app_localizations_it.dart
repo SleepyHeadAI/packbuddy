@@ -4363,4 +4363,126 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'Offerta PackBuddy 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days giorni di prova gratuita',
+      one: '1 giorno di prova gratuita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Inizia la prova gratuita';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Gratis per $days giorni, poi $price/anno. Annulla quando vuoi su Google Play prima della fine della prova e non ti verrà addebitato nulla.',
+      one:
+          'Gratis per 1 giorno, poi $price/anno. Annulla quando vuoi su Google Play prima della fine della prova e non ti verrà addebitato nulla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Vedi i piani';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: mancano $days giorni',
+      one: '$destination: manca 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Mancano $count oggetti da mettere in valigia. Tocca per completare la lista.',
+      one: 'Manca 1 oggetto da mettere in valigia. Tocca per completare la lista.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'È tutto in valigia. Ottimo lavoro, sei pronto a partire!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Inizia la tua lista bagagli per non dimenticare nulla.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'Buon viaggio a $destination!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Carta d\'imbarco e documenti di viaggio sono a portata di tocco nella Cassaforte.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'Bentornato da $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'La tua scheda riepilogo del viaggio è pronta. Condividi il percorso e i giorni in viaggio.';
+
+  @override
+  String get tripRecapTitle => 'Riepilogo del viaggio';
+
+  @override
+  String get tripRecapShare => 'Condividi riepilogo';
+
+  @override
+  String get tripRecapShowSpending => 'Mostra la spesa totale';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'Disattivato per impostazione predefinita per mantenere private le spese';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'giorni',
+      one: 'giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'paesi',
+      one: 'paese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Totale speso';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Tema $number';
+  }
 }

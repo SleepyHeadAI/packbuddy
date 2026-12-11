@@ -4,6 +4,8 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/core/services/preferences_service.dart';
+import 'package:packbuddy/core/services/remote_config_service.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
@@ -28,14 +30,73 @@ class PaywallSheet extends ConsumerWidget {
     this.highlightFeature,
   });
 
+  /// Remote Config A/B arm (`paywall_variant`): preselected plan and plan-card order.
+  static String get variant =>
+      RemoteConfigService.instance.choice(RemoteConfigService.paywallVariant);
+
+  @visibleForTesting
+  static SubscriptionPlan defaultPlanFor(String variant) =>
+      variant == 'annual_default'
+      ? SubscriptionPlan.annual
+      : SubscriptionPlan.monthly;
+
+  /// A paywall opened by a locked feature (anything but the user's own "Pro" entry, `settings`)
+  /// stays closed for `paywall_cooldown_hours` after the user dismissed one.
+  @visibleForTesting
+  static bool inCooldown(String triggerSource, {DateTime? now}) {
+    if (triggerSource == 'settings') return false;
+    final hours = RemoteConfigService.instance.get(
+      RemoteConfigService.paywallCooldownHours,
+    );
+    final at = PreferencesService.instance.getPaywallDismissedAt();
+    if (hours == 0 || at == null) return false;
+    return (now ?? DateTime.now()).difference(at) < Duration(hours: hours);
+  }
+
   static Future<void> show(
     BuildContext context, {
     String triggerSource = 'settings',
     String? highlightFeature,
+    bool ignoreCooldown = false,
   }) {
+    if (!ignoreCooldown && inCooldown(triggerSource)) {
+      // Respect the "no": a quiet hint with a way in, instead of the full sheet again.
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              key: const Key('paywall_cooldown_snack'),
+              behavior: SnackBarBehavior.floating,
+              content: Text(l10n.proFeatureHighlightedBadge),
+              action: SnackBarAction(
+                label: l10n.paywallSeePlans,
+                onPressed: () => show(
+                  context,
+                  triggerSource: triggerSource,
+                  highlightFeature: highlightFeature,
+                  ignoreCooldown: true,
+                ),
+              ),
+            ),
+          );
+      }
+      return Future.value();
+    }
+    final arm = variant;
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      if (!container.read(proSubscriptionProvider).isPro) {
+        container
+            .read(proSubscriptionProvider.notifier)
+            .selectPlan(defaultPlanFor(arm));
+      }
+    } catch (_) {} // no ProviderScope above (never in the app)
     TelemetryService.instance.logPaywallViewed(
       triggerSource: triggerSource,
       highlightFeature: highlightFeature,
+      variant: arm,
     );
     // The sheet pops `true` after a purchase or restore; any other close is a dismissal (K8).
     return showModalBottomSheet<bool>(
@@ -57,7 +118,10 @@ class PaywallSheet extends ConsumerWidget {
         ),
       ),
     ).then((converted) {
-      if (converted != true) TelemetryService.instance.logPaywallDismissed();
+      if (converted != true) {
+        TelemetryService.instance.logPaywallDismissed();
+        PreferencesService.instance.setPaywallDismissedAt(DateTime.now());
+      }
     });
   }
 
@@ -137,6 +201,46 @@ class PaywallSheet extends ConsumerWidget {
     final storeUnreachable =
         proState.storeChecked &&
         (monthlyProduct == null || annualProduct == null);
+    // O8: the annual free trial, shown with the price charged after it.
+    final trial = annualProduct != null ? proState.annualTrial : null;
+    final trialSelected =
+        trial != null && proState.activePlan == SubscriptionPlan.annual;
+    final monthlyFirst = variant == 'monthly_first';
+    final planCards = <Widget>[
+      Expanded(
+        child: _PlanOptionCard(
+          key: const Key('paywall_plan_annual'),
+          title: l10n.annual,
+          price: annualPriceText,
+          subPrice: annualSubPriceText,
+          badge: trial != null
+              ? l10n.paywallTrialBadge(trial.days)
+              : l10n.annualSave,
+          isSelected: proState.activePlan == SubscriptionPlan.annual,
+          onTap: () {
+            ref
+                .read(proSubscriptionProvider.notifier)
+                .selectPlan(SubscriptionPlan.annual);
+          },
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: _PlanOptionCard(
+          key: const Key('paywall_plan_monthly'),
+          title: l10n.monthly,
+          price: monthlyPriceText,
+          subPrice: null,
+          badge: null,
+          isSelected: proState.activePlan == SubscriptionPlan.monthly,
+          onTap: () {
+            ref
+                .read(proSubscriptionProvider.notifier)
+                .selectPlan(SubscriptionPlan.monthly);
+          },
+        ),
+      ),
+    ];
 
     // Small underlined legal links, but with a full 48dp tap target.
     final legalLinkStyle = TextButton.styleFrom(
@@ -364,39 +468,10 @@ class PaywallSheet extends ConsumerWidget {
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _PlanOptionCard(
-                          title: l10n.annual,
-                          price: annualPriceText,
-                          subPrice: annualSubPriceText,
-                          badge: l10n.annualSave,
-                          isSelected:
-                              proState.activePlan == SubscriptionPlan.annual,
-                          onTap: () {
-                            ref
-                                .read(proSubscriptionProvider.notifier)
-                                .selectPlan(SubscriptionPlan.annual);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _PlanOptionCard(
-                          title: l10n.monthly,
-                          price: monthlyPriceText,
-                          subPrice: null,
-                          badge: null,
-                          isSelected:
-                              proState.activePlan == SubscriptionPlan.monthly,
-                          onTap: () {
-                            ref
-                                .read(proSubscriptionProvider.notifier)
-                                .selectPlan(SubscriptionPlan.monthly);
-                          },
-                        ),
-                      ),
-                    ],
+                    // monthly_first arm: the same two cards in reverse order.
+                    children: monthlyFirst
+                        ? planCards.reversed.toList()
+                        : planCards,
                   ),
                 ),
                 if (storeUnreachable) ...[
@@ -481,11 +556,33 @@ class PaywallSheet extends ConsumerWidget {
                           }
                         },
                   isLoading: proState.isLoading,
-                  label: l10n.subscribeNow,
+                  label: trialSelected
+                      ? l10n.paywallTrialCta
+                      : l10n.subscribeNow,
                   isExpanded: true,
                   size: AppButtonSize.large,
                 ),
                 const SizedBox(height: 10),
+                if (trialSelected) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      l10n.paywallTrialDisclosure(
+                        trial.days,
+                        annualProduct!.price,
+                      ),
+                      key: const Key('paywall_trial_disclosure'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurface,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
 
                 // Pre-purchase subscription disclosure (auto-renewal & cancellation via Google Play)
                 Padding(
@@ -767,6 +864,7 @@ class _PlanOptionCard extends StatelessWidget {
   final VoidCallback onTap;
 
   const _PlanOptionCard({
+    super.key,
     required this.title,
     required this.price,
     this.subPrice,

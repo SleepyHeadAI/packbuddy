@@ -1013,6 +1013,16 @@ class PreferencesService {
     await _prefs?.setBool(key, value);
   }
 
+  // --- Paywall cooldown (O8): when the user last closed a paywall without buying ---
+  static const String keyPaywallDismissedAt = 'packbuddy_paywall_dismissed_at';
+  DateTime? getPaywallDismissedAt() {
+    final ms = _prefs?.getInt(keyPaywallDismissedAt);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> setPaywallDismissedAt(DateTime at) async =>
+      _prefs?.setInt(keyPaywallDismissedAt, at.millisecondsSinceEpoch);
+
   // --- User Feedback Cache ---
   static const String keyFeedbackCache = 'packbuddy_user_feedback_cache';
   String? getFeedbackCache() => _prefs?.getString(keyFeedbackCache);

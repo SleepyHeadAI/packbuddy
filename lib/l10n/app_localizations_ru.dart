@@ -4356,4 +4356,139 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'Предложение PackBuddy 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дня бесплатно',
+      many: '$days дней бесплатно',
+      few: '$days дня бесплатно',
+      one: '$days день бесплатно',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Начать бесплатный период';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          '$days дня бесплатно, затем $price/год. Отмените в Google Play до конца пробного периода, и плата не спишется.',
+      many:
+          '$days дней бесплатно, затем $price/год. Отмените в Google Play до конца пробного периода, и плата не спишется.',
+      few:
+          '$days дня бесплатно, затем $price/год. Отмените в Google Play до конца пробного периода, и плата не спишется.',
+      one:
+          '$days день бесплатно, затем $price/год. Отмените в Google Play до конца пробного периода, и плата не спишется.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Посмотреть планы';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: осталось $days дня',
+      many: '$destination: осталось $days дней',
+      few: '$destination: осталось $days дня',
+      one: '$destination: остался $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось упаковать $count вещи. Нажмите, чтобы завершить список.',
+      many: 'Осталось упаковать $count вещей. Нажмите, чтобы завершить список.',
+      few: 'Осталось упаковать $count вещи. Нажмите, чтобы завершить список.',
+      one: 'Осталось упаковать $count вещь. Нажмите, чтобы завершить список.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'Всё упаковано. Отлично, можно отправляться!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Начните список вещей, чтобы ничего не забыть.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'Хорошей поездки: $destination!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Посадочный талон и документы открываются в одно касание в Сейфе.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'С возвращением: $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'Карточка итогов поездки готова. Поделитесь маршрутом и днями в пути.';
+
+  @override
+  String get tripRecapTitle => 'Итоги поездки';
+
+  @override
+  String get tripRecapShare => 'Поделиться итогами';
+
+  @override
+  String get tripRecapShowSpending => 'Показать общие расходы';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'По умолчанию выключено, чтобы расходы оставались личными';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'дня',
+      many: 'дней',
+      few: 'дня',
+      one: 'день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'страны',
+      many: 'стран',
+      few: 'страны',
+      one: 'страна',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Всего потрачено';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Тема $number';
+  }
 }

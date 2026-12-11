@@ -34,6 +34,7 @@ abstract final class AppScreens {
   static const map = 'map';
   static const travelBuddy = 'travel_buddy';
   static const emergencyGuide = 'emergency_guide';
+  static const tripRecap = 'trip_recap';
   static const paywall = 'paywall';
   static const settings = 'settings';
 
@@ -351,16 +352,20 @@ class TelemetryService {
   Map<String, Object> _paywallContext = const {
     'trigger_source': 'unknown',
     'feature_key': 'none',
+    'paywall_variant': 'annual_default',
   };
 
   /// Captures paywall impression events with optional contextual highlight
   Future<void> logPaywallViewed({
     required String triggerSource,
     String? highlightFeature,
+    String variant = 'annual_default',
   }) async {
+    // `paywall_variant` (Remote Config A/B arm) rides on every later paywall / purchase event.
     _paywallContext = {
       'trigger_source': triggerSource,
       'feature_key': highlightFeature ?? 'none',
+      'paywall_variant': variant,
     };
     final props = <String, Object>{
       ..._paywallContext,
@@ -397,11 +402,13 @@ class TelemetryService {
   Future<void> logPurchaseStarted({
     required String productId,
     required String plan,
+    bool trial = false,
   }) async {
     final props = <String, Object>{
       ..._paywallContext,
       'product_id': productId,
       'plan': plan,
+      'trial': trial,
     };
     _record('purchase_started', props);
 

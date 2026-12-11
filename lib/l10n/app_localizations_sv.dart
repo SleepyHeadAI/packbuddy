@@ -4343,4 +4343,125 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'PackBuddy-erbjudande 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dagars gratis provperiod',
+      one: '1 dags gratis provperiod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Starta gratis provperiod';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Gratis i $days dagar, sedan $price/år. Avsluta när som helst i Google Play innan provperioden slutar så debiteras du inte.',
+      one:
+          'Gratis i 1 dag, sedan $price/år. Avsluta när som helst i Google Play innan provperioden slutar så debiteras du inte.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Se planer';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: $days dagar kvar',
+      one: '$destination: 1 dag kvar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saker kvar att packa. Tryck för att slutföra listan.',
+      one: '1 sak kvar att packa. Tryck för att slutföra listan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'Allt är packat. Snyggt jobbat, du är redo att åka!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Börja på din packlista så att inget glöms kvar.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'Trevlig resa till $destination!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Ditt boardingkort och dina resedokument finns ett tryck bort i Valvet.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'Välkommen hem från $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'Ditt resesammanfattningskort är klart. Dela din rutt och dina resdagar.';
+
+  @override
+  String get tripRecapTitle => 'Resesammanfattning';
+
+  @override
+  String get tripRecapShare => 'Dela sammanfattning';
+
+  @override
+  String get tripRecapShowSpending => 'Visa totala utgifter';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'Av som standard så att dina utgifter förblir privata';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dagar',
+      one: 'dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'länder',
+      one: 'land',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Totalt spenderat';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Tema $number';
+  }
 }

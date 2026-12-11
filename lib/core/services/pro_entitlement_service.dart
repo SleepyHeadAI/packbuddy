@@ -11,7 +11,8 @@ import 'package:packbuddy/features/travel_map/presentation/widgets/travel_map_st
 
 /// Single source of truth for PackBuddy Pro limits & feature gates.
 ///
-/// The numeric limits come from Firebase Remote Config with built-in defaults (2 trips, 1 active,
+/// The numeric limits come from Firebase Remote Config with built-in defaults (1 active trip +
+/// unlimited archive,
 /// 5 vault docs, 10 MB per file, 50 MB free / 5 GB Pro cloud, 3 activities a day); see
 /// [RemoteConfigService] for the parameter keys, ranges and the server-side quota caps.
 class ProFeatureGate {
@@ -63,8 +64,9 @@ class ProFeatureGate {
     required int activeTrips,
   }) {
     if (isPro) return true;
+    // Active = ongoing or upcoming; finished trips are an unlimited archive unless capped.
     if (activeTrips >= kFreeMaxActiveTrips) return false;
-    if (totalTrips >= kFreeMaxTrips) return false;
+    if (kFreeMaxTrips > 0 && totalTrips >= kFreeMaxTrips) return false;
     return true;
   }
 

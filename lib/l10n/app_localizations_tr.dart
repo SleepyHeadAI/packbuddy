@@ -4357,4 +4357,125 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'PackBuddy Fırsatı 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün ücretsiz deneme',
+      one: '1 gün ücretsiz deneme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'Ücretsiz denemeyi başlat';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          '$days gün ücretsiz, ardından yıllık $price. Deneme bitmeden Google Play\'den istediğin zaman iptal edersen ücret alınmaz.',
+      one:
+          '1 gün ücretsiz, ardından yıllık $price. Deneme bitmeden Google Play\'den istediğin zaman iptal edersen ücret alınmaz.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'Planları gör';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: $days gün kaldı',
+      one: '$destination: 1 gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Paketlenecek $count eşya kaldı. Listeni tamamlamak için dokun.',
+      one: 'Paketlenecek 1 eşya kaldı. Listeni tamamlamak için dokun.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'Her şey paketlendi. Harika, yola çıkmaya hazırsın!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'Hiçbir şeyi unutmamak için paket listeni oluşturmaya başla.';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return '$destination yolculuğun keyifli geçsin!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'Biniş kartın ve seyahat belgelerin Kasa\'da, bir dokunuş uzağında.';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'Tekrar hoş geldin! $destination nasıldı?';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'Seyahat özeti kartın hazır. Rotanı ve yolda geçen günlerini paylaş.';
+
+  @override
+  String get tripRecapTitle => 'Seyahat özeti';
+
+  @override
+  String get tripRecapShare => 'Seyahat özetini paylaş';
+
+  @override
+  String get tripRecapShowSpending => 'Toplam harcamayı göster';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'Harcamaların gizli kalsın diye varsayılan olarak kapalı';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gün',
+      one: 'gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ülke',
+      one: 'ülke',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'Toplam harcama';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'Tema $number';
+  }
 }

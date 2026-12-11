@@ -4329,4 +4329,118 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'ดีลจาก PackBuddy 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ทดลองใช้ฟรี $days วัน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => 'เริ่มทดลองใช้ฟรี';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'ฟรี $days วัน จากนั้น $price/ปี ยกเลิกได้ทุกเมื่อใน Google Play ก่อนสิ้นสุดช่วงทดลองเพื่อไม่ให้ถูกเรียกเก็บเงิน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => 'ดูแพ็กเกจ';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination: อีก $days วัน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เหลืออีก $count รายการที่ต้องแพ็ก แตะเพื่อจัดรายการให้เสร็จ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody =>
+      'แพ็กครบแล้ว เยี่ยมมาก พร้อมออกเดินทางแล้ว!';
+
+  @override
+  String get notificationPackingEmptyBody =>
+      'เริ่มทำรายการแพ็กของ จะได้ไม่ลืมอะไรไว้';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return 'ขอให้เดินทางไป $destination อย่างมีความสุข!';
+  }
+
+  @override
+  String get notificationTripDayBody =>
+      'บอร์ดดิ้งพาสและเอกสารเดินทางอยู่ในตู้เซฟ แตะเดียวก็เปิดได้';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return 'ยินดีต้อนรับกลับจาก $destination';
+  }
+
+  @override
+  String get notificationRecapBody =>
+      'การ์ดสรุปทริปของคุณพร้อมแล้ว แชร์เส้นทางและจำนวนวันเดินทางได้เลย';
+
+  @override
+  String get tripRecapTitle => 'สรุปทริป';
+
+  @override
+  String get tripRecapShare => 'แชร์สรุปทริป';
+
+  @override
+  String get tripRecapShowSpending => 'แสดงค่าใช้จ่ายทั้งหมด';
+
+  @override
+  String get tripRecapShowSpendingHint =>
+      'ปิดไว้เป็นค่าเริ่มต้นเพื่อเก็บค่าใช้จ่ายเป็นความลับ';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'วัน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ประเทศ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => 'ใช้จ่ายทั้งหมด';
+
+  @override
+  String tripRecapTheme(int number) {
+    return 'ธีม $number';
+  }
 }

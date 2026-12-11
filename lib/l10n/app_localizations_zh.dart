@@ -4196,4 +4196,112 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get broadcastDefaultTitle => 'PackBuddy 优惠 🚀';
+
+  @override
+  String paywallTrialBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallTrialCta => '开始免费试用';
+
+  @override
+  String paywallTrialDisclosure(int days, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '免费 $days 天，之后每年 $price。在试用结束前随时在 Google Play 取消即不会扣费。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paywallSeePlans => '查看方案';
+
+  @override
+  String notificationTripCountdownTitle(int days, String destination) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$destination：还有 $days 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationPackingLeftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 件物品待打包。点按完成你的清单。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationPackingDoneBody => '全部打包完毕。干得好，准备出发吧！';
+
+  @override
+  String get notificationPackingEmptyBody => '开始你的打包清单，不落下任何东西。';
+
+  @override
+  String notificationTripDayTitle(String destination) {
+    return '祝你$destination之旅愉快！';
+  }
+
+  @override
+  String get notificationTripDayBody => '登机牌和旅行证件就在保险箱里，一点即开。';
+
+  @override
+  String notificationRecapTitle(String destination) {
+    return '欢迎从$destination归来';
+  }
+
+  @override
+  String get notificationRecapBody => '你的旅程回顾卡已就绪。分享你的路线和旅行天数吧。';
+
+  @override
+  String get tripRecapTitle => '旅程回顾';
+
+  @override
+  String get tripRecapShare => '分享旅程回顾';
+
+  @override
+  String get tripRecapShowSpending => '显示总花费';
+
+  @override
+  String get tripRecapShowSpendingHint => '默认关闭，保护你的消费隐私';
+
+  @override
+  String tripRecapDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripRecapCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '个国家',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripRecapSpent => '总花费';
+
+  @override
+  String tripRecapTheme(int number) {
+    return '主题 $number';
+  }
 }

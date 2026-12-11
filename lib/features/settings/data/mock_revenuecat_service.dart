@@ -22,6 +22,16 @@ import '../../../../core/services/pro_entitlement_service.dart';
 /// Package subscription types for PackBuddy Pro
 enum SubscriptionPlan { monthly, annual }
 
+/// A Google Play free-trial offer of a subscription (O8): an offer whose first pricing phase
+/// costs nothing. Play only returns it while the user is still eligible for it.
+class TrialOffer {
+  /// Store entry of the offer; its offerToken starts the trial.
+  final ProductDetails details;
+  final int days;
+
+  const TrialOffer(this.details, this.days);
+}
+
 /// State representation for PackBuddy Pro membership
 class ProSubscriptionState {
   final bool isPro;
@@ -35,6 +45,9 @@ class ProSubscriptionState {
   /// missing then means its price is unavailable rather than still loading (K3).
   final bool storeChecked;
 
+  /// Free trial of the annual plan, when Play offers one to this user (O8).
+  final TrialOffer? annualTrial;
+
   const ProSubscriptionState({
     this.isPro = false,
     this.isLoading = false,
@@ -43,6 +56,7 @@ class ProSubscriptionState {
     this.products = const {},
     this.isAvailable = false,
     this.storeChecked = false,
+    this.annualTrial,
   });
 
   ProductDetails? get monthlyProduct =>
@@ -58,6 +72,7 @@ class ProSubscriptionState {
     Map<String, ProductDetails>? products,
     bool? isAvailable,
     bool? storeChecked,
+    TrialOffer? annualTrial,
   }) {
     return ProSubscriptionState(
       isPro: isPro ?? this.isPro,
@@ -67,6 +82,7 @@ class ProSubscriptionState {
       products: products ?? this.products,
       isAvailable: isAvailable ?? this.isAvailable,
       storeChecked: storeChecked ?? this.storeChecked,
+      annualTrial: annualTrial ?? this.annualTrial,
     );
   }
 }
@@ -346,6 +362,7 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       }
       state = state.copyWith(
         products: selectStoreProducts(response.productDetails),
+        annualTrial: selectTrialOffer(response.productDetails, productAnnual),
         storeChecked: true,
       );
     } catch (e, stack) {
@@ -371,6 +388,41 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       }
     }
     return map;
+  }
+
+  /// The free-trial offer of [productId] (first pricing phase free, then the paid plan), or null.
+  /// The base plan stays in [selectStoreProducts] so the paywall always shows the real price.
+  @visibleForTesting
+  static TrialOffer? selectTrialOffer(
+    List<ProductDetails> details,
+    String productId,
+  ) {
+    for (final p in details) {
+      if (p.id != productId ||
+          p is! GooglePlayProductDetails ||
+          p.subscriptionIndex == null) {
+        continue;
+      }
+      final offer =
+          p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
+      if (offer.offerId == null || offer.pricingPhases.length < 2) continue;
+      final first = offer.pricingPhases.first;
+      if (first.priceAmountMicros != 0) continue;
+      final cycles = first.billingCycleCount < 1 ? 1 : first.billingCycleCount;
+      final days = periodDays(first.billingPeriod) * cycles;
+      if (days > 0) return TrialOffer(p, days);
+    }
+    return null;
+  }
+
+  /// Days in an ISO 8601 billing period (`P7D`, `P1W`, `P1M` = 30); 0 when unreadable.
+  @visibleForTesting
+  static int periodDays(String iso) {
+    final m = RegExp(r'^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$')
+        .firstMatch(iso.trim());
+    if (m == null) return 0;
+    int n(int i) => int.tryParse(m.group(i) ?? '') ?? 0;
+    return n(1) * 365 + n(2) * 30 + n(3) * 7 + n(4);
   }
 
   /// 0: auto-renewing base plan (no offer id), 1: other base plan (e.g. prepaid), 2: offer.
@@ -713,9 +765,14 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   }) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
+    // The annual trial is used only for a first subscription (no plan change).
+    final trial = productId == productAnnual && _ownedPurchases.isEmpty
+        ? state.annualTrial
+        : null;
     TelemetryService.instance.logPurchaseStarted(
       productId: productId,
       plan: productId == productMonthly ? 'monthly' : 'annual',
+      trial: trial != null,
     );
 
     if (enableTestPurchasesForUnitTests) {
@@ -763,7 +820,7 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     }
 
     // Check if store product is loaded and available
-    final details = state.products[productId];
+    final details = trial?.details ?? state.products[productId];
     if (details != null) {
       try {
         _purchaseInFlight = true;

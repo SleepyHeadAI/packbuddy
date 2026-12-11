@@ -17,6 +17,10 @@ import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall
 import 'package:packbuddy/features/dashboard/presentation/widgets/notifications_center_sheet.dart';
 import 'package:packbuddy/features/vault/presentation/screens/vault_screen.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
+import 'package:packbuddy/features/budget/presentation/screens/trip_detail_screen.dart';
+import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_recap_sheet.dart';
 
 /// Top-level background message handler executed by the OS when the app is
 /// suspended in background or completely terminated / killed.
@@ -417,6 +421,26 @@ class PushNotificationService {
     if (ctx == null) return;
 
     try {
+      // 0. Trip reminder chain (O1): a trip (packing) or its recap card (after the trip)
+      if (payload.startsWith('trip:') || payload.startsWith('recap:')) {
+        final tripId = payload.substring(payload.indexOf(':') + 1);
+        final container = ProviderScope.containerOf(ctx, listen: false);
+        final trip = container
+            .read(tripControllerProvider)
+            .trips
+            .where((t) => t.id == tripId)
+            .firstOrNull;
+        if (trip == null) return;
+        Navigator.of(ctx).push(
+          MaterialPageRoute(
+            settings: const RouteSettings(name: AppScreens.tripDetail),
+            builder: (_) => TripDetailScreen(trip: trip),
+          ),
+        );
+        if (payload.startsWith('recap:')) TripRecapSheet.show(ctx, trip);
+        return;
+      }
+
       // 1. Paywall / Pro Discount Promotion
       if (payload.contains('paywall') ||
           payload.contains('discount') ||

@@ -74,6 +74,8 @@ abstract final class ReminderIds {
   static const int activityEnd = 1200000000;
   static const int budgetStart = 1200000000;
   static const int budgetEnd = 1300000000;
+  static const int tripChainStart = 1300000000;
+  static const int tripChainEnd = 1400000000;
 
   /// Up to 10 reminders per document; [slot] is the index of the lead time.
   static int document(String docId, int slot) =>
@@ -85,6 +87,10 @@ abstract final class ReminderIds {
   /// [slot] 0 = 80 % reached, 1 = budget exceeded.
   static int budget(String tripId, int slot) =>
       _id('bud:$tripId', budgetStart, budgetEnd, 10, slot);
+
+  /// O1 trip chain: [slot] 0-2 packing (7/3/1 days), 3 trip day, 4 recap.
+  static int tripChain(String tripId, int slot) =>
+      _id('chain:$tripId', tripChainStart, tripChainEnd, 10, slot);
 
   static int _id(String key, int start, int end, int slots, int slot) =>
       start + (_fnv1a(key) % ((end - start) ~/ slots)) * slots + slot;
@@ -262,43 +268,11 @@ class LocalNotificationService implements INotificationService {
     }
   }
 
+  /// Packing reminders are now the O1 trip chain (TravelReminders.syncTripChain: 7 / 3 / 1 days
+  /// with live packing progress, trip day, recap). Only the 48 h / 24 h reminders older versions
+  /// scheduled are cleared here, so nothing fires twice.
   @override
-  Future<void> scheduleTripReminder(Trip trip) async {
-    // 1. Check user preference
-    if (!_prefs.isPackingRemindersEnabled()) {
-      return;
-    }
-
-    if (!_isInitialized) {
-      await initialize();
-    }
-
-    final now = DateTime.now();
-
-    // 2. Schedule 48-Hour Reminder
-    final reminder48 = trip.startDate.subtract(const Duration(hours: 48));
-    if (reminder48.isAfter(now)) {
-      await _scheduleSingleReminder(
-        id: generateNotificationId(trip.id, 48),
-        scheduledDate: reminder48,
-        title: _get48hTitle(trip),
-        body: _get48hBody(trip),
-        payload: 'trip:${trip.id}',
-      );
-    }
-
-    // 3. Schedule 24-Hour Reminder
-    final reminder24 = trip.startDate.subtract(const Duration(hours: 24));
-    if (reminder24.isAfter(now)) {
-      await _scheduleSingleReminder(
-        id: generateNotificationId(trip.id, 24),
-        scheduledDate: reminder24,
-        title: _get24hTitle(trip),
-        body: _get24hBody(trip),
-        payload: 'trip:${trip.id}',
-      );
-    }
-  }
+  Future<void> scheduleTripReminder(Trip trip) => cancelReminder(trip.id);
 
   @override
   Future<void> cancelReminder(String tripId) async {
@@ -484,33 +458,6 @@ class LocalNotificationService implements INotificationService {
     } catch (_) {
       return tz.TZDateTime.from(dateTime.toUtc(), tz.UTC);
     }
-  }
-
-  // --- Context-Aware Messaging ---
-
-  AppLocalizations _getL10n() {
-    final locale = _prefs.getLocale() ?? const Locale('en');
-    try {
-      return lookupAppLocalizations(locale);
-    } catch (_) {
-      return lookupAppLocalizations(const Locale('en'));
-    }
-  }
-
-  String _get48hTitle(Trip trip) {
-    return _getL10n().notification48hTitle(trip.destination);
-  }
-
-  String _get48hBody(Trip trip) {
-    return _getL10n().notification48hBody(trip.destination);
-  }
-
-  String _get24hTitle(Trip trip) {
-    return _getL10n().notification24hTitle;
-  }
-
-  String _get24hBody(Trip trip) {
-    return _getL10n().notification24hBody(trip.destination);
   }
 }
 

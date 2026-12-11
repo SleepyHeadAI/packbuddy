@@ -13,7 +13,7 @@ const MB = 1024 * 1024;
  * Parameters not listed here are validated by their `valueType` only.
  */
 export const RC_BOUNDS: Record<string, { min: number; max: number }> = {
-  free_max_trips: { min: 1, max: 50 },
+  free_max_trips: { min: 0, max: 50 },
   free_max_active_trips: { min: 1, max: 50 },
   free_max_itinerary_activities_per_day: { min: 1, max: 100 },
   free_max_vault_docs: { min: 1, max: LIMITS.freeMaxVaultDocs },
