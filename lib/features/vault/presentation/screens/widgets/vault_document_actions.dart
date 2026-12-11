@@ -15,7 +15,7 @@ import 'package:packbuddy/features/vault/presentation/screens/document_viewer_sc
 import 'package:packbuddy/features/vault/presentation/screens/widgets/add_document_sheet.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:packbuddy/features/vault/data/vault_preview_files.dart';
 import 'package:packbuddy/shared/widgets/app_sheet_handle.dart';
 
 void openVaultPdfSafely(BuildContext context, Document doc) async {
@@ -39,9 +39,11 @@ void openVaultPdfSafely(BuildContext context, Document doc) async {
         rawBytes,
         userId: doc.userId,
       );
-      final tempDir = await getTemporaryDirectory();
-      final tempFile = File('${tempDir.path}/pb_vault_preview_${doc.id}.pdf');
-      await tempFile.writeAsBytes(decryptedBytes);
+      final tempFile = await VaultPreviewFiles.write(
+        doc.id,
+        'pdf',
+        decryptedBytes,
+      );
       await OpenFilex.open(tempFile.path);
     } else {
       await OpenFilex.open(doc.localImagePath);

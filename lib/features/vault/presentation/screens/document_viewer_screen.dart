@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -17,6 +18,7 @@ import 'package:packbuddy/core/theme/app_radius.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/services/security_service.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
+import 'package:packbuddy/features/vault/data/vault_preview_files.dart';
 import 'package:packbuddy/features/vault/domain/document.dart';
 
 import '../controllers/vault_controller.dart';
@@ -249,6 +251,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _wipe(_decryptedBytes);
     _decryptedBytes = null;
     SecurityService.instance.disableSecureScreen();
+    unawaited(VaultPreviewFiles.purge());
     super.dispose();
   }
 
@@ -513,7 +516,6 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         return;
       }
 
-      final tempDir = await getTemporaryDirectory();
       var ext = widget.document.fileExtension?.toLowerCase() ?? '';
       if (ext.isEmpty || ext == 'doc') {
         if (SecurityService.isPdfBytes(bytesToOpen) || widget.document.isPdf) {
@@ -524,10 +526,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           ext = 'bin';
         }
       }
-      final tempFile = File(
-        '${tempDir.path}/pb_vault_preview_${widget.document.id}.$ext',
+      final tempFile = await VaultPreviewFiles.write(
+        widget.document.id,
+        ext,
+        bytesToOpen,
       );
-      await tempFile.writeAsBytes(bytesToOpen);
       await OpenFilex.open(tempFile.path);
     } catch (e) {
       if (widget.document.localImagePath.isNotEmpty &&

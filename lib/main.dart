@@ -48,6 +48,7 @@ import 'core/services/remote_config_service.dart';
 import 'core/services/remote_content_service.dart';
 import 'core/widgets/app_update_gate.dart';
 import 'data/sync_engine/sync_engine.dart';
+import 'features/vault/data/vault_preview_files.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -154,6 +155,7 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(VaultPreviewFiles.purge()); // leftovers of a killed process
     _sessionStartTime = DateTime.now();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Play in-app update (fail-open: never blocks offline or without Google Play).
@@ -245,6 +247,8 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // Back from any external viewer: no decrypted preview stays on disk.
+      unawaited(VaultPreviewFiles.purge());
       _sessionStartTime = DateTime.now();
       final user = ref.read(authUserProvider);
       final isVerified = ref.read(isEmailVerifiedProvider);
@@ -267,6 +271,9 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached) {
+      if (state != AppLifecycleState.inactive) {
+        unawaited(VaultPreviewFiles.purge(keepOpened: true));
+      }
       _recordActiveSession();
     }
   }
