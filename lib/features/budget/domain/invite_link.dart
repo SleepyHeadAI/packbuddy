@@ -1,7 +1,7 @@
 import '../../profile/domain/buddy_link.dart';
 
 /// U8-A trip invite links, on the same verified App Links host as buddy links:
-/// - `https://packbuddy.sleepyheadai.co/invite/PB-XXXX-XXXX`: shared in WhatsApp / Telegram,
+/// - `https://packbuddy-1.web.app/invite/PB-XXXX-XXXX`: shared in WhatsApp / Telegram,
 ///   opens the app directly once `assetlinks.json` is live (docs/deployment/app-links.md);
 /// - `packbuddy://invite/PB-XXXX-XXXX`: what the web fallback page hands to the app.
 class InviteLink {

@@ -775,13 +775,13 @@ void main() {
       () {
         expect(
           BuddyLink.parseHandle(
-            'https://packbuddy.sleepyheadai.co/buddy/@Alice_1',
+            'https://packbuddy-1.web.app/buddy/@Alice_1',
           ),
           'alice_1',
         );
         expect(
           BuddyLink.parseHandle(
-            'https://packbuddy.sleepyheadai.co/buddy/@alice/?utm=qr',
+            'https://packbuddy-1.web.app/buddy/@alice/?utm=qr',
           ),
           'alice',
         );
@@ -791,12 +791,12 @@ void main() {
           null,
           '',
           'hello world',
-          'http://packbuddy.sleepyheadai.co/buddy/@alice', // plaintext
+          'http://packbuddy-1.web.app/buddy/@alice', // plaintext
           'https://evil.example.com/buddy/@alice',
-          'https://packbuddy.sleepyheadai.co/user/@alice',
-          'https://packbuddy.sleepyheadai.co/buddy/alice', // no @
-          'https://packbuddy.sleepyheadai.co/buddy/@a', // too short
-          'https://packbuddy.sleepyheadai.co/buddy/@alice/extra',
+          'https://packbuddy-1.web.app/user/@alice',
+          'https://packbuddy-1.web.app/buddy/alice', // no @
+          'https://packbuddy-1.web.app/buddy/@a', // too short
+          'https://packbuddy-1.web.app/buddy/@alice/extra',
           'packbuddy://widget/@alice',
           'packbuddy://buddy/@bad-handle!',
         ]) {
@@ -848,7 +848,7 @@ void main() {
       // QR and "copy link" share the same payload.
       await tester.tap(find.text(appL10nFor('en').friendCopy));
       await tester.pump();
-      const url = 'https://packbuddy.sleepyheadai.co/buddy/@deniz_d';
+      const url = 'https://packbuddy-1.web.app/buddy/@deniz_d';
       expect(copied, url);
       expect(BuddyLink.parseHandle(copied), 'deniz_d');
       expect(

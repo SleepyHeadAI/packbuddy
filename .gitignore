@@ -58,3 +58,8 @@ graphify-out/
 
 # Firebase CLI deploy cache
 .firebase/
+
+# Signing keys and passwords (never commit)
+*.jks
+*.keystore
+android/key.properties

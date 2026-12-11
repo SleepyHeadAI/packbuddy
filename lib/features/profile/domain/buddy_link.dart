@@ -2,12 +2,12 @@ import 'package:packbuddy/features/profile/data/profile_service.dart';
 
 /// Buddy invite links. The QR code carries the web form so any camera can open it;
 /// the in-app scanner and OS deep links accept both forms:
-/// - `https://packbuddy.sleepyheadai.co/buddy/@handle` (App Links verification: Phase 3)
+/// - `https://packbuddy-1.web.app/buddy/@handle` (App Links verification: Phase 3)
 /// - `packbuddy://buddy/@handle`
 class BuddyLink {
   BuddyLink._();
 
-  static const String webHost = 'packbuddy.sleepyheadai.co';
+  static const String webHost = 'packbuddy-1.web.app';
   static const String appScheme = 'packbuddy';
 
   static String webUrlFor(String username) =>

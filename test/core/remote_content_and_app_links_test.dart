@@ -190,21 +190,21 @@ void main() {
       const code = 'PB-ABCD-EF23';
       expect(
         InviteLink.webUrlFor('pb-abcd-ef23'),
-        'https://packbuddy.sleepyheadai.co/invite/PB-ABCD-EF23',
+        'https://packbuddy-1.web.app/invite/PB-ABCD-EF23',
       );
       expect(InviteLink.parseCode(InviteLink.webUrlFor(code)), code);
       expect(
         InviteLink.parseCode(
-          'https://packbuddy.sleepyheadai.co/invite/pb-abcd-ef23/',
+          'https://packbuddy-1.web.app/invite/pb-abcd-ef23/',
         ),
         code,
       );
       expect(InviteLink.parseCode('packbuddy://invite/PB-ABCD-EF23'), code);
       for (final bad in [
         'https://evil.example/invite/PB-ABCD-EF23',
-        'https://packbuddy.sleepyheadai.co/invite/PB-ABCD-EF2O', // O is not in the alphabet
-        'https://packbuddy.sleepyheadai.co/invite/PB-ABCD-EF23/x',
-        'https://packbuddy.sleepyheadai.co/buddy/@ali',
+        'https://packbuddy-1.web.app/invite/PB-ABCD-EF2O', // O is not in the alphabet
+        'https://packbuddy-1.web.app/invite/PB-ABCD-EF23/x',
+        'https://packbuddy-1.web.app/buddy/@ali',
         'packbuddy://buddy/@ali',
         null,
       ]) {
