@@ -264,6 +264,21 @@ void main() {
       expect(state.isFeatureRestricted('cloud_sync'), isFalse);
     });
 
+    test('restrictedFeatures are read from the ID token custom claim', () {
+      expect(
+        UserModerationState.restrictedFeaturesFromClaims({
+          'restrictedFeatures': ['trip_create', 'vault_upload'],
+          'banned': true,
+        }),
+        ['trip_create', 'vault_upload'],
+      );
+      expect(UserModerationState.restrictedFeaturesFromClaims(null), isEmpty);
+      expect(
+        UserModerationState.restrictedFeaturesFromClaims({'admin': true}),
+        isEmpty,
+      );
+    });
+
     testWidgets(
       'BannedScreen renders styled temporary ban lock with countdown and reason',
       (tester) async {

@@ -43,17 +43,7 @@ extension _NoticeSyncHandler on SyncEngine {
                       .setResolvedProStatus(isPro);
                 }
               }
-              if (data.containsKey('restrictedFeatures')) {
-                final feats =
-                    (data['restrictedFeatures'] as List<dynamic>?)
-                        ?.map((e) => e.toString())
-                        .toList() ??
-                    <String>[];
-                PreferencesService.instance.setRestrictedFeatures(
-                  feats,
-                  uid: uid,
-                );
-              }
+              // restrictedFeatures: an ID token claim (UserModerationNotifier), not a profile field.
               if (data.containsKey('banStatus')) {
                 PreferencesService.instance.setBanStatus(
                   (data['banStatus'] as String?) ?? 'none',

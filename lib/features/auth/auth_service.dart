@@ -575,11 +575,7 @@ class FirebaseAuthService implements AuthService {
       final banStatus = (remoteData?['banStatus'] as String?) ?? 'none';
       final banExpiresAt = remoteData?['banExpiresAt'] as String?;
       final banReason = remoteData?['banReason'] as String?;
-      final restrictedFeatures =
-          (remoteData?['restrictedFeatures'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          <String>[];
+      // restrictedFeatures come from the ID token claim (UserModerationNotifier), never the profile.
 
       await PreferencesService.instance.setBanStatus(banStatus, uid: user.uid);
       await PreferencesService.instance.setBanExpiresAt(
@@ -587,10 +583,6 @@ class FirebaseAuthService implements AuthService {
         uid: user.uid,
       );
       await PreferencesService.instance.setBanReason(banReason, uid: user.uid);
-      await PreferencesService.instance.setRestrictedFeatures(
-        restrictedFeatures,
-        uid: user.uid,
-      );
 
       // VAULT SECURITY: the vault PIN is device-local only (salted hash in secure storage, C3).
       // It is never read from Firestore; legacy plaintext copies are deleted from the profile.
@@ -808,7 +800,6 @@ class FirebaseAuthService implements AuthService {
         'banStatus': banStatus,
         'banExpiresAt': banExpiresAt,
         'banReason': banReason,
-        'restrictedFeatures': restrictedFeatures,
         if (recordLocalMarketingOptIn) ...{
           'marketingNotificationsOptIn': true,
           'marketingConsentUpdatedAt': FieldValue.serverTimestamp(),
