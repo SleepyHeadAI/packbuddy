@@ -4358,4 +4358,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => '交通系IC';
+
+  @override
+  String get liveTripTitle => 'ライブ進捗通知';
+
+  @override
+  String get liveTripSubtitle => '荷造りの進捗と旅の段階を通知に表示し続けます';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return '残り日数：$days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '荷造り $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => '出発日';
+
+  @override
+  String get liveTripStageDuring => '旅行中';
+
+  @override
+  String get liveTripStageAfter => '旅行終了';
+
+  @override
+  String get liveTripTurnOff => 'オフにする';
+
+  @override
+  String get liveTripNeedsPermission => 'オンにするには PackBuddy の通知を許可してください。';
+
+  @override
+  String get liveTripChannelName => '旅行の進捗';
+
+  @override
+  String get liveTripTickets => 'チケットとPNR';
+
+  @override
+  String get liveTripNoTrip => '予定している旅行はありません';
 }

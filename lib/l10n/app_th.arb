@@ -1262,5 +1262,17 @@
   "arrivalDriving": "ฝั่งขับรถ",
   "arrivalDriveLeft": "ซ้าย",
   "arrivalDriveRight": "ขวา",
-  "arrivalTransitCard": "บัตรโดยสาร"
+  "arrivalTransitCard": "บัตรโดยสาร",
+  "liveTripTitle": "การแจ้งเตือนความคืบหน้าแบบสด",
+  "liveTripSubtitle": "ความคืบหน้าการจัดกระเป๋าและช่วงของทริปจะแสดงในการแจ้งเตือน",
+  "liveTripDaysLeft": "เหลืออีก {days} วัน",
+  "liveTripPacked": "จัดแล้ว {percent}%",
+  "liveTripStageToday": "วันเดินทาง",
+  "liveTripStageDuring": "ระหว่างทริป",
+  "liveTripStageAfter": "ทริปเสร็จสิ้น",
+  "liveTripTurnOff": "ปิด",
+  "liveTripNeedsPermission": "อนุญาตการแจ้งเตือนของ PackBuddy เพื่อเปิดใช้งานนี้",
+  "liveTripChannelName": "ความคืบหน้าของทริป",
+  "liveTripTickets": "ตั๋วและ PNR",
+  "liveTripNoTrip": "ไม่มีทริปที่กำลังจะมาถึง"
 }

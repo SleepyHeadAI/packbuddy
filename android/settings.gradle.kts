@@ -25,6 +25,9 @@ plugins {
     id("com.google.firebase.crashlytics") version("3.0.8") apply false
     // END: FlutterFire Configuration
     id("org.jetbrains.kotlin.android") version "2.4.0" apply false
+    // U5-B: Compose compiler for the :wear module.
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.0" apply false
 }
 
 include(":app")
+include(":wear")

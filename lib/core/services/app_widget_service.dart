@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ import '../utils/currency_formatter.dart';
 import '../l10n/app_l10n_lookup.dart';
 import 'currency_service.dart';
 import 'preferences_service.dart';
+import 'trip_companion_service.dart';
 import 'widget_card_renderer.dart';
 import 'widget_map_renderer.dart';
 
@@ -474,6 +476,13 @@ class AppWidgetService {
       );
 
       await prefs.setString(keyWidgetPayload, jsonEncode(payload.toJson()));
+      // U5-B: live progress notification + Wear OS summary follow the same refreshes.
+      unawaited(
+        TripCompanionService.instance.refresh(
+          upcomingTrip: upcomingTrip,
+          items: items,
+        ),
+      );
 
       // 4. Synchronize with Native Home Screen Widget (Android AppWidget & iOS WidgetKit)
       try {

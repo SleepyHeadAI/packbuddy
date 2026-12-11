@@ -1262,5 +1262,17 @@
   "arrivalDriving": "جهة القيادة",
   "arrivalDriveLeft": "اليسار",
   "arrivalDriveRight": "اليمين",
-  "arrivalTransitCard": "بطاقة المواصلات"
+  "arrivalTransitCard": "بطاقة المواصلات",
+  "liveTripTitle": "إشعار التقدم المباشر",
+  "liveTripSubtitle": "يبقى تقدم تجهيز الحقيبة ومرحلة الرحلة في إشعاراتك",
+  "liveTripDaysLeft": "الأيام المتبقية: {days}",
+  "liveTripPacked": "تم التجهيز: {percent}%",
+  "liveTripStageToday": "يوم السفر",
+  "liveTripStageDuring": "في الرحلة",
+  "liveTripStageAfter": "اكتملت الرحلة",
+  "liveTripTurnOff": "إيقاف",
+  "liveTripNeedsPermission": "اسمح بإشعارات PackBuddy لتفعيل هذا الخيار.",
+  "liveTripChannelName": "تقدم الرحلة",
+  "liveTripTickets": "التذاكر ورمز الحجز",
+  "liveTripNoTrip": "لا توجد رحلة قادمة"
 }

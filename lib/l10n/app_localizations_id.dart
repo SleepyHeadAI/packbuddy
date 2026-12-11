@@ -4516,4 +4516,46 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Kartu transportasi';
+
+  @override
+  String get liveTripTitle => 'Notifikasi progres langsung';
+
+  @override
+  String get liveTripSubtitle =>
+      'Progres berkemas dan tahap perjalanan tetap ada di notifikasi';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Sisa hari: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '$percent% sudah dikemas';
+  }
+
+  @override
+  String get liveTripStageToday => 'Hari keberangkatan';
+
+  @override
+  String get liveTripStageDuring => 'Sedang bepergian';
+
+  @override
+  String get liveTripStageAfter => 'Perjalanan selesai';
+
+  @override
+  String get liveTripTurnOff => 'Matikan';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Izinkan notifikasi PackBuddy untuk mengaktifkan ini.';
+
+  @override
+  String get liveTripChannelName => 'Progres perjalanan';
+
+  @override
+  String get liveTripTickets => 'Tiket & PNR';
+
+  @override
+  String get liveTripNoTrip => 'Tidak ada perjalanan mendatang';
 }

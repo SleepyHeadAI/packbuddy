@@ -10,6 +10,7 @@ import '../../data/local_db/database_helper.dart';
 import '../../core/services/telemetry_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/preferences_service.dart';
+import '../../core/services/trip_companion_service.dart';
 import '../../core/services/push_notification_service.dart';
 import '../../core/services/vault_pin_service.dart';
 import '../../core/services/currency_service.dart';
@@ -410,6 +411,7 @@ class AuthController extends StateNotifier<AuthState> {
         await PreferencesService.instance.setVaultLocked(false);
         await PreferencesService.instance.setMarketingNotificationsOptIn(false);
         unawaited(PushNotificationService.instance.syncTopicSubscriptions());
+        unawaited(TripCompanionService.instance.clear());
       } catch (_) {}
 
       if (r != null) {
@@ -469,6 +471,7 @@ class AuthController extends StateNotifier<AuthState> {
       // drop it on the device so it never carries over to the next account.
       await PreferencesService.instance.setMarketingNotificationsOptIn(false);
       unawaited(PushNotificationService.instance.syncTopicSubscriptions());
+      unawaited(TripCompanionService.instance.clear());
       state = state.copyWith(
         clearUser: true,
         isLoading: false,

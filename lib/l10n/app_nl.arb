@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Rijkant",
   "arrivalDriveLeft": "Links",
   "arrivalDriveRight": "Rechts",
-  "arrivalTransitCard": "Ov-kaart"
+  "arrivalTransitCard": "Ov-kaart",
+  "liveTripTitle": "Live voortgangsmelding",
+  "liveTripSubtitle": "Inpakvoortgang en reisfase blijven in je meldingen staan",
+  "liveTripDaysLeft": "Resterende dagen: {days}",
+  "liveTripPacked": "{percent}% ingepakt",
+  "liveTripStageToday": "Reisdag",
+  "liveTripStageDuring": "Op reis",
+  "liveTripStageAfter": "Reis afgerond",
+  "liveTripTurnOff": "Uitzetten",
+  "liveTripNeedsPermission": "Sta meldingen van PackBuddy toe om dit aan te zetten.",
+  "liveTripChannelName": "Reisvoortgang",
+  "liveTripTickets": "Tickets en PNR",
+  "liveTripNoTrip": "Geen aankomende reis"
 }

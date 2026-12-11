@@ -7711,6 +7711,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transit card'**
   String get arrivalTransitCard;
+
+  /// Trip detail: switch title for the ongoing Android notification with packing % and trip stage
+  ///
+  /// In en, this message translates to:
+  /// **'Live progress notification'**
+  String get liveTripTitle;
+
+  /// Trip detail: one-line explanation under the live progress switch
+  ///
+  /// In en, this message translates to:
+  /// **'Packing progress and trip stage stay in your notifications'**
+  String get liveTripSubtitle;
+
+  /// Notification and watch: countdown before the trip. Keep the number as a separate value (no plural forms needed).
+  ///
+  /// In en, this message translates to:
+  /// **'Days left: {days}'**
+  String liveTripDaysLeft(String days);
+
+  /// Notification and watch: share of packed checklist items
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% packed'**
+  String liveTripPacked(int percent);
+
+  /// Trip stage: the trip starts today
+  ///
+  /// In en, this message translates to:
+  /// **'Travel day'**
+  String get liveTripStageToday;
+
+  /// Trip stage: the trip is under way
+  ///
+  /// In en, this message translates to:
+  /// **'On the trip'**
+  String get liveTripStageDuring;
+
+  /// Trip stage on the watch: the trip has ended
+  ///
+  /// In en, this message translates to:
+  /// **'Trip complete'**
+  String get liveTripStageAfter;
+
+  /// Notification action that removes the live progress notification
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get liveTripTurnOff;
+
+  /// Snack bar when notification permission is denied while turning on the live progress notification
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for PackBuddy to turn this on.'**
+  String get liveTripNeedsPermission;
+
+  /// Android notification channel name shown in system settings
+  ///
+  /// In en, this message translates to:
+  /// **'Trip progress'**
+  String get liveTripChannelName;
+
+  /// Watch: header above ticket / boarding pass notes (PNR = booking reference)
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets & PNR'**
+  String get liveTripTickets;
+
+  /// Watch: shown when there is no upcoming trip
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming trip'**
+  String get liveTripNoTrip;
 }
 
 class _AppLocalizationsDelegate

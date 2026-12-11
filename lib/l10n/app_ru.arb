@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Движение",
   "arrivalDriveLeft": "Левостороннее",
   "arrivalDriveRight": "Правостороннее",
-  "arrivalTransitCard": "Транспортная карта"
+  "arrivalTransitCard": "Транспортная карта",
+  "liveTripTitle": "Уведомление о прогрессе",
+  "liveTripSubtitle": "Прогресс сборов и этап поездки — всегда в уведомлениях",
+  "liveTripDaysLeft": "Осталось дней: {days}",
+  "liveTripPacked": "Собрано: {percent}%",
+  "liveTripStageToday": "День поездки",
+  "liveTripStageDuring": "В поездке",
+  "liveTripStageAfter": "Поездка завершена",
+  "liveTripTurnOff": "Выключить",
+  "liveTripNeedsPermission": "Разрешите уведомления PackBuddy, чтобы включить это.",
+  "liveTripChannelName": "Прогресс поездки",
+  "liveTripTickets": "Билеты и PNR",
+  "liveTripNoTrip": "Нет предстоящих поездок"
 }

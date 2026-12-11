@@ -4348,4 +4348,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => '交通卡';
+
+  @override
+  String get liveTripTitle => '实时进度通知';
+
+  @override
+  String get liveTripSubtitle => '打包进度和行程阶段将常驻通知栏';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return '剩余天数：$days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '已打包 $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => '出发日';
+
+  @override
+  String get liveTripStageDuring => '旅途中';
+
+  @override
+  String get liveTripStageAfter => '行程已结束';
+
+  @override
+  String get liveTripTurnOff => '关闭';
+
+  @override
+  String get liveTripNeedsPermission => '请允许 PackBuddy 发送通知以开启此功能。';
+
+  @override
+  String get liveTripChannelName => '行程进度';
+
+  @override
+  String get liveTripTickets => '机票与 PNR';
+
+  @override
+  String get liveTripNoTrip => '暂无即将到来的行程';
 }

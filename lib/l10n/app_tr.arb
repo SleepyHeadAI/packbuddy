@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Sürüş yönü",
   "arrivalDriveLeft": "Sol",
   "arrivalDriveRight": "Sağ",
-  "arrivalTransitCard": "Ulaşım kartı"
+  "arrivalTransitCard": "Ulaşım kartı",
+  "liveTripTitle": "Canlı ilerleme bildirimi",
+  "liveTripSubtitle": "Bavul yüzdesi ve yolculuk aşaması bildirimlerde kalır",
+  "liveTripDaysLeft": "Kalan gün: {days}",
+  "liveTripPacked": "%{percent} hazır",
+  "liveTripStageToday": "Yolculuk günü",
+  "liveTripStageDuring": "Seyahatte",
+  "liveTripStageAfter": "Seyahat tamamlandı",
+  "liveTripTurnOff": "Kapat",
+  "liveTripNeedsPermission": "Bunu açmak için PackBuddy bildirimlerine izin verin.",
+  "liveTripChannelName": "Seyahat ilerlemesi",
+  "liveTripTickets": "Biletler ve PNR",
+  "liveTripNoTrip": "Yaklaşan seyahat yok"
 }

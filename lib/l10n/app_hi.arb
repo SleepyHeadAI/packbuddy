@@ -1262,5 +1262,17 @@
   "arrivalDriving": "ड्राइविंग साइड",
   "arrivalDriveLeft": "बाएँ",
   "arrivalDriveRight": "दाएँ",
-  "arrivalTransitCard": "ट्रांज़िट कार्ड"
+  "arrivalTransitCard": "ट्रांज़िट कार्ड",
+  "liveTripTitle": "लाइव प्रगति सूचना",
+  "liveTripSubtitle": "पैकिंग प्रगति और यात्रा का चरण आपकी सूचनाओं में बना रहता है",
+  "liveTripDaysLeft": "शेष दिन: {days}",
+  "liveTripPacked": "{percent}% पैक हुआ",
+  "liveTripStageToday": "यात्रा का दिन",
+  "liveTripStageDuring": "यात्रा पर",
+  "liveTripStageAfter": "यात्रा पूरी हुई",
+  "liveTripTurnOff": "बंद करें",
+  "liveTripNeedsPermission": "इसे चालू करने के लिए PackBuddy की सूचनाओं की अनुमति दें।",
+  "liveTripChannelName": "यात्रा प्रगति",
+  "liveTripTickets": "टिकट और PNR",
+  "liveTripNoTrip": "कोई आगामी यात्रा नहीं"
 }

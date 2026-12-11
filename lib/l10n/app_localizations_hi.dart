@@ -4497,4 +4497,46 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'ट्रांज़िट कार्ड';
+
+  @override
+  String get liveTripTitle => 'लाइव प्रगति सूचना';
+
+  @override
+  String get liveTripSubtitle =>
+      'पैकिंग प्रगति और यात्रा का चरण आपकी सूचनाओं में बना रहता है';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'शेष दिन: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '$percent% पैक हुआ';
+  }
+
+  @override
+  String get liveTripStageToday => 'यात्रा का दिन';
+
+  @override
+  String get liveTripStageDuring => 'यात्रा पर';
+
+  @override
+  String get liveTripStageAfter => 'यात्रा पूरी हुई';
+
+  @override
+  String get liveTripTurnOff => 'बंद करें';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'इसे चालू करने के लिए PackBuddy की सूचनाओं की अनुमति दें।';
+
+  @override
+  String get liveTripChannelName => 'यात्रा प्रगति';
+
+  @override
+  String get liveTripTickets => 'टिकट और PNR';
+
+  @override
+  String get liveTripNoTrip => 'कोई आगामी यात्रा नहीं';
 }

@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Lado da via",
   "arrivalDriveLeft": "Esquerda",
   "arrivalDriveRight": "Direita",
-  "arrivalTransitCard": "Cartão de transporte"
+  "arrivalTransitCard": "Cartão de transporte",
+  "liveTripTitle": "Notificação de progresso ao vivo",
+  "liveTripSubtitle": "O progresso da mala e a etapa da viagem ficam nas suas notificações",
+  "liveTripDaysLeft": "Dias restantes: {days}",
+  "liveTripPacked": "Mala {percent}% pronta",
+  "liveTripStageToday": "Dia da viagem",
+  "liveTripStageDuring": "Em viagem",
+  "liveTripStageAfter": "Viagem concluída",
+  "liveTripTurnOff": "Desativar",
+  "liveTripNeedsPermission": "Permita as notificações do PackBuddy para ativar isto.",
+  "liveTripChannelName": "Progresso da viagem",
+  "liveTripTickets": "Bilhetes e PNR",
+  "liveTripNoTrip": "Nenhuma viagem próxima"
 }

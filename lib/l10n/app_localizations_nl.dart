@@ -4517,4 +4517,46 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Ov-kaart';
+
+  @override
+  String get liveTripTitle => 'Live voortgangsmelding';
+
+  @override
+  String get liveTripSubtitle =>
+      'Inpakvoortgang en reisfase blijven in je meldingen staan';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Resterende dagen: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '$percent% ingepakt';
+  }
+
+  @override
+  String get liveTripStageToday => 'Reisdag';
+
+  @override
+  String get liveTripStageDuring => 'Op reis';
+
+  @override
+  String get liveTripStageAfter => 'Reis afgerond';
+
+  @override
+  String get liveTripTurnOff => 'Uitzetten';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Sta meldingen van PackBuddy toe om dit aan te zetten.';
+
+  @override
+  String get liveTripChannelName => 'Reisvoortgang';
+
+  @override
+  String get liveTripTickets => 'Tickets en PNR';
+
+  @override
+  String get liveTripNoTrip => 'Geen aankomende reis';
 }

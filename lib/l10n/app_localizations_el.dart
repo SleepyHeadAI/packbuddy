@@ -4550,4 +4550,46 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Κάρτα συγκοινωνιών';
+
+  @override
+  String get liveTripTitle => 'Ειδοποίηση προόδου σε πραγματικό χρόνο';
+
+  @override
+  String get liveTripSubtitle =>
+      'Η πρόοδος της βαλίτσας και το στάδιο του ταξιδιού μένουν στις ειδοποιήσεις';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Ημέρες που απομένουν: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return 'Πακεταρισμένα: $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => 'Ημέρα αναχώρησης';
+
+  @override
+  String get liveTripStageDuring => 'Σε ταξίδι';
+
+  @override
+  String get liveTripStageAfter => 'Το ταξίδι ολοκληρώθηκε';
+
+  @override
+  String get liveTripTurnOff => 'Απενεργοποίηση';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Επιτρέψτε τις ειδοποιήσεις του PackBuddy για να το ενεργοποιήσετε.';
+
+  @override
+  String get liveTripChannelName => 'Πρόοδος ταξιδιού';
+
+  @override
+  String get liveTripTickets => 'Εισιτήρια & PNR';
+
+  @override
+  String get liveTripNoTrip => 'Κανένα επερχόμενο ταξίδι';
 }

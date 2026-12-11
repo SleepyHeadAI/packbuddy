@@ -113,4 +113,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // U5-B: Data Layer sync of the trip summary to the :wear app.
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
 }

@@ -1262,5 +1262,17 @@
   "arrivalDriving": "通行",
   "arrivalDriveLeft": "左側",
   "arrivalDriveRight": "右側",
-  "arrivalTransitCard": "交通系IC"
+  "arrivalTransitCard": "交通系IC",
+  "liveTripTitle": "ライブ進捗通知",
+  "liveTripSubtitle": "荷造りの進捗と旅の段階を通知に表示し続けます",
+  "liveTripDaysLeft": "残り日数：{days}",
+  "liveTripPacked": "荷造り {percent}%",
+  "liveTripStageToday": "出発日",
+  "liveTripStageDuring": "旅行中",
+  "liveTripStageAfter": "旅行終了",
+  "liveTripTurnOff": "オフにする",
+  "liveTripNeedsPermission": "オンにするには PackBuddy の通知を許可してください。",
+  "liveTripChannelName": "旅行の進捗",
+  "liveTripTickets": "チケットとPNR",
+  "liveTripNoTrip": "予定している旅行はありません"
 }

@@ -4487,4 +4487,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'บัตรโดยสาร';
+
+  @override
+  String get liveTripTitle => 'การแจ้งเตือนความคืบหน้าแบบสด';
+
+  @override
+  String get liveTripSubtitle =>
+      'ความคืบหน้าการจัดกระเป๋าและช่วงของทริปจะแสดงในการแจ้งเตือน';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'เหลืออีก $days วัน';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return 'จัดแล้ว $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => 'วันเดินทาง';
+
+  @override
+  String get liveTripStageDuring => 'ระหว่างทริป';
+
+  @override
+  String get liveTripStageAfter => 'ทริปเสร็จสิ้น';
+
+  @override
+  String get liveTripTurnOff => 'ปิด';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'อนุญาตการแจ้งเตือนของ PackBuddy เพื่อเปิดใช้งานนี้';
+
+  @override
+  String get liveTripChannelName => 'ความคืบหน้าของทริป';
+
+  @override
+  String get liveTripTickets => 'ตั๋วและ PNR';
+
+  @override
+  String get liveTripNoTrip => 'ไม่มีทริปที่กำลังจะมาถึง';
 }

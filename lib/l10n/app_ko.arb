@@ -1262,5 +1262,17 @@
   "arrivalDriving": "통행 방향",
   "arrivalDriveLeft": "좌측",
   "arrivalDriveRight": "우측",
-  "arrivalTransitCard": "교통카드"
+  "arrivalTransitCard": "교통카드",
+  "liveTripTitle": "실시간 진행 알림",
+  "liveTripSubtitle": "짐 싸기 진행률과 여행 단계를 알림에 계속 표시합니다",
+  "liveTripDaysLeft": "남은 일수: {days}",
+  "liveTripPacked": "짐 싸기 {percent}%",
+  "liveTripStageToday": "출발일",
+  "liveTripStageDuring": "여행 중",
+  "liveTripStageAfter": "여행 완료",
+  "liveTripTurnOff": "끄기",
+  "liveTripNeedsPermission": "이 기능을 켜려면 PackBuddy 알림을 허용하세요.",
+  "liveTripChannelName": "여행 진행 상황",
+  "liveTripTickets": "티켓 및 PNR",
+  "liveTripNoTrip": "예정된 여행이 없습니다"
 }

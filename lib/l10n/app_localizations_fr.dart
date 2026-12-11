@@ -4559,4 +4559,46 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Carte de transport';
+
+  @override
+  String get liveTripTitle => 'Notification de progression en direct';
+
+  @override
+  String get liveTripSubtitle =>
+      'La progression des bagages et l\'étape du voyage restent dans vos notifications';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Jours restants : $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return 'Bagages prêts à $percent %';
+  }
+
+  @override
+  String get liveTripStageToday => 'Jour du départ';
+
+  @override
+  String get liveTripStageDuring => 'En voyage';
+
+  @override
+  String get liveTripStageAfter => 'Voyage terminé';
+
+  @override
+  String get liveTripTurnOff => 'Désactiver';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Autorisez les notifications de PackBuddy pour activer cette option.';
+
+  @override
+  String get liveTripChannelName => 'Progression du voyage';
+
+  @override
+  String get liveTripTickets => 'Billets et PNR';
+
+  @override
+  String get liveTripNoTrip => 'Aucun voyage à venir';
 }

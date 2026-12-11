@@ -1262,5 +1262,17 @@
   "arrivalDriving": "行车方向",
   "arrivalDriveLeft": "靠左",
   "arrivalDriveRight": "靠右",
-  "arrivalTransitCard": "交通卡"
+  "arrivalTransitCard": "交通卡",
+  "liveTripTitle": "实时进度通知",
+  "liveTripSubtitle": "打包进度和行程阶段将常驻通知栏",
+  "liveTripDaysLeft": "剩余天数：{days}",
+  "liveTripPacked": "已打包 {percent}%",
+  "liveTripStageToday": "出发日",
+  "liveTripStageDuring": "旅途中",
+  "liveTripStageAfter": "行程已结束",
+  "liveTripTurnOff": "关闭",
+  "liveTripNeedsPermission": "请允许 PackBuddy 发送通知以开启此功能。",
+  "liveTripChannelName": "行程进度",
+  "liveTripTickets": "机票与 PNR",
+  "liveTripNoTrip": "暂无即将到来的行程"
 }

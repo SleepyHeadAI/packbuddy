@@ -4511,4 +4511,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Thẻ giao thông';
+
+  @override
+  String get liveTripTitle => 'Thông báo tiến độ trực tiếp';
+
+  @override
+  String get liveTripSubtitle =>
+      'Tiến độ xếp hành lý và giai đoạn chuyến đi luôn hiện trong thông báo';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Số ngày còn lại: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return 'Đã xếp $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => 'Ngày khởi hành';
+
+  @override
+  String get liveTripStageDuring => 'Đang đi du lịch';
+
+  @override
+  String get liveTripStageAfter => 'Chuyến đi đã kết thúc';
+
+  @override
+  String get liveTripTurnOff => 'Tắt';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Hãy cho phép thông báo của PackBuddy để bật tính năng này.';
+
+  @override
+  String get liveTripChannelName => 'Tiến độ chuyến đi';
+
+  @override
+  String get liveTripTickets => 'Vé & PNR';
+
+  @override
+  String get liveTripNoTrip => 'Không có chuyến đi sắp tới';
 }

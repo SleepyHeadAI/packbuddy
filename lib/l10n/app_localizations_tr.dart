@@ -4522,4 +4522,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Ulaşım kartı';
+
+  @override
+  String get liveTripTitle => 'Canlı ilerleme bildirimi';
+
+  @override
+  String get liveTripSubtitle =>
+      'Bavul yüzdesi ve yolculuk aşaması bildirimlerde kalır';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Kalan gün: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '%$percent hazır';
+  }
+
+  @override
+  String get liveTripStageToday => 'Yolculuk günü';
+
+  @override
+  String get liveTripStageDuring => 'Seyahatte';
+
+  @override
+  String get liveTripStageAfter => 'Seyahat tamamlandı';
+
+  @override
+  String get liveTripTurnOff => 'Kapat';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Bunu açmak için PackBuddy bildirimlerine izin verin.';
+
+  @override
+  String get liveTripChannelName => 'Seyahat ilerlemesi';
+
+  @override
+  String get liveTripTickets => 'Biletler ve PNR';
+
+  @override
+  String get liveTripNoTrip => 'Yaklaşan seyahat yok';
 }

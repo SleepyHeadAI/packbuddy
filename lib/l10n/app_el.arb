@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Πλευρά οδήγησης",
   "arrivalDriveLeft": "Αριστερά",
   "arrivalDriveRight": "Δεξιά",
-  "arrivalTransitCard": "Κάρτα συγκοινωνιών"
+  "arrivalTransitCard": "Κάρτα συγκοινωνιών",
+  "liveTripTitle": "Ειδοποίηση προόδου σε πραγματικό χρόνο",
+  "liveTripSubtitle": "Η πρόοδος της βαλίτσας και το στάδιο του ταξιδιού μένουν στις ειδοποιήσεις",
+  "liveTripDaysLeft": "Ημέρες που απομένουν: {days}",
+  "liveTripPacked": "Πακεταρισμένα: {percent}%",
+  "liveTripStageToday": "Ημέρα αναχώρησης",
+  "liveTripStageDuring": "Σε ταξίδι",
+  "liveTripStageAfter": "Το ταξίδι ολοκληρώθηκε",
+  "liveTripTurnOff": "Απενεργοποίηση",
+  "liveTripNeedsPermission": "Επιτρέψτε τις ειδοποιήσεις του PackBuddy για να το ενεργοποιήσετε.",
+  "liveTripChannelName": "Πρόοδος ταξιδιού",
+  "liveTripTickets": "Εισιτήρια & PNR",
+  "liveTripNoTrip": "Κανένα επερχόμενο ταξίδι"
 }

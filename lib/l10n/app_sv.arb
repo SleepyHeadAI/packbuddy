@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Trafiksida",
   "arrivalDriveLeft": "Vänster",
   "arrivalDriveRight": "Höger",
-  "arrivalTransitCard": "Resekort"
+  "arrivalTransitCard": "Resekort",
+  "liveTripTitle": "Live-förloppsavisering",
+  "liveTripSubtitle": "Packningsförlopp och resfas syns i dina aviseringar",
+  "liveTripDaysLeft": "Dagar kvar: {days}",
+  "liveTripPacked": "{percent} % packat",
+  "liveTripStageToday": "Resdag",
+  "liveTripStageDuring": "På resa",
+  "liveTripStageAfter": "Resan är klar",
+  "liveTripTurnOff": "Stäng av",
+  "liveTripNeedsPermission": "Tillåt aviseringar för PackBuddy för att slå på detta.",
+  "liveTripChannelName": "Reseförlopp",
+  "liveTripTickets": "Biljetter & PNR",
+  "liveTripNoTrip": "Ingen kommande resa"
 }

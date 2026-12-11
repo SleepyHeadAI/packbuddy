@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Fahrseite",
   "arrivalDriveLeft": "Links",
   "arrivalDriveRight": "Rechts",
-  "arrivalTransitCard": "Nahverkehrskarte"
+  "arrivalTransitCard": "Nahverkehrskarte",
+  "liveTripTitle": "Live-Fortschrittsbenachrichtigung",
+  "liveTripSubtitle": "Packfortschritt und Reisephase bleiben in deinen Benachrichtigungen",
+  "liveTripDaysLeft": "Verbleibende Tage: {days}",
+  "liveTripPacked": "{percent} % gepackt",
+  "liveTripStageToday": "Reisetag",
+  "liveTripStageDuring": "Auf Reisen",
+  "liveTripStageAfter": "Reise beendet",
+  "liveTripTurnOff": "Ausschalten",
+  "liveTripNeedsPermission": "Erlaube Benachrichtigungen für PackBuddy, um dies einzuschalten.",
+  "liveTripChannelName": "Reisefortschritt",
+  "liveTripTickets": "Tickets & PNR",
+  "liveTripNoTrip": "Keine anstehende Reise"
 }

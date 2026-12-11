@@ -4370,4 +4370,44 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => '교통카드';
+
+  @override
+  String get liveTripTitle => '실시간 진행 알림';
+
+  @override
+  String get liveTripSubtitle => '짐 싸기 진행률과 여행 단계를 알림에 계속 표시합니다';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return '남은 일수: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '짐 싸기 $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => '출발일';
+
+  @override
+  String get liveTripStageDuring => '여행 중';
+
+  @override
+  String get liveTripStageAfter => '여행 완료';
+
+  @override
+  String get liveTripTurnOff => '끄기';
+
+  @override
+  String get liveTripNeedsPermission => '이 기능을 켜려면 PackBuddy 알림을 허용하세요.';
+
+  @override
+  String get liveTripChannelName => '여행 진행 상황';
+
+  @override
+  String get liveTripTickets => '티켓 및 PNR';
+
+  @override
+  String get liveTripNoTrip => '예정된 여행이 없습니다';
 }

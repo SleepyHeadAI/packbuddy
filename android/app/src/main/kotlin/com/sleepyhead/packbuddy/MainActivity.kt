@@ -12,6 +12,7 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
 
 class MainActivity : FlutterFragmentActivity() {
     private val SECURITY_CHANNEL = "com.sleepyhead.packbuddy/security"
@@ -79,6 +80,34 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> {
                     result.notImplemented()
                 }
+            }
+        }
+
+        // U5-B: live trip progress notification and the Wear OS summary (TripCompanion.kt).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TripCompanion.CHANNEL).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "liveTripId" -> result.success(TripCompanion.liveTripId(this))
+                    "showLive" -> {
+                        TripCompanion.showLive(this, JSONObject(call.arguments as Map<*, *>))
+                        result.success(null)
+                    }
+                    "cancelLive" -> {
+                        TripCompanion.cancelLive(this)
+                        result.success(null)
+                    }
+                    "pushWear" -> {
+                        TripCompanion.pushWear(this, JSONObject(call.arguments as Map<*, *>))
+                        result.success(null)
+                    }
+                    "clear" -> {
+                        TripCompanion.clear(this)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Throwable) {
+                result.error("TRIP_COMPANION", e.message, null)
             }
         }
 

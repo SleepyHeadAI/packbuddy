@@ -4518,4 +4518,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Transit card';
+
+  @override
+  String get liveTripTitle => 'Live progress notification';
+
+  @override
+  String get liveTripSubtitle =>
+      'Packing progress and trip stage stay in your notifications';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Days left: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '$percent% packed';
+  }
+
+  @override
+  String get liveTripStageToday => 'Travel day';
+
+  @override
+  String get liveTripStageDuring => 'On the trip';
+
+  @override
+  String get liveTripStageAfter => 'Trip complete';
+
+  @override
+  String get liveTripTurnOff => 'Turn off';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Allow notifications for PackBuddy to turn this on.';
+
+  @override
+  String get liveTripChannelName => 'Trip progress';
+
+  @override
+  String get liveTripTickets => 'Tickets & PNR';
+
+  @override
+  String get liveTripNoTrip => 'No upcoming trip';
 }

@@ -70,6 +70,15 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+        <!-- U5-B: live trip progress notification ("Turn off" action, midnight stage refresh,
+             re-post after reboot / update). NOT exported: only the system and PackBuddy's own
+             PendingIntents reach it. -->
+        <receiver android:exported="false" android:name=".LiveTripReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Home Screen App Widget - Trip Countdown (Default) -->
         <!-- #17: home-widget button actions (quick expense, toggles). NOT exported: only PackBuddy's own
              PendingIntents can reach it, so other apps cannot inject fake expenses. -->

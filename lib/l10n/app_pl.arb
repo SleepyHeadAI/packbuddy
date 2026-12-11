@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Ruch drogowy",
   "arrivalDriveLeft": "Lewostronny",
   "arrivalDriveRight": "Prawostronny",
-  "arrivalTransitCard": "Karta miejska"
+  "arrivalTransitCard": "Karta miejska",
+  "liveTripTitle": "Powiadomienie o postępie na żywo",
+  "liveTripSubtitle": "Postęp pakowania i etap podróży zostają w powiadomieniach",
+  "liveTripDaysLeft": "Pozostało dni: {days}",
+  "liveTripPacked": "Spakowano: {percent}%",
+  "liveTripStageToday": "Dzień wyjazdu",
+  "liveTripStageDuring": "W podróży",
+  "liveTripStageAfter": "Podróż zakończona",
+  "liveTripTurnOff": "Wyłącz",
+  "liveTripNeedsPermission": "Zezwól na powiadomienia PackBuddy, aby to włączyć.",
+  "liveTripChannelName": "Postęp podróży",
+  "liveTripTickets": "Bilety i PNR",
+  "liveTripNoTrip": "Brak nadchodzącej podróży"
 }

@@ -4485,4 +4485,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'بطاقة المواصلات';
+
+  @override
+  String get liveTripTitle => 'إشعار التقدم المباشر';
+
+  @override
+  String get liveTripSubtitle =>
+      'يبقى تقدم تجهيز الحقيبة ومرحلة الرحلة في إشعاراتك';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'الأيام المتبقية: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return 'تم التجهيز: $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => 'يوم السفر';
+
+  @override
+  String get liveTripStageDuring => 'في الرحلة';
+
+  @override
+  String get liveTripStageAfter => 'اكتملت الرحلة';
+
+  @override
+  String get liveTripTurnOff => 'إيقاف';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'اسمح بإشعارات PackBuddy لتفعيل هذا الخيار.';
+
+  @override
+  String get liveTripChannelName => 'تقدم الرحلة';
+
+  @override
+  String get liveTripTickets => 'التذاكر ورمز الحجز';
+
+  @override
+  String get liveTripNoTrip => 'لا توجد رحلة قادمة';
 }

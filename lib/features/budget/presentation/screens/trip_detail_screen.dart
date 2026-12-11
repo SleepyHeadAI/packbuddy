@@ -17,6 +17,8 @@ import 'package:packbuddy/core/services/preferences_service.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/currency_picker_sheet.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/trip_recap_sheet.dart';
 import 'package:packbuddy/features/budget/presentation/screens/widgets/arrival_guide_card.dart';
+import 'package:packbuddy/features/budget/presentation/screens/widgets/live_trip_toggle_card.dart';
+import 'package:packbuddy/core/services/trip_companion_service.dart';
 import 'package:packbuddy/shared/widgets/app_button.dart';
 import 'package:packbuddy/features/budget/domain/country.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
@@ -898,6 +900,13 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       // 1.5. ITINERARY / DAY-BY-DAY PLANNER CARD
                       _buildItineraryCard(currentTrip, theme, lang),
                       const SizedBox(height: 16),
+
+                      // 1.55. LIVE PROGRESS NOTIFICATION (U5-B, Android)
+                      if (!currentTrip.isPast &&
+                          TripCompanionService.instance.isSupported) ...[
+                        LiveTripToggleCard(trip: currentTrip),
+                        const SizedBox(height: 16),
+                      ],
 
                       // 1.6. ARRIVAL GUIDE (O5): offline local basics before / during the trip
                       if (!currentTrip.isPast)

@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Sisi berkendara",
   "arrivalDriveLeft": "Kiri",
   "arrivalDriveRight": "Kanan",
-  "arrivalTransitCard": "Kartu transportasi"
+  "arrivalTransitCard": "Kartu transportasi",
+  "liveTripTitle": "Notifikasi progres langsung",
+  "liveTripSubtitle": "Progres berkemas dan tahap perjalanan tetap ada di notifikasi",
+  "liveTripDaysLeft": "Sisa hari: {days}",
+  "liveTripPacked": "{percent}% sudah dikemas",
+  "liveTripStageToday": "Hari keberangkatan",
+  "liveTripStageDuring": "Sedang bepergian",
+  "liveTripStageAfter": "Perjalanan selesai",
+  "liveTripTurnOff": "Matikan",
+  "liveTripNeedsPermission": "Izinkan notifikasi PackBuddy untuk mengaktifkan ini.",
+  "liveTripChannelName": "Progres perjalanan",
+  "liveTripTickets": "Tiket & PNR",
+  "liveTripNoTrip": "Tidak ada perjalanan mendatang"
 }

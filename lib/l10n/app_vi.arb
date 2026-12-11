@@ -1262,5 +1262,17 @@
   "arrivalDriving": "Làn lái xe",
   "arrivalDriveLeft": "Bên trái",
   "arrivalDriveRight": "Bên phải",
-  "arrivalTransitCard": "Thẻ giao thông"
+  "arrivalTransitCard": "Thẻ giao thông",
+  "liveTripTitle": "Thông báo tiến độ trực tiếp",
+  "liveTripSubtitle": "Tiến độ xếp hành lý và giai đoạn chuyến đi luôn hiện trong thông báo",
+  "liveTripDaysLeft": "Số ngày còn lại: {days}",
+  "liveTripPacked": "Đã xếp {percent}%",
+  "liveTripStageToday": "Ngày khởi hành",
+  "liveTripStageDuring": "Đang đi du lịch",
+  "liveTripStageAfter": "Chuyến đi đã kết thúc",
+  "liveTripTurnOff": "Tắt",
+  "liveTripNeedsPermission": "Hãy cho phép thông báo của PackBuddy để bật tính năng này.",
+  "liveTripChannelName": "Tiến độ chuyến đi",
+  "liveTripTickets": "Vé & PNR",
+  "liveTripNoTrip": "Không có chuyến đi sắp tới"
 }

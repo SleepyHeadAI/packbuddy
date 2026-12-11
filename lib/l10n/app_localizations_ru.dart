@@ -4535,4 +4535,46 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Транспортная карта';
+
+  @override
+  String get liveTripTitle => 'Уведомление о прогрессе';
+
+  @override
+  String get liveTripSubtitle =>
+      'Прогресс сборов и этап поездки — всегда в уведомлениях';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Осталось дней: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return 'Собрано: $percent%';
+  }
+
+  @override
+  String get liveTripStageToday => 'День поездки';
+
+  @override
+  String get liveTripStageDuring => 'В поездке';
+
+  @override
+  String get liveTripStageAfter => 'Поездка завершена';
+
+  @override
+  String get liveTripTurnOff => 'Выключить';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Разрешите уведомления PackBuddy, чтобы включить это.';
+
+  @override
+  String get liveTripChannelName => 'Прогресс поездки';
+
+  @override
+  String get liveTripTickets => 'Билеты и PNR';
+
+  @override
+  String get liveTripNoTrip => 'Нет предстоящих поездок';
 }

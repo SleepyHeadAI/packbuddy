@@ -4508,4 +4508,46 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get arrivalTransitCard => 'Resekort';
+
+  @override
+  String get liveTripTitle => 'Live-förloppsavisering';
+
+  @override
+  String get liveTripSubtitle =>
+      'Packningsförlopp och resfas syns i dina aviseringar';
+
+  @override
+  String liveTripDaysLeft(String days) {
+    return 'Dagar kvar: $days';
+  }
+
+  @override
+  String liveTripPacked(int percent) {
+    return '$percent % packat';
+  }
+
+  @override
+  String get liveTripStageToday => 'Resdag';
+
+  @override
+  String get liveTripStageDuring => 'På resa';
+
+  @override
+  String get liveTripStageAfter => 'Resan är klar';
+
+  @override
+  String get liveTripTurnOff => 'Stäng av';
+
+  @override
+  String get liveTripNeedsPermission =>
+      'Tillåt aviseringar för PackBuddy för att slå på detta.';
+
+  @override
+  String get liveTripChannelName => 'Reseförlopp';
+
+  @override
+  String get liveTripTickets => 'Biljetter & PNR';
+
+  @override
+  String get liveTripNoTrip => 'Ingen kommande resa';
 }
