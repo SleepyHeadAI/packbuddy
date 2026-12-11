@@ -6,6 +6,7 @@ import { isResidue } from './consent';
 import { toCsv } from './export';
 import { rcDiff, rcValueError, RcParam } from './rc';
 import { aggregationReads, cached, invalidate, queryReads } from './reads';
+import { CONTENT_SETS, parseContent } from './content';
 import { eventLabel, EVENT_GROUPS, humanize, screenLabel } from './eventLabels';
 import { fmtDay, fmtDelta, fmtDuration } from './format';
 import { compareRows, pctChange, periodCompare } from './series';
@@ -237,5 +238,15 @@ describe('hosting security headers (firebase.json)', () => {
     expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
     expect(headers['X-Frame-Options']).toBe('DENY');
     expect(headers['Cache-Control']).toBe('no-cache');
+  });
+});
+
+describe('U4-A content editor (parseContent)', () => {
+  it('accepts the examples and names the first problem', () => {
+    for (const set of CONTENT_SETS) expect(parseContent(set.name, JSON.stringify(set.example)).error).toBeUndefined();
+    expect(parseContent('airline_baggage', '{').error).toMatch(/Geçersiz JSON/);
+    expect(parseContent('airline_baggage', '{"airlines":[]}').error).toMatch(/airlines/);
+    expect(parseContent('airline_baggage', '{"airlines":[{"iataCode":"tk"},{"iataCode":"TK"}]}').error).toBe('TK iki kez var.');
+    expect(parseContent('arrival_guide', '{"countries":{"tr":{"tip":"5%"}}}').error).toMatch(/"tr"/);
   });
 });

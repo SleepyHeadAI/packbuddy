@@ -22,6 +22,8 @@ import '../../profile/domain/user_profile.dart';
 import '../../profile/presentation/controllers/friends_controller.dart';
 import '../../profile/presentation/controllers/profile_controller.dart';
 import '../../profile/presentation/screens/widgets/add_friend_sheet.dart';
+import '../../budget/presentation/controllers/trip_controller.dart';
+import '../../budget/presentation/screens/widgets/share_trip_sheet.dart';
 import 'dashboard_screen.dart';
 import '../../../shared/widgets/floating_action_button_location.dart';
 import 'navigation_provider.dart';
@@ -67,6 +69,16 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => _openBuddyLink(handle),
         );
+      }
+    }, fireImmediately: true);
+    // U8-A: invite links open the join dialog prefilled; the user confirms the join.
+    ref.listenManual<String?>(pendingInviteCodeProvider, (_, code) {
+      if (code != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          ref.read(pendingInviteCodeProvider.notifier).state = null;
+          JoinTripDialog.show(context, initialCode: code);
+        });
       }
     }, fireImmediately: true);
   }

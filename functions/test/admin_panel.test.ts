@@ -2,7 +2,7 @@ import { call, rejectsWith, resetEmulators, TestAuth } from './helpers';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { getAuth } from 'firebase-admin/auth';
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import type { RemoteConfigTemplate } from 'firebase-admin/remote-config';
 import { entitlementFrom } from '../src/billing/purchases';
 import { db } from '../src/core/app';
@@ -14,6 +14,7 @@ import {
 } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
 import { backfillBanClaims, clearExpiredBans, computeAdminStats, estimateRevenue, runStatsRollup, syncReadsOn } from '../src/admin/stats';
+import { INDEX, projectRows, Row } from '../src/admin/statsIndex';
 import { adminPurgeUser, adminSendUserNotice, adminSetUserBan, inactivityExempt, runInactivityScan } from '../src/admin/users';
 
 const DAY = 86_400_000;
@@ -225,6 +226,47 @@ describe('stats rollup', () => {
     assert.equal(syncReadsOn({ day: today, docs: 3 }, yesterday), null);
     assert.equal(syncReadsOn({ day: yesterday, docs: -1 }, yesterday), null);
     assert.equal(estimateRevenue({}).mrr, 0);
+  });
+
+  it('U6-A: content stats read only documents changed since lastRollupAt; hard deletes rebuild', async () => {
+    const expenses = db().collection('expenses');
+    const old = Timestamp.fromMillis(Date.now() - DAY);
+    for (let i = 0; i < 5; i++) await expenses.doc(`e${i}`).set({ currency: 'eur', server_updated_at: old });
+    const spec = { fields: ['currency', 'is_deleted'], toRow: (d: FirebaseFirestore.DocumentData): Row => [d.is_deleted === 1 ? 1 : 0, String(d.currency)] };
+
+    const first = await projectRows('expenses', spec, false);
+    assert.equal(first.mode, 'full'); // no projection yet
+    assert.equal(first.rows.length, 5);
+    assert.equal(first.reads, 6); // state + 5 documents
+
+    await expenses.doc('e0').set({ currency: 'usd', server_updated_at: FieldValue.serverTimestamp() });
+    await expenses.doc('e5').set({ currency: 'try', server_updated_at: FieldValue.serverTimestamp() });
+    const delta = await projectRows('expenses', spec, false);
+    assert.equal(delta.mode, 'delta');
+    assert.equal(delta.reads, 5); // state + count() + 1 shard + the 2 changed documents
+    assert.deepEqual(delta.rows.map((r) => r[1]).sort(), ['eur', 'eur', 'eur', 'eur', 'try', 'usd']);
+
+    await expenses.doc('e1').delete(); // invisible to a delta query: count() catches it
+    const afterDelete = await projectRows('expenses', spec, false);
+    assert.equal(afterDelete.mode, 'full');
+    assert.equal(afterDelete.rows.length, 5);
+    assert.equal((await projectRows('expenses', spec, true)).mode, 'full'); // manual run
+  });
+
+  it('U6-A: a withdrawn analytics consent scrubs stored destinations on the next delta night', async () => {
+    await db().collection('users').doc('c').set({ legalAnalyticsConsent: true });
+    await db().collection('trips').doc('t1').set({ user_id: 'c', countryCode: 'jp', destination: 'Tokyo, Japan' });
+    const first = await computeAdminStats();
+    assert.equal(first.rollup.trips, 'full');
+    assert.deepEqual(first.dist.destinationCountry, { JP: 1 });
+
+    await db().collection('users').doc('c').set({ legalAnalyticsConsent: false });
+    const second = await computeAdminStats();
+    assert.equal(second.rollup.trips, 'delta');
+    assert.equal(second.totals.trips, 1);
+    assert.equal(second.dist.destinationCountry, undefined);
+    const shard = (await db().collection(INDEX).doc('trips-0').get()).get('rows') as Record<string, Row>;
+    assert.deepEqual(shard.t1.slice(6), ['', '']);
   });
 
   it('lifts only expired temporary bans', async () => {

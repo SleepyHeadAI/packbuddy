@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:countries_world_map/countries_world_map.dart';
+import 'package:packbuddy/core/constants/app_constants.dart';
 import 'package:packbuddy/features/travel_map/data/world_map_instructions.dart';
 import 'package:packbuddy/features/travel_map/domain/travel_country.dart';
 import 'package:packbuddy/features/travel_map/presentation/widgets/country_flag.dart';
@@ -932,13 +933,39 @@ class TravelMapStoryCard extends StatelessWidget {
           ),
         ],
       ),
-      child: _buildLayoutContent(
-        context,
-        l10n,
-        currentLocale,
-        palette,
-        colorMap,
-        visitedCountries,
+      child: Stack(
+        // Tight like before: every layout gets exactly the space it had.
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          _buildLayoutContent(
+            context,
+            l10n,
+            currentLocale,
+            palette,
+            colorMap,
+            visitedCountries,
+          ),
+          // U8-A: short app link in the bottom padding, below every layout's content.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: -13,
+            child: Text(
+              AppConstants.shareShortLink,
+              key: const Key('story_card_short_link'),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: TextStyle(
+                color: palette.textColor.withValues(alpha: 0.5),
+                fontSize: 8,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                height: 1,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -250,13 +250,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="packbuddy" />
             </intent-filter>
-            <!-- Buddy QR links (https://packbuddy.sleepyheadai.co/buddy/@handle). Add
-                 android:autoVerify="true" once assetlinks.json is hosted: docs/deployment/app-links.md -->
-            <intent-filter>
+            <!-- Verified App Links (U8-A): buddy QR links (/buddy/@handle) and trip invites
+                 (/invite/PB-XXXX-XXXX) open the app directly. Needs hosting/public/.well-known/assetlinks.json
+                 live with the release SHA-256: docs/deployment/app-links.md -->
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="packbuddy.sleepyheadai.co" android:pathPrefix="/buddy/" />
+                <data android:scheme="https" android:host="packbuddy.sleepyheadai.co" android:pathPrefix="/invite/" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

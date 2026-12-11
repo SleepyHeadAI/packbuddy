@@ -993,7 +993,8 @@ class AirlineBaggageRule {
 class AirlineBaggageRepository {
   AirlineBaggageRepository._();
 
-  static const List<AirlineBaggageRule> airlines = [
+  /// Rules shipped with the app: the offline fallback of the remote content pipeline (U4-A).
+  static const List<AirlineBaggageRule> bundledAirlines = [
     // --- TURKISH & REGIONAL MAJOR AIRLINES ---
     AirlineBaggageRule(
       airlineName: 'Türk Hava Yolları',
@@ -2363,6 +2364,26 @@ class AirlineBaggageRepository {
       notes: '1 cabin bag (7 kg) + 1 personal item. 2 x 23 kg checked baggage allowance on international routes.',
     ),
   ];
+
+  static List<AirlineBaggageRule> _airlines = bundledAirlines;
+
+  /// [bundledAirlines] with the remotely published overrides applied (see [applyRemote]).
+  static List<AirlineBaggageRule> get airlines => _airlines;
+
+  /// U4-A: rules published from the admin panel replace the bundled rule with the same IATA
+  /// code (new codes are appended); bundled rules are never removed. Empty = bundled only.
+  static void applyRemote(List<AirlineBaggageRule> overrides) {
+    final byCode = {for (final a in overrides) a.iataCode.toUpperCase(): a};
+    final bundledCodes = {
+      for (final a in bundledAirlines) a.iataCode.toUpperCase(),
+    };
+    _airlines = [
+      for (final a in bundledAirlines) byCode[a.iataCode.toUpperCase()] ?? a,
+      ...overrides.where(
+        (a) => !bundledCodes.contains(a.iataCode.toUpperCase()),
+      ),
+    ];
+  }
 
   /// Resolves default airline (Turkish Airlines)
   static AirlineBaggageRule get defaultAirline => airlines.first;

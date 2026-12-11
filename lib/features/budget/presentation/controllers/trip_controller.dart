@@ -691,6 +691,9 @@ class TripController extends StateNotifier<TripState> {
 }
 
 /// Global provider for TripController
+/// U8-A: invite code from a deep link, waiting for the signed-in shell to offer the join.
+final pendingInviteCodeProvider = StateProvider<String?>((ref) => null);
+
 final tripControllerProvider = StateNotifierProvider<TripController, TripState>(
   (ref) {
     return TripController(ref);

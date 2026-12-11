@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:packbuddy/core/constants/app_constants.dart';
 import 'package:packbuddy/core/services/widget_card_renderer.dart';
 import 'package:packbuddy/features/budget/domain/expense.dart';
 import 'package:packbuddy/features/budget/domain/trip.dart';
@@ -101,6 +102,7 @@ void main() {
       await tester.pumpWidget(_card(const Locale('en')));
       expect(find.text(en.tripRecapSpent), findsNothing);
       expect(find.text('PackBuddy'), findsOneWidget);
+      expect(find.textContaining(AppConstants.shareShortLink), findsOneWidget);
 
       await tester.pumpWidget(
         _card(const Locale('en'), spending: true, watermark: false),
@@ -108,6 +110,7 @@ void main() {
       expect(find.text(en.tripRecapSpent), findsOneWidget);
       expect(find.textContaining('30.30'), findsOneWidget);
       expect(find.text('PackBuddy'), findsNothing);
+      expect(find.textContaining(AppConstants.shareShortLink), findsNothing);
     },
   );
 

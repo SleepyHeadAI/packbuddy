@@ -1,5 +1,5 @@
 import { getAuth } from 'firebase-admin/auth';
-import { DocumentData, FieldPath, FieldValue, QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import { DocumentData, FieldPath, FieldValue } from 'firebase-admin/firestore';
 import * as logger from 'firebase-functions/logger';
 import { onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
@@ -8,20 +8,21 @@ import { deps } from '../core/deps';
 import { isProUser, LIMITS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, requireAdmin } from '../core/guard';
 import { setBanClaim } from './claims';
+import { Mode, paged, projectRows, Projection } from './statsIndex';
 
 /**
  * Nightly summary for the web admin panel: one document (`admin_stats/latest`) holds every
  * high-cardinality distribution and the daily series, so the panel pays ~1 read for all charts.
  * Exact headline numbers stay live count() aggregations in the panel.
  *
- * shortcut: full daily scan with select() (≈1 read per users/trips/expenses/itinerary/documents
- * doc per day); switch to `server_updated_at` deltas when those collections pass ~1M documents.
+ * users and deleted accounts are scanned in full with select() (time-based rates such as DAU or
+ * Pro expiry change without a write). trips, expenses, itinerary items and vault documents are
+ * read as deltas past the last rollup (U6-A, see statsIndex.ts); a manual run rebuilds them.
  *
  * To chart a new field: add a `count(...)` line below and an entry in the panel's
  * `src/config/featureRegistry.ts` pointing at `dist.<key>`.
  */
 const DAY = 86_400_000;
-const PAGE = 1000;
 const SERIES_DAYS = 400;
 const TOP = 30;
 
@@ -47,18 +48,39 @@ export function topN(c: Counter, n = TOP): Counter {
   return out;
 }
 
-async function scan(collection: string, fields: string[], each: (d: DocumentData, id: string) => void): Promise<number> {
-  let reads = 0;
-  let last: QueryDocumentSnapshot | undefined;
-  const base = db().collection(collection).select(...fields).orderBy(FieldPath.documentId()).limit(PAGE);
-  for (;;) {
-    const page = await (last ? base.startAfter(last) : base).get();
-    reads += Math.max(1, page.size);
-    page.docs.forEach((d) => each(d.data(), d.id));
-    if (page.size < PAGE) return reads;
-    last = page.docs[page.docs.length - 1];
-  }
+const scan = (collection: string, fields: string[], each: (d: DocumentData, id: string) => void) =>
+  paged(db().collection(collection).select(...fields).orderBy(FieldPath.documentId()), each);
+
+const DELETED = ['is_deleted', 'isDeleted'];
+type TripRow = [deleted: number, created: number, shared: number, mode: string, currency: string, owner: string, country: string, city: string];
+
+/** Trips; the destination is kept only while the owner has analytics consent (KVKK/GDPR). */
+function tripProjection(consented: Set<string>): Projection<TripRow> {
+  const scrub = (r: TripRow): TripRow => (consented.has(r[5]) ? r : [r[0], r[1], r[2], r[3], r[4], r[5], '', '']);
+  return {
+    fields: [
+      'user_id', 'userId', 'countryCode', 'country_code', 'destination', 'isShared', 'is_shared', 'collaborators',
+      'transportMode', 'transport_mode', 'defaultCurrency', 'default_currency', ...DELETED, 'createdAt', 'created_at',
+    ],
+    toRow: (t) => scrub([
+      isDeleted(t) ? 1 : 0,
+      toMillis(t.createdAt ?? t.created_at),
+      t.isShared === true || t.is_shared === 1 || (Array.isArray(t.collaborators) && t.collaborators.length > 0) ? 1 : 0,
+      str(t.transportMode ?? t.transport_mode).toLowerCase(),
+      str(t.defaultCurrency ?? t.default_currency).toUpperCase(),
+      str(t.user_id ?? t.userId),
+      str(t.countryCode ?? t.country_code).toUpperCase(),
+      str(t.destination).split(',')[0].trim(),
+    ]),
+    scrub,
+  };
 }
+
+/** One category-like field per live document (expenses, itinerary items, vault documents). */
+const fieldsProjection = (...fields: string[]): Projection<[number, ...string[]]> => ({
+  fields: [...fields, ...DELETED],
+  toRow: (d) => [isDeleted(d) ? 1 : 0, ...fields.map((f) => str(d[f]))],
+});
 
 async function remoteBuilds(): Promise<{ updateMinBuild: number; updateRecommendedBuild: number }> {
   const read = (params: Record<string, { defaultValue?: unknown }>, name: string) => {
@@ -111,7 +133,8 @@ export function syncReadsOn(meter: unknown, day: string): number | null {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
 }
 
-export async function computeAdminStats(now = Date.now(), previousDaily: Record<string, DailyPoint> = {}): Promise<DocumentData> {
+/** [full] rebuilds the delta projections of the content collections (see statsIndex.ts). */
+export async function computeAdminStats(now = Date.now(), previousDaily: Record<string, DailyPoint> = {}, full = false): Promise<DocumentData> {
   const started = Date.now();
   const rc = await remoteBuilds();
   const dist: Record<string, Counter> = {};
@@ -128,7 +151,14 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
   const consented = new Set<string>();
   const yesterday = dayKey(now - DAY);
   const revenueCounts: Counter = {};
+  const rollup: Record<string, Mode> = {};
   let reads = 0;
+  const project = async <R extends (string | number)[]>(collection: string, spec: Projection<R>) => {
+    const p = await projectRows(collection, spec, full);
+    reads += p.reads;
+    rollup[collection] = p.mode;
+    return p.rows;
+  };
 
   // ---- users -------------------------------------------------------------------------------
   reads += await scan('users', [
@@ -209,44 +239,37 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
 
   rates.docsReadPerActiveUser = rates.syncReadUsers ? Math.round((rates.syncReadDocs ?? 0) / rates.syncReadUsers) : 0;
 
-  // ---- trips -------------------------------------------------------------------------------
-  reads += await scan('trips', [
-    'user_id', 'userId', 'countryCode', 'country_code', 'destination', 'isShared', 'is_shared', 'collaborators',
-    'transportMode', 'transport_mode', 'defaultCurrency', 'default_currency', 'is_deleted', 'isDeleted', 'createdAt', 'created_at',
-  ], (t) => {
-    if (isDeleted(t)) return;
+  // ---- trips (delta projection) ----------------------------------------------------------
+  for (const [deleted, created, shared, mode, currency, , country, city] of await project('trips', tripProjection(consented))) {
+    if (deleted) continue;
     add(totals, 'trips');
-    const created = toMillis(t.createdAt ?? t.created_at);
     const p = created ? point(created) : undefined;
     if (p) p.trips = (p.trips ?? 0) + 1;
-    if (t.isShared === true || t.is_shared === 1 || (Array.isArray(t.collaborators) && t.collaborators.length > 0)) add(totals, 'sharedTrips');
-    count(c('transportMode'), str(t.transportMode ?? t.transport_mode).toLowerCase() || 'unknown');
-    count(c('tripCurrency'), str(t.defaultCurrency ?? t.default_currency).toUpperCase() || 'unknown');
-    if (consented.has(str(t.user_id ?? t.userId))) {
-      const code = str(t.countryCode ?? t.country_code).toUpperCase();
-      if (code) count(c('destinationCountry'), code);
-      const city = str(t.destination).split(',')[0].trim();
-      if (city) count(c('destinationCity'), city);
-    }
-  });
+    if (shared) add(totals, 'sharedTrips');
+    count(c('transportMode'), mode.toLowerCase() || 'unknown');
+    count(c('tripCurrency'), currency.toUpperCase() || 'unknown');
+    // Empty unless the owner has analytics consent (scrubbed in the projection).
+    if (country) count(c('destinationCountry'), country);
+    if (city) count(c('destinationCity'), city);
+  }
 
-  // ---- expenses / itinerary / vault documents ------------------------------------------------
-  reads += await scan('expenses', ['currency', 'is_deleted', 'isDeleted'], (e) => {
-    if (isDeleted(e)) return;
+  // ---- expenses / itinerary / vault documents (delta projections) ----------------------------
+  for (const [deleted, currency] of await project('expenses', fieldsProjection('currency'))) {
+    if (deleted) continue;
     add(totals, 'expenses');
-    count(c('expenseCurrency'), str(e.currency).toUpperCase() || 'unknown');
-  });
-  reads += await scan('itinerary_items', ['category', 'is_deleted', 'isDeleted'], (i) => {
-    if (isDeleted(i)) return;
+    count(c('expenseCurrency'), currency.toUpperCase() || 'unknown');
+  }
+  for (const [deleted, category] of await project('itinerary_items', fieldsProjection('category'))) {
+    if (deleted) continue;
     add(totals, 'itineraryItems');
-    count(c('itineraryCategory'), str(i.category).toLowerCase() || 'unknown');
-  });
-  reads += await scan('documents', ['category', 'fileType', 'is_deleted', 'isDeleted'], (d) => {
-    if (isDeleted(d)) return;
+    count(c('itineraryCategory'), category.toLowerCase() || 'unknown');
+  }
+  for (const [deleted, category, fileType] of await project('documents', fieldsProjection('category', 'fileType'))) {
+    if (deleted) continue;
     add(totals, 'documents');
-    count(c('vaultCategory'), str(d.category).toLowerCase() || 'unknown');
-    count(c('vaultFileType'), str(d.fileType).toLowerCase() || 'unknown');
-  });
+    count(c('vaultCategory'), category.toLowerCase() || 'unknown');
+    count(c('vaultFileType'), fileType.toLowerCase() || 'unknown');
+  }
 
   reads += await scan('deleted_accounts_archive', ['locale', 'platform'], (a) => {
     add(totals, 'deletedAccounts');
@@ -274,21 +297,29 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     revenue: estimateRevenue(revenueCounts),
     daily: merged,
     reads,
+    rollup,
     durationMs: Date.now() - started,
   };
 }
 
-/** Recomputes and stores `admin_stats/latest`. */
-export async function runStatsRollup(trigger: AuthContext | 'system', now = Date.now()): Promise<{ reads: number; durationMs: number }> {
+/**
+ * Recomputes and stores `admin_stats/latest`. The nightly run reads deltas; a manual run
+ * ([full], the default for an admin trigger) rebuilds every projection from scratch.
+ */
+export async function runStatsRollup(
+  trigger: AuthContext | 'system',
+  now = Date.now(),
+  full = trigger !== 'system',
+): Promise<{ reads: number; durationMs: number }> {
   const ref = db().collection('admin_stats').doc('latest');
   const previous = (await ref.get()).get('daily') as Record<string, DailyPoint> | undefined;
-  const stats = await computeAdminStats(now, previous ?? {});
+  const stats = await computeAdminStats(now, previous ?? {}, full);
   await ref.set({
     ...stats,
     trigger: trigger === 'system' ? 'schedule' : trigger.email ?? trigger.uid,
     generatedAt: FieldValue.serverTimestamp(),
   });
-  logger.info('Admin stats rollup', { reads: stats.reads, durationMs: stats.durationMs });
+  logger.info('Admin stats rollup', { reads: stats.reads, durationMs: stats.durationMs, rollup: stats.rollup });
   return { reads: stats.reads as number, durationMs: stats.durationMs as number };
 }
 

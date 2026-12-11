@@ -13,3 +13,4 @@ export { adminPurgeUser, adminSendUserNotice, adminSetUserBan, adminRunInactivit
 export { adminRunStatsRollup, adminStatsNightly } from './admin/stats';
 export { adminGetRemoteConfig, adminPublishRemoteConfig } from './admin/remoteConfig';
 export { adminPaywallFunnel } from './admin/funnel';
+export { adminGetContent, adminPublishContent, serveContent } from './admin/content';

@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Served for https://packbuddy.sleepyheadai.co/buddy/@handle (see docs/deployment/app-links.md).
+     Opens PackBuddy's add-friend flow when the app is installed, otherwise links to Google Play. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>PackBuddy</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f7f7fb; --fg: #1c1c28; --accent: #4f46e5; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #111118; --fg: #ececf4; --accent: #8b85ff; } }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 0 16px; }
+    main { max-width: 420px; text-align: center; }
+    a.button { display: inline-block; margin-top: 16px; padding: 12px 20px; border-radius: 12px;
+               background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PackBuddy</h1>
+    <p id="message">Open this travel buddy invite in the PackBuddy app.</p>
+    <a class="button" id="open" href="https://play.google.com/store/apps/details?id=com.sleepyhead.packbuddy">Get PackBuddy</a>
+  </main>
+  <script>
+    (function () {
+      var PACKAGE = 'com.sleepyhead.packbuddy';
+      var STORE = 'https://play.google.com/store/apps/details?id=' + PACKAGE;
+      // Same rule as ProfileService.isValidUsername; anything else is ignored, never rendered.
+      var match = /^\/buddy\/@([a-z0-9_]{3,20})\/?$/.exec(location.pathname.toLowerCase());
+      if (!match) return;
+      var handle = match[1];
+      document.getElementById('message').textContent = '@' + handle + ' invited you to be travel buddies on PackBuddy.';
+      if (/Android/i.test(navigator.userAgent)) {
+        var intent = 'intent://buddy/@' + handle + '#Intent;scheme=packbuddy;package=' + PACKAGE +
+          ';S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end';
+        var open = document.getElementById('open');
+        open.href = intent;
+        open.textContent = 'Open in PackBuddy';
+        location.replace(intent);
+      }
+    })();
+  </script>
+</body>
+</html>

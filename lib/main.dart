@@ -34,6 +34,8 @@ import 'features/auth/presentation/screens/email_verification_screen.dart';
 import 'features/auth/presentation/screens/banned_screen.dart';
 import 'features/auth/presentation/screens/legal_consent_screen.dart';
 import 'features/auth/legal_consent_provider.dart';
+import 'features/budget/domain/invite_link.dart';
+import 'features/budget/presentation/controllers/trip_controller.dart';
 import 'features/profile/domain/buddy_link.dart';
 import 'features/profile/presentation/controllers/friends_controller.dart';
 import 'features/auth/user_moderation_provider.dart';
@@ -41,7 +43,9 @@ import 'features/dashboard/presentation/dashboard_screen.dart';
 import 'features/dashboard/presentation/main_shell_scaffold.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'core/services/app_update_service.dart';
+import 'core/constants/app_constants.dart';
 import 'core/services/remote_config_service.dart';
+import 'core/services/remote_content_service.dart';
 import 'core/widgets/app_update_gate.dart';
 import 'data/sync_engine/sync_engine.dart';
 
@@ -101,6 +105,11 @@ void main() async {
     _guarded(() async {
       await CurrencyService.init();
       unawaited(CurrencyService.syncRates());
+    }),
+    // U4-A: last verified airline / arrival content (bundled data otherwise); daily manifest check.
+    _guarded(() async {
+      await RemoteContentService.instance.loadCached();
+      unawaited(RemoteContentService.instance.refreshIfDue());
     }),
   ]);
 
@@ -175,27 +184,36 @@ class _PackBuddyAppState extends ConsumerState<PackBuddyApp>
         debugPrint('[PackBuddyApp] HomeWidget deep link listener notice: $e');
       }
 
-      // Cold start from a buddy link: the engine passes the full URI as the initial route.
-      _queueBuddyLink(
+      // Cold start from a buddy / invite link: the engine passes the full URI as the initial route.
+      _queueDeepLink(
         WidgetsBinding.instance.platformDispatcher.defaultRouteName,
       );
     });
   }
 
-  /// Hands a buddy link's username to the signed-in shell; false when [link] is not one.
-  bool _queueBuddyLink(String link) {
+  /// Hands a buddy link's username or a trip invite code (U8-A) to the signed-in shell;
+  /// false when [link] is neither.
+  bool _queueDeepLink(String link) {
     final handle = BuddyLink.parseHandle(link);
-    if (handle == null) return false;
-    ref.read(pendingBuddyHandleProvider.notifier).state = handle;
+    if (handle != null) {
+      ref.read(pendingBuddyHandleProvider.notifier).state = handle;
+      return true;
+    }
+    final code = InviteLink.parseCode(link);
+    if (code == null) return false;
+    // Joining needs the invite backend; before its rollout the link is consumed and ignored.
+    if (AppConstants.kInviteCodeJoinEnabled) {
+      ref.read(pendingInviteCodeProvider.notifier).state = code;
+    }
     return true;
   }
 
-  /// Warm start: consume buddy links before the Navigator tries to push them as named routes.
+  /// Warm start: consume deep links before the Navigator tries to push them as named routes.
   @override
   Future<bool> didPushRouteInformation(
     RouteInformation routeInformation,
   ) async {
-    return _queueBuddyLink(routeInformation.uri.toString());
+    return _queueDeepLink(routeInformation.uri.toString());
   }
 
   @override

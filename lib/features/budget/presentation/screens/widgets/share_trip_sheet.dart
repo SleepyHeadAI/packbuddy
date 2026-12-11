@@ -749,12 +749,15 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
 
 /// Dialog for joining a trip with 6-digit invite code (F-1)
 class JoinTripDialog extends StatefulWidget {
-  const JoinTripDialog({super.key});
+  const JoinTripDialog({super.key, this.initialCode});
 
-  static Future<Trip?> show(BuildContext context) {
+  /// Prefilled from an invite link (U8-A); the user still confirms with "Join".
+  final String? initialCode;
+
+  static Future<Trip?> show(BuildContext context, {String? initialCode}) {
     return showDialog<Trip>(
       context: context,
-      builder: (ctx) => const JoinTripDialog(),
+      builder: (ctx) => JoinTripDialog(initialCode: initialCode),
     );
   }
 
@@ -763,7 +766,9 @@ class JoinTripDialog extends StatefulWidget {
 }
 
 class _JoinTripDialogState extends State<JoinTripDialog> {
-  final TextEditingController _codeController = TextEditingController();
+  late final TextEditingController _codeController = TextEditingController(
+    text: widget.initialCode,
+  );
   bool _isLoading = false;
   String? _error;
 

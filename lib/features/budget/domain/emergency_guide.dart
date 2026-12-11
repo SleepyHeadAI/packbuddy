@@ -980,7 +980,7 @@ class ArrivalFacts {
     final power = guide.powerPlugs;
     final volts = RegExp(r'(\d+(?:-\d+)?)V').firstMatch(power)?.group(1);
     final hertz = RegExp(r'(\d+(?:/\d+)?)Hz').firstMatch(power)?.group(1);
-    final local = _byCountry[code];
+    final local = _remote[code] ?? _byCountry[code];
     return ArrivalFacts(
       voltage: volts == null
           ? null
@@ -992,6 +992,14 @@ class ArrivalFacts {
       tipping: local?.$1,
       transitCard: local?.$2,
     );
+  }
+
+  static Map<String, (String, String?)> _remote = const {};
+
+  /// U4-A: tip / transit card per country published from the admin panel; overrides the
+  /// bundled entry of the same country. Empty = bundled data only.
+  static void applyRemote(Map<String, (String, String?)> byCountry) {
+    _remote = {for (final e in byCountry.entries) e.key.toUpperCase(): e.value};
   }
 
   /// Country → (customary tip, transit card). Countries of [EmergencyGuide]'s own data.

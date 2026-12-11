@@ -21,9 +21,10 @@ service cloud.firestore {
     }
 
     // Server-only collections: no client access, admins included (OTP hashes, rate limits,
-    // purchase-token mapping, invite codes). Only the Admin SDK touches them.
+    // purchase-token mapping, invite codes, the stats rollup's per-document projection).
+    // Only the Admin SDK touches them.
     function serverOnlyCollections() {
-      return ['vault_pin_otps', 'rate_limits', 'play_purchases', 'trip_invites'];
+      return ['vault_pin_otps', 'rate_limits', 'play_purchases', 'trip_invites', 'admin_stats_index'];
     }
 
     // E-mail based identity is only trusted when the provider verified the address (B6)
@@ -531,6 +532,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /trip_invites/{docId} {
+      allow read, write: if false;
+    }
+    match /admin_stats_index/{docId} {
       allow read, write: if false;
     }
 

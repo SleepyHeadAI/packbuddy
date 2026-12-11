@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../features/budget/domain/trip.dart';
 import '../../features/budget/domain/expense.dart';
+import '../../features/budget/domain/invite_link.dart';
 import '../../features/checklist/domain/packing_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../l10n/app_l10n_lookup.dart';
@@ -119,7 +120,8 @@ class ShareService {
     final t = l10n ?? appL10nFor();
     final text =
         '${t.shareInviteText(title)}\n\n'
-        '${t.inviteCode}: $inviteCode\n\n'
+        '${t.inviteCode}: $inviteCode\n'
+        '${InviteLink.webUrlFor(inviteCode)}\n\n'
         '${t.shareInviteHowTo}';
     return await _shareText(text, subject: t.shareInviteSubject(title));
   }

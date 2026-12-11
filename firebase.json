@@ -80,6 +80,71 @@
           ]
         }
       ]
+    },
+    {
+      "target": "packbuddy-web",
+      "public": "hosting/public",
+      "ignore": [
+        "firebase.json",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "/content/**",
+          "function": {
+            "functionId": "serveContent",
+            "region": "europe-west1"
+          }
+        },
+        {
+          "source": "/buddy/**",
+          "destination": "/buddy/index.html"
+        },
+        {
+          "source": "/invite/**",
+          "destination": "/invite/index.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "/.well-known/assetlinks.json",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=3600"
+            }
+          ]
+        },
+        {
+          "source": "/@(buddy|invite)/**",
+          "headers": [
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "no-referrer"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=3600"
+            }
+          ]
+        }
+      ]
     }
   ],
   "emulators": {

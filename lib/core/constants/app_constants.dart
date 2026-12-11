@@ -13,6 +13,9 @@ class AppConstants {
   /// Joining a trip by invite code goes through the `joinTripByInvite` Cloud Function: Firestore
   /// rules (B1) only let the owner change `collaborators`. Hidden until the backend is live.
   static const bool kInviteCodeJoinEnabled = kServerFunctionsEnabled;
+
+  /// U8-A: short app link printed in the share cards' watermark (Trip Recap, map stories).
+  static const String shareShortLink = 'packbuddy.app';
   static const String appPackage = 'com.sleepyhead.packbuddy';
   static const String appVersion = '1.0.0';
 

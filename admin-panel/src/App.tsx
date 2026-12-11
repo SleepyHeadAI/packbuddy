@@ -8,6 +8,7 @@ import { navigate, useRoute } from './lib/route';
 import { AnalyticsPage } from './pages/Analytics';
 import { AuditPage } from './pages/Audit';
 import { CommsPage } from './pages/Comms';
+import { ContentPage } from './pages/Content';
 import { FeedbackPage } from './pages/Feedback';
 import { MaintenancePage } from './pages/Maintenance';
 import { RemoteConfigPage } from './pages/RemoteConfig';
@@ -113,6 +114,7 @@ const NAV: Array<{ group: string; items: Array<{ path: string; label: string; ic
     { path: '/feedback', label: 'Geri Bildirim', icon: 'feedback' },
     { path: '/audit', label: 'Denetim', icon: 'audit' },
     { path: '/config', label: 'Uzaktan Ayarlar', icon: 'config' },
+    { path: '/content', label: 'İçerik', icon: 'file' },
     { path: '/maintenance', label: 'Bakım', icon: 'tools' },
   ] },
 ];
@@ -193,6 +195,7 @@ function Page({ path }: { path: string }) {
     case 'feedback': return <FeedbackPage />;
     case 'audit': return <AuditPage />;
     case 'config': return <RemoteConfigPage />;
+    case 'content': return <ContentPage />;
     case 'maintenance': return <MaintenancePage />;
     default:
       navigate('/');

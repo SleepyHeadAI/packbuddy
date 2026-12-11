@@ -82,6 +82,7 @@ describe('firestore.rules: admin via custom claim', () => {
   it('server-only collections are closed to users and admins', async () => {
     await seed('vault_pin_otps/u1', { hash: 'h' });
     await seed('trip_invites/PB-AAAA-BBBB', { tripId: 't' });
+    await seed('admin_stats_index/trips-0', { rows: { t1: [0, 0, 0, '', '', 'u1', 'JP', 'Tokyo'] } });
     for (const ctx of [env.authenticatedContext('u1'), env.authenticatedContext('boss', ADMIN_TOKEN)]) {
       const db = ctx.firestore();
       await assertFails(getDoc(doc(db, 'vault_pin_otps/u1')));
@@ -89,6 +90,8 @@ describe('firestore.rules: admin via custom claim', () => {
       await assertFails(setDoc(doc(db, 'trip_invites/PB-CCCC-DDDD'), { tripId: 't' }));
       await assertFails(setDoc(doc(db, 'play_purchases/x'), { uid: 'u1' }));
       await assertFails(setDoc(doc(db, 'rate_limits/x'), { count: 0 }));
+      await assertFails(getDoc(doc(db, 'admin_stats_index/trips-0')));
+      await assertFails(setDoc(doc(db, 'admin_stats_index/trips'), { shards: 1 }));
     }
   });
 });
