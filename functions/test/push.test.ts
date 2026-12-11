@@ -5,7 +5,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import type { BatchResponse, MulticastMessage } from 'firebase-admin/messaging';
 import { db } from '../src/core/app';
 import { deps } from '../src/core/deps';
-import { broadcastPush, isMarketingBroadcast, userNotificationPush } from '../src/push/notifications';
+import { broadcastPush, isMarketingBroadcast, matchesAudience, userNotificationPush } from '../src/push/notifications';
 
 const sent: MulticastMessage[] = [];
 const STALE = 'stale-token';
@@ -94,6 +94,38 @@ describe('broadcastPush', () => {
     await seedUsers();
     assert.equal(await broadcast('b5', { type: 'announcement', active: false }), undefined);
     assert.equal(sent.length, 0);
+  });
+});
+
+describe('O10: extended broadcast audiences (analytics consent only)', () => {
+  const DAY = 86_400_000;
+  const now = Date.parse('2026-12-11T12:00:00Z');
+  const consented = { legalAnalyticsConsent: true, appLanguage: 'de', nextTripAt: '2026-12-20', lastProGateAt: new Date(now - 2 * DAY).toISOString() };
+
+  it('language, upcoming trip and a Pro gate in 7 days; nothing without consent', () => {
+    const all = { targetLanguage: 'de', targetUpcomingTrip: true, targetProGate7d: true };
+    assert.equal(matchesAudience(all, consented, now), true);
+    assert.equal(matchesAudience(all, { ...consented, legalAnalyticsConsent: false }, now), false);
+    assert.equal(matchesAudience({ targetLanguage: 'tr' }, consented, now), false);
+    assert.equal(matchesAudience({ targetUpcomingTrip: true }, { ...consented, nextTripAt: '2026-12-10' }, now), false);
+    assert.equal(matchesAudience({ targetUpcomingTrip: true }, { ...consented, nextTripAt: '2026-12-11' }, now), true);
+    assert.equal(matchesAudience({ targetProGate7d: true }, { ...consented, lastProGateAt: new Date(now - 8 * DAY).toISOString() }, now), false);
+    assert.equal(matchesAudience({ targetProGate7d: true }, { legalAnalyticsConsent: true }, now), false);
+    // Plain plan audiences keep working for everyone.
+    assert.equal(matchesAudience({ targetAudience: 'all' }, {}, now), true);
+    assert.equal(matchesAudience({ targetAudience: 'pro_only', targetLanguage: '' }, {}, now), false);
+  });
+
+  it('the push goes only to consenting users that match', async () => {
+    const users = db().collection('users');
+    const soon = new Date(Date.now() + 5 * DAY).toISOString().slice(0, 10);
+    await users.doc('de').set({ fcmToken: 't-de', legalAnalyticsConsent: true, appLanguage: 'de', nextTripAt: soon });
+    await users.doc('deNoConsent').set({ fcmToken: 't-de2', legalAnalyticsConsent: false, appLanguage: 'de', nextTripAt: soon });
+    await users.doc('tr').set({ fcmToken: 't-tr', legalAnalyticsConsent: true, appLanguage: 'tr', nextTripAt: soon });
+    await users.doc('deNoTrip').set({ fcmToken: 't-de3', legalAnalyticsConsent: true, appLanguage: 'de' });
+    const push = await broadcast('x1', { type: 'announcement', targetAction: 'none', targetLanguage: 'de', targetUpcomingTrip: true });
+    assert.deepEqual(tokens(), ['t-de']);
+    assert.equal(push.recipients, 1);
   });
 });
 

@@ -4441,4 +4441,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'السمة $number';
   }
+
+  @override
+  String get packingAssign => 'تعيين';
+
+  @override
+  String get packingAssignTitle => 'من سيحزم هذا؟';
+
+  @override
+  String get packingUnassigned => 'غير معيّن';
+
+  @override
+  String get packingAssignedToMe => 'المعيّنة لي';
+
+  @override
+  String get packingNoneAssignedToMe => 'لا شيء معيّن لك بعد';
+
+  @override
+  String get settleUpShare => 'مشاركة من يدين لمن';
+
+  @override
+  String get arrivalGuideTitle => 'دليل الوصول';
+
+  @override
+  String get arrivalPower => 'الكهرباء';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'القابس $types';
+  }
+
+  @override
+  String get arrivalTipping => 'البقشيش';
+
+  @override
+  String get arrivalDriving => 'جهة القيادة';
+
+  @override
+  String get arrivalDriveLeft => 'اليسار';
+
+  @override
+  String get arrivalDriveRight => 'اليمين';
+
+  @override
+  String get arrivalTransitCard => 'بطاقة المواصلات';
 }

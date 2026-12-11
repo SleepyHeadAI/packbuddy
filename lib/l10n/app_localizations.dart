@@ -7627,6 +7627,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme {number}'**
   String tripRecapTheme(int number);
+
+  /// Badge on a shared trip's packing item that opens the member picker
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get packingAssign;
+
+  /// Title of the member picker for a packing item on a shared trip
+  ///
+  /// In en, this message translates to:
+  /// **'Who packs this?'**
+  String get packingAssignTitle;
+
+  /// Member picker option that removes the assignee
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get packingUnassigned;
+
+  /// Filter chip on a shared packing list: only items assigned to me
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to me'**
+  String get packingAssignedToMe;
+
+  /// Empty state of the 'assigned to me' filter
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing assigned to you yet'**
+  String get packingNoneAssignedToMe;
+
+  /// Tooltip of the button that shares the settle-up transfers as text
+  ///
+  /// In en, this message translates to:
+  /// **'Share who owes whom'**
+  String get settleUpShare;
+
+  /// Title of the offline arrival guide card on trip detail
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival guide'**
+  String get arrivalGuideTitle;
+
+  /// Short label under the mains voltage/frequency (e.g. 230V · 50Hz)
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get arrivalPower;
+
+  /// Short label under the mains voltage with the plug letters
+  ///
+  /// In en, this message translates to:
+  /// **'Plug {types}'**
+  String arrivalPlug(String types);
+
+  /// Short label under the customary tip range (e.g. 10–15%)
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get arrivalTipping;
+
+  /// Short label under the driving side (left / right)
+  ///
+  /// In en, this message translates to:
+  /// **'Driving side'**
+  String get arrivalDriving;
+
+  /// Value: traffic drives on the left
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get arrivalDriveLeft;
+
+  /// Value: traffic drives on the right
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get arrivalDriveRight;
+
+  /// Short label under the local transit card name (e.g. Oyster)
+  ///
+  /// In en, this message translates to:
+  /// **'Transit card'**
+  String get arrivalTransitCard;
 }
 
 class _AppLocalizationsDelegate

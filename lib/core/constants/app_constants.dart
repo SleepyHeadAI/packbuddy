@@ -18,7 +18,7 @@ class AppConstants {
 
   // Database Constants
   static const String databaseName = 'packbuddy.db';
-  static const int databaseVersion = 18;
+  static const int databaseVersion = 19;
 
   // SQLite Table Names
   static const String tableTrips = 'trips';

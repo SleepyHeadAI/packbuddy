@@ -4314,4 +4314,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'テーマ $number';
   }
+
+  @override
+  String get packingAssign => '割り当て';
+
+  @override
+  String get packingAssignTitle => '誰が詰める？';
+
+  @override
+  String get packingUnassigned => '未割り当て';
+
+  @override
+  String get packingAssignedToMe => '自分の担当';
+
+  @override
+  String get packingNoneAssignedToMe => 'まだ担当はありません';
+
+  @override
+  String get settleUpShare => '誰が誰に払うかを共有';
+
+  @override
+  String get arrivalGuideTitle => '到着ガイド';
+
+  @override
+  String get arrivalPower => '電源';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'プラグ $types';
+  }
+
+  @override
+  String get arrivalTipping => 'チップ';
+
+  @override
+  String get arrivalDriving => '通行';
+
+  @override
+  String get arrivalDriveLeft => '左側';
+
+  @override
+  String get arrivalDriveRight => '右側';
+
+  @override
+  String get arrivalTransitCard => '交通系IC';
 }

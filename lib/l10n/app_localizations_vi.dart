@@ -4467,4 +4467,48 @@ class AppLocalizationsVi extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Chủ đề $number';
   }
+
+  @override
+  String get packingAssign => 'Giao';
+
+  @override
+  String get packingAssignTitle => 'Ai sẽ mang món này?';
+
+  @override
+  String get packingUnassigned => 'Chưa giao';
+
+  @override
+  String get packingAssignedToMe => 'Giao cho tôi';
+
+  @override
+  String get packingNoneAssignedToMe => 'Chưa có món nào được giao cho bạn';
+
+  @override
+  String get settleUpShare => 'Chia sẻ ai nợ ai';
+
+  @override
+  String get arrivalGuideTitle => 'Hướng dẫn khi đến';
+
+  @override
+  String get arrivalPower => 'Điện';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Phích cắm $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Tiền tip';
+
+  @override
+  String get arrivalDriving => 'Làn lái xe';
+
+  @override
+  String get arrivalDriveLeft => 'Bên trái';
+
+  @override
+  String get arrivalDriveRight => 'Bên phải';
+
+  @override
+  String get arrivalTransitCard => 'Thẻ giao thông';
 }

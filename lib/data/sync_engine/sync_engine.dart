@@ -32,6 +32,7 @@ import '../../core/services/admin_warning_delivery.dart';
 import '../../core/services/crash_reporter.dart';
 import '../../core/services/currency_service.dart';
 import '../../core/services/preferences_service.dart';
+import '../../core/services/broadcast_audience.dart';
 import '../../core/services/security_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/pro_entitlement_service.dart';
@@ -419,6 +420,30 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
     _listenToBroadcastAnnouncements(uid, firestore);
   }
 
+  /// Start date of the user's next trip starting today or later (local DB), else null.
+  Future<DateTime?> _nextTripStart(String uid) async {
+    try {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final starts =
+          (await _dbHelper.getTrips(userId: uid))
+              .where((t) => !t.isDeleted)
+              .map(
+                (t) => DateTime(
+                  t.startDate.year,
+                  t.startDate.month,
+                  t.startDate.day,
+                ),
+              )
+              .where((d) => !d.isBefore(today))
+              .toList()
+            ..sort();
+      return starts.firstOrNull;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Listens to active broadcast campaigns & announcements with deduplication
   void _listenToBroadcastAnnouncements(
     String uid,
@@ -432,16 +457,29 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           .snapshots()
           .listen(
             (snapshot) async {
+              DateTime? nextTrip;
+              var nextTripLoaded = false;
               for (final doc in snapshot.docs) {
                 final data = doc.data();
                 final bId = doc.id;
-                final targetAudience =
-                    data['targetAudience']?.toString() ?? 'all';
-                final isPro = PreferencesService.instance.isProUser(uid: uid);
+                final prefs = PreferencesService.instance;
+                if (data['targetUpcomingTrip'] == true && !nextTripLoaded) {
+                  nextTripLoaded = true;
+                  nextTrip = await _nextTripStart(uid);
+                }
 
-                // Target audience segmentation filter
-                if (targetAudience == 'free_only' && isPro) continue;
-                if (targetAudience == 'pro_only' && !isPro) continue;
+                // Target audience segmentation filter (plan; O10 extended filters)
+                if (!BroadcastAudience.matches(
+                  data,
+                  isPro: prefs.isProUser(uid: uid),
+                  analyticsConsent: prefs.isAnalyticsConsentGiven(uid: uid),
+                  language: appL10nFor().localeName.split('_').first,
+                  now: DateTime.now(),
+                  nextTripStart: nextTrip,
+                  lastProGateAt: prefs.getProGateAt(),
+                )) {
+                  continue;
+                }
 
                 // Deduplication: Only alert if not already delivered to this device
                 if (!PreferencesService.instance.hasDeliveredNotification(
@@ -1287,8 +1325,22 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           nowForActive.difference(_lastActiveWrittenAt!) >=
               lastActiveWriteInterval) {
         try {
+          final prefs = PreferencesService.instance;
+          final syncReads = prefs.getSyncReads(uid);
+          // O10 audience signals exist on the server only with analytics consent.
+          final consent = prefs.isAnalyticsConsentGiven(uid: uid);
+          final nextTrip = consent ? await _nextTripStart(uid) : null;
+          final proGate = consent ? prefs.getProGateAt() : null;
           await firestore.collection('users').doc(uid).set({
             'lastActiveAt': nowForActive.toIso8601String(),
+            // O10: per-day sync read meter for the panel's reads-per-active-user average.
+            if (syncReads.isNotEmpty) 'syncReads': syncReads,
+            'nextTripAt': nextTrip == null
+                ? FieldValue.delete()
+                : nextTrip.toIso8601String().substring(0, 10),
+            'lastProGateAt': proGate == null
+                ? FieldValue.delete()
+                : proGate.toUtc().toIso8601String(),
           }, SetOptions(merge: true));
           _lastActiveWrittenAt = nowForActive;
         } catch (_) {}
@@ -2751,6 +2803,14 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
         conflictsResolved: stats.conflicts,
         timestamp: DateTime.fromMillisecondsSinceEpoch(syncStartTime),
       );
+
+      try {
+        await PreferencesService.instance.addSyncReads(
+          uid,
+          stats.docsRead,
+          DateTime.now(),
+        );
+      } catch (_) {}
 
       // Reset retry count on successful sync
       _retryCount = 0;

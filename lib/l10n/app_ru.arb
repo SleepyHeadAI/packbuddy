@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, one{день} few{дня} many{дней} other{дня}}",
   "tripRecapCountries": "{count, plural, one{страна} few{страны} many{стран} other{страны}}",
   "tripRecapSpent": "Всего потрачено",
-  "tripRecapTheme": "Тема {number}"
+  "tripRecapTheme": "Тема {number}",
+  "packingAssign": "Назначить",
+  "packingAssignTitle": "Кто это берёт?",
+  "packingUnassigned": "Не назначено",
+  "packingAssignedToMe": "Назначено мне",
+  "packingNoneAssignedToMe": "Вам пока ничего не назначено",
+  "settleUpShare": "Поделиться: кто кому должен",
+  "arrivalGuideTitle": "Гид по прибытию",
+  "arrivalPower": "Электросеть",
+  "arrivalPlug": "Вилка {types}",
+  "arrivalTipping": "Чаевые",
+  "arrivalDriving": "Движение",
+  "arrivalDriveLeft": "Левостороннее",
+  "arrivalDriveRight": "Правостороннее",
+  "arrivalTransitCard": "Транспортная карта"
 }

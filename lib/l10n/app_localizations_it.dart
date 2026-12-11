@@ -4485,4 +4485,48 @@ class AppLocalizationsIt extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Tema $number';
   }
+
+  @override
+  String get packingAssign => 'Assegna';
+
+  @override
+  String get packingAssignTitle => 'Chi lo mette in valigia?';
+
+  @override
+  String get packingUnassigned => 'Non assegnato';
+
+  @override
+  String get packingAssignedToMe => 'Assegnati a me';
+
+  @override
+  String get packingNoneAssignedToMe => 'Non ti è ancora stato assegnato nulla';
+
+  @override
+  String get settleUpShare => 'Condividi chi deve a chi';
+
+  @override
+  String get arrivalGuideTitle => 'Guida all\'arrivo';
+
+  @override
+  String get arrivalPower => 'Corrente';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Presa $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Mancia';
+
+  @override
+  String get arrivalDriving => 'Lato di guida';
+
+  @override
+  String get arrivalDriveLeft => 'Sinistra';
+
+  @override
+  String get arrivalDriveRight => 'Destra';
+
+  @override
+  String get arrivalTransitCard => 'Carta trasporti';
 }

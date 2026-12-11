@@ -4443,4 +4443,48 @@ class AppLocalizationsTh extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'ธีม $number';
   }
+
+  @override
+  String get packingAssign => 'มอบหมาย';
+
+  @override
+  String get packingAssignTitle => 'ใครจะเป็นคนจัดของชิ้นนี้?';
+
+  @override
+  String get packingUnassigned => 'ยังไม่มอบหมาย';
+
+  @override
+  String get packingAssignedToMe => 'ที่มอบหมายให้ฉัน';
+
+  @override
+  String get packingNoneAssignedToMe => 'ยังไม่มีรายการที่มอบหมายให้คุณ';
+
+  @override
+  String get settleUpShare => 'แชร์ว่าใครต้องจ่ายใคร';
+
+  @override
+  String get arrivalGuideTitle => 'คู่มือเมื่อเดินทางถึง';
+
+  @override
+  String get arrivalPower => 'ไฟฟ้า';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'ปลั๊ก $types';
+  }
+
+  @override
+  String get arrivalTipping => 'ทิป';
+
+  @override
+  String get arrivalDriving => 'ฝั่งขับรถ';
+
+  @override
+  String get arrivalDriveLeft => 'ซ้าย';
+
+  @override
+  String get arrivalDriveRight => 'ขวา';
+
+  @override
+  String get arrivalTransitCard => 'บัตรโดยสาร';
 }

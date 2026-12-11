@@ -949,3 +949,82 @@ class EmergencyGuide {
     ),
   };
 }
+
+/// O5: offline arrival facts of a country for the trip's Arrival Guide card. Only numbers and
+/// proper names (mains power, tip range, transit card), so nothing needs translating; mains
+/// power comes from [EmergencyGuide.powerPlugs], so it is stored once.
+class ArrivalFacts {
+  /// e.g. "230V · 50Hz"; null when the guide has no voltage.
+  final String? voltage;
+
+  /// Plug letters, e.g. "C / F".
+  final String? plugTypes;
+  final bool drivesOnLeft;
+
+  /// Customary tip, e.g. "10–15%" ("0%": not expected). Null: unknown.
+  final String? tipping;
+
+  /// Most common local transit card / pass. Null: none or unknown.
+  final String? transitCard;
+
+  const ArrivalFacts({
+    this.voltage,
+    this.plugTypes,
+    required this.drivesOnLeft,
+    this.tipping,
+    this.transitCard,
+  });
+
+  factory ArrivalFacts.of(EmergencyGuide guide) {
+    final code = guide.countryCode.toUpperCase();
+    final power = guide.powerPlugs;
+    final volts = RegExp(r'(\d+(?:-\d+)?)V').firstMatch(power)?.group(1);
+    final hertz = RegExp(r'(\d+(?:/\d+)?)Hz').firstMatch(power)?.group(1);
+    final local = _byCountry[code];
+    return ArrivalFacts(
+      voltage: volts == null
+          ? null
+          : ['${volts}V', if (hertz != null) '${hertz}Hz'].join(' · '),
+      plugTypes: RegExp(r'^Type ([A-Z](?: / [A-Z])*)')
+          .firstMatch(power)
+          ?.group(1),
+      drivesOnLeft: _leftHandTraffic.contains(code),
+      tipping: local?.$1,
+      transitCard: local?.$2,
+    );
+  }
+
+  /// Country → (customary tip, transit card). Countries of [EmergencyGuide]'s own data.
+  static const Map<String, (String, String?)> _byCountry = {
+    'XK': ('5–10%', null),
+    'CH': ('0–5%', 'SwissPass'),
+    'AT': ('5–10%', null),
+    'TR': ('5–10%', 'İstanbulkart'),
+    'NC': ('10%', null),
+    'US': ('15–20%', 'OMNY / Clipper'),
+    'GB': ('10–12.5%', 'Oyster'),
+    'UK': ('10–12.5%', 'Oyster'),
+    'DE': ('5–10%', 'Deutschlandticket'),
+    'FR': ('0–5%', 'Navigo'),
+    'IT': ('0–10%', null),
+    'ES': ('0–10%', 'Tarjeta Multi'),
+    'JP': ('0%', 'Suica / PASMO'),
+    'KR': ('0%', 'T-money'),
+    'CN': ('0%', 'China T-Union'),
+    'AE': ('10–15%', 'Nol'),
+    'SA': ('10–15%', null),
+    'CA': ('15–20%', 'PRESTO / Compass'),
+    'AU': ('0–10%', 'Opal / myki'),
+    'GR': ('5–10%', 'ATH.ENA'),
+    'NL': ('5–10%', 'OVpay'),
+  };
+
+  /// Left-hand traffic (ISO codes plus the app's own 'UK' and 'NC' = Northern Cyprus).
+  static const Set<String> _leftHandTraffic = {
+    'AG', 'AU', 'BB', 'BD', 'BN', 'BS', 'BT', 'BW', 'CY', 'DM', 'FJ', 'GB', //
+    'GD', 'GY', 'HK', 'ID', 'IE', 'IN', 'JM', 'JP', 'KE', 'KI', 'KN', 'LC', //
+    'LK', 'LS', 'MO', 'MT', 'MU', 'MV', 'MW', 'MY', 'MZ', 'NA', 'NC', 'NP', //
+    'NR', 'NZ', 'PG', 'PK', 'SB', 'SC', 'SG', 'SR', 'SZ', 'TH', 'TL', 'TO', //
+    'TT', 'TV', 'TZ', 'UG', 'UK', 'VC', 'WS', 'ZA', 'ZM', 'ZW',
+  };
+}

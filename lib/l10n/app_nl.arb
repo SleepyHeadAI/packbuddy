@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{dag} other{dagen}}",
   "tripRecapCountries": "{count, plural, =1{land} other{landen}}",
   "tripRecapSpent": "Totaal uitgegeven",
-  "tripRecapTheme": "Thema {number}"
+  "tripRecapTheme": "Thema {number}",
+  "packingAssign": "Toewijzen",
+  "packingAssignTitle": "Wie pakt dit in?",
+  "packingUnassigned": "Niet toegewezen",
+  "packingAssignedToMe": "Aan mij toegewezen",
+  "packingNoneAssignedToMe": "Nog niets aan jou toegewezen",
+  "settleUpShare": "Delen wie wie wat schuldig is",
+  "arrivalGuideTitle": "Aankomstgids",
+  "arrivalPower": "Stroom",
+  "arrivalPlug": "Stekker {types}",
+  "arrivalTipping": "Fooi",
+  "arrivalDriving": "Rijkant",
+  "arrivalDriveLeft": "Links",
+  "arrivalDriveRight": "Rechts",
+  "arrivalTransitCard": "Ov-kaart"
 }

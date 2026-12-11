@@ -4453,4 +4453,48 @@ class AppLocalizationsHi extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'थीम $number';
   }
+
+  @override
+  String get packingAssign => 'सौंपें';
+
+  @override
+  String get packingAssignTitle => 'इसे कौन पैक करेगा?';
+
+  @override
+  String get packingUnassigned => 'किसी को नहीं सौंपा';
+
+  @override
+  String get packingAssignedToMe => 'मुझे सौंपे गए';
+
+  @override
+  String get packingNoneAssignedToMe => 'अभी तक आपको कुछ नहीं सौंपा गया';
+
+  @override
+  String get settleUpShare => 'किसका किस पर कितना बाकी है, साझा करें';
+
+  @override
+  String get arrivalGuideTitle => 'आगमन गाइड';
+
+  @override
+  String get arrivalPower => 'बिजली';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'प्लग $types';
+  }
+
+  @override
+  String get arrivalTipping => 'टिप';
+
+  @override
+  String get arrivalDriving => 'ड्राइविंग साइड';
+
+  @override
+  String get arrivalDriveLeft => 'बाएँ';
+
+  @override
+  String get arrivalDriveRight => 'दाएँ';
+
+  @override
+  String get arrivalTransitCard => 'ट्रांज़िट कार्ड';
 }

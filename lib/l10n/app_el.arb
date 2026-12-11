@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{ημέρα} other{ημέρες}}",
   "tripRecapCountries": "{count, plural, =1{χώρα} other{χώρες}}",
   "tripRecapSpent": "Σύνολο εξόδων",
-  "tripRecapTheme": "Θέμα {number}"
+  "tripRecapTheme": "Θέμα {number}",
+  "packingAssign": "Ανάθεση",
+  "packingAssignTitle": "Ποιος θα το πακετάρει;",
+  "packingUnassigned": "Χωρίς ανάθεση",
+  "packingAssignedToMe": "Ανατέθηκαν σε μένα",
+  "packingNoneAssignedToMe": "Δεν σου έχει ανατεθεί τίποτα ακόμα",
+  "settleUpShare": "Κοινοποίηση: ποιος χρωστάει σε ποιον",
+  "arrivalGuideTitle": "Οδηγός άφιξης",
+  "arrivalPower": "Ρεύμα",
+  "arrivalPlug": "Πρίζα {types}",
+  "arrivalTipping": "Φιλοδώρημα",
+  "arrivalDriving": "Πλευρά οδήγησης",
+  "arrivalDriveLeft": "Αριστερά",
+  "arrivalDriveRight": "Δεξιά",
+  "arrivalTransitCard": "Κάρτα συγκοινωνιών"
 }

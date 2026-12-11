@@ -388,6 +388,7 @@ class DatabaseHelper {
         is_deleted INTEGER NOT NULL DEFAULT 0,
         assigned_to TEXT,
         packed_by TEXT,
+        assigned_to_uid TEXT,
         FOREIGN KEY (trip_id) REFERENCES ${AppConstants.tableTrips}(id) ON DELETE SET NULL
       )
     ''');
@@ -677,6 +678,18 @@ class DatabaseHelper {
     // Version 18: money as integer minor units (`amount_minor`), backfilled from `amount`.
     if (oldVersion < 18 && newVersion >= 18) {
       await _addAmountMinor(db);
+    }
+
+    // Version 19: packing item assignee on shared trips (O6). Idempotent.
+    if (oldVersion < 19 && newVersion >= 19) {
+      final info = await db.rawQuery(
+        'PRAGMA table_info(${AppConstants.tableChecklistItems})',
+      );
+      if (info.isNotEmpty && !info.any((c) => c['name'] == 'assigned_to_uid')) {
+        await db.execute(
+          'ALTER TABLE ${AppConstants.tableChecklistItems} ADD COLUMN assigned_to_uid TEXT',
+        );
+      }
     }
   }
 

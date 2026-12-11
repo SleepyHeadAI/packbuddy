@@ -19,6 +19,10 @@ class PackingItem {
   final String? assignedTo; // e.g. "Alex", "Mom", "Me"
   final String? packedBy;
 
+  /// O6: member id (owner uid or collaborator entry, see [Trip.memberIds]) this item is
+  /// assigned to on a shared trip. Firestore rules accept only members of the item's trip.
+  final String? assignedToUid;
+
   const PackingItem({
     required this.id,
     this.userId = '',
@@ -34,6 +38,7 @@ class PackingItem {
     this.isDeleted = false,
     this.assignedTo,
     this.packedBy,
+    this.assignedToUid,
   });
 
   PackingItem copyWith({
@@ -51,6 +56,8 @@ class PackingItem {
     bool? isDeleted,
     String? assignedTo,
     String? packedBy,
+    String? assignedToUid,
+    bool clearAssignee = false,
   }) {
     return PackingItem(
       id: id ?? this.id,
@@ -67,6 +74,9 @@ class PackingItem {
       isDeleted: isDeleted ?? this.isDeleted,
       assignedTo: assignedTo ?? this.assignedTo,
       packedBy: packedBy ?? this.packedBy,
+      assignedToUid: clearAssignee
+          ? null
+          : (assignedToUid ?? this.assignedToUid),
     );
   }
 
@@ -99,6 +109,7 @@ class PackingItem {
       'is_deleted': isDeleted ? 1 : 0,
       'assigned_to': assignedTo,
       'packed_by': packedBy,
+      'assigned_to_uid': assignedToUid,
     };
   }
 
@@ -163,6 +174,10 @@ class PackingItem {
       isDeleted: parseBool(map['is_deleted'] ?? map['isDeleted']),
       assignedTo: parsedAssignedTo,
       packedBy: parsedPackedBy,
+      assignedToUid: switch (map['assigned_to_uid'] ?? map['assignedToUid']) {
+        final String id when id.trim().isNotEmpty => id.trim(),
+        _ => null,
+      },
     );
   }
 
@@ -191,6 +206,8 @@ class PackingItem {
       'assigned_to': assignedTo,
       'packedBy': packedBy,
       'packed_by': packedBy,
+      'assignedToUid': assignedToUid,
+      'assigned_to_uid': assignedToUid,
     };
   }
 
@@ -215,7 +232,8 @@ class PackingItem {
           updatedAt == other.updatedAt &&
           isDeleted == other.isDeleted &&
           assignedTo == other.assignedTo &&
-          packedBy == other.packedBy;
+          packedBy == other.packedBy &&
+          assignedToUid == other.assignedToUid;
 
   @override
   int get hashCode =>
@@ -232,5 +250,6 @@ class PackingItem {
       updatedAt.hashCode ^
       isDeleted.hashCode ^
       assignedTo.hashCode ^
-      packedBy.hashCode;
+      packedBy.hashCode ^
+      assignedToUid.hashCode;
 }

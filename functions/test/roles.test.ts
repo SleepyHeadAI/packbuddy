@@ -207,3 +207,25 @@ describe('settlements ("mark as paid")', () => {
     await assertFails(updateDoc(doc(editor(), 'settlements/s1'), { is_deleted: 1 }));
   });
 });
+
+describe('O6: packing item assignee must be a member of the trip', () => {
+  it('owner uid and collaborator entries (uid or e-mail) are accepted, strangers are not', async () => {
+    await assertSucceeds(updateDoc(doc(editor(), 'checklist_items/c1'), { assigned_to_uid: 'ed2', assignedToUid: 'ed2' }));
+    await assertSucceeds(updateDoc(doc(editor(), 'checklist_items/c1'), { assigned_to_uid: 'owner', assignedToUid: 'owner' }));
+    await assertSucceeds(updateDoc(doc(owner(), 'checklist_items/c1'), { assigned_to_uid: MAIL, assignedToUid: MAIL }));
+    await assertSucceeds(updateDoc(doc(owner(), 'checklist_items/c1'), { assigned_to_uid: null, assignedToUid: null }));
+    await assertFails(updateDoc(doc(editor(), 'checklist_items/c1'), { assigned_to_uid: 'stranger' }));
+    await assertFails(updateDoc(doc(editor(), 'checklist_items/c1'), { assignedToUid: 'stranger' }));
+    await assertFails(setDoc(doc(editor(), 'checklist_items/new'), { user_id: 'ed', trip_id: 't1', assigned_to_uid: 'stranger' }));
+    await assertSucceeds(setDoc(doc(editor(), 'checklist_items/new'), { user_id: 'ed', trip_id: 't1', assigned_to_uid: 'view' }));
+    await assertFails(updateDoc(doc(viewer(), 'checklist_items/c1'), { assigned_to_uid: 'view' }));
+  });
+
+  it('an item assigned to a member who left stays editable; personal items name only their owner', async () => {
+    await seed('checklist_items/c2', { user_id: 'owner', trip_id: 't1', is_packed: 0, assigned_to_uid: 'gone' });
+    await assertSucceeds(updateDoc(doc(editor(), 'checklist_items/c2'), { is_packed: 1 }));
+    await assertFails(updateDoc(doc(editor(), 'checklist_items/c2'), { assigned_to_uid: 'gone2' }));
+    await assertSucceeds(setDoc(doc(editor(), 'checklist_items/p1'), { user_id: 'ed', trip_id: '', assigned_to_uid: 'ed' }));
+    await assertFails(setDoc(doc(editor(), 'checklist_items/p2'), { user_id: 'ed', trip_id: '', assigned_to_uid: 'owner' }));
+  });
+});

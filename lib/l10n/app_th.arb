@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, other{วัน}}",
   "tripRecapCountries": "{count, plural, other{ประเทศ}}",
   "tripRecapSpent": "ใช้จ่ายทั้งหมด",
-  "tripRecapTheme": "ธีม {number}"
+  "tripRecapTheme": "ธีม {number}",
+  "packingAssign": "มอบหมาย",
+  "packingAssignTitle": "ใครจะเป็นคนจัดของชิ้นนี้?",
+  "packingUnassigned": "ยังไม่มอบหมาย",
+  "packingAssignedToMe": "ที่มอบหมายให้ฉัน",
+  "packingNoneAssignedToMe": "ยังไม่มีรายการที่มอบหมายให้คุณ",
+  "settleUpShare": "แชร์ว่าใครต้องจ่ายใคร",
+  "arrivalGuideTitle": "คู่มือเมื่อเดินทางถึง",
+  "arrivalPower": "ไฟฟ้า",
+  "arrivalPlug": "ปลั๊ก {types}",
+  "arrivalTipping": "ทิป",
+  "arrivalDriving": "ฝั่งขับรถ",
+  "arrivalDriveLeft": "ซ้าย",
+  "arrivalDriveRight": "ขวา",
+  "arrivalTransitCard": "บัตรโดยสาร"
 }

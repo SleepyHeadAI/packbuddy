@@ -3,7 +3,7 @@ import { DocumentData, FieldPath, FieldValue, QueryDocumentSnapshot } from 'fire
 import * as logger from 'firebase-functions/logger';
 import { onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { db } from '../core/app';
+import { db, LIST_PRICES, PLAY_FEE } from '../core/app';
 import { deps } from '../core/deps';
 import { isProUser, LIMITS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, requireAdmin } from '../core/guard';
@@ -81,6 +81,36 @@ function vaultBucket(u: DocumentData, pro: boolean): string {
   return pct >= 90 ? '90+' : pct >= 75 ? '75-90' : pct >= 50 ? '50-75' : pct >= 25 ? '25-50' : '0-25';
 }
 
+/**
+ * O10: estimated revenue from [LIST_PRICES]. MRR counts paying subscribers (annual as 1/12 a
+ * month), ARR = 12 × MRR; `net30` is the last 30 days' MRR minus refunds in that window, after
+ * Play's fee. Amounts in major units of `currency`, rounded to cents.
+ */
+export function estimateRevenue(n: Counter): Record<string, number | string> {
+  const m = LIST_PRICES.monthlyMinor;
+  const a = LIST_PRICES.annualMinor;
+  const mrrMinor = (n.payingMonthly ?? 0) * m + ((n.payingAnnual ?? 0) * a) / 12;
+  const refundsMinor = (n.refundedMonthly30 ?? 0) * m + (n.refundedAnnual30 ?? 0) * a;
+  const major = (minor: number) => Math.round(minor) / 100;
+  return {
+    currency: LIST_PRICES.currency,
+    mrr: major(mrrMinor),
+    arr: major(mrrMinor * 12),
+    refunds30: major(refundsMinor),
+    net30: major(Math.max(0, mrrMinor - refundsMinor) * (1 - PLAY_FEE)),
+    payingMonthly: n.payingMonthly ?? 0,
+    payingAnnual: n.payingAnnual ?? 0,
+  };
+}
+
+/** Docs read by sync on [day] from a user's `syncReads` meter (`{day, docs, prevDay, prevDocs}`). */
+export function syncReadsOn(meter: unknown, day: string): number | null {
+  if (!meter || typeof meter !== 'object') return null;
+  const m = meter as Record<string, unknown>;
+  const v = m.day === day ? m.docs : m.prevDay === day ? m.prevDocs : undefined;
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
+}
+
 export async function computeAdminStats(now = Date.now(), previousDaily: Record<string, DailyPoint> = {}): Promise<DocumentData> {
   const started = Date.now();
   const rc = await remoteBuilds();
@@ -96,6 +126,8 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     return k >= firstDay && ms <= now ? (daily[k] ??= {}) : undefined;
   };
   const consented = new Set<string>();
+  const yesterday = dayKey(now - DAY);
+  const revenueCounts: Counter = {};
   let reads = 0;
 
   // ---- users -------------------------------------------------------------------------------
@@ -103,7 +135,7 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     'createdAt', 'lastActiveAt', 'appPlatform', 'appVersion', 'appBuild', 'appLanguage', 'appThemeMode',
     'countryCode', 'liveCountryCode', 'liveCity', 'legalAnalyticsConsent', 'marketingNotificationsOptIn',
     'isPremium', 'is_premium', 'isPro', 'pro', 'adminGrantedPro', 'proExpiresAt', 'playSubscription',
-    'vaultUsage', 'totalVaultStorageBytes', 'deletionStatus', 'banStatus', 'restrictedFeatures',
+    'vaultUsage', 'totalVaultStorageBytes', 'deletionStatus', 'banStatus', 'restrictedFeatures', 'syncReads',
   ], (u, uid) => {
     add(totals, 'users');
     const created = toMillis(u.createdAt);
@@ -143,13 +175,28 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     const play = u.playSubscription;
     const playActive = play?.active === true && toMillis(play.expiresAt) > now;
     if (play) count(c('subscriptionState'), str(play.state).replace('SUBSCRIPTION_STATE_', '') || 'UNKNOWN');
+    const annual = str(play?.productId).includes('annual');
     if (playActive) {
-      count(c('plan'), str(play.productId).includes('annual') ? 'annual' : 'monthly');
+      count(c('plan'), annual ? 'annual' : 'monthly');
       if (play.autoRenewing === true) add(rates, 'autoRenewing');
       if (play.inTrial === true) add(rates, 'inTrial');
+      // A free trial pays nothing yet.
+      else add(revenueCounts, annual ? 'payingAnnual' : 'payingMonthly');
       add(rates, 'playActive');
     } else {
       count(c('plan'), pro ? 'admin_granted' : 'free');
+    }
+
+    // O10: Firestore docs the app's sync read yesterday (UTC), see SyncEngine / addSyncReads.
+    const docsRead = syncReadsOn(u.syncReads, yesterday);
+    if (docsRead !== null) {
+      add(rates, 'syncReadUsers');
+      add(rates, 'syncReadDocs', docsRead);
+    }
+
+    // A voided (refunded) purchase gets expiresAt = the refund time (billing/purchases.ts).
+    if (play && str(play.state) === 'VOIDED' && toMillis(play.expiresAt) >= now - 30 * DAY) {
+      add(revenueCounts, annual ? 'refundedAnnual30' : 'refundedMonthly30');
     }
 
     const bucket = vaultBucket(u, pro);
@@ -159,6 +206,8 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     if (ban === 'temporary' || ban === 'permanent') count(c('moderation'), `ban_${ban}`);
     if (Array.isArray(u.restrictedFeatures)) u.restrictedFeatures.forEach((f: unknown) => count(c('moderation'), `restrict_${str(f)}`));
   });
+
+  rates.docsReadPerActiveUser = rates.syncReadUsers ? Math.round((rates.syncReadDocs ?? 0) / rates.syncReadUsers) : 0;
 
   // ---- trips -------------------------------------------------------------------------------
   reads += await scan('trips', [
@@ -222,6 +271,7 @@ export async function computeAdminStats(now = Date.now(), previousDaily: Record<
     totals,
     rates,
     dist: Object.fromEntries(Object.entries(dist).map(([k, v]) => [k, topN(v)])),
+    revenue: estimateRevenue(revenueCounts),
     daily: merged,
     reads,
     durationMs: Date.now() - started,

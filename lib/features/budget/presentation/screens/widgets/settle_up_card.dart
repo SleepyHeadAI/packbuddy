@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:packbuddy/core/services/share_service.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:packbuddy/core/theme/app_typography.dart';
 import 'package:packbuddy/core/utils/currency_formatter.dart';
@@ -61,12 +62,31 @@ class SettleUpCard extends ConsumerWidget {
       );
   }
 
+  /// O6: plain-text "who owes whom" for a group chat, one localized line per transfer.
+  static String shareText({
+    required AppLocalizations l10n,
+    required String tripTitle,
+    required List<DebtTransfer> transfers,
+    required String Function(String memberId) labelOf,
+    required String currency,
+  }) => [
+    '${l10n.settleUpTitle} · $tripTitle',
+    for (final t in transfers)
+      '• ${l10n.settleUpTransferSemantics(labelOf(t.fromId), labelOf(t.toId), CurrencyFormatter.format(t.amountIn(currency), currency: currency, locale: l10n.localeName))}',
+    '',
+    l10n.shareFooterShort,
+  ].join('\n');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final me = ref.watch(authUserProvider);
+    final myName = ExpenseController.displayNameFor(
+      ref.watch(profileControllerProvider).profile?.displayName,
+      me,
+    );
     final directory = TripMemberDirectory.build(
       trip: trip,
       expenses: expenses,
@@ -75,10 +95,7 @@ class SettleUpCard extends ConsumerWidget {
       memberLabel: appL10nFor(lang).collabCollaborator,
       myUid: me?.uid,
       myEmail: me?.email,
-      myName: ExpenseController.displayNameFor(
-        ref.watch(profileControllerProvider).profile?.displayName,
-        me,
-      ),
+      myName: myName,
     );
     final currency = trip.defaultCurrency;
     final transfers = SettleUp.simplify(
@@ -140,6 +157,24 @@ class SettleUpCard extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (transfers.isNotEmpty)
+                IconButton(
+                  key: const Key('settle_up_share'),
+                  tooltip: l10n.settleUpShare,
+                  icon: const Icon(Icons.ios_share_rounded),
+                  // Shared outside the app: "You" becomes my name.
+                  onPressed: () => ShareService.shareText(
+                    text: shareText(
+                      l10n: l10n,
+                      tripTitle: trip.title,
+                      transfers: transfers,
+                      labelOf: (id) => directory.isMe(id) && myName != null
+                          ? myName
+                          : directory.labelOf(id),
+                      currency: currency,
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),

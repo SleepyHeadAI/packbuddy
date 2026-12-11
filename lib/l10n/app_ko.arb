@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, other{일}}",
   "tripRecapCountries": "{count, plural, other{개국}}",
   "tripRecapSpent": "총 지출",
-  "tripRecapTheme": "테마 {number}"
+  "tripRecapTheme": "테마 {number}",
+  "packingAssign": "배정",
+  "packingAssignTitle": "누가 챙길까요?",
+  "packingUnassigned": "미배정",
+  "packingAssignedToMe": "내 담당",
+  "packingNoneAssignedToMe": "아직 배정된 항목이 없어요",
+  "settleUpShare": "누가 누구에게 갚을지 공유",
+  "arrivalGuideTitle": "도착 가이드",
+  "arrivalPower": "전원",
+  "arrivalPlug": "플러그 {types}",
+  "arrivalTipping": "팁",
+  "arrivalDriving": "통행 방향",
+  "arrivalDriveLeft": "좌측",
+  "arrivalDriveRight": "우측",
+  "arrivalTransitCard": "교통카드"
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -59,6 +61,10 @@ class PaywallSheet extends ConsumerWidget {
     String? highlightFeature,
     bool ignoreCooldown = false,
   }) {
+    // O10: a feature gate (anything but the settings entry) counts even during the cooldown.
+    if (triggerSource != 'settings') {
+      unawaited(PreferencesService.instance.setProGateAt(DateTime.now()));
+    }
     if (!ignoreCooldown && inCooldown(triggerSource)) {
       // Respect the "no": a quiet hint with a way in, instead of the full sheet again.
       final l10n = AppLocalizations.of(context);

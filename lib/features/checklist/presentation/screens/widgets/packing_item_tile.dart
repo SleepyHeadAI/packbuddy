@@ -22,6 +22,11 @@ class PackingItemTile extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback? onTap;
 
+  /// O6 (shared trips): display name of [PackingItem.assignedToUid], and the badge tap that
+  /// opens the member picker. Null [onAssign]: no assign badge (personal list or viewer).
+  final String? assigneeLabel;
+  final VoidCallback? onAssign;
+
   const PackingItemTile({
     super.key,
     required this.item,
@@ -29,6 +34,8 @@ class PackingItemTile extends StatelessWidget {
     required this.onUpdateQuantity,
     required this.onDelete,
     this.onTap,
+    this.assigneeLabel,
+    this.onAssign,
   });
 
   String _getCategoryLabel(String cat, AppLocalizations l10n) {
@@ -87,6 +94,67 @@ class PackingItemTile extends StatelessWidget {
     final tileBorderColor = isDark
         ? AppColors.borderSubtleDark
         : AppColors.borderSubtleLight;
+
+    final legacyAssignee = item.assignedTo?.trim() ?? '';
+    final assigneeText = assigneeLabel != null
+        ? '@$assigneeLabel'
+        : legacyAssignee.isEmpty
+        ? null
+        : (legacyAssignee.startsWith('@')
+              ? legacyAssignee
+              : '@$legacyAssignee');
+    Widget assigneeBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            assigneeText == null
+                ? Icons.person_add_alt_1_rounded
+                : AppIcons.users,
+            size: 9.5,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: 2),
+          Flexible(
+            child: Text(
+              assigneeText ?? l10n.packingAssign,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9.0,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onAssign != null) {
+      assigneeBadge = Semantics(
+        button: true,
+        label: l10n.packingAssignTitle,
+        child: InkWell(
+          key: Key('packing_assign_${item.id}'),
+          onTap: onAssign,
+          borderRadius: BorderRadius.circular(6),
+          // WCAG 2.5.8 minimum target height without growing the tile further.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 24),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: 1,
+              child: assigneeBadge,
+            ),
+          ),
+        ),
+      );
+    }
 
     return RepaintBoundary(
       child: Padding(
@@ -380,8 +448,8 @@ class PackingItemTile extends StatelessWidget {
                                     ),
                                   ),
                                 ],
-                                if (item.assignedTo != null &&
-                                    item.assignedTo!.isNotEmpty) ...[
+                                if (assigneeText != null ||
+                                    onAssign != null) ...[
                                   Text(
                                     ' • ',
                                     style: TextStyle(
@@ -391,45 +459,7 @@ class PackingItemTile extends StatelessWidget {
                                           : AppColors.textMutedLight,
                                     ),
                                   ),
-                                  Flexible(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 1,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary
-                                            .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            AppIcons.users,
-                                            size: 9.5,
-                                            color: theme.colorScheme.primary,
-                                          ),
-                                          const SizedBox(width: 2),
-                                          Flexible(
-                                            child: Text(
-                                              item.assignedTo!.startsWith('@')
-                                                  ? item.assignedTo!
-                                                  : '@${item.assignedTo!}',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 9.0,
-                                                fontWeight: FontWeight.w700,
-                                                color:
-                                                    theme.colorScheme.primary,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
+                                  Flexible(child: assigneeBadge),
                                 ],
                               ],
                             ),

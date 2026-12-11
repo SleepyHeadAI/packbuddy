@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, other{天}}",
   "tripRecapCountries": "{count, plural, other{个国家}}",
   "tripRecapSpent": "总花费",
-  "tripRecapTheme": "主题 {number}"
+  "tripRecapTheme": "主题 {number}",
+  "packingAssign": "分配",
+  "packingAssignTitle": "谁来带这个？",
+  "packingUnassigned": "未分配",
+  "packingAssignedToMe": "分配给我的",
+  "packingNoneAssignedToMe": "还没有分配给你的物品",
+  "settleUpShare": "分享谁欠谁",
+  "arrivalGuideTitle": "抵达指南",
+  "arrivalPower": "电源",
+  "arrivalPlug": "插头 {types}",
+  "arrivalTipping": "小费",
+  "arrivalDriving": "行车方向",
+  "arrivalDriveLeft": "靠左",
+  "arrivalDriveRight": "靠右",
+  "arrivalTransitCard": "交通卡"
 }

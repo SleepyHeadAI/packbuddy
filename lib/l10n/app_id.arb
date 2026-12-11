@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, other{hari}}",
   "tripRecapCountries": "{count, plural, other{negara}}",
   "tripRecapSpent": "Total pengeluaran",
-  "tripRecapTheme": "Tema {number}"
+  "tripRecapTheme": "Tema {number}",
+  "packingAssign": "Tugaskan",
+  "packingAssignTitle": "Siapa yang mengemas ini?",
+  "packingUnassigned": "Belum ditugaskan",
+  "packingAssignedToMe": "Ditugaskan ke saya",
+  "packingNoneAssignedToMe": "Belum ada yang ditugaskan kepada Anda",
+  "settleUpShare": "Bagikan siapa berutang ke siapa",
+  "arrivalGuideTitle": "Panduan kedatangan",
+  "arrivalPower": "Listrik",
+  "arrivalPlug": "Colokan {types}",
+  "arrivalTipping": "Tip",
+  "arrivalDriving": "Sisi berkendara",
+  "arrivalDriveLeft": "Kiri",
+  "arrivalDriveRight": "Kanan",
+  "arrivalTransitCard": "Kartu transportasi"
 }

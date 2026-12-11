@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{يوم} other{أيام}}",
   "tripRecapCountries": "{count, plural, =1{دولة} other{دول}}",
   "tripRecapSpent": "إجمالي الإنفاق",
-  "tripRecapTheme": "السمة {number}"
+  "tripRecapTheme": "السمة {number}",
+  "packingAssign": "تعيين",
+  "packingAssignTitle": "من سيحزم هذا؟",
+  "packingUnassigned": "غير معيّن",
+  "packingAssignedToMe": "المعيّنة لي",
+  "packingNoneAssignedToMe": "لا شيء معيّن لك بعد",
+  "settleUpShare": "مشاركة من يدين لمن",
+  "arrivalGuideTitle": "دليل الوصول",
+  "arrivalPower": "الكهرباء",
+  "arrivalPlug": "القابس {types}",
+  "arrivalTipping": "البقشيش",
+  "arrivalDriving": "جهة القيادة",
+  "arrivalDriveLeft": "اليسار",
+  "arrivalDriveRight": "اليمين",
+  "arrivalTransitCard": "بطاقة المواصلات"
 }

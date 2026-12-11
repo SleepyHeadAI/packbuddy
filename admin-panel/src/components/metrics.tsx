@@ -37,6 +37,7 @@ function formatValue(v: number, format: Format = 'number') {
     case 'decimal': return v.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
     case 'duration': return fmtDuration(v);
     case 'percent': return fmtPercent(v, 1);
+    case 'usd': return v.toLocaleString('tr-TR', { style: 'currency', currency: 'USD' });
     default: return fmtNumber(v);
   }
 }

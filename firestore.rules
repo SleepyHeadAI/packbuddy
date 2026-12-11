@@ -145,6 +145,34 @@ service cloud.firestore {
         (tripExists(tripId) && canEditTripData(tripData(tripId)));
     }
 
+    // O6: a packing item's assignee is a member of its trip: the owner uid or a collaborator
+    // entry (uid or e-mail) as Trip.memberIds lists them. Without a synced trip only the item's
+    // own owner may be named. Both spellings the app writes are checked.
+    function isTripMemberEntry(data, id) {
+      let tripId = data.get('trip_id', '');
+      return id is string && (
+        (tripExists(tripId) && (
+          id == tripData(tripId).get('user_id', '') ||
+          id == tripData(tripId).get('userId', '') ||
+          id in tripData(tripId).get('collaborators', []))) ||
+        (!tripExists(tripId) && id == data.get('user_id', '')));
+    }
+
+    function isValidAssignee(data, key) {
+      let id = data.get(key, null);
+      return id == null || id == '' || isTripMemberEntry(data, id);
+    }
+
+    // Checked only when the assignee changes, so items of a member who left stay editable.
+    function assigneeUnchangedOrValid() {
+      let after = request.resource.data;
+      let before = resource == null ? {} : resource.data;
+      return (after.get('assigned_to_uid', null) == before.get('assigned_to_uid', null) ||
+          isValidAssignee(after, 'assigned_to_uid')) &&
+        (after.get('assignedToUid', null) == before.get('assignedToUid', null) ||
+          isValidAssignee(after, 'assignedToUid'));
+    }
+
     // A collaborator may leave a trip: the update only removes (never adds) collaborator
     // entries, and every removed entry is one of the caller's own identities as accepted by
     // isTripCollaborator() (uid; verified token e-mail and its lowercase form).
@@ -370,11 +398,13 @@ service cloud.firestore {
     // Checklist items collection: supports collaborative shared packing lists
     match /checklist_items/{docId} {
       allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned() &&
-        canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
+        canWriteTripRecord(request.resource.data) && stampIsServerTime() &&
+        assigneeUnchangedOrValid()) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
       allow update: if (isAuthenticated() && !isUserBanned() && ownerFieldsImmutable() &&
-        canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
+        canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data) && stampIsServerTime() &&
+        assigneeUnchangedOrValid()) || isAdmin();
       allow delete: if (isAuthenticated() && !isUserBanned() &&
         canWriteTripRecord(resource.data)) || isAdmin();
     }

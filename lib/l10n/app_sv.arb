@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{dag} other{dagar}}",
   "tripRecapCountries": "{count, plural, =1{land} other{länder}}",
   "tripRecapSpent": "Totalt spenderat",
-  "tripRecapTheme": "Tema {number}"
+  "tripRecapTheme": "Tema {number}",
+  "packingAssign": "Tilldela",
+  "packingAssignTitle": "Vem packar detta?",
+  "packingUnassigned": "Ej tilldelad",
+  "packingAssignedToMe": "Tilldelade mig",
+  "packingNoneAssignedToMe": "Inget är tilldelat dig än",
+  "settleUpShare": "Dela vem som är skyldig vem",
+  "arrivalGuideTitle": "Ankomstguide",
+  "arrivalPower": "Ström",
+  "arrivalPlug": "Kontakt {types}",
+  "arrivalTipping": "Dricks",
+  "arrivalDriving": "Trafiksida",
+  "arrivalDriveLeft": "Vänster",
+  "arrivalDriveRight": "Höger",
+  "arrivalTransitCard": "Resekort"
 }

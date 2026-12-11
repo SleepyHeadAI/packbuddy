@@ -4326,4 +4326,48 @@ class AppLocalizationsKo extends AppLocalizations {
   String tripRecapTheme(int number) {
     return '테마 $number';
   }
+
+  @override
+  String get packingAssign => '배정';
+
+  @override
+  String get packingAssignTitle => '누가 챙길까요?';
+
+  @override
+  String get packingUnassigned => '미배정';
+
+  @override
+  String get packingAssignedToMe => '내 담당';
+
+  @override
+  String get packingNoneAssignedToMe => '아직 배정된 항목이 없어요';
+
+  @override
+  String get settleUpShare => '누가 누구에게 갚을지 공유';
+
+  @override
+  String get arrivalGuideTitle => '도착 가이드';
+
+  @override
+  String get arrivalPower => '전원';
+
+  @override
+  String arrivalPlug(String types) {
+    return '플러그 $types';
+  }
+
+  @override
+  String get arrivalTipping => '팁';
+
+  @override
+  String get arrivalDriving => '통행 방향';
+
+  @override
+  String get arrivalDriveLeft => '좌측';
+
+  @override
+  String get arrivalDriveRight => '우측';
+
+  @override
+  String get arrivalTransitCard => '교통카드';
 }

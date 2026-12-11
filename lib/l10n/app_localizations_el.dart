@@ -4506,4 +4506,48 @@ class AppLocalizationsEl extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Θέμα $number';
   }
+
+  @override
+  String get packingAssign => 'Ανάθεση';
+
+  @override
+  String get packingAssignTitle => 'Ποιος θα το πακετάρει;';
+
+  @override
+  String get packingUnassigned => 'Χωρίς ανάθεση';
+
+  @override
+  String get packingAssignedToMe => 'Ανατέθηκαν σε μένα';
+
+  @override
+  String get packingNoneAssignedToMe => 'Δεν σου έχει ανατεθεί τίποτα ακόμα';
+
+  @override
+  String get settleUpShare => 'Κοινοποίηση: ποιος χρωστάει σε ποιον';
+
+  @override
+  String get arrivalGuideTitle => 'Οδηγός άφιξης';
+
+  @override
+  String get arrivalPower => 'Ρεύμα';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Πρίζα $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Φιλοδώρημα';
+
+  @override
+  String get arrivalDriving => 'Πλευρά οδήγησης';
+
+  @override
+  String get arrivalDriveLeft => 'Αριστερά';
+
+  @override
+  String get arrivalDriveRight => 'Δεξιά';
+
+  @override
+  String get arrivalTransitCard => 'Κάρτα συγκοινωνιών';
 }

@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{dia} other{dias}}",
   "tripRecapCountries": "{count, plural, =1{país} other{países}}",
   "tripRecapSpent": "Total gasto",
-  "tripRecapTheme": "Tema {number}"
+  "tripRecapTheme": "Tema {number}",
+  "packingAssign": "Atribuir",
+  "packingAssignTitle": "Quem leva isto?",
+  "packingUnassigned": "Sem atribuição",
+  "packingAssignedToMe": "Atribuídos a mim",
+  "packingNoneAssignedToMe": "Nada atribuído a você ainda",
+  "settleUpShare": "Compartilhar quem deve a quem",
+  "arrivalGuideTitle": "Guia de chegada",
+  "arrivalPower": "Energia",
+  "arrivalPlug": "Tomada {types}",
+  "arrivalTipping": "Gorjeta",
+  "arrivalDriving": "Lado da via",
+  "arrivalDriveLeft": "Esquerda",
+  "arrivalDriveRight": "Direita",
+  "arrivalTransitCard": "Cartão de transporte"
 }

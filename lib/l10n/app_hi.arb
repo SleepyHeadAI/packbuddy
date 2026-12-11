@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{दिन} other{दिन}}",
   "tripRecapCountries": "{count, plural, =1{देश} other{देश}}",
   "tripRecapSpent": "कुल खर्च",
-  "tripRecapTheme": "थीम {number}"
+  "tripRecapTheme": "थीम {number}",
+  "packingAssign": "सौंपें",
+  "packingAssignTitle": "इसे कौन पैक करेगा?",
+  "packingUnassigned": "किसी को नहीं सौंपा",
+  "packingAssignedToMe": "मुझे सौंपे गए",
+  "packingNoneAssignedToMe": "अभी तक आपको कुछ नहीं सौंपा गया",
+  "settleUpShare": "किसका किस पर कितना बाकी है, साझा करें",
+  "arrivalGuideTitle": "आगमन गाइड",
+  "arrivalPower": "बिजली",
+  "arrivalPlug": "प्लग {types}",
+  "arrivalTipping": "टिप",
+  "arrivalDriving": "ड्राइविंग साइड",
+  "arrivalDriveLeft": "बाएँ",
+  "arrivalDriveRight": "दाएँ",
+  "arrivalTransitCard": "ट्रांज़िट कार्ड"
 }

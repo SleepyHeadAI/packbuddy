@@ -13,7 +13,7 @@ import {
   isConfigured, parseActivity, parseDurations, parseFunnel, parseGeo, pct1, PERIODS, periodsQuery, recentQuery, seriesQuery, timeline,
 } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
-import { backfillBanClaims, clearExpiredBans, computeAdminStats, runStatsRollup } from '../src/admin/stats';
+import { backfillBanClaims, clearExpiredBans, computeAdminStats, estimateRevenue, runStatsRollup, syncReadsOn } from '../src/admin/stats';
 import { adminPurgeUser, adminSendUserNotice, adminSetUserBan, inactivityExempt, runInactivityScan } from '../src/admin/users';
 
 const DAY = 86_400_000;
@@ -201,6 +201,30 @@ describe('stats rollup', () => {
     const latest = (await db().collection('admin_stats').doc('latest').get()).data()!;
     assert.equal(latest.trigger, 'schedule');
     assert.ok(latest.generatedAt instanceof Timestamp);
+  });
+
+  it('O10: estimated revenue and Firestore reads per active user', async () => {
+    const users = db().collection('users');
+    const now = Date.now();
+    const live = Timestamp.fromMillis(now + DAY);
+    const yesterday = new Date(now - DAY).toISOString().slice(0, 10);
+    const today = new Date(now).toISOString().slice(0, 10);
+    await users.doc('m').set({ playSubscription: { active: true, expiresAt: live, productId: 'packbuddy_pro_monthly' }, syncReads: { day: yesterday, docs: 120 } });
+    await users.doc('a').set({ playSubscription: { active: true, expiresAt: live, productId: 'packbuddy_pro_annual' }, syncReads: { day: today, docs: 5, prevDay: yesterday, prevDocs: 80 } });
+    await users.doc('trial').set({ playSubscription: { active: true, expiresAt: live, productId: 'packbuddy_pro_annual', inTrial: true } });
+    await users.doc('refund').set({ playSubscription: { active: false, state: 'VOIDED', expiresAt: Timestamp.fromMillis(now - 2 * DAY), productId: 'packbuddy_pro_monthly' } });
+    await users.doc('oldRefund').set({ playSubscription: { active: false, state: 'VOIDED', expiresAt: Timestamp.fromMillis(now - 40 * DAY), productId: 'packbuddy_pro_annual' } });
+
+    const stats = await computeAdminStats(now);
+    // MRR = 0.99 + 4.99 / 12 (the trial pays nothing yet); refunds30 = one monthly price.
+    assert.deepEqual(stats.revenue, {
+      currency: 'USD', mrr: 1.41, arr: 16.87, refunds30: 0.99, net30: 0.35, payingMonthly: 1, payingAnnual: 1,
+    });
+    assert.equal(stats.rates.syncReadUsers, 2);
+    assert.equal(stats.rates.docsReadPerActiveUser, 100);
+    assert.equal(syncReadsOn({ day: today, docs: 3 }, yesterday), null);
+    assert.equal(syncReadsOn({ day: yesterday, docs: -1 }, yesterday), null);
+    assert.equal(estimateRevenue({}).mrr, 0);
   });
 
   it('lifts only expired temporary bans', async () => {

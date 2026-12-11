@@ -4464,4 +4464,48 @@ class AppLocalizationsSv extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Tema $number';
   }
+
+  @override
+  String get packingAssign => 'Tilldela';
+
+  @override
+  String get packingAssignTitle => 'Vem packar detta?';
+
+  @override
+  String get packingUnassigned => 'Ej tilldelad';
+
+  @override
+  String get packingAssignedToMe => 'Tilldelade mig';
+
+  @override
+  String get packingNoneAssignedToMe => 'Inget är tilldelat dig än';
+
+  @override
+  String get settleUpShare => 'Dela vem som är skyldig vem';
+
+  @override
+  String get arrivalGuideTitle => 'Ankomstguide';
+
+  @override
+  String get arrivalPower => 'Ström';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Kontakt $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Dricks';
+
+  @override
+  String get arrivalDriving => 'Trafiksida';
+
+  @override
+  String get arrivalDriveLeft => 'Vänster';
+
+  @override
+  String get arrivalDriveRight => 'Höger';
+
+  @override
+  String get arrivalTransitCard => 'Resekort';
 }

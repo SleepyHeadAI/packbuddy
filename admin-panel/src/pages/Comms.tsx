@@ -2,7 +2,8 @@ import { collection, doc, orderBy, query, serverTimestamp, where, writeBatch } f
 import { FormEvent, useState } from 'react';
 import { Empty, ErrorNotice, Icon, Modal, Pager } from '../components/ui';
 import { auditInBatch } from '../data/audit';
-import { evalLive } from '../data/metrics';
+import { evalLive, labelFor } from '../data/metrics';
+import type { Clause, LiveMetric } from '../config/featureRegistry';
 import { auth, db } from '../firebase';
 import { fmtDate, fmtNumber, str } from '../lib/format';
 import { useAsync } from '../lib/reads';
@@ -14,6 +15,35 @@ export const isMarketing = (type: string, targetAction: string) => type !== 'ann
 const TYPES: Record<string, string> = { announcement: 'Hizmet duyurusu', feature: 'Yeni özellik', campaign: 'Kampanya', discount: 'İndirim' };
 const ACTIONS: Record<string, string> = { none: 'Yok', paywall: 'Pro satın alma ekranı (paywall)', travel_map: 'Seyahat haritası', vault: 'Kasa', checklist: 'Bavul listesi' };
 const AUDIENCES: Record<string, string> = { all: 'Herkes', free_only: 'Yalnızca ücretsiz', pro_only: 'Yalnızca Pro' };
+/** The app's 20 languages (lib/l10n). */
+export const APP_LANGUAGES = ['tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'zh', 'ja', 'ko', 'ar', 'hi', 'nl', 'el', 'sv', 'pl', 'id', 'th', 'vi'] as const;
+
+export interface AudienceForm { targetAudience: string; targetLanguage: string; targetUpcomingTrip: boolean; targetProGate7d: boolean }
+
+/** O10: extended filters reach analytics-consent users only (functions `matchesAudience`, app `BroadcastAudience`). */
+export const isExtended = (f: AudienceForm) => f.targetLanguage !== '' || f.targetUpcomingTrip || f.targetProGate7d;
+
+/**
+ * Reach upper bound as one count() aggregation: equality filters only (consent, marketing,
+ * language), so no composite index; trip / Pro-gate dates are checked when the push is sent.
+ */
+export function reachMetric(marketing: boolean, f: AudienceForm): LiveMetric {
+  const where: Clause[] = [];
+  if (marketing) where.push(['marketingNotificationsOptIn', '==', true]);
+  if (isExtended(f)) where.push(['legalAnalyticsConsent', '==', true]);
+  if (f.targetLanguage) where.push(['appLanguage', '==', f.targetLanguage]);
+  return where.length ? { live: 'users', where } : { live: 'users' };
+}
+
+export function audienceText(f: AudienceForm): string {
+  return [
+    AUDIENCES[f.targetAudience] ?? f.targetAudience,
+    f.targetLanguage && `dil: ${labelFor(f.targetLanguage, 'language')}`,
+    f.targetUpcomingTrip && 'yaklaşan seyahati olanlar',
+    f.targetProGate7d && 'son 7 günde Pro sınırına takılanlar',
+    isExtended(f) && 'yalnızca analitik rızası verenler',
+  ].filter(Boolean).join(' · ');
+}
 /** Trigger Email `delivery.state` → label and badge tone (no state yet = waiting for the extension). */
 const MAIL_TYPES: Record<string, string> = {
   admin_custom_warning: 'Yönetici bildirimi', admin_warning: 'Yönetici uyarısı', inactivity_warning_5th_month: 'İnaktiflik uyarısı',
@@ -24,13 +54,17 @@ const DELIVERY: Record<string, [string, string]> = {
 };
 
 function Composer({ onSent }: { onSent: () => void }) {
-  const [f, setF] = useState({ title: '', message: '', type: 'announcement', targetAction: 'none', targetAudience: 'all', discountPercent: '', actionLabel: '' });
+  const [f, setF] = useState({
+    title: '', message: '', type: 'announcement', targetAction: 'none', targetAudience: 'all', discountPercent: '', actionLabel: '',
+    targetLanguage: '', targetUpcomingTrip: false, targetProGate7d: false,
+  });
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [sent, setSent] = useState('');
   const marketing = isMarketing(f.type, f.targetAction);
-  const reach = useAsync(() => evalLive(marketing ? { live: 'users', where: [['marketingNotificationsOptIn', '==', true]] } : { live: 'users' }), [marketing]);
+  const extended = isExtended(f);
+  const reach = useAsync(() => evalLive(reachMetric(marketing, f)), [marketing, extended, f.targetLanguage]);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   const send = async () => {
@@ -43,12 +77,16 @@ function Composer({ onSent }: { onSent: () => void }) {
       // broadcastPush (Cloud Function) sends the FCM push on create and writes `push` stats back.
       b.set(ref, {
         id: ref.id, title: f.title.trim(), message: f.message.trim(), type: f.type, targetAction: f.targetAction, targetAudience: f.targetAudience,
+        targetLanguage: f.targetLanguage || null, targetUpcomingTrip: f.targetUpcomingTrip, targetProGate7d: f.targetProGate7d,
         discountPercent: discount, actionLabel: f.actionLabel.trim() || null, active: true, sentBy: auth.currentUser?.email ?? '',
         createdAt: serverTimestamp(), timestamp: Date.now(),
       });
       auditInBatch(b, {
         action: 'broadcast_sent', actionTitle: `Toplu duyuru gönderildi: ${f.title.trim()}`, targetUid: 'broadcast_all',
-        details: { broadcastId: ref.id, type: f.type, targetAction: f.targetAction, targetAudience: f.targetAudience, marketing, discountPercent: discount },
+        details: {
+          broadcastId: ref.id, type: f.type, targetAction: f.targetAction, targetAudience: f.targetAudience, marketing, discountPercent: discount,
+          targetLanguage: f.targetLanguage || null, targetUpcomingTrip: f.targetUpcomingTrip, targetProGate7d: f.targetProGate7d,
+        },
       });
       await b.commit();
       setSent(`Gönderildi (${ref.id}). Bildirim istatistikleri birkaç saniye içinde geçmişte görünür.`);
@@ -79,7 +117,16 @@ function Composer({ onSent }: { onSent: () => void }) {
         <label className="field">Tür<select value={f.type} onChange={set('type')}>{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className="field">Hedef ekran<select value={f.targetAction} onChange={set('targetAction')}>{Object.entries(ACTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className="field">Kitle<select value={f.targetAudience} onChange={set('targetAudience')}>{Object.entries(AUDIENCES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field">Dil<select value={f.targetLanguage} onChange={set('targetLanguage')}>
+          <option value="">Tüm diller</option>
+          {APP_LANGUAGES.map((k) => <option key={k} value={k}>{labelFor(k, 'language')}</option>)}
+        </select></label>
       </div>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 16 }}>
+        <label className="check"><input type="checkbox" checked={f.targetUpcomingTrip} onChange={(e) => setF({ ...f, targetUpcomingTrip: e.target.checked })} />Yaklaşan seyahati olanlar</label>
+        <label className="check"><input type="checkbox" checked={f.targetProGate7d} onChange={(e) => setF({ ...f, targetProGate7d: e.target.checked })} />Son 7 günde Pro sınırına takılanlar</label>
+      </div>
+      {extended && <div className="notice" role="note">Dil, seyahat ve Pro sınırı filtreleri yalnızca <b>analitik rızası veren</b> kullanıcılara ulaşır (KVKK / GDPR). Tahmini erişim bir üst sınırdır; tarih koşulları gönderimde uygulanır.</div>}
       <label className="field">Başlık<input value={f.title} onChange={set('title')} maxLength={80} required /></label>
       <label className="field">Mesaj<textarea value={f.message} onChange={set('message')} maxLength={500} required /></label>
       <div className="form-grid">
@@ -93,7 +140,7 @@ function Composer({ onSent }: { onSent: () => void }) {
       }>
         <dl className="kv">
           <dt>Sınıf</dt><dd>{marketing ? 'Pazarlama (izinli kullanıcılar)' : 'Hizmet duyurusu (tüm kullanıcılar)'}</dd>
-          <dt>Kitle</dt><dd>{AUDIENCES[f.targetAudience]} · tahmini üst sınır {reach.data !== undefined ? fmtNumber(reach.data) : '…'}</dd>
+          <dt>Kitle</dt><dd>{audienceText(f)} · tahmini üst sınır {reach.data !== undefined ? fmtNumber(reach.data) : '…'}</dd>
           <dt>Başlık</dt><dd>{f.title}</dd><dt>Mesaj</dt><dd style={{ whiteSpace: 'pre-line' }}>{f.message}</dd>
         </dl>
         <ErrorNotice error={error} />
@@ -129,7 +176,10 @@ function History({ version }: { version: number }) {
                 return (
                   <tr key={d.id}>
                     <td className="date">{fmtDate(b.createdAt ?? b.timestamp)}</td>
-                    <td><b>{str(b.title)}</b><div className="sub-line">{TYPES[str(b.type)] ?? str(b.type)} · {AUDIENCES[str(b.targetAudience)] ?? ''}</div></td>
+                    <td><b>{str(b.title)}</b><div className="sub-line">{TYPES[str(b.type)] ?? str(b.type)} · {audienceText({
+                      targetAudience: str(b.targetAudience) || 'all', targetLanguage: str(b.targetLanguage),
+                      targetUpcomingTrip: b.targetUpcomingTrip === true, targetProGate7d: b.targetProGate7d === true,
+                    })}</div></td>
                     <td>{isMarketing(str(b.type), str(b.targetAction)) ? <span className="badge warning">Pazarlama</span> : <span className="badge info">Duyuru</span>}</td>
                     <td className="num">{push ? fmtNumber(push.recipients ?? 0) : '…'}</td>
                     <td className="num">{push ? `${fmtNumber(push.successCount ?? 0)} / ${fmtNumber(push.failureCount ?? 0)}` : '—'}</td>

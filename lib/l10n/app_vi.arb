@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, other{ngày}}",
   "tripRecapCountries": "{count, plural, other{quốc gia}}",
   "tripRecapSpent": "Tổng chi tiêu",
-  "tripRecapTheme": "Chủ đề {number}"
+  "tripRecapTheme": "Chủ đề {number}",
+  "packingAssign": "Giao",
+  "packingAssignTitle": "Ai sẽ mang món này?",
+  "packingUnassigned": "Chưa giao",
+  "packingAssignedToMe": "Giao cho tôi",
+  "packingNoneAssignedToMe": "Chưa có món nào được giao cho bạn",
+  "settleUpShare": "Chia sẻ ai nợ ai",
+  "arrivalGuideTitle": "Hướng dẫn khi đến",
+  "arrivalPower": "Điện",
+  "arrivalPlug": "Phích cắm {types}",
+  "arrivalTipping": "Tiền tip",
+  "arrivalDriving": "Làn lái xe",
+  "arrivalDriveLeft": "Bên trái",
+  "arrivalDriveRight": "Bên phải",
+  "arrivalTransitCard": "Thẻ giao thông"
 }

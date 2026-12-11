@@ -4304,4 +4304,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String tripRecapTheme(int number) {
     return '主题 $number';
   }
+
+  @override
+  String get packingAssign => '分配';
+
+  @override
+  String get packingAssignTitle => '谁来带这个？';
+
+  @override
+  String get packingUnassigned => '未分配';
+
+  @override
+  String get packingAssignedToMe => '分配给我的';
+
+  @override
+  String get packingNoneAssignedToMe => '还没有分配给你的物品';
+
+  @override
+  String get settleUpShare => '分享谁欠谁';
+
+  @override
+  String get arrivalGuideTitle => '抵达指南';
+
+  @override
+  String get arrivalPower => '电源';
+
+  @override
+  String arrivalPlug(String types) {
+    return '插头 $types';
+  }
+
+  @override
+  String get arrivalTipping => '小费';
+
+  @override
+  String get arrivalDriving => '行车方向';
+
+  @override
+  String get arrivalDriveLeft => '靠左';
+
+  @override
+  String get arrivalDriveRight => '靠右';
+
+  @override
+  String get arrivalTransitCard => '交通卡';
 }

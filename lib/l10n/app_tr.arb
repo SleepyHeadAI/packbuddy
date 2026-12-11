@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, =1{gün} other{gün}}",
   "tripRecapCountries": "{count, plural, =1{ülke} other{ülke}}",
   "tripRecapSpent": "Toplam harcama",
-  "tripRecapTheme": "Tema {number}"
+  "tripRecapTheme": "Tema {number}",
+  "packingAssign": "Ata",
+  "packingAssignTitle": "Bunu kim paketleyecek?",
+  "packingUnassigned": "Atanmadı",
+  "packingAssignedToMe": "Bana atananlar",
+  "packingNoneAssignedToMe": "Henüz sana atanan bir şey yok",
+  "settleUpShare": "Kim kime borçlu, paylaş",
+  "arrivalGuideTitle": "Varış rehberi",
+  "arrivalPower": "Elektrik",
+  "arrivalPlug": "Priz {types}",
+  "arrivalTipping": "Bahşiş",
+  "arrivalDriving": "Sürüş yönü",
+  "arrivalDriveLeft": "Sol",
+  "arrivalDriveRight": "Sağ",
+  "arrivalTransitCard": "Ulaşım kartı"
 }

@@ -49,7 +49,7 @@ export interface KpiDef {
   trend?: SeriesKey;
   /** PostHog series behind the sparkline and the detail chart of a Firestore number. */
   history?: { posthog: 'users' | 'sessions' | 'avgSessionSeconds' };
-  format?: 'number' | 'bytes' | 'decimal' | 'duration' | 'percent';
+  format?: 'number' | 'bytes' | 'decimal' | 'duration' | 'percent' | 'usd';
   hint?: string;
   overview?: boolean;
 }
@@ -99,6 +99,9 @@ export interface FeatureDef {
 }
 
 /** Plain-Turkish meaning of the panel's terms, shown in (i) tips. */
+/** functions/src/core/app.ts LIST_PRICES: the revenue cards are estimates in USD. */
+const REVENUE_BASIS = 'Tahmini: Google Play abone başına fiyat bildirmez; hesap, liste fiyatı (aylık $0,99 · yıllık $4,99, gece özeti) ile yapılır ve bölgesel fiyat / kampanyaları içermez.';
+
 export const TERMS = {
   dau: 'DAU (Günlük Aktif Kullanıcı): son 24 saatte uygulamayı açan tekil kişi sayısı.',
   wau: 'WAU (Haftalık Aktif Kullanıcı): son 7 günde uygulamayı kullanan tekil kişi sayısı.',
@@ -237,6 +240,10 @@ export const featureRegistry: readonly FeatureDef[] = [
       { id: 'canceled', label: 'İptal oranı', value: { stat: 'dist.subscriptionState.CANCELED' }, of: { statSum: 'dist.subscriptionState' }, hint: 'Aboneliğini iptal etmiş ama ödenmiş dönemi henüz bitmemiş kullanıcıların tüm abonelik kayıtlarına oranı.' },
       { id: 'refunded', label: 'İade oranı', value: { stat: 'dist.subscriptionState.VOIDED' }, of: { statSum: 'dist.subscriptionState' }, hint: 'Ödemesi iade edilen veya geçersiz sayılan aboneliklerin oranı.' },
       { id: 'onHold', label: 'Askıda / ek süre', value: { stat: 'dist.subscriptionState.ON_HOLD' }, of: { statSum: 'dist.subscriptionState' }, hint: 'Ödemesi alınamadığı için askıya alınan abonelikler.' },
+      { id: 'mrr', label: 'Tahmini MRR', value: { stat: 'revenue.mrr' }, format: 'usd', overview: true, hint: `${REVENUE_BASIS} Aylık tekrarlayan gelir: ücret ödeyen aylık aboneler × aylık fiyat + yıllık aboneler × yıllık fiyat / 12. Deneme süresindekiler sayılmaz.` },
+      { id: 'arr', label: 'Tahmini ARR', value: { stat: 'revenue.arr' }, format: 'usd', hint: `${REVENUE_BASIS} Yıllık tekrarlayan gelir = 12 × MRR.` },
+      { id: 'net30', label: 'Net gelir · 30 gün', value: { stat: 'revenue.net30' }, format: 'usd', overview: true, hint: `${REVENUE_BASIS} Son 30 günün MRR’ından aynı dönemde iade edilen (Play: VOIDED) ödemeler düşülür, kalan tutardan Google Play’in %15 payı çıkarılır.` },
+      { id: 'refunds30', label: 'İade · 30 gün', value: { stat: 'revenue.refunds30' }, format: 'usd', hint: `${REVENUE_BASIS} Son 30 günde iade edilen aboneliklerin liste fiyatı toplamı.` },
     ],
     charts: [
       { id: 'funnel', title: 'Pro satın alma hunisi (paywall)', subtitle: 'Pro ekranını görenlerden satın almayı tamamlayanlara', hint: `${TERMS.paywall} Her adımdaki tekil kişi sayısı ve bir önceki adıma göre dönüşüm yüzdesi.`, kind: 'funnel', source: { funnel: true }, overview: true, wide: true },
@@ -325,6 +332,13 @@ export const featureRegistry: readonly FeatureDef[] = [
     charts: [
       { id: 'analyticsConsentDist', title: 'Analitik rızası', kind: 'bar', source: { dist: 'analyticsConsent', labels: { granted: 'Verdi', denied: 'Reddetti', unset: 'Yanıt yok' } } },
       { id: 'marketingDist', title: 'Pazarlama izni', kind: 'bar', source: { dist: 'marketingOptIn', labels: { opted_in: 'İzin verdi', not_opted_in: 'İzin yok' } } },
+    ],
+  },
+  {
+    id: 'firestoreCost', section: 'health', title: 'Firestore okuma maliyeti',
+    kpis: [
+      { id: 'docsReadPerUser', label: 'Aktif kullanıcı başına okuma · dün', value: { stat: 'rates.docsReadPerActiveUser' }, overview: true, hint: 'Dün (UTC) uygulamanın senkronizasyonunun okuduğu Firestore dokümanı, o gün senkron yapan kullanıcı başına ortalama. Cihaz sayacı saatlik profil yazımıyla gelir; günün son saati eksik kalabilir.' },
+      { id: 'syncReadUsers', label: 'Ölçülen kullanıcı · dün', value: { stat: 'rates.syncReadUsers' }, hint: 'Dün senkron okuma sayacı gönderen kullanıcılar (ortalamanın paydası).' },
     ],
   },
   {

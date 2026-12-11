@@ -4478,4 +4478,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Tema $number';
   }
+
+  @override
+  String get packingAssign => 'Ata';
+
+  @override
+  String get packingAssignTitle => 'Bunu kim paketleyecek?';
+
+  @override
+  String get packingUnassigned => 'Atanmadı';
+
+  @override
+  String get packingAssignedToMe => 'Bana atananlar';
+
+  @override
+  String get packingNoneAssignedToMe => 'Henüz sana atanan bir şey yok';
+
+  @override
+  String get settleUpShare => 'Kim kime borçlu, paylaş';
+
+  @override
+  String get arrivalGuideTitle => 'Varış rehberi';
+
+  @override
+  String get arrivalPower => 'Elektrik';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Priz $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Bahşiş';
+
+  @override
+  String get arrivalDriving => 'Sürüş yönü';
+
+  @override
+  String get arrivalDriveLeft => 'Sol';
+
+  @override
+  String get arrivalDriveRight => 'Sağ';
+
+  @override
+  String get arrivalTransitCard => 'Ulaşım kartı';
 }

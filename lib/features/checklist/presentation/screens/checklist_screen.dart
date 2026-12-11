@@ -3,6 +3,8 @@ import 'package:packbuddy/shared/widgets/app_skeleton.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/features/budget/presentation/controllers/trip_controller.dart';
+import 'package:packbuddy/features/budget/presentation/trip_member_directory.dart';
+import 'package:packbuddy/features/profile/presentation/controllers/friends_controller.dart';
 import 'package:packbuddy/features/auth/auth_controller.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_icons.dart';
@@ -332,6 +334,9 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
       ChecklistConfettiController();
   bool _hasCelebratedCurrentList = false;
 
+  /// O6: shared trips only, show the items assigned to me.
+  bool _onlyMine = false;
+
   final List<String> _categories = [
     'Tümü',
     'Kıyafet',
@@ -420,6 +425,60 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     );
   }
 
+  /// O6: member picker of a shared trip's packing item.
+  Future<void> _pickAssignee(
+    PackingItem item,
+    TripMemberDirectory members,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (sheetContext) => ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(bottom: 16),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              l10n.packingAssignTitle,
+              style: Theme.of(sheetContext).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          for (final id in members.memberIds)
+            ListTile(
+              key: Key('packing_assignee_$id'),
+              leading: const Icon(AppIcons.users),
+              title: Text(
+                members.labelOf(id),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: id == item.assignedToUid
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              onTap: () => Navigator.of(sheetContext).pop(id),
+            ),
+          ListTile(
+            key: const Key('packing_assignee_none'),
+            leading: const Icon(Icons.person_off_outlined),
+            title: Text(l10n.packingUnassigned),
+            trailing: item.assignedToUid == null
+                ? const Icon(Icons.check_rounded)
+                : null,
+            onTap: () => Navigator.of(sheetContext).pop(''),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await ref
+        .read(checklistControllerProvider.notifier)
+        .assignMember(item.id, picked.isEmpty ? null : picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -429,14 +488,25 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     final controller = ref.read(checklistControllerProvider.notifier);
     // Viewers of a shared trip see its packing list read-only; general lists are always mine.
     final me = ref.watch(authUserProvider);
-    final canEdit =
-        ref
-            .watch(tripControllerProvider)
-            .trips
-            .where((t) => t.id == widget.tripId)
-            .firstOrNull
-            ?.canEditBy(me?.uid, email: me?.email) ??
-        true;
+    final trip = ref
+        .watch(tripControllerProvider)
+        .trips
+        .where((t) => t.id == widget.tripId)
+        .firstOrNull;
+    final canEdit = trip?.canEditBy(me?.uid, email: me?.email) ?? true;
+    // O6: a trip with more than one member gets assignee badges and the "mine" filter.
+    final members = trip != null && trip.memberIds.length > 1
+        ? TripMemberDirectory.build(
+            trip: trip,
+            expenses: const [],
+            friends: ref.watch(friendsControllerProvider).friends,
+            youLabel: l10n.collabYou,
+            memberLabel: l10n.collabCollaborator,
+            myUid: me?.uid,
+            myEmail: me?.email,
+          )
+        : null;
+    final onlyMine = members != null && _onlyMine;
 
     // Listen to checklist state to trigger confetti celebration on 100% completion
     ref.listen<ChecklistState>(checklistControllerProvider, (previous, next) {
@@ -462,7 +532,14 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
         : theme.colorScheme.primary;
     final progressRatio = completionRatio;
 
-    final filteredItems = checklistState.filteredItems;
+    final filteredItems = onlyMine
+        ? checklistState.filteredItems
+              .where(
+                (i) =>
+                    i.assignedToUid != null && members.isMe(i.assignedToUid!),
+              )
+              .toList()
+        : checklistState.filteredItems;
 
     return PopScope(
       canPop: true,
@@ -1195,6 +1272,28 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                   ),
                 ),
 
+                // 3.5. O6: shared trips filter to the items assigned to me
+                if (members != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FilterChip(
+                          key: const Key('packing_filter_mine'),
+                          avatar: const Icon(AppIcons.users, size: 16),
+                          label: Text(
+                            l10n.packingAssignedToMe,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          selected: _onlyMine,
+                          onSelected: (v) => setState(() => _onlyMine = v),
+                        ),
+                      ),
+                    ),
+                  ),
+
                 // 4. Modern Category Selector Bar
                 SliverToBoxAdapter(
                   child: Padding(
@@ -1336,7 +1435,13 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                           horizontal: 24,
                           vertical: 32,
                         ),
-                        child: checklistState.searchQuery.isNotEmpty
+                        child: onlyMine
+                            ? AppEmptyState(
+                                compact: true,
+                                icon: AppIcons.users,
+                                title: l10n.packingNoneAssignedToMe,
+                              )
+                            : checklistState.searchQuery.isNotEmpty
                             ? AppEmptyState(
                                 compact: true,
                                 icon: Icons.search_off_rounded,
@@ -1387,6 +1492,13 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                             ignoring: !canEdit,
                             child: PackingItemTile(
                               item: item,
+                              assigneeLabel:
+                                  members != null && item.assignedToUid != null
+                                  ? members.labelOf(item.assignedToUid!)
+                                  : null,
+                              onAssign: members != null && canEdit
+                                  ? () => _pickAssignee(item, members)
+                                  : null,
                               onTap: () => AddPackingItemSheet.show(
                                 context,
                                 tripId: widget.tripId,

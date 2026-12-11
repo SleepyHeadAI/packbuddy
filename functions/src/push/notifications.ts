@@ -19,6 +19,36 @@ export function isMarketingBroadcast(data: DocumentData): boolean {
   return data.type !== 'announcement' || data.targetAction === 'paywall';
 }
 
+const DAY = 86_400_000;
+
+/** O10: the broadcast uses a filter beyond the plan (language, upcoming trip, Pro gate in 7 days). */
+export function hasExtendedAudience(b: DocumentData): boolean {
+  return (typeof b.targetLanguage === 'string' && b.targetLanguage.trim() !== '') ||
+    b.targetUpcomingTrip === true || b.targetProGate7d === true;
+}
+
+/**
+ * Who a broadcast reaches: the plan filter for everyone; extended filters only reach users with
+ * analytics consent (the app writes `nextTripAt` / `lastProGateAt` only then). Mirrors the app's
+ * `BroadcastAudience.matches`.
+ */
+export function matchesAudience(b: DocumentData, user: DocumentData, now = Date.now()): boolean {
+  const plan = typeof b.targetAudience === 'string' ? b.targetAudience : 'all';
+  const pro = isProUser(user, now);
+  if ((plan === 'free_only' && pro) || (plan === 'pro_only' && !pro)) return false;
+  if (!hasExtendedAudience(b)) return true;
+  if (user.legalAnalyticsConsent !== true) return false;
+  const lang = typeof b.targetLanguage === 'string' ? b.targetLanguage.trim().toLowerCase() : '';
+  if (lang && String(user.appLanguage ?? '').toLowerCase() !== lang) return false;
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (b.targetUpcomingTrip === true && !(typeof user.nextTripAt === 'string' && user.nextTripAt >= today)) return false;
+  if (b.targetProGate7d === true) {
+    const gate = typeof user.lastProGateAt === 'string' ? Date.parse(user.lastProGateAt) : NaN;
+    if (!(gate >= now - 7 * DAY)) return false;
+  }
+  return true;
+}
+
 function tokensOf(user: DocumentData): string[] {
   const list = Array.isArray(user.fcmTokens) ? user.fcmTokens : [];
   return [...new Set([...list, user.fcmToken].filter((t): t is string => typeof t === 'string' && t.length > 0))];
@@ -61,20 +91,19 @@ export const broadcastPush = onDocumentCreated('broadcast_announcements/{id}', a
   if (!snap || !b || b.active === false || b.push) return;
 
   const marketing = isMarketingBroadcast(b);
-  const audience = typeof b.targetAudience === 'string' ? b.targetAudience : 'all';
   const owners = new Map<string, string>();
   let recipients = 0;
 
   let page: Query = db().collection('users');
   if (marketing) page = page.where('marketingNotificationsOptIn', '==', true);
+  if (hasExtendedAudience(b)) page = page.where('legalAnalyticsConsent', '==', true);
   page = page.orderBy(FieldPath.documentId()).limit(500);
   for (let last: string | undefined; ;) {
     const users = await (last ? page.startAfter(last) : page).get();
     for (const u of users.docs) {
       const data = u.data();
       if (marketing && data.marketingNotificationsOptIn !== true) continue;
-      const pro = isProUser(data);
-      if ((audience === 'free_only' && pro) || (audience === 'pro_only' && !pro)) continue;
+      if (!matchesAudience(b, data)) continue;
       const tokens = tokensOf(data);
       if (tokens.length) recipients++;
       for (const t of tokens) owners.set(t, u.id);

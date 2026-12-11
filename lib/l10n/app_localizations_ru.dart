@@ -4491,4 +4491,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Тема $number';
   }
+
+  @override
+  String get packingAssign => 'Назначить';
+
+  @override
+  String get packingAssignTitle => 'Кто это берёт?';
+
+  @override
+  String get packingUnassigned => 'Не назначено';
+
+  @override
+  String get packingAssignedToMe => 'Назначено мне';
+
+  @override
+  String get packingNoneAssignedToMe => 'Вам пока ничего не назначено';
+
+  @override
+  String get settleUpShare => 'Поделиться: кто кому должен';
+
+  @override
+  String get arrivalGuideTitle => 'Гид по прибытию';
+
+  @override
+  String get arrivalPower => 'Электросеть';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Вилка $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Чаевые';
+
+  @override
+  String get arrivalDriving => 'Движение';
+
+  @override
+  String get arrivalDriveLeft => 'Левостороннее';
+
+  @override
+  String get arrivalDriveRight => 'Правостороннее';
+
+  @override
+  String get arrivalTransitCard => 'Транспортная карта';
 }

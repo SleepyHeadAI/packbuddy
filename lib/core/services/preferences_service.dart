@@ -1023,6 +1023,47 @@ class PreferencesService {
   Future<void> setPaywallDismissedAt(DateTime at) async =>
       _prefs?.setInt(keyPaywallDismissedAt, at.millisecondsSinceEpoch);
 
+  // --- Pro gate (O10 audience "hit a Pro gate in the last 7 days") ---
+  static const String keyProGateAt = 'packbuddy_pro_gate_at';
+  DateTime? getProGateAt() {
+    final ms = _prefs?.getInt(keyProGateAt);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> setProGateAt(DateTime at) async =>
+      _prefs?.setInt(keyProGateAt, at.millisecondsSinceEpoch);
+
+  // --- Sync read meter (O10): Firestore docs read by sync per UTC day, per account ---
+  static const String keySyncReads = 'packbuddy_sync_reads';
+
+  /// `{day, docs, prevDay?, prevDocs?}` of [uid]; empty when nothing was synced yet.
+  Map<String, dynamic> getSyncReads(String uid) {
+    try {
+      final raw = _prefs?.getString('$keySyncReads:$uid');
+      return raw == null
+          ? const {}
+          : Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Adds [docs] to today's (UTC) count; a new day keeps the last one as `prev*` so the
+  /// nightly summary still sees a finished day after midnight.
+  Future<void> addSyncReads(String uid, int docs, DateTime now) async {
+    final day = now.toUtc().toIso8601String().substring(0, 10);
+    final cur = getSyncReads(uid);
+    final next = cur['day'] == day
+        ? {...cur, 'docs': ((cur['docs'] as num?) ?? 0).toInt() + docs}
+        : {
+            'day': day,
+            'docs': docs,
+            if (cur['day'] is String) 'prevDay': cur['day'],
+            if (cur['docs'] is num) 'prevDocs': cur['docs'],
+          };
+    await _prefs?.setString('$keySyncReads:$uid', jsonEncode(next));
+  }
+
   // --- User Feedback Cache ---
   static const String keyFeedbackCache = 'packbuddy_user_feedback_cache';
   String? getFeedbackCache() => _prefs?.getString(keyFeedbackCache);

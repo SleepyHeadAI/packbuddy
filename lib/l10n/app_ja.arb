@@ -1248,5 +1248,19 @@
   "tripRecapDays": "{count, plural, other{日間}}",
   "tripRecapCountries": "{count, plural, other{か国}}",
   "tripRecapSpent": "合計支出",
-  "tripRecapTheme": "テーマ {number}"
+  "tripRecapTheme": "テーマ {number}",
+  "packingAssign": "割り当て",
+  "packingAssignTitle": "誰が詰める？",
+  "packingUnassigned": "未割り当て",
+  "packingAssignedToMe": "自分の担当",
+  "packingNoneAssignedToMe": "まだ担当はありません",
+  "settleUpShare": "誰が誰に払うかを共有",
+  "arrivalGuideTitle": "到着ガイド",
+  "arrivalPower": "電源",
+  "arrivalPlug": "プラグ {types}",
+  "arrivalTipping": "チップ",
+  "arrivalDriving": "通行",
+  "arrivalDriveLeft": "左側",
+  "arrivalDriveRight": "右側",
+  "arrivalTransitCard": "交通系IC"
 }

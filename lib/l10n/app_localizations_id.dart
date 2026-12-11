@@ -4472,4 +4472,48 @@ class AppLocalizationsId extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Tema $number';
   }
+
+  @override
+  String get packingAssign => 'Tugaskan';
+
+  @override
+  String get packingAssignTitle => 'Siapa yang mengemas ini?';
+
+  @override
+  String get packingUnassigned => 'Belum ditugaskan';
+
+  @override
+  String get packingAssignedToMe => 'Ditugaskan ke saya';
+
+  @override
+  String get packingNoneAssignedToMe => 'Belum ada yang ditugaskan kepada Anda';
+
+  @override
+  String get settleUpShare => 'Bagikan siapa berutang ke siapa';
+
+  @override
+  String get arrivalGuideTitle => 'Panduan kedatangan';
+
+  @override
+  String get arrivalPower => 'Listrik';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Colokan $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Tip';
+
+  @override
+  String get arrivalDriving => 'Sisi berkendara';
+
+  @override
+  String get arrivalDriveLeft => 'Kiri';
+
+  @override
+  String get arrivalDriveRight => 'Kanan';
+
+  @override
+  String get arrivalTransitCard => 'Kartu transportasi';
 }

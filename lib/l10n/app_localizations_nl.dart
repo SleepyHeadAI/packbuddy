@@ -4473,4 +4473,48 @@ class AppLocalizationsNl extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Thema $number';
   }
+
+  @override
+  String get packingAssign => 'Toewijzen';
+
+  @override
+  String get packingAssignTitle => 'Wie pakt dit in?';
+
+  @override
+  String get packingUnassigned => 'Niet toegewezen';
+
+  @override
+  String get packingAssignedToMe => 'Aan mij toegewezen';
+
+  @override
+  String get packingNoneAssignedToMe => 'Nog niets aan jou toegewezen';
+
+  @override
+  String get settleUpShare => 'Delen wie wie wat schuldig is';
+
+  @override
+  String get arrivalGuideTitle => 'Aankomstgids';
+
+  @override
+  String get arrivalPower => 'Stroom';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Stekker $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Fooi';
+
+  @override
+  String get arrivalDriving => 'Rijkant';
+
+  @override
+  String get arrivalDriveLeft => 'Links';
+
+  @override
+  String get arrivalDriveRight => 'Rechts';
+
+  @override
+  String get arrivalTransitCard => 'Ov-kaart';
 }

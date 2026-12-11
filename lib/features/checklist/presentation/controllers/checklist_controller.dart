@@ -547,6 +547,24 @@ class ChecklistNotifier extends StateNotifier<ChecklistState> {
     } catch (_) {}
   }
 
+  /// O6: assigns an item of a shared trip to a member id ([Trip.memberIds]); null unassigns.
+  Future<void> assignMember(String id, String? memberId) async {
+    final index = state.items.indexWhere((i) => i.id == id);
+    if (index == -1) return;
+
+    final updated = state.items[index].copyWith(
+      assignedToUid: memberId,
+      clearAssignee: memberId == null,
+      updatedAt: DateTime.now(),
+    );
+    state = state.copyWith(items: [...state.items]..[index] = updated);
+
+    try {
+      await _db.updateChecklistItem(updated);
+      _triggerSync();
+    } catch (_) {}
+  }
+
   /// Updates quantity via - 1 + stepper (minimum 1)
   Future<void> updateQuantity(String id, int delta) async {
     final index = state.items.indexWhere((i) => i.id == id);

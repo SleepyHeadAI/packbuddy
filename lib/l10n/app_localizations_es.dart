@@ -4501,4 +4501,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String tripRecapTheme(int number) {
     return 'Tema $number';
   }
+
+  @override
+  String get packingAssign => 'Asignar';
+
+  @override
+  String get packingAssignTitle => '¿Quién lo empaca?';
+
+  @override
+  String get packingUnassigned => 'Sin asignar';
+
+  @override
+  String get packingAssignedToMe => 'Asignados a mí';
+
+  @override
+  String get packingNoneAssignedToMe => 'Aún no tienes nada asignado';
+
+  @override
+  String get settleUpShare => 'Compartir quién debe a quién';
+
+  @override
+  String get arrivalGuideTitle => 'Guía de llegada';
+
+  @override
+  String get arrivalPower => 'Electricidad';
+
+  @override
+  String arrivalPlug(String types) {
+    return 'Enchufe $types';
+  }
+
+  @override
+  String get arrivalTipping => 'Propina';
+
+  @override
+  String get arrivalDriving => 'Lado de conducción';
+
+  @override
+  String get arrivalDriveLeft => 'Izquierda';
+
+  @override
+  String get arrivalDriveRight => 'Derecha';
+
+  @override
+  String get arrivalTransitCard => 'Tarjeta de transporte';
 }
