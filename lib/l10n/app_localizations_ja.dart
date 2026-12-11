@@ -4050,7 +4050,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.また、集計された利用状況分析のため、おおよその都市と国がアカウントとともに保存されます。照会にはサードパーティの IP サービス ipwho.is と api.country.is を使用します。';
 
   @override
   String get legalCategory7Title =>
@@ -4133,7 +4133,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\n分析目的のおおよその位置情報：IP アドレスから割り出した都市と国（GPS は一切使用しません）はアカウントのプロフィールに保存され、PackBuddy がどこで使われているかを把握するため（例：PackBuddy チームの都市別利用マップ）に集計された形でのみ使用されます。位置の判定は、HTTPS 経由で IP アドレスを受け取るサードパーティの IP 位置情報サービス ipwho.is と、予備として api.country.is によって行われます。分析への同意がある場合、PostHog も分析イベントの IP アドレスからおおよその都市と国を推定します。';
 
   @override
   String get legalArticle7Title =>
@@ -4197,4 +4197,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorFileTooLarge => 'このファイルは10 MBを超えています。小さいファイルを選択してください。';
+
+  @override
+  String get paywallPriceLoading => '価格を読み込み中…';
+
+  @override
+  String get paywallPriceUnavailable => '価格を取得できません';
+
+  @override
+  String get broadcastDefaultTitle => 'PackBuddy のお得情報 🚀';
 }

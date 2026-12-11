@@ -1185,7 +1185,7 @@
   "legalCategory6Title": "6. Network Geolocation & Live Currency",
   "legalCategory6Subtitle": "Coarse IP lookup for automatic travel currencies",
   "legalCategory6Bullet1": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.",
-  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.",
+  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.また、集計された利用状況分析のため、おおよその都市と国がアカウントとともに保存されます。照会にはサードパーティの IP サービス ipwho.is と api.country.is を使用します。",
   "legalCategory7Title": "7. Analytics & Telemetry (PostHog EU Cloud)",
   "legalCategory7Subtitle": "Strict PII masking and application stability monitoring",
   "legalCategory7Bullet1": "PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.",
@@ -1207,7 +1207,7 @@
   "legalArticle5Title": "Hardware & System Permissions",
   "legalArticle5Content": "The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.",
   "legalArticle6Title": "Location, IP Geolocation & Timezone",
-  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.",
+  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\n分析目的のおおよその位置情報：IP アドレスから割り出した都市と国（GPS は一切使用しません）はアカウントのプロフィールに保存され、PackBuddy がどこで使われているかを把握するため（例：PackBuddy チームの都市別利用マップ）に集計された形でのみ使用されます。位置の判定は、HTTPS 経由で IP アドレスを受け取るサードパーティの IP 位置情報サービス ipwho.is と、予備として api.country.is によって行われます。分析への同意がある場合、PostHog も分析イベントの IP アドレスからおおよその都市と国を推定します。",
   "legalArticle7Title": "Analytics, Telemetry & PostHog (EU Cloud) Safeguards",
   "legalArticle7Content": "To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.",
   "legalArticle8Title": "Billing, In-App Purchases & Financial Security",
@@ -1225,5 +1225,8 @@
   "updateNowButton": "今すぐ更新",
   "updateReadyMessage": "PackBuddy の新しいバージョンの準備ができました。",
   "updateRestartButton": "再起動",
-  "errorFileTooLarge": "このファイルは10 MBを超えています。小さいファイルを選択してください。"
+  "errorFileTooLarge": "このファイルは10 MBを超えています。小さいファイルを選択してください。",
+  "paywallPriceLoading": "価格を読み込み中…",
+  "paywallPriceUnavailable": "価格を取得できません",
+  "broadcastDefaultTitle": "PackBuddy のお得情報 🚀"
 }

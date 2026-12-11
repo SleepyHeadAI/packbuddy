@@ -154,6 +154,12 @@ class AppWidgetService {
 
   static const String keyWidgetPayload = 'packbuddy_widget_payload_data';
 
+  /// Local calendar day of [date] as days since 1970-01-01 (K9; mirrored by
+  /// `PackBuddyWidgetProvider.todayEpochDay`, so the widget can count days without the app).
+  static int epochDay(DateTime date) =>
+      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+
   /// Global navigator key allowing widget deep links to navigate without context dependency
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -496,6 +502,16 @@ class AppWidgetService {
           payload.destination ?? '',
         );
         await HomeWidget.saveWidgetData<int>('trip_days', payload.daysUntil);
+        // K9: the Android widget recounts the days from the start date on every update (and
+        // just after midnight); `trip_days` stays for older widget code and iOS.
+        await HomeWidget.saveWidgetData<int>(
+          'trip_start_epoch_day',
+          upcomingTrip != null ? epochDay(upcomingTrip.startDate) : -1,
+        );
+        await HomeWidget.saveWidgetData<int>(
+          'trip_days_epoch_day',
+          epochDay(DateTime.now()),
+        );
         await HomeWidget.saveWidgetData<String>(
           'trip_packing',
           '${payload.packedItems}/${payload.totalItems}',

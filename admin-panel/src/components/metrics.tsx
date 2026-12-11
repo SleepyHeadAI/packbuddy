@@ -1,6 +1,7 @@
 import { MouseEvent, useState } from 'react';
 import type { ChartDef, ChartSource, KpiDef } from '../config/featureRegistry';
 import { chartRows, loadKpi, Row } from '../data/metrics';
+import { BreakdownBy, BreakdownRow, SOURCE_NAMES, splitFunnel } from '../data/funnel';
 import { loadPosthog, Posthog, posthogRows } from '../data/posthog';
 import { EVENT_GROUPS } from '../lib/eventLabels';
 import { exportRows } from '../lib/export';
@@ -181,7 +182,48 @@ function DataTable({ rows, keys, dates, compare }: { rows: Row[]; keys: string[]
 
 const STEP_NAMES: Record<string, string> = { paywall_viewed: 'Pro ekranını gördü', purchase_started: 'Satın almayı başlattı', purchase_completed: 'Satın almayı tamamladı' };
 
-function Funnel({ steps }: { steps: Array<{ event: string; persons: number }> }) {
+const SPLIT_COLUMNS = [
+  ['viewed', 'Gördü'], ['started', 'Başlattı'], ['completed', 'Tamamladı'], ['dismissed', 'Kapattı'], ['failed', 'Hata'], ['cancelled', 'Vazgeçti'],
+] as const;
+
+/** K8: the funnel per entry point (`trigger_source`) or highlighted feature (`feature_key`). */
+function FunnelBreakdown({ rows }: { rows: BreakdownRow[] }) {
+  const [by, setBy] = useState<BreakdownBy>('triggerSource');
+  const split = splitFunnel(rows, by);
+  return (
+    <div className="stack">
+      <div className="row spread">
+        <p className="muted small">Kırılım (tekil kişi; bir kişi birden çok girişte sayılabilir)</p>
+        <div className="row" role="group" aria-label="Kırılım">
+          <button className="btn sm" aria-pressed={by === 'triggerSource'} onClick={() => setBy('triggerSource')}>Giriş noktası</button>
+          <button className="btn sm" aria-pressed={by === 'featureKey'} onClick={() => setBy('featureKey')}>Özellik</button>
+        </div>
+      </div>
+      <div className="table-wrap" style={{ maxHeight: 340 }}>
+        <table>
+          <thead>
+            <tr>
+              <th>{by === 'triggerSource' ? 'Giriş noktası' : 'Özellik'}</th>
+              {SPLIT_COLUMNS.map(([, name]) => <th key={name} className="num">{name}</th>)}
+              <th className="num">Dönüşüm</th>
+            </tr>
+          </thead>
+          <tbody>
+            {split.map((s) => (
+              <tr key={s.key}>
+                <td title={`Teknik ad: ${s.key}`}>{SOURCE_NAMES[s.key] ?? s.key}</td>
+                {SPLIT_COLUMNS.map(([k]) => <td key={k} className="num">{fmtNumber(s[k])}</td>)}
+                <td className="num">{s.conversionPct === null ? '—' : `%${s.conversionPct.toLocaleString('tr-TR')}`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Funnel({ steps, breakdown }: { steps: Array<{ event: string; persons: number }>; breakdown?: BreakdownRow[] | null }) {
   const top = steps[0]?.persons || 0;
   const dashboard = import.meta.env.VITE_POSTHOG_DASHBOARD_URL;
   return (
@@ -199,6 +241,7 @@ function Funnel({ steps }: { steps: Array<{ event: string; persons: number }> })
         <p className="muted small">Toplam dönüşüm (Pro ekranını görme → satın alma): <b className="num">{fmtPercent(steps[2]?.persons ?? 0, top)}</b></p>
         {dashboard && <a href={dashboard} target="_blank" rel="noreferrer noopener" className="small">PostHog panosunda aç ↗</a>}
       </div>
+      {breakdown?.length ? <FunnelBreakdown rows={breakdown} /> : null}
     </div>
   );
 }
@@ -248,7 +291,7 @@ export function ChartCard({ chart }: { chart: ChartDef }) {
   else if (ph && !ph.configured) body = <p className="empty">PostHog bağlı değil. Kurulum adımı sayfanın üstündeki PostHog kutusunda.</p>;
   else if (dayOnly) body = <p className="empty">Bu grafik gece özetinin gün bazlı verisinden gelir; saatlik / dakikalık kırılımı yok. Son 7, 30 veya 90 günü seçin.</p>;
   else if (ph?.failed.includes(part)) body = <p className="empty">Bu veri PostHog’dan alınamadı. “PostHog’dan taze veri çek” ile yeniden deneyin.</p>;
-  else if ('funnel' in src) body = ph?.steps.length ? <Funnel steps={ph.steps} /> : <p className="empty">Huni verisi yok.</p>;
+  else if ('funnel' in src) body = ph?.steps.length ? <Funnel steps={ph.steps} breakdown={ph.configured ? ph.paywallBreakdown : null} /> : <p className="empty">Huni verisi yok.</p>;
   else if (empty) body = <p className="empty">{isPh ? `${p.span} içinde PostHog’a bu türde veri gelmemiş.` : 'Henüz veri yok. Özet her gece 03:30’da (TR) yenilenir; Bakım → “Analitik özeti üret”.'}</p>;
   else if (asTable) body = <DataTable rows={rows} keys={keys} dates={timeline} compare={compare} />;
   else if (ranked) body = <RankedBars rows={rows} grouped={src.posthog === 'events'} />;

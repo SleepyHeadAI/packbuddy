@@ -4196,7 +4196,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Cùng với tài khoản của bạn, thành phố và quốc gia ước tính cũng được lưu để phân tích mức sử dụng tổng hợp. Việc tra cứu dùng các dịch vụ IP bên thứ ba ipwho.is và api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4279,7 +4279,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nVị trí ước tính cho mục đích phân tích: thành phố và quốc gia xác định từ địa chỉ IP của bạn (không bao giờ dùng GPS) được lưu trong hồ sơ tài khoản và chỉ được sử dụng ở dạng tổng hợp để hiểu PackBuddy được dùng ở đâu, ví dụ bản đồ sử dụng theo thành phố của đội ngũ PackBuddy. Việc xác định vị trí do các dịch vụ định vị IP bên thứ ba ipwho.is và, dự phòng, api.country.is thực hiện; các dịch vụ này nhận địa chỉ IP của bạn qua HTTPS. Khi bạn đồng ý phân tích, PostHog cũng ước tính thành phố và quốc gia từ địa chỉ IP của các sự kiện phân tích.';
 
   @override
   String get legalArticle7Title =>
@@ -4344,4 +4344,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Tệp này lớn hơn 10 MB. Vui lòng chọn tệp nhỏ hơn.';
+
+  @override
+  String get paywallPriceLoading => 'Đang tải giá…';
+
+  @override
+  String get paywallPriceUnavailable => 'Không có giá';
+
+  @override
+  String get broadcastDefaultTitle => 'Ưu đãi PackBuddy 🚀';
 }

@@ -4199,7 +4199,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Yalnızca seyahat ettiğiniz ülkeye uygun otomatik para birimi ve yerel tavsiyeleri sunmak amacıyla IP adresi üzerinden kaba (şehir/ülke düzeyinde) HTTPS araması yapılır.';
+      'Yalnızca seyahat ettiğiniz ülkeye uygun otomatik para birimi ve yerel tavsiyeleri sunmak amacıyla IP adresi üzerinden kaba (şehir/ülke düzeyinde) HTTPS araması yapılır. Hesabınızla birlikte yaklaşık şehir ve ülke bilginiz, toplu kullanım analitiği amacıyla da saklanır. Sorgular üçüncü taraf IP servisleri ipwho.is ve api.country.is üzerinden yapılır.';
 
   @override
   String get legalCategory7Title =>
@@ -4284,7 +4284,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy, kullanıcının kesin GPS konumunu arka planda sürekli olarak İZLEMEZ veya hareket geçmişi kaydetmez.\n\nYalnızca seyahat anında otomatik yerel para birimi tespiti ve ilgili hava durumu/şehir önerileri sunmak amacıyla, kullanıcının internet bağlantı IP adresi üzerinden kaba (şehir/ülke düzeyinde) konum çözümlemesi (HTTPS IP sorgusu ve sistem saat dilimi) yapılır.';
+      'PackBuddy, kullanıcının kesin GPS konumunu arka planda sürekli olarak İZLEMEZ veya hareket geçmişi kaydetmez.\n\nYalnızca seyahat anında otomatik yerel para birimi tespiti ve ilgili hava durumu/şehir önerileri sunmak amacıyla, kullanıcının internet bağlantı IP adresi üzerinden kaba (şehir/ülke düzeyinde) konum çözümlemesi (HTTPS IP sorgusu ve sistem saat dilimi) yapılır.\n\nAnalitik amaçlı yaklaşık konum: IP adresinizden çözümlenen şehir ve ülke bilgisi (hiçbir zaman GPS değil) hesap profilinizde saklanır ve yalnızca toplu hâlde, PackBuddy\'nin nerelerde kullanıldığını anlamak için (örneğin PackBuddy ekibinin şehir düzeyindeki kullanım haritası) işlenir. Konum çözümlemesi, IP adresinizi HTTPS üzerinden alan üçüncü taraf IP konum servisleri ipwho.is ve yedek olarak api.country.is tarafından yapılır. Analitik izni verdiyseniz PostHog da analitik olaylarının IP adresinden yaklaşık şehir ve ülke bilgisi çıkarır.';
 
   @override
   String get legalArticle7Title =>
@@ -4348,4 +4348,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Bu dosya 10 MB\'tan büyük. Lütfen daha küçük bir dosya seçin.';
+
+  @override
+  String get paywallPriceLoading => 'Fiyat yükleniyor…';
+
+  @override
+  String get paywallPriceUnavailable => 'Fiyat alınamadı';
+
+  @override
+  String get broadcastDefaultTitle => 'PackBuddy Fırsatı 🚀';
 }

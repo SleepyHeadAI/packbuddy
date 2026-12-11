@@ -4,6 +4,7 @@ import { fmtNumber } from '../lib/format';
 import { getPeriod, PeriodKey, setPeriod, Unit } from '../lib/period';
 import { cached, invalidate } from '../lib/reads';
 import type { KpiData, Row } from '../lib/series';
+import type { BreakdownRow } from './funnel';
 
 /** Response of the `adminPaywallFunnel` callable (functions/src/admin/funnel.ts). */
 export interface PeriodStats { users: number; sessions: number; avgSessionSeconds: number | null; avgDailyUsers: number | null }
@@ -45,6 +46,8 @@ export type Posthog = { period: PosthogPeriod; days: number; configured: false; 
   recentEvents?: RecentEvent[] | null;
   /** IP-based location of the period's active people; null when PostHog could not answer it. */
   geoStats?: GeoStats | null;
+  /** Paywall events per `trigger_source` × `feature_key` (see data/funnel.ts); null when PostHog could not answer it. */
+  paywallBreakdown?: BreakdownRow[] | null;
   failed: string[];
   error?: string;
 };

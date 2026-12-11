@@ -888,65 +888,11 @@ class FirebaseAuthService implements AuthService {
       await _reauthenticateForDeletion(user, password: password);
     }
 
-    // 2a. Collect anonymized usage metrics before wiping
-    int tripCount = 0;
-    int countryCount = 0;
-    int itemCount = 0;
-    int expenseCount = 0;
-    int accountAgeDays = 0;
-    final bool isPro = PreferencesService.instance.isProUser(uid: uid);
-    final locale =
-        PreferencesService.instance.getLocale()?.languageCode ?? 'tr';
-
-    try {
-      final localTrips = await DatabaseHelper.instance.getTrips(userId: uid);
-      tripCount = localTrips.length;
-      final visitedCountries = <String>{};
-      for (final t in localTrips) {
-        if (t.countryCode != null && t.countryCode!.isNotEmpty) {
-          visitedCountries.add(t.countryCode!);
-        }
-      }
-      countryCount = visitedCountries.length;
-      final localItems = await DatabaseHelper.instance.getChecklistItems(
-        userId: uid,
-      );
-      itemCount = localItems.length;
-      final localExpenses = await DatabaseHelper.instance.getExpenses(
-        userId: uid,
-      );
-      expenseCount = localExpenses.length;
-    } catch (_) {}
-
-    try {
-      if (user?.metadata.creationTime != null) {
-        accountAgeDays = DateTime.now()
-            .difference(user!.metadata.creationTime!)
-            .inDays;
-      }
-    } catch (_) {}
-
     final failures = <String>[];
 
     if (firestore != null) {
-      // 2b. Archive strictly anonymized metrics (best effort; never blocks deletion)
-      try {
-        await firestore.collection('deleted_accounts_archive').add({
-          'tripCount': tripCount,
-          'countryCount': countryCount,
-          'itemCount': itemCount,
-          'expenseCount': expenseCount,
-          'isPro': isPro,
-          'locale': locale,
-          'accountAgeDays': accountAgeDays,
-          'deletedAt': FieldValue.serverTimestamp(),
-          'platform': Platform.operatingSystem,
-        });
-      } catch (e) {
-        debugPrint(
-          '[FirebaseAuthService] Failed to archive deleted account metrics: $e',
-        );
-      }
+      // 2b. The anonymized deleted_accounts_archive entry is written only by the deleteAccount
+      // Cloud Function (Admin SDK); firestore.rules reject client writes (K10).
 
       // 2c. Purge all user-owned Firestore data
       await purgeUserFirestoreData(firestore, uid, failures);

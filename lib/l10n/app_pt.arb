@@ -1185,7 +1185,7 @@
   "legalCategory6Title": "6. Network Geolocation & Live Currency",
   "legalCategory6Subtitle": "Coarse IP lookup for automatic travel currencies",
   "legalCategory6Bullet1": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.",
-  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.",
+  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Com sua conta, a cidade e o país aproximados também são armazenados para análises de uso agregadas. As consultas usam os serviços de IP de terceiros ipwho.is e api.country.is.",
   "legalCategory7Title": "7. Analytics & Telemetry (PostHog EU Cloud)",
   "legalCategory7Subtitle": "Strict PII masking and application stability monitoring",
   "legalCategory7Bullet1": "PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.",
@@ -1207,7 +1207,7 @@
   "legalArticle5Title": "Hardware & System Permissions",
   "legalArticle5Content": "The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.",
   "legalArticle6Title": "Location, IP Geolocation & Timezone",
-  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.",
+  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nLocalização aproximada para análises: a cidade e o país obtidos a partir do seu endereço IP (nunca GPS) são armazenados no seu perfil e usados apenas de forma agregada para entender onde o PackBuddy é usado, por exemplo, o mapa de uso por cidade da equipe PackBuddy. A localização é feita pelos serviços de geolocalização por IP de terceiros ipwho.is e, como alternativa, api.country.is, que recebem seu endereço IP via HTTPS. Com seu consentimento para análises, o PostHog também deriva cidade e país aproximados do endereço IP dos eventos de análise.",
   "legalArticle7Title": "Analytics, Telemetry & PostHog (EU Cloud) Safeguards",
   "legalArticle7Content": "To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.",
   "legalArticle8Title": "Billing, In-App Purchases & Financial Security",
@@ -1225,5 +1225,8 @@
   "updateNowButton": "Atualizar agora",
   "updateReadyMessage": "Uma nova versão do PackBuddy está pronta.",
   "updateRestartButton": "Reiniciar",
-  "errorFileTooLarge": "Este arquivo tem mais de 10 MB. Escolha um arquivo menor."
+  "errorFileTooLarge": "Este arquivo tem mais de 10 MB. Escolha um arquivo menor.",
+  "paywallPriceLoading": "Carregando preço…",
+  "paywallPriceUnavailable": "Preço indisponível",
+  "broadcastDefaultTitle": "Oferta PackBuddy 🚀"
 }

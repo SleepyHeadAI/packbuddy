@@ -4041,7 +4041,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.此外，系统会随您的账户保存大致的城市和国家，用于汇总的使用情况分析。查询通过第三方 IP 服务 ipwho.is 和 api.country.is 进行。';
 
   @override
   String get legalCategory7Title =>
@@ -4124,7 +4124,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\n用于分析的大致位置：根据您的 IP 地址得出的城市和国家（绝不使用 GPS）会保存在您的账户资料中，且仅以汇总形式用于了解 PackBuddy 的使用地区，例如 PackBuddy 团队的城市级使用地图。位置解析由第三方 IP 定位服务 ipwho.is 及备用的 api.country.is 完成，它们会通过 HTTPS 接收您的 IP 地址。如您同意分析，PostHog 也会根据分析事件的 IP 地址推断大致的城市和国家。';
 
   @override
   String get legalArticle7Title =>
@@ -4187,4 +4187,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorFileTooLarge => '此文件超过 10 MB，请选择较小的文件。';
+
+  @override
+  String get paywallPriceLoading => '正在加载价格…';
+
+  @override
+  String get paywallPriceUnavailable => '价格不可用';
+
+  @override
+  String get broadcastDefaultTitle => 'PackBuddy 优惠 🚀';
 }

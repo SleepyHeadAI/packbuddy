@@ -4235,7 +4235,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Avec votre compte, la ville et le pays approximatifs sont également enregistrés à des fins d\'analyse d\'utilisation agrégée. Les recherches passent par les services IP tiers ipwho.is et api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4318,7 +4318,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nLocalisation approximative à des fins d\'analyse : la ville et le pays déterminés à partir de votre adresse IP (jamais le GPS) sont enregistrés dans votre profil et utilisés uniquement sous forme agrégée pour comprendre où PackBuddy est utilisé, par exemple la carte d\'utilisation par ville de l\'équipe PackBuddy. La localisation est effectuée par les services tiers de géolocalisation IP ipwho.is et, en secours, api.country.is, qui reçoivent votre adresse IP via HTTPS. Avec votre consentement aux analyses, PostHog déduit également une ville et un pays approximatifs de l\'adresse IP des événements d\'analyse.';
 
   @override
   String get legalArticle7Title =>
@@ -4384,4 +4384,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Ce fichier dépasse 10 Mo. Veuillez choisir un fichier plus petit.';
+
+  @override
+  String get paywallPriceLoading => 'Chargement du prix…';
+
+  @override
+  String get paywallPriceUnavailable => 'Prix indisponible';
+
+  @override
+  String get broadcastDefaultTitle => 'Offre PackBuddy 🚀';
 }

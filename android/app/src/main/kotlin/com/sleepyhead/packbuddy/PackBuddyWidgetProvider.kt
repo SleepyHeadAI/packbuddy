@@ -1,7 +1,9 @@
 package com.sleepyhead.packbuddy
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -22,6 +24,7 @@ import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -176,6 +179,30 @@ open class PackBuddyWidgetProvider : HomeWidgetProvider() {
         const val ACTION_QUICK_EXPENSE_INCREMENT = "com.sleepyhead.packbuddy.action.QUICK_EXPENSE_INCREMENT"
         const val ACTION_TOGGLE_MAP_VIEW = "com.sleepyhead.packbuddy.action.TOGGLE_MAP_VIEW"
         const val ACTION_TOGGLE_TRIP_VIEW = "com.sleepyhead.packbuddy.action.TOGGLE_TRIP_VIEW"
+
+        /** Local calendar day as days since 1970-01-01 (same as AppWidgetService.epochDay). */
+        fun todayEpochDay(): Long {
+            val now = Calendar.getInstance()
+            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+            utc.clear()
+            utc.set(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH))
+            return utc.timeInMillis / 86_400_000L
+        }
+
+        /** K9: days until the trip, recounted from its start date on every update. */
+        fun tripDaysLeft(prefs: SharedPreferences): Int {
+            val start = safeGetInt(prefs, "trip_start_epoch_day", -1)
+            if (start < 0) return safeGetInt(prefs, "trip_days", 0) // data from an older app build
+            return maxOf(0L, start - todayEpochDay()).toInt()
+        }
+
+        /** K9: the Flutter-rendered trip card still shows the count of the day it was drawn. */
+        fun tripCardIsStale(prefs: SharedPreferences): Boolean {
+            val drawnOn = safeGetInt(prefs, "trip_days_epoch_day", -1)
+            return drawnOn >= 0 &&
+                safeGetInt(prefs, "trip_start_epoch_day", -1) >= 0 &&
+                drawnOn.toLong() != todayEpochDay()
+        }
 
         val usdAmounts = listOf(1, 5, 10, 20, 50, 100, 250, 500, 1000)
         val eurAmounts = listOf(1, 5, 10, 20, 50, 100, 250, 500, 1000)
@@ -530,7 +557,10 @@ open class PackBuddyWidgetProvider : HomeWidgetProvider() {
                 ?: widgetData.getString(genericKey, null)?.takeIf { it.isNotBlank() }
 
             var hasRenderedCard = false
-            if (!cardPath.isNullOrEmpty()) {
+            // K9: after midnight a rendered trip card shows yesterday's countdown; the native
+            // layout below recounts the days until the app draws a fresh card.
+            val staleTripCard = mode == "trip" && tripCardIsStale(widgetData)
+            if (!cardPath.isNullOrEmpty() && !staleTripCard) {
                 val file = File(cardPath)
                 if (file.exists() && file.length() > 0) {
                     val bitmap = BitmapFactory.decodeFile(file.absolutePath)
@@ -1008,7 +1038,7 @@ open class PackBuddyWidgetProvider : HomeWidgetProvider() {
                     views.setTextColor(R.id.widget_destination, theme.subtitleTextColor)
 
                     val appName = widgetData.getString("trip_app_name", null) ?: context.getString(R.string.widget_trip_app_name)
-                    val daysVal = safeGetInt(widgetData, "trip_days", 0)
+                    val daysVal = tripDaysLeft(widgetData)
                     val tripMode = safeGetInt(widgetData, "widget_${widgetId}_trip_mode", 0)
                     val daysDisplay = when (tripMode) {
                         1 -> "${Math.max(1, (daysVal + 6) / 7)}w"
@@ -1353,6 +1383,44 @@ open class PackBuddyWidgetProvider : HomeWidgetProvider() {
     ) {
         for (widgetId in appWidgetIds) {
             updateSingleWidget(context, appWidgetManager, widgetId, widgetData, null)
+        }
+        scheduleMidnightRefresh(context)
+    }
+
+    /**
+     * K9: runs onUpdate again just after the next local midnight, so the trip countdown moves on
+     * without the app being opened. Rescheduled by every update; cancelled once no widget is left.
+     */
+    private fun scheduleMidnightRefresh(context: Context) {
+        try {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, javaClass))
+            val intent = Intent(context, javaClass).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            }
+            val pending = PendingIntent.getBroadcast(
+                context,
+                javaClass.name.hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (ids.isEmpty()) {
+                alarmManager.cancel(pending)
+                return
+            }
+            val nextMidnight = Calendar.getInstance().apply {
+                add(Calendar.DAY_OF_YEAR, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 5)
+                set(Calendar.MILLISECOND, 0)
+            }
+            // Inexact RTC on purpose: no exact-alarm permission and no wake-up; it fires on the
+            // first wake after midnight, which is when the widget can be seen anyway.
+            alarmManager.set(AlarmManager.RTC, nextMidnight.timeInMillis, pending)
+        } catch (e: Throwable) {
+            Log.w(TAG, "Midnight widget refresh not scheduled", e)
         }
     }
 

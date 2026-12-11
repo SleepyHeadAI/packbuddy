@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
-import 'package:packbuddy/core/services/currency_service.dart';
 import 'package:packbuddy/core/services/telemetry_service.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_motion.dart';
@@ -36,7 +37,8 @@ class PaywallSheet extends ConsumerWidget {
       triggerSource: triggerSource,
       highlightFeature: highlightFeature,
     );
-    return showModalBottomSheet(
+    // The sheet pops `true` after a purchase or restore; any other close is a dismissal (K8).
+    return showModalBottomSheet<bool>(
       context: context,
       routeSettings: const RouteSettings(name: AppScreens.paywall),
       isScrollControlled: true,
@@ -54,7 +56,23 @@ class PaywallSheet extends ConsumerWidget {
           highlightFeature: highlightFeature,
         ),
       ),
-    );
+    ).then((converted) {
+      if (converted != true) TelemetryService.instance.logPaywallDismissed();
+    });
+  }
+
+  /// "~€0,42 / mo": the store's annual price over 12 months, with the store's currency symbol.
+  @visibleForTesting
+  static String annualPerMonthText(
+    ProductDetails annual,
+    AppLocalizations l10n,
+  ) {
+    final perMonth = NumberFormat.currency(
+      locale: l10n.localeName,
+      name: annual.currencyCode,
+      symbol: annual.currencySymbol,
+    ).format(annual.rawPrice / 12);
+    return '~$perMonth ${l10n.perMonth}';
   }
 
   @override
@@ -63,7 +81,6 @@ class PaywallSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final proState = ref.watch(proSubscriptionProvider);
-    final currentCurrency = ref.watch(currencyProvider);
 
     // Contextual Dynamic Headline & Subtitle based on triggered feature gate
     final String sheetTitle;
@@ -96,57 +113,30 @@ class PaywallSheet extends ConsumerWidget {
       sheetSubtitle = l10n.proSubtitle;
     }
 
-    // Affordable, localized micro-subscription tiers adapting cleanly to user currency
-    final String fallbackMonthlyPriceText;
-    final String fallbackAnnualPriceText;
-    final String fallbackAnnualSubPriceText;
-
-    switch (currentCurrency.toUpperCase()) {
-      case 'TRY':
-        fallbackMonthlyPriceText = '₺29,99 ${l10n.perMonth}';
-        fallbackAnnualPriceText = '₺149,99 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~₺12,50 ${l10n.perMonth}';
-        break;
-      case 'EUR':
-        fallbackMonthlyPriceText = '€0,99 ${l10n.perMonth}';
-        fallbackAnnualPriceText = '€4,99 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~€0,41 ${l10n.perMonth}';
-        break;
-      case 'GBP':
-        fallbackMonthlyPriceText = '£0.89 ${l10n.perMonth}';
-        fallbackAnnualPriceText = '£4.49 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~£0.37 ${l10n.perMonth}';
-        break;
-      case 'JPY':
-        fallbackMonthlyPriceText = '¥150 ${l10n.perMonth}';
-        fallbackAnnualPriceText = '¥750 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~¥62 ${l10n.perMonth}';
-        break;
-      case 'AUD':
-        fallbackMonthlyPriceText = 'A\$1.49 ${l10n.perMonth}';
-        fallbackAnnualPriceText = 'A\$7.49 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~A\$0.62 ${l10n.perMonth}';
-        break;
-      case 'CAD':
-        fallbackMonthlyPriceText = 'CA\$1.39 ${l10n.perMonth}';
-        fallbackAnnualPriceText = 'CA\$6.99 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~CA\$0.58 ${l10n.perMonth}';
-        break;
-      case 'USD':
-      default:
-        fallbackMonthlyPriceText = '\$0.99 ${l10n.perMonth}';
-        fallbackAnnualPriceText = '\$4.99 ${l10n.perYear}';
-        fallbackAnnualSubPriceText = '~\$0.41 ${l10n.perMonth}';
-        break;
-    }
-
-    final monthlyPriceText = proState.monthlyProduct != null
-        ? '${proState.monthlyProduct!.price} ${l10n.perMonth}'
-        : fallbackMonthlyPriceText;
-    final annualPriceText = proState.annualProduct != null
-        ? '${proState.annualProduct!.price} ${l10n.perYear}'
-        : fallbackAnnualPriceText;
-    final annualSubPriceText = fallbackAnnualSubPriceText;
+    // K3: prices come only from the store. Until it answers they read "loading"; when it cannot
+    // answer they read "unavailable" and the purchase button stays disabled.
+    final monthlyProduct = proState.monthlyProduct;
+    final annualProduct = proState.annualProduct;
+    final priceMissingText = proState.storeChecked
+        ? l10n.paywallPriceUnavailable
+        : l10n.paywallPriceLoading;
+    final monthlyPriceText = monthlyProduct != null
+        ? '${monthlyProduct.price} ${l10n.perMonth}'
+        : priceMissingText;
+    final annualPriceText = annualProduct != null
+        ? '${annualProduct.price} ${l10n.perYear}'
+        : priceMissingText;
+    final annualSubPriceText = annualProduct != null
+        ? annualPerMonthText(annualProduct, l10n)
+        : null;
+    final selectedProductLoaded =
+        (proState.activePlan == SubscriptionPlan.monthly
+            ? monthlyProduct
+            : annualProduct) !=
+        null;
+    final storeUnreachable =
+        proState.storeChecked &&
+        (monthlyProduct == null || annualProduct == null);
 
     // Small underlined legal links, but with a full 48dp tap target.
     final legalLinkStyle = TextButton.styleFrom(
@@ -364,7 +354,7 @@ class PaywallSheet extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 AppButton.primary(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => Navigator.of(context).pop(true),
                   label: l10n.ok,
                   isExpanded: true,
                   size: AppButtonSize.large,
@@ -409,11 +399,23 @@ class PaywallSheet extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (storeUnreachable) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.storeUnavailableMessage,
+                    key: const Key('paywall_store_unavailable'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
 
                 // Subscribe / Purchase Action Button
                 AppButton.primary(
-                  onPressed: proState.isLoading
+                  onPressed: proState.isLoading || !selectedProductLoaded
                       ? null
                       : () async {
                           final success = await ref
@@ -424,7 +426,7 @@ class PaywallSheet extends ConsumerWidget {
 
                           if (success) {
                             if (Navigator.of(context).canPop()) {
-                              Navigator.of(context).pop();
+                              Navigator.of(context).pop(true);
                             }
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -511,7 +513,7 @@ class PaywallSheet extends ConsumerWidget {
                               .restorePurchases();
                           if (!context.mounted) return;
                           if (success) {
-                            Navigator.of(context).pop();
+                            Navigator.of(context).pop(true);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Row(

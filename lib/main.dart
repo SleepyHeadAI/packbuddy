@@ -58,8 +58,8 @@ void main() async {
     debugPrint('[Firebase] Initialization notice: $e');
   }
 
-  // Crashlytics: collection off in debug, on in profile/release. Zero-PII: no setUserIdentifier,
-  // custom keys or logs, so only stack traces and device metadata are sent.
+  // Crashlytics: collection off in debug, on in profile/release. Zero-PII: no setUserIdentifier or
+  // logs; caught errors go through CrashReporter (error type + code, technical custom keys only).
   try {
     if (!kIsWeb && Firebase.apps.isNotEmpty) {
       final crashlytics = FirebaseCrashlytics.instance;

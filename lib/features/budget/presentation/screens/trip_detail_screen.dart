@@ -6,6 +6,7 @@ import 'package:packbuddy/core/theme/app_motion.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:packbuddy/core/l10n/app_l10n_lookup.dart';
+import 'package:packbuddy/data/sync_engine/sync_engine.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
 import 'package:packbuddy/core/theme/app_colors.dart';
 import 'package:packbuddy/core/theme/app_radius.dart';
@@ -60,10 +61,26 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   final Set<String> _collapsedCategories = <String>{};
   final Set<String> _collapsedPaymentMethods = <String>{};
 
+  /// K7: an open shared trip stays live even outside the 7-day listener window.
+  SyncEngine? _syncEngine;
+
   @override
   void initState() {
     super.initState();
     _loadPersistedBudgetCurrency();
+    if (widget.trip.isCollaborative) {
+      try {
+        final engine = ref.read(syncEngineProvider.notifier);
+        engine.openTrip(widget.trip);
+        _syncEngine = engine;
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void dispose() {
+    _syncEngine?.closeTrip(widget.trip);
+    super.dispose();
   }
 
   void _loadPersistedBudgetCurrency() {

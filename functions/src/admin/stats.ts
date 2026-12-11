@@ -246,9 +246,31 @@ export const adminRunStatsRollup = onCall({ timeoutSeconds: 540, memory: '1GiB' 
   return runStatsRollup(admin);
 });
 
+/**
+ * Lifts temporary bans whose `banExpiresAt` has passed. Rules and `assertNotBanned` treat any
+ * `temporary` status as banned, so an expired one would otherwise lock the user out for good.
+ * A temporary ban without a readable expiry is left alone (never lift a ban by accident).
+ */
+export async function clearExpiredBans(now = Date.now()): Promise<number> {
+  const snap = await db().collection('users').where('banStatus', '==', 'temporary').get();
+  const expired = snap.docs.filter((d) => {
+    const at = toMillis(d.get('banExpiresAt'));
+    return at > 0 && at <= now;
+  });
+  const writer = db().bulkWriter();
+  for (const d of expired) {
+    void writer.update(d.ref, { banStatus: 'none', banExpiresAt: null, banReason: null, updatedAt: new Date(now).toISOString() });
+  }
+  await writer.close();
+  if (expired.length) logger.info('Expired temporary bans cleared', { count: expired.length });
+  return expired.length;
+}
+
 export const adminStatsNightly = onSchedule(
   { schedule: 'every day 03:30', timeZone: 'Europe/Istanbul', timeoutSeconds: 540, memory: '1GiB' },
   async () => {
+    // A failed cleanup must not skip the rollup; the next night retries it.
+    await clearExpiredBans().catch((err) => logger.error('Expired ban cleanup failed', err));
     await runStatsRollup('system');
   },
 );

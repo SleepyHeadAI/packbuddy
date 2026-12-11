@@ -257,10 +257,17 @@ service cloud.firestore {
       allow delete: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
     }
 
+    // One document per pair: `<smaller uid>_<larger uid>` (Friendship.generateId in the app), so
+    // a second request for the same pair hits the existing document instead of a duplicate.
+    function friendshipId(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+
     // Friendships collection: supports bidirectional travel buddy connections & requests
     match /friendships/{docId} {
       allow read: if (isAuthenticated() && request.auth.uid in resource.data.users) || isAdmin();
       allow create: if (isAuthenticated() &&
+        docId == friendshipId(request.auth.uid, request.resource.data.receiverId) &&
         request.resource.data.requesterId == request.auth.uid &&
         request.resource.data.users is list &&
         request.resource.data.users.size() == 2 &&
@@ -339,11 +346,13 @@ service cloud.firestore {
 
       // At least one segment: in rules v2 `{x=**}` also matches zero segments, which would let the
       // owner rewrite documents/{docId} itself past ownerFieldsImmutable() / stampIsServerTime().
+      // Other subcollections stay readable by the owner (older builds) but only `chunks` is writable.
       match /{subcollection}/{rest=**} {
-        allow read, write: if (isAuthenticated() && (
+        allow read: if (isAuthenticated() && (
           get(/databases/$(database)/documents/documents/$(docId)).data.get('user_id', '') == request.auth.uid ||
           get(/databases/$(database)/documents/documents/$(docId)).data.get('userId', '') == request.auth.uid
         )) || isAdmin();
+        allow write: if isAdmin();
       }
     }
 
@@ -443,22 +452,12 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
 
-    // Anonymous Admin Analytics Archive for account deletions (Google Play / KVKK compliant)
+    // Anonymous Admin Analytics Archive for account deletions (Google Play / KVKK compliant).
+    // Written only by the Admin SDK (deleteAccount / adminPurgeUser), which bypasses these rules;
+    // no client, admin web panel included, may create or change an entry.
     match /deleted_accounts_archive/{docId} {
-      allow create: if (isAuthenticated() &&
-        request.resource.data.keys().hasOnly(['tripCount', 'countryCount', 'itemCount', 'expenseCount', 'isPro', 'locale', 'accountAgeDays', 'deletedAt', 'platform']) &&
-        request.resource.data.get('tripCount', 0) is int &&
-        request.resource.data.get('countryCount', 0) is int &&
-        request.resource.data.get('itemCount', 0) is int &&
-        request.resource.data.get('expenseCount', 0) is int &&
-        request.resource.data.get('accountAgeDays', 0) is int &&
-        request.resource.data.get('isPro', false) is bool &&
-        request.resource.data.get('locale', '') is string &&
-        request.resource.data.get('locale', '').size() <= 16 &&
-        request.resource.data.get('platform', '') is string &&
-        request.resource.data.get('platform', '').size() <= 32 &&
-        request.resource.data.get('deletedAt', request.time) == request.time) || isAdmin();
-      allow read, update, delete: if isAdmin();
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // Broadcast announcements collection for push notifications & in-app banners
@@ -508,7 +507,7 @@ service cloud.firestore {
       allow read: if isAdmin() && document[0] != 'vault_keys' &&
         !(document[0] in serverOnlyCollections());
       allow create, update, delete: if isAdmin() &&
-        !(document[0] in ['vault_keys', 'admin_audit_logs', 'admin_stats', 'admin_jobs'].concat(serverOnlyCollections()));
+        !(document[0] in ['vault_keys', 'admin_audit_logs', 'admin_stats', 'admin_jobs', 'deleted_accounts_archive'].concat(serverOnlyCollections()));
     }
   }
 }

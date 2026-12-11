@@ -4186,7 +4186,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Med ditt konto sparas även ungefärlig stad och land för sammanställd användningsanalys. Uppslagen görs via tredjeparts-IP-tjänsterna ipwho.is och api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4269,7 +4269,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nUngefärlig plats för analys: staden och landet som härleds från din IP-adress (aldrig GPS) sparas i din kontoprofil och används endast i sammanställd form för att förstå var PackBuddy används, till exempel PackBuddy-teamets användningskarta på stadsnivå. Uppslaget görs av tredjepartstjänsterna för IP-geolokalisering ipwho.is och, som reserv, api.country.is, som tar emot din IP-adress via HTTPS. Med ditt analysmedgivande härleder även PostHog ungefärlig stad och land från IP-adressen i analyshändelser.';
 
   @override
   String get legalArticle7Title =>
@@ -4334,4 +4334,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Filen är större än 10 MB. Välj en mindre fil.';
+
+  @override
+  String get paywallPriceLoading => 'Laddar pris…';
+
+  @override
+  String get paywallPriceUnavailable => 'Pris ej tillgängligt';
+
+  @override
+  String get broadcastDefaultTitle => 'PackBuddy-erbjudande 🚀';
 }

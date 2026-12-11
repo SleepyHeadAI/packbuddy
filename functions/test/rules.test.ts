@@ -123,6 +123,32 @@ describe('firestore.rules: server-owned profile fields', () => {
   });
 });
 
+describe('firestore.rules: K10 friendships and the deletion archive', () => {
+  const as = (uid: string) => env.authenticatedContext(uid).firestore();
+  const request = (from: string, to: string) => ({ users: [from, to], requesterId: from, receiverId: to, status: 'pending' });
+
+  it('a friend request must use the sorted pair id, so one pair has one document', async () => {
+    await assertSucceeds(setDoc(doc(as('bob'), 'friendships/alice_bob'), request('bob', 'alice')));
+    await assertFails(setDoc(doc(as('carol'), 'friendships/random-id'), request('carol', 'alice')));
+    await assertFails(setDoc(doc(as('carol'), 'friendships/carol_alice'), request('carol', 'alice')));
+    await assertSucceeds(setDoc(doc(as('carol'), 'friendships/alice_carol'), request('carol', 'alice')));
+    // The reverse request lands on the same document and may not overwrite the pending one.
+    await assertFails(setDoc(doc(as('alice'), 'friendships/alice_bob'), request('alice', 'bob')));
+    await assertSucceeds(updateDoc(doc(as('alice'), 'friendships/alice_bob'), { status: 'accepted' }));
+  });
+
+  it('only the Admin SDK writes deleted_accounts_archive; admins may read it', async () => {
+    const entry = { tripCount: 1, countryCount: 1, itemCount: 0, expenseCount: 0, isPro: false, locale: 'tr', accountAgeDays: 3, platform: 'android', deletedAt: serverTimestamp() };
+    await assertFails(setDoc(doc(as('u1'), 'deleted_accounts_archive/a1'), entry));
+    const admin = env.authenticatedContext('boss', ADMIN_TOKEN).firestore();
+    await assertFails(setDoc(doc(admin, 'deleted_accounts_archive/a2'), entry));
+    await seed('deleted_accounts_archive/a3', { ...entry, deletedAt: Timestamp.now() });
+    await assertSucceeds(getDoc(doc(admin, 'deleted_accounts_archive/a3')));
+    await assertFails(getDoc(doc(as('u1'), 'deleted_accounts_archive/a3')));
+    await assertFails(updateDoc(doc(admin, 'deleted_accounts_archive/a3'), { isPro: true }));
+  });
+});
+
 describe('storage.rules: vault quota from server-side usage', () => {
   const path = (uid: string, id: string) => `users/${uid}/vault/${id}.bin`;
 

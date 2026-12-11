@@ -110,11 +110,11 @@ class TripController extends StateNotifier<TripState> {
       } catch (_) {}
       syncActivityReminders();
 
-      // Register real-time live listeners for shared collaborative trips
+      // Live listeners for shared trips in the 7-day window (K7); older ones use delta sync
       for (final t in trips) {
-        if (t.isShared || t.collaborators.isNotEmpty) {
+        if (t.isCollaborative) {
           try {
-            _ref.read(syncEngineProvider.notifier).listenToSharedTrip(t.id);
+            _ref.read(syncEngineProvider.notifier).listenIfLive(t);
           } catch (_) {}
         }
       }
@@ -240,11 +240,9 @@ class TripController extends StateNotifier<TripState> {
       state = state.copyWith(trips: updatedList);
 
       // Start real-time live listener if this trip is collaborative
-      if (tripToSave.isShared || tripToSave.collaborators.isNotEmpty) {
+      if (tripToSave.isCollaborative) {
         try {
-          _ref
-              .read(syncEngineProvider.notifier)
-              .listenToSharedTrip(tripToSave.id);
+          _ref.read(syncEngineProvider.notifier).listenIfLive(tripToSave);
         } catch (_) {}
       }
 
@@ -459,7 +457,7 @@ class TripController extends StateNotifier<TripState> {
 
     // Start real-time live listener for this newly joined shared trip
     try {
-      _ref.read(syncEngineProvider.notifier).listenToSharedTrip(joinedTrip.id);
+      _ref.read(syncEngineProvider.notifier).listenIfLive(joinedTrip);
     } catch (_) {}
 
     return joinedTrip;
@@ -478,7 +476,7 @@ class TripController extends StateNotifier<TripState> {
       await updateTrip(updated);
       try {
         await _ref.read(syncEngineProvider.notifier).pushTrip(updated);
-        _ref.read(syncEngineProvider.notifier).listenToSharedTrip(updated.id);
+        _ref.read(syncEngineProvider.notifier).listenIfLive(updated);
       } catch (_) {}
       return true;
     }

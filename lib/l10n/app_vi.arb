@@ -1185,7 +1185,7 @@
   "legalCategory6Title": "6. Network Geolocation & Live Currency",
   "legalCategory6Subtitle": "Coarse IP lookup for automatic travel currencies",
   "legalCategory6Bullet1": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.",
-  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.",
+  "legalCategory6Bullet2": "Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Cùng với tài khoản của bạn, thành phố và quốc gia ước tính cũng được lưu để phân tích mức sử dụng tổng hợp. Việc tra cứu dùng các dịch vụ IP bên thứ ba ipwho.is và api.country.is.",
   "legalCategory7Title": "7. Analytics & Telemetry (PostHog EU Cloud)",
   "legalCategory7Subtitle": "Strict PII masking and application stability monitoring",
   "legalCategory7Bullet1": "PostHog EU Cloud (Frankfurt, Germany data centers) is used to analyze app stability and prevent crashes.",
@@ -1207,7 +1207,7 @@
   "legalArticle5Title": "Hardware & System Permissions",
   "legalArticle5Content": "The Application requests system permissions solely when needed for specific user actions:\n\n• Camera (android.permission.CAMERA): Invoked only upon explicit user action to capture luggage photos or scan documents. Never operates in the background.\n\n• Media & Storage (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Used exclusively to import user-selected tickets or photos. Unrelated personal files are never accessed.\n\n• Notifications (POST_NOTIFICATIONS): Used for departure countdowns, packing reminders, and security alerts via local/FCM channels.\n\n• Network & Internet (INTERNET, ACCESS_NETWORK_STATE): Essential for Firestore cloud sync and live exchange rates.\n\n• Home Screen Widget (home_widget): Transfers active countdown and rate data to lock/home screen widgets via secure OS IPC.",
   "legalArticle6Title": "Location, IP Geolocation & Timezone",
-  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.",
+  "legalArticle6Content": "PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nVị trí ước tính cho mục đích phân tích: thành phố và quốc gia xác định từ địa chỉ IP của bạn (không bao giờ dùng GPS) được lưu trong hồ sơ tài khoản và chỉ được sử dụng ở dạng tổng hợp để hiểu PackBuddy được dùng ở đâu, ví dụ bản đồ sử dụng theo thành phố của đội ngũ PackBuddy. Việc xác định vị trí do các dịch vụ định vị IP bên thứ ba ipwho.is và, dự phòng, api.country.is thực hiện; các dịch vụ này nhận địa chỉ IP của bạn qua HTTPS. Khi bạn đồng ý phân tích, PostHog cũng ước tính thành phố và quốc gia từ địa chỉ IP của các sự kiện phân tích.",
   "legalArticle7Title": "Analytics, Telemetry & PostHog (EU Cloud) Safeguards",
   "legalArticle7Content": "To maintain application stability and address crashes, PackBuddy utilizes PostHog EU Cloud (Frankfurt, Germany).\n\nSTRICT PII MASKING SAFEGUARD:\nThe PostHog SDK is configured with maskAllTexts = true and maskAllImages = true by default. Private travel notes, checklist items, vault documents, and photos are completely masked on the client side and are never transmitted to analytics servers.\n\nUsers may opt out of non-essential analytics at any time via the consent toggles.",
   "legalArticle8Title": "Billing, In-App Purchases & Financial Security",
@@ -1225,5 +1225,8 @@
   "updateNowButton": "Cập nhật ngay",
   "updateReadyMessage": "Phiên bản mới của PackBuddy đã sẵn sàng.",
   "updateRestartButton": "Khởi động lại",
-  "errorFileTooLarge": "Tệp này lớn hơn 10 MB. Vui lòng chọn tệp nhỏ hơn."
+  "errorFileTooLarge": "Tệp này lớn hơn 10 MB. Vui lòng chọn tệp nhỏ hơn.",
+  "paywallPriceLoading": "Đang tải giá…",
+  "paywallPriceUnavailable": "Không có giá",
+  "broadcastDefaultTitle": "Ưu đãi PackBuddy 🚀"
 }

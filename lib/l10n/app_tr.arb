@@ -1185,7 +1185,7 @@
   "legalCategory6Title": "6. Ağ Lokasyonu ve Canlı Para Birimi",
   "legalCategory6Subtitle": "IP lokasyonu ile otomatik seyahat kuru",
   "legalCategory6Bullet1": "PackBuddy arka planda sürekli GPS konum takibi YAPMAZ.",
-  "legalCategory6Bullet2": "Yalnızca seyahat ettiğiniz ülkeye uygun otomatik para birimi ve yerel tavsiyeleri sunmak amacıyla IP adresi üzerinden kaba (şehir/ülke düzeyinde) HTTPS araması yapılır.",
+  "legalCategory6Bullet2": "Yalnızca seyahat ettiğiniz ülkeye uygun otomatik para birimi ve yerel tavsiyeleri sunmak amacıyla IP adresi üzerinden kaba (şehir/ülke düzeyinde) HTTPS araması yapılır. Hesabınızla birlikte yaklaşık şehir ve ülke bilginiz, toplu kullanım analitiği amacıyla da saklanır. Sorgular üçüncü taraf IP servisleri ipwho.is ve api.country.is üzerinden yapılır.",
   "legalCategory7Title": "7. Analitik, Telemetri ve PostHog (EU Cloud)",
   "legalCategory7Subtitle": "Sıkı PII sansürleme ile performans takibi",
   "legalCategory7Bullet1": "Uygulama kararlılığını artırmak ve çökmeleri gidermek için PostHog AB sunucuları (Frankfurt, Almanya) kullanılır.",
@@ -1207,7 +1207,7 @@
   "legalArticle5Title": "Cihaz Donanımı ve Sistem İzinleri",
   "legalArticle5Content": "Uygulama aşağıdaki sistem izinlerini yalnızca belirtilen meşru ihtiyaçlar için talep eder:\n\n• Kamera İzni (android.permission.CAMERA): Yalnızca bagaj fotoğrafı ekleme ve Kasa için seyahat belgelerini fotoğraflama anında kullanıcının açık eylemiyle kullanılır. Arka planda gizli çekim yapılmaz.\n\n• Fotoğraf ve Depolama İzni (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE): Kullanıcının seçtiği bilet PDF'lerini veya seyahat fotoğraflarını yüklemek için kullanılır. Cihazdaki diğer kişisel dosyalara erişilmez.\n\n• Bildirim İzni (POST_NOTIFICATIONS): Kalkış geri sayımları, paketleme alarmları ve kritik hesap bildirimlerinin iletilmesi için yerel ve FCM bildirimleri kullanılır.\n\n• Ağ Durumu ve İnternet (INTERNET, ACCESS_NETWORK_STATE): Firestore bulut yedekleme, döviz kurları sorgulama ve çoklu cihaz senkronizasyonu için zorunludur.\n\n• Ana Ekran Widget Hizmeti (home_widget): Aktif gezi gün sayacı ve döviz kurlarının sistem widget'larında gösterilmesi için yerel işletim sistemi IPC kanalı kullanılır.",
   "legalArticle6Title": "Konum Verileri, IP Geolocation ve Saat Dilimi",
-  "legalArticle6Content": "PackBuddy, kullanıcının kesin GPS konumunu arka planda sürekli olarak İZLEMEZ veya hareket geçmişi kaydetmez.\n\nYalnızca seyahat anında otomatik yerel para birimi tespiti ve ilgili hava durumu/şehir önerileri sunmak amacıyla, kullanıcının internet bağlantı IP adresi üzerinden kaba (şehir/ülke düzeyinde) konum çözümlemesi (HTTPS IP sorgusu ve sistem saat dilimi) yapılır.",
+  "legalArticle6Content": "PackBuddy, kullanıcının kesin GPS konumunu arka planda sürekli olarak İZLEMEZ veya hareket geçmişi kaydetmez.\n\nYalnızca seyahat anında otomatik yerel para birimi tespiti ve ilgili hava durumu/şehir önerileri sunmak amacıyla, kullanıcının internet bağlantı IP adresi üzerinden kaba (şehir/ülke düzeyinde) konum çözümlemesi (HTTPS IP sorgusu ve sistem saat dilimi) yapılır.\n\nAnalitik amaçlı yaklaşık konum: IP adresinizden çözümlenen şehir ve ülke bilgisi (hiçbir zaman GPS değil) hesap profilinizde saklanır ve yalnızca toplu hâlde, PackBuddy'nin nerelerde kullanıldığını anlamak için (örneğin PackBuddy ekibinin şehir düzeyindeki kullanım haritası) işlenir. Konum çözümlemesi, IP adresinizi HTTPS üzerinden alan üçüncü taraf IP konum servisleri ipwho.is ve yedek olarak api.country.is tarafından yapılır. Analitik izni verdiyseniz PostHog da analitik olaylarının IP adresinden yaklaşık şehir ve ülke bilgisi çıkarır.",
   "legalArticle7Title": "Analitik, Telemetri ve PostHog (EU Cloud) Güvencesi",
   "legalArticle7Content": "Uygulama performansını ölçmek, çökme (crash) ve hataları gidermek amacıyla PostHog analiz platformu (sunucuları Almanya/Frankfurt, Avrupa Birliği sınırları içerisindedir) kullanılır.\n\nSIKI PII (Kişisel Tanımlanabilir Bilgi) MASKELEME GÜVENCESİ:\nPackBuddy PostHog SDK yapılandırmasında maskAllTexts = true ve maskAllImages = true bayrakları varsayılan olarak aktiftir. Bu sayede kullanıcının yazdığı hiçbir özel not, eşya ismi, seyahat planı veya kasa fotoğrafı ekran kayıtlarına veya analitik kayıtlarına yansımaz; tüm metinler ve görseller istemci tarafında sansürlenir.\n\nKullanıcı, dilediği zaman ayarlar veya onay ekranından isteğe bağlı analitik veri paylaşımını kapatma hakkına sahiptir.",
   "legalArticle8Title": "Satın Alma, Abonelik ve Finansal Bilgilerin Güvenliği",
@@ -1225,5 +1225,8 @@
   "updateNowButton": "Şimdi güncelle",
   "updateReadyMessage": "PackBuddy'nin yeni sürümü hazır.",
   "updateRestartButton": "Yeniden başlat",
-  "errorFileTooLarge": "Bu dosya 10 MB'tan büyük. Lütfen daha küçük bir dosya seçin."
+  "errorFileTooLarge": "Bu dosya 10 MB'tan büyük. Lütfen daha küçük bir dosya seçin.",
+  "paywallPriceLoading": "Fiyat yükleniyor…",
+  "paywallPriceUnavailable": "Fiyat alınamadı",
+  "broadcastDefaultTitle": "PackBuddy Fırsatı 🚀"
 }

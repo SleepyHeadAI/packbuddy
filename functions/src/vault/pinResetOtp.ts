@@ -27,7 +27,7 @@ export function maskEmail(email: string): string {
  * Callable: e-mails a 6-digit, single-use code (10 min TTL) to the account's verified address,
  * taken from Firebase Auth (never from the request). A new request replaces the previous code.
  */
-export const requestVaultPinResetCode = onCall(async (req) => {
+export const requestVaultPinResetCode = onCall({ enforceAppCheck: true }, async (req) => {
   const { uid } = requireAuth(req);
   await enforceRateLimit(uid, 'pin_otp_request', 5, 3600);
 

@@ -4174,7 +4174,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. आपके खाते के साथ अनुमानित शहर और देश भी समेकित उपयोग विश्लेषण के लिए सहेजे जाते हैं। ये लुकअप तृतीय-पक्ष IP सेवाओं ipwho.is और api.country.is के माध्यम से होते हैं।';
 
   @override
   String get legalCategory7Title =>
@@ -4257,7 +4257,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nविश्लेषण के लिए अनुमानित स्थान: आपके IP पते से निकाले गए शहर और देश (कभी भी GPS नहीं) आपकी खाता प्रोफ़ाइल में सहेजे जाते हैं और केवल समेकित रूप में यह समझने के लिए उपयोग किए जाते हैं कि PackBuddy कहाँ उपयोग होता है, जैसे PackBuddy टीम का शहर-स्तरीय उपयोग मानचित्र। स्थान का निर्धारण तृतीय-पक्ष IP जियोलोकेशन सेवाएँ ipwho.is और बैकअप के रूप में api.country.is करती हैं, जिन्हें HTTPS के माध्यम से आपका IP पता मिलता है। विश्लेषण सहमति देने पर PostHog भी विश्लेषण इवेंट के IP पते से अनुमानित शहर और देश निकालता है।';
 
   @override
   String get legalArticle7Title =>
@@ -4322,4 +4322,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'यह फ़ाइल 10 MB से बड़ी है। कृपया छोटी फ़ाइल चुनें।';
+
+  @override
+  String get paywallPriceLoading => 'कीमत लोड हो रही है…';
+
+  @override
+  String get paywallPriceUnavailable => 'कीमत उपलब्ध नहीं';
+
+  @override
+  String get broadcastDefaultTitle => 'PackBuddy ऑफ़र 🚀';
 }

@@ -4194,7 +4194,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Bij je account worden ook de geschatte stad en het land opgeslagen voor geaggregeerde gebruiksanalyses. Opvragingen verlopen via de IP-diensten van derden ipwho.is en api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4277,7 +4277,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nGeschatte locatie voor analyses: de stad en het land die uit je IP-adres worden afgeleid (nooit gps) worden in je accountprofiel opgeslagen en alleen geaggregeerd gebruikt om te begrijpen waar PackBuddy wordt gebruikt, bijvoorbeeld voor de gebruikskaart per stad van het PackBuddy-team. De bepaling gebeurt door de IP-geolocatiediensten van derden ipwho.is en, als terugval, api.country.is, die je IP-adres via HTTPS ontvangen. Met je toestemming voor analyses leidt ook PostHog een geschatte stad en land af uit het IP-adres van analysegebeurtenissen.';
 
   @override
   String get legalArticle7Title =>
@@ -4343,4 +4343,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Dit bestand is groter dan 10 MB. Kies een kleiner bestand.';
+
+  @override
+  String get paywallPriceLoading => 'Prijs laden…';
+
+  @override
+  String get paywallPriceUnavailable => 'Prijs niet beschikbaar';
+
+  @override
+  String get broadcastDefaultTitle => 'PackBuddy-aanbieding 🚀';
 }

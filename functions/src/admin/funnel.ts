@@ -20,6 +20,8 @@ const posthogProjectId = () => process.env.POSTHOG_PROJECT_ID || '305038';
 
 /** Same event names as TelemetryService in the app. */
 export const FUNNEL_EVENTS = ['paywall_viewed', 'purchase_started', 'purchase_completed'] as const;
+/** Paywall events split by the `trigger_source` / `feature_key` the app attaches to them. */
+export const BREAKDOWN_EVENTS = [...FUNNEL_EVENTS, 'paywall_dismissed', 'purchase_failed', 'purchase_cancelled'] as const;
 /** Legacy request field `days` (panel before the period selector). */
 export const FUNNEL_DAYS = [7, 30, 90] as const;
 /** SDK bookkeeping events, not user actions. */
@@ -38,8 +40,8 @@ export const PERIODS = {
   all: { unit: 'day', n: 0, cacheMs: 15 * MINUTE_MS, geoOnly: true },
 } as const satisfies Record<string, { unit: Unit; n: number; cacheMs: number; geoOnly?: true }>;
 export type PeriodKey = keyof typeof PERIODS;
-/** Independent parts per load (see loadAnalytics): six HogQL parts plus `geo`; a location-only period has just `geo`. */
-export const partsOf = (period: PeriodKey) => ('geoOnly' in PERIODS[period] ? 1 : 7);
+/** Independent parts per load (see loadAnalytics): seven HogQL parts plus `geo`; a location-only period has just `geo`. */
+export const partsOf = (period: PeriodKey) => ('geoOnly' in PERIODS[period] ? 1 : 8);
 export interface Spec { unit: Unit; n: number }
 const STEP_MS: Record<Unit, number> = { minute: MINUTE_MS, hour: 60 * MINUTE_MS, day: 24 * 60 * MINUTE_MS };
 
@@ -49,6 +51,8 @@ export interface PeriodStats { users: number; sessions: number; avgSessionSecond
 export interface DailyPoint { day: string; users: number; sessions: number; avgSessionSeconds: number | null }
 export interface Ranked { name: string; total: number; persons: number }
 export interface RecentEvent { event: string; at: string; screen: string | null }
+/** One paywall event per entry point; empty properties (older app builds) come back as `unknown` / `none`. */
+export interface BreakdownRow { event: string; triggerSource: string; featureKey: string; total: number; persons: number }
 /** Shares are percent of the located people / sessions with one decimal; a traveller counts in every country. */
 export interface GeoCountry {
   code: string; name: string; users: number; sessions: number; userSharePct: number; sessionSharePct: number;
@@ -83,6 +87,8 @@ export interface Analytics {
   recentEvents?: RecentEvent[] | null;
   /** IP-based (PostHog GeoIP) location of the period's active people; null when it could not be loaded. */
   geoStats: GeoStats | null;
+  /** Paywall events by `trigger_source` × `feature_key`; null when it could not be loaded. */
+  paywallBreakdown: BreakdownRow[] | null;
   /** Parts that could not be loaded; the rest is still returned. */
   failed: string[];
   error?: string;
@@ -148,6 +154,13 @@ export function retentionQuery(s: Spec): string {
     `AND person.created_at < ${currentStart(s)} GROUP BY person_id)`;
 }
 
+/** Paywall events of the current period per entry point (`trigger_source`) and highlighted feature (`feature_key`). */
+export function breakdownQuery(s: Spec): string {
+  return `SELECT event, ifNull(toString(properties.trigger_source), '') AS trigger_source, ifNull(toString(properties.feature_key), '') AS feature_key, ` +
+    `count() AS total, count(DISTINCT person_id) AS persons FROM events WHERE timestamp >= ${currentStart(s)} AND event IN (${list(BREAKDOWN_EVENTS)}) ` +
+    `GROUP BY event, trigger_source, feature_key ORDER BY total DESC LIMIT 300`;
+}
+
 /** Live view: the latest 50 user events of the last 30 minutes, without any person data. */
 export function recentQuery(): string {
   return `SELECT event, toUnixTimestamp(timestamp) AS at, properties.$screen_name AS screen FROM events ` +
@@ -191,6 +204,15 @@ export function parseFunnel(rows: unknown[][]): FunnelStep[] {
     return { event, total: num(r?.[1]), persons: num(r?.[2]) };
   });
 }
+
+export const parseBreakdown = (rows: unknown[][]): BreakdownRow[] =>
+  rows.filter((r) => (BREAKDOWN_EVENTS as readonly string[]).includes(String(r[0]))).map((r) => ({
+    event: String(r[0]),
+    triggerSource: String(r[1] ?? '').trim() || 'unknown',
+    featureKey: String(r[2] ?? '').trim() || 'none',
+    total: num(r[3]),
+    persons: num(r[4]),
+  }));
 
 export const parseRanked = (rows: unknown[][]): Ranked[] =>
   rows.filter((r) => r[0] !== null && r[0] !== undefined && String(r[0]) !== '').map((r) => ({ name: String(r[0]), total: num(r[1]), persons: num(r[2]) }));
@@ -381,7 +403,7 @@ export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
   };
   const skip = Promise.resolve(null);
   const part = (name: string, query: string) => (geoOnly ? skip : guarded(name, () => funnelDeps.hogql(query)));
-  const [events, totals, durationRows, activityRows, screens, retention, recent, geoStats] = await Promise.all([
+  const [events, totals, durationRows, activityRows, screens, retention, recent, breakdown, geoStats] = await Promise.all([
     part('events', eventsQuery(spec)),
     part('summary', periodsQuery(spec)),
     part('duration', durationQuery(spec)),
@@ -390,6 +412,7 @@ export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
     // A 30-minute "came back" rate says nothing; the live view shows the event stream instead.
     live ? skip : part('retention', retentionQuery(spec)),
     live ? part('recent', recentQuery()) : skip,
+    part('breakdown', breakdownQuery(spec)),
     guarded('geo', () => loadGeo(spec)),
   ]);
   const activity = activityRows ? parseActivity(activityRows, spec.unit) : null;
@@ -410,6 +433,7 @@ export async function loadAnalytics(period: PeriodKey): Promise<Analytics> {
     retention: retention ? { cohort: num(r?.[0]), returned: num(r?.[1]) } : null,
     ...(live ? { recentEvents: recent ? parseRecent(recent) : null } : {}),
     geoStats,
+    paywallBreakdown: breakdown ? parseBreakdown(breakdown) : null,
     failed,
     ...(error ? { error } : {}),
   };

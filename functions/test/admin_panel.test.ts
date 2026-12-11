@@ -9,11 +9,11 @@ import { db } from '../src/core/app';
 import { deps, EmailMessage } from '../src/core/deps';
 import { adminNoticeEmail, ADMIN_EMAIL_LANGUAGES, inactivityWarningEmail } from '../src/admin/emails';
 import {
-  adminPaywallFunnel, Analytics, analyticsCache, bucketKey, buildSeries, eventsQuery, funnelDeps, geoCitiesQuery, geoCountriesQuery, geoTotalsQuery,
+  adminPaywallFunnel, Analytics, analyticsCache, breakdownQuery, bucketKey, buildSeries, eventsQuery, funnelDeps, geoCitiesQuery, geoCountriesQuery, geoTotalsQuery,
   isConfigured, parseActivity, parseDurations, parseFunnel, parseGeo, pct1, PERIODS, periodsQuery, recentQuery, seriesQuery, timeline,
 } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
-import { computeAdminStats, runStatsRollup } from '../src/admin/stats';
+import { clearExpiredBans, computeAdminStats, runStatsRollup } from '../src/admin/stats';
 import { adminPurgeUser, adminSendUserNotice, inactivityExempt, runInactivityScan } from '../src/admin/users';
 
 const DAY = 86_400_000;
@@ -202,6 +202,24 @@ describe('stats rollup', () => {
     assert.equal(latest.trigger, 'schedule');
     assert.ok(latest.generatedAt instanceof Timestamp);
   });
+
+  it('lifts only expired temporary bans', async () => {
+    const users = db().collection('users');
+    const now = Date.now();
+    await users.doc('expired').set({ banStatus: 'temporary', banExpiresAt: new Date(now - DAY).toISOString(), banReason: 'spam' });
+    await users.doc('expiredTs').set({ banStatus: 'temporary', banExpiresAt: Timestamp.fromMillis(now - 1000) });
+    await users.doc('active').set({ banStatus: 'temporary', banExpiresAt: new Date(now + DAY).toISOString() });
+    await users.doc('noExpiry').set({ banStatus: 'temporary' });
+    await users.doc('perm').set({ banStatus: 'permanent', banExpiresAt: new Date(now - DAY).toISOString() });
+
+    assert.equal(await clearExpiredBans(now), 2);
+    const status = async (id: string) => (await users.doc(id).get()).data()!;
+    assert.deepEqual(await status('expired'), { banStatus: 'none', banExpiresAt: null, banReason: null, updatedAt: new Date(now).toISOString() });
+    assert.equal((await status('expiredTs')).banStatus, 'none');
+    assert.equal((await status('active')).banStatus, 'temporary');
+    assert.equal((await status('noExpiry')).banStatus, 'temporary');
+    assert.equal((await status('perm')).banStatus, 'permanent');
+  });
 });
 
 describe('Remote Config editor', () => {
@@ -259,6 +277,7 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     if (q.includes('AS at')) return [['trip_created', sec + 30, 'TripScreen'], ['$screen', sec, null], [null, sec, null]];
     if (q.includes('$screen_name')) return [['/', 40, 9], [null, 3, 1]];
     if (q.includes('AS cohort')) return [[10, 4]];
+    if (q.includes('AS feature_key')) return [['paywall_viewed', 'trip_limit', 'trip_limit', 6, 5], ['purchase_failed', '', '', 1, 1], ['bogus', 'x', 'y', 9, 9]];
     return [['Application Opened', 41, 12], ['paywall_viewed', 10, 8], ['purchase_started', 4, 4], ['purchase_completed', 1, 1]];
   };
   beforeEach(() => {
@@ -290,6 +309,11 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     assert.deepEqual(res.topScreens, [{ name: '/', total: 40, persons: 9 }]);
     assert.deepEqual(res.retention, { cohort: 10, returned: 4 });
     assert.equal('recentEvents' in res, false);
+    assert.deepEqual(res.paywallBreakdown, [
+      { event: 'paywall_viewed', triggerSource: 'trip_limit', featureKey: 'trip_limit', total: 6, persons: 5 },
+      { event: 'purchase_failed', triggerSource: 'unknown', featureKey: 'none', total: 1, persons: 1 },
+    ]);
+    assert.match(breakdownQuery(PERIODS['7d']), /event IN \('paywall_viewed', 'purchase_started', 'purchase_completed', 'paywall_dismissed', 'purchase_failed', 'purchase_cancelled'\)/);
     assert.deepEqual(res.failed, []);
     assert.equal(((await adminCall(adminPaywallFunnel, { period: '90d' })) as { days: number }).days, 90);
     await rejectsWith(adminCall(adminPaywallFunnel, { days: 3 }), 'invalid-argument', 'invalid_days');
@@ -330,7 +354,7 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     assert.equal(res.daily!.length, 60);
     assert.equal(res.retention, null);
     assert.equal(queries.some((q) => q.includes('AS cohort')), false);
-    assert.equal(queries.length, 9);
+    assert.equal(queries.length, 10);
     assert.deepEqual(res.geoStats!.countries.map((c) => [c.code, c.users, c.userSharePct]), [['TR', 3, 75], ['DE', 1, 25]]);
     const sec = Math.floor(Date.now() / 3_600_000) * 3600;
     assert.deepEqual(res.recentEvents, [
@@ -342,7 +366,7 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     assert.equal((await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics).cached, true);
     t += 10_000;
     assert.equal((await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics).cached, undefined);
-    assert.equal(queries.length, 18);
+    assert.equal(queries.length, 20);
   });
 
   it('serves the 5-minute cache per period and bypasses it on forceRefresh', async () => {
@@ -373,7 +397,8 @@ describe('paywall funnel and app analytics (PostHog)', () => {
     analyticsCache.clear();
     funnelDeps.hogql = posthog(/./);
     const down = await adminCall(adminPaywallFunnel, { period: 'live_30m' }) as unknown as Analytics;
-    assert.equal(down.failed.length, 7);
+    assert.equal(down.failed.length, 8);
+    assert.equal(down.paywallBreakdown, null);
     assert.equal(down.geoStats, null);
     assert.deepEqual(down.steps, []);
     assert.equal(down.summary, null);

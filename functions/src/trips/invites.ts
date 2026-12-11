@@ -70,7 +70,7 @@ export const createTripInvite = onCall(async (req) => {
  * expired, uses left, trip still exists, caller not banned. The caller's uid is added to
  * `collaborators` (which only the owner may change through the rules).
  */
-export const joinTripByInvite = onCall(async (req) => {
+export const joinTripByInvite = onCall({ enforceAppCheck: true }, async (req) => {
   const { uid } = requireAuth(req);
   const raw = requireString(requireObject(req.data), 'code', /^[A-Za-z0-9 -]+$/, 32);
   // Counted before the lookup, so guessing codes is capped too.

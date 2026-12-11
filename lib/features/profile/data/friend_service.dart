@@ -68,10 +68,18 @@ class FriendService {
       final fs = _firestore ?? FirebaseFirestore.instance;
       final docId = Friendship.generateId(currentUid, targetUid);
 
+      // One document per pair (sorted `uidA_uidB`, enforced by firestore.rules): a request that
+      // already exists is never written twice; the other side's pending request is accepted.
       final existing = await fs.collection('friendships').doc(docId).get();
-      if (existing.exists && existing.data() != null) {
-        final status = existing.data()!['status'] as String?;
-        if (status == 'accepted') return true;
+      final data = existing.data();
+      if (existing.exists && data != null) {
+        if (data['status'] == 'accepted') return true;
+        if (data['status'] == FriendshipStatus.pending.toDbString()) {
+          if (data['receiverId'] == currentUid) {
+            return await acceptFriendRequest(docId);
+          }
+          return true;
+        }
       }
 
       await fs.collection('friendships').doc(docId).set({

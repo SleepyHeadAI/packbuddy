@@ -13,6 +13,7 @@ import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/crash_reporter.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/services/server_functions.dart';
 import '../../../../core/services/telemetry_service.dart';
@@ -30,6 +31,10 @@ class ProSubscriptionState {
   final Map<String, ProductDetails> products;
   final bool isAvailable;
 
+  /// The store answered the product query, or can never answer on this build: a product still
+  /// missing then means its price is unavailable rather than still loading (K3).
+  final bool storeChecked;
+
   const ProSubscriptionState({
     this.isPro = false,
     this.isLoading = false,
@@ -37,6 +42,7 @@ class ProSubscriptionState {
     this.errorMessage,
     this.products = const {},
     this.isAvailable = false,
+    this.storeChecked = false,
   });
 
   ProductDetails? get monthlyProduct =>
@@ -51,6 +57,7 @@ class ProSubscriptionState {
     String? errorMessage,
     Map<String, ProductDetails>? products,
     bool? isAvailable,
+    bool? storeChecked,
   }) {
     return ProSubscriptionState(
       isPro: isPro ?? this.isPro,
@@ -59,6 +66,7 @@ class ProSubscriptionState {
       errorMessage: errorMessage,
       products: products ?? this.products,
       isAvailable: isAvailable ?? this.isAvailable,
+      storeChecked: storeChecked ?? this.storeChecked,
     );
   }
 }
@@ -158,6 +166,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     // InAppPurchase does not require explicit static configuration
   }
 
+  /// A store purchase flow is open, so a stream `error` / `canceled` belongs to it (K8 telemetry).
+  bool _purchaseInFlight = false;
+
   /// Latest known store purchase per product (needed for subscription plan changes).
   final Map<String, PurchaseDetails> _ownedPurchases = {};
 
@@ -195,6 +206,8 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       ) {
     if (!enableTestPurchasesForUnitTests && isStoreBillingConfigured) {
       _initBilling();
+    } else {
+      state = state.copyWith(storeChecked: true);
     }
     _initSecureEntitlement();
     _checkRemoteEntitlementOnStartup();
@@ -260,12 +273,15 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
   }
 
   Future<void> _initBilling() async {
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
+      state = state.copyWith(storeChecked: true);
+      return;
+    }
 
     try {
       final available = await _iap.isAvailable().timeout(storeCallTimeout);
       if (!available) {
-        state = state.copyWith(isAvailable: false);
+        state = state.copyWith(isAvailable: false, storeChecked: true);
         return;
       }
 
@@ -274,8 +290,13 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       _purchaseSubscription = _iap.purchaseStream.listen(
         _onPurchaseStreamUpdated,
         onDone: () => _purchaseSubscription?.cancel(),
-        onError: (error) {
+        onError: (Object error, StackTrace stack) {
           debugPrint('[SubscriptionService] purchaseStream error: $error');
+          CrashReporter.recordNonFatal(
+            error,
+            stack,
+            stage: 'billing_purchase_stream',
+          );
           state = state.copyWith(
             isLoading: false,
             errorMessage: 'billing_error',
@@ -295,8 +316,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       } catch (e) {
         debugPrint('[SubscriptionService] Silent store refresh notice: $e');
       }
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('[SubscriptionService] Billing initialization error: $e');
+      CrashReporter.recordNonFatal(e, stack, stage: 'billing_init');
+      if (mounted) state = state.copyWith(storeChecked: true);
     }
   }
 
@@ -308,7 +331,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
 
   /// Queries live store product details
   Future<void> queryProductDetails() async {
-    if (enableTestPurchasesForUnitTests || !isStoreBillingConfigured) return;
+    if (enableTestPurchasesForUnitTests || !isStoreBillingConfigured) {
+      state = state.copyWith(storeChecked: true);
+      return;
+    }
     try {
       final response = await _iap
           .queryProductDetails(productIds)
@@ -320,9 +346,12 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
       }
       state = state.copyWith(
         products: selectStoreProducts(response.productDetails),
+        storeChecked: true,
       );
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('[SubscriptionService] queryProductDetails error: $e');
+      CrashReporter.recordNonFatal(e, stack, stage: 'billing_query_products');
+      if (mounted) state = state.copyWith(storeChecked: true);
     }
   }
 
@@ -408,6 +437,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
             isPro: false,
             source: 'google_play_error',
           );
+          if (_purchaseInFlight) {
+            _purchaseInFlight = false;
+            TelemetryService.instance.logPurchaseFailed(reason: 'store_error');
+          }
           break;
         case PurchaseStatus.canceled:
           state = state.copyWith(isLoading: false, errorMessage: null);
@@ -415,6 +448,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
             isPro: false,
             source: 'google_play_canceled',
           );
+          if (_purchaseInFlight) {
+            _purchaseInFlight = false;
+            TelemetryService.instance.logPurchaseCancelled();
+          }
           break;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
@@ -422,8 +459,13 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
           if (purchaseDetails.pendingCompletePurchase) {
             try {
               await _iap.completePurchase(purchaseDetails);
-            } catch (e) {
+            } catch (e, stack) {
               debugPrint('[SubscriptionService] completePurchase error: $e');
+              CrashReporter.recordNonFatal(
+                e,
+                stack,
+                stage: 'billing_complete_purchase',
+              );
             }
           }
 
@@ -455,6 +497,10 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
                   isLoading: false,
                   errorMessage: 'purchase_failed',
                 );
+                _purchaseInFlight = false;
+                TelemetryService.instance.logPurchaseFailed(
+                  reason: 'server_rejected',
+                );
               }
               break;
             }
@@ -468,6 +514,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
 
           _ownedPurchases[purchaseDetails.productID] = purchaseDetails;
           grantedInBatch = true;
+          if (purchaseDetails.status == PurchaseStatus.purchased) {
+            _purchaseInFlight = false;
+          }
 
           await ProEntitlementService.instance.setProEntitlement(
             isPro: true,
@@ -565,8 +614,14 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         rejected: false,
         expiresAt: DateTime.fromMillisecondsSinceEpoch(ms.toInt()),
       );
-    } catch (e) {
+    } catch (e, stack) {
       final reason = ServerFunctions.reasonOf(e);
+      CrashReporter.recordNonFatal(
+        e,
+        stack,
+        stage: 'billing_verify_on_server',
+        keys: {'verify_reason': reason},
+      );
       if (ServerFunctions.isUnavailable(e) || reason == 'rate_limited') {
         return (rejected: false, expiresAt: null);
       }
@@ -696,6 +751,7 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         isLoading: false,
         errorMessage: 'store_unavailable',
       );
+      TelemetryService.instance.logPurchaseFailed(reason: 'store_unavailable');
       return false;
     }
 
@@ -710,13 +766,18 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
     final details = state.products[productId];
     if (details != null) {
       try {
+        _purchaseInFlight = true;
         final initiated = await _iap.buyNonConsumable(
           purchaseParam: buildPurchaseParam(details),
         );
+        if (!initiated) _purchaseInFlight = false;
         return initiated;
-      } catch (e) {
+      } catch (e, stack) {
+        _purchaseInFlight = false;
         debugPrint('[SubscriptionService] InAppPurchase buy error: $e');
+        CrashReporter.recordNonFatal(e, stack, stage: 'billing_buy');
         state = state.copyWith(isLoading: false, errorMessage: 'billing_error');
+        TelemetryService.instance.logPurchaseFailed(reason: 'billing_error');
         return false;
       }
     }
@@ -727,6 +788,7 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
         isLoading: false,
         errorMessage: 'store_unavailable',
       );
+      TelemetryService.instance.logPurchaseFailed(reason: 'store_unavailable');
       return false;
     }
 
@@ -839,8 +901,9 @@ class BillingSubscriptionNotifier extends StateNotifier<ProSubscriptionState>
             return true;
           }
         }
-      } catch (e) {
+      } catch (e, stack) {
         debugPrint('[SubscriptionService] InAppPurchase restore error: $e');
+        CrashReporter.recordNonFatal(e, stack, stage: 'billing_restore');
       }
     }
 

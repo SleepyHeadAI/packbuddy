@@ -84,7 +84,8 @@ function isPermanentPlayError(err: unknown): boolean {
  * Callable: verifies a Google Play subscription purchase on the server and binds it to the
  * signed-in PackBuddy account. Pro then follows the account and Play's server time, not the device.
  */
-export const verifyPurchase = onCall(async (req) => {
+// K5: App Check enforced; requests without a valid Play Integrity / debug token are rejected.
+export const verifyPurchase = onCall({ enforceAppCheck: true }, async (req) => {
   const { uid } = requireAuth(req);
   const data = requireObject(req.data);
   const productId = requireString(data, 'productId', /^packbuddy_pro_(monthly|annual)$/, 64);

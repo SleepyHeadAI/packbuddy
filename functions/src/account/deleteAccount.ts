@@ -111,7 +111,7 @@ export async function deletionArchive(uid: string, platform: string): Promise<Re
  * Callable: atomic-from-the-user's-view account deletion. The Firebase Auth user is deleted only
  * after every data step succeeded; otherwise `internal/purge_incomplete` and the user can retry.
  */
-export const deleteAccount = onCall(async (req) => {
+export const deleteAccount = onCall({ enforceAppCheck: true }, async (req) => {
   const { uid, email, authTime } = requireAuth(req);
   const data = requireObject(req.data);
   if (Date.now() / 1000 - authTime > RECENT_LOGIN_SECONDS) fail('failed-precondition', 'requires_recent_login');

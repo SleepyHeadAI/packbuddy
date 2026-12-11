@@ -4225,7 +4225,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Com sua conta, a cidade e o país aproximados também são armazenados para análises de uso agregadas. As consultas usam os serviços de IP de terceiros ipwho.is e api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4308,7 +4308,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nLocalização aproximada para análises: a cidade e o país obtidos a partir do seu endereço IP (nunca GPS) são armazenados no seu perfil e usados apenas de forma agregada para entender onde o PackBuddy é usado, por exemplo, o mapa de uso por cidade da equipe PackBuddy. A localização é feita pelos serviços de geolocalização por IP de terceiros ipwho.is e, como alternativa, api.country.is, que recebem seu endereço IP via HTTPS. Com seu consentimento para análises, o PostHog também deriva cidade e país aproximados do endereço IP dos eventos de análise.';
 
   @override
   String get legalArticle7Title =>
@@ -4373,4 +4373,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Este arquivo tem mais de 10 MB. Escolha um arquivo menor.';
+
+  @override
+  String get paywallPriceLoading => 'Carregando preço…';
+
+  @override
+  String get paywallPriceUnavailable => 'Preço indisponível';
+
+  @override
+  String get broadcastDefaultTitle => 'Oferta PackBuddy 🚀';
 }

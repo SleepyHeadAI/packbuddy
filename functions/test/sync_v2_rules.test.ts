@@ -14,6 +14,7 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 
 const ROOT = resolve(__dirname, '..', '..', '..');
@@ -93,6 +94,41 @@ describe('Sync v2: server_updated_at must be the commit time', () => {
     // The chunks / subcollection rule no longer matches the parent document itself.
     await assertFails(updateDoc(doc(owner(), 'documents/d1'), stamped({ user_id: 'someone-else' })));
     await assertSucceeds(setDoc(doc(owner(), 'documents/d1/chunks/0'), { index: 0, chunk: 'AA==' }));
+    // K10: `chunks` is the only writable subcollection of a vault document.
+    await assertFails(setDoc(doc(owner(), 'documents/d1/notes/0'), { text: 'x' }));
+    await assertFails(setDoc(doc(owner(), 'documents/d1/chunks/0/extra/1'), { text: 'x' }));
+  });
+});
+
+// K2: SyncEngine.maxTripsPerBatch. A trip-scoped write costs two rule calls on its trip
+// (exists() + get() in canWriteTripRecord) and the ban check two on users/{uid}; a batch may make
+// at most 20. Measured on the emulator: 9 trips commit, 10 are rejected, so the client caps at 9.
+describe('Sync v2: one batch touching many shared trips', () => {
+  const TRIPS = 9; // = SyncEngine.maxTripsPerBatch
+  beforeEach(async () => {
+    for (let i = 0; i < TRIPS; i++) {
+      await seed(`trips/m${i}`, { user_id: 'owner', title: `Trip ${i}`, collaborators: ['ed'] });
+    }
+  });
+
+  it(`an editor's batch with expenses, checklist items and settlements in ${TRIPS} trips commits`, async () => {
+    const fs = editor();
+    const batch = writeBatch(fs);
+    for (let i = 0; i < TRIPS; i++) {
+      batch.set(doc(fs, `expenses/me${i}`), stamped({ user_id: 'ed', trip_id: `m${i}`, amount: i + 1 }));
+      batch.set(doc(fs, `checklist_items/mc${i}`), stamped({ user_id: 'ed', trip_id: `m${i}`, title: 'Socks' }));
+      batch.set(doc(fs, `settlements/ms${i}`), stamped({ user_id: 'ed', trip_id: `m${i}`, from_uid: 'ed', to_uid: 'owner', amount: 1, currency: 'TRY', is_deleted: 0 }));
+    }
+    await assertSucceeds(batch.commit());
+  });
+
+  it('one record the caller may not write still fails the whole batch (why viewer trips are never queued)', async () => {
+    const fs = viewer();
+    const batch = writeBatch(fs);
+    batch.set(doc(fs, 'expenses/v1'), stamped({ user_id: 'view', trip_id: 't1', amount: 1 }));
+    batch.set(doc(fs, 'documents/v2'), stamped({ user_id: 'view', title: 'Visa' }));
+    await assertFails(batch.commit());
+    await assertSucceeds(setDoc(doc(viewer(), 'documents/v2'), stamped({ user_id: 'view', title: 'Visa' })));
   });
 });
 

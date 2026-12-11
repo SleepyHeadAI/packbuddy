@@ -4163,7 +4163,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. كما تُحفظ المدينة والدولة التقريبيتان مع حسابك لأغراض تحليلات الاستخدام المجمّعة. تتم عمليات البحث عبر خدمات IP التابعة لجهات خارجية ipwho.is و api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4246,7 +4246,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nالموقع التقريبي لأغراض التحليلات: تُحفظ المدينة والدولة المستنتجتان من عنوان IP الخاص بك (وليس من GPS مطلقًا) في ملف حسابك، وتُستخدم بشكل مجمّع فقط لفهم أماكن استخدام PackBuddy، مثل خريطة الاستخدام على مستوى المدن لفريق PackBuddy. يتم تحديد الموقع عبر خدمات تحديد الموقع الجغرافي بعنوان IP التابعة لجهات خارجية ipwho.is، و api.country.is كبديل احتياطي، والتي تتلقى عنوان IP الخاص بك عبر HTTPS. وعند موافقتك على التحليلات، يستنتج PostHog أيضًا المدينة والدولة التقريبيتين من عنوان IP لأحداث التحليلات.';
 
   @override
   String get legalArticle7Title =>
@@ -4311,4 +4311,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'حجم هذا الملف أكبر من 10 ميغابايت. يُرجى اختيار ملف أصغر.';
+
+  @override
+  String get paywallPriceLoading => 'جارٍ تحميل السعر…';
+
+  @override
+  String get paywallPriceUnavailable => 'السعر غير متاح';
+
+  @override
+  String get broadcastDefaultTitle => 'عرض PackBuddy 🚀';
 }

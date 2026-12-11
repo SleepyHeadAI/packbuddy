@@ -4227,7 +4227,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get legalCategory6Bullet2 =>
-      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice.';
+      'Coarse IP lookup (city/country level via HTTPS) and system timezone are used exclusively to determine appropriate local currencies and travel advice. Μαζί με τον λογαριασμό σας αποθηκεύονται επίσης η κατά προσέγγιση πόλη και χώρα για συγκεντρωτικά στατιστικά χρήσης. Οι αναζητήσεις γίνονται μέσω των υπηρεσιών IP τρίτων ipwho.is και api.country.is.';
 
   @override
   String get legalCategory7Title =>
@@ -4310,7 +4310,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get legalArticle6Content =>
-      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.';
+      'PackBuddy DOES NOT continuously track your precise GPS coordinates in the background.\n\nCoarse IP lookup (city/country level via HTTPS) and system timezone are queried solely to determine appropriate local currencies and travel recommendations at the time of use.\n\nΚατά προσέγγιση τοποθεσία για στατιστικά: η πόλη και η χώρα που προκύπτουν από τη διεύθυνση IP σας (ποτέ από GPS) αποθηκεύονται στο προφίλ του λογαριασμού σας και χρησιμοποιούνται μόνο συγκεντρωτικά, για να κατανοήσουμε πού χρησιμοποιείται το PackBuddy, π.χ. στον χάρτη χρήσης ανά πόλη της ομάδας PackBuddy. Ο προσδιορισμός γίνεται από τις υπηρεσίες γεωεντοπισμού IP τρίτων ipwho.is και, εναλλακτικά, api.country.is, οι οποίες λαμβάνουν τη διεύθυνση IP σας μέσω HTTPS. Με τη συγκατάθεσή σας για στατιστικά, και το PostHog εξάγει κατά προσέγγιση πόλη και χώρα από τη διεύθυνση IP των συμβάντων ανάλυσης.';
 
   @override
   String get legalArticle7Title =>
@@ -4375,4 +4375,13 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get errorFileTooLarge =>
       'Το αρχείο είναι μεγαλύτερο από 10 MB. Επιλέξτε ένα μικρότερο αρχείο.';
+
+  @override
+  String get paywallPriceLoading => 'Φόρτωση τιμής…';
+
+  @override
+  String get paywallPriceUnavailable => 'Μη διαθέσιμη τιμή';
+
+  @override
+  String get broadcastDefaultTitle => 'Προσφορά PackBuddy 🚀';
 }

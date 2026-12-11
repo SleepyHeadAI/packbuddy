@@ -346,13 +346,24 @@ class TelemetryService {
     }
   }
 
+  /// Entry point of the paywall opened last (`trigger_source`, `feature_key`). Attached to the
+  /// purchase events it leads to, so the admin funnel can be split per entry point (K8).
+  Map<String, Object> _paywallContext = const {
+    'trigger_source': 'unknown',
+    'feature_key': 'none',
+  };
+
   /// Captures paywall impression events with optional contextual highlight
   Future<void> logPaywallViewed({
     required String triggerSource,
     String? highlightFeature,
   }) async {
-    final props = <String, Object>{
+    _paywallContext = {
       'trigger_source': triggerSource,
+      'feature_key': highlightFeature ?? 'none',
+    };
+    final props = <String, Object>{
+      ..._paywallContext,
       'highlight_feature': ?highlightFeature,
     };
     _record('paywall_viewed', props);
@@ -387,7 +398,11 @@ class TelemetryService {
     required String productId,
     required String plan,
   }) async {
-    final props = <String, Object>{'product_id': productId, 'plan': plan};
+    final props = <String, Object>{
+      ..._paywallContext,
+      'product_id': productId,
+      'plan': plan,
+    };
     _record('purchase_started', props);
 
     try {
@@ -404,6 +419,7 @@ class TelemetryService {
     String? purchaseId,
   }) async {
     final props = <String, Object>{
+      ..._paywallContext,
       'product_id': productId,
       'plan': plan,
       'purchase_id': ?purchaseId,
@@ -417,6 +433,32 @@ class TelemetryService {
       );
     } catch (e) {
       debugPrint('[TelemetryService] logPurchaseCompleted error: $e');
+    }
+  }
+
+  /// The paywall was closed without a purchase or restore (K8).
+  Future<void> logPaywallDismissed() => _logPaywallOutcome('paywall_dismissed');
+
+  /// A started purchase failed; [reason] is a technical code (`store_error`, `billing_error` …).
+  Future<void> logPurchaseFailed({required String reason}) =>
+      _logPaywallOutcome('purchase_failed', {'reason': reason});
+
+  /// The user backed out of the store's purchase dialog.
+  Future<void> logPurchaseCancelled() =>
+      _logPaywallOutcome('purchase_cancelled');
+
+  /// Sent only with analytics consent, with the open paywall's entry point.
+  Future<void> _logPaywallOutcome(
+    String name, [
+    Map<String, Object> extra = const {},
+  ]) async {
+    final props = <String, Object>{..._paywallContext, ...extra};
+    _record(name, props);
+    if (!_consentGranted) return;
+    try {
+      await Posthog().capture(eventName: name, properties: props);
+    } catch (e) {
+      debugPrint('[TelemetryService] $name error: $e');
     }
   }
 

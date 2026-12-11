@@ -27,7 +27,9 @@ import '../../features/itinerary/presentation/controllers/itinerary_controller.d
 import '../../features/vault/domain/document.dart';
 import '../../features/checklist/domain/packing_item.dart';
 import '../../features/checklist/domain/canonical_packing_catalog.dart';
+import '../../core/l10n/app_l10n_lookup.dart';
 import '../../core/services/admin_warning_delivery.dart';
+import '../../core/services/crash_reporter.dart';
 import '../../core/services/currency_service.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/services/security_service.dart';
@@ -133,6 +135,61 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
   _broadcastSubscription;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   final Map<String, List<StreamSubscription>> _sharedTripSubscriptions = {};
+
+  /// K2: most trips one write batch may touch (the task's upper bound was 15). A trip-scoped
+  /// write costs two rule calls on its trip (exists() + get()), the ban check two on users/{uid},
+  /// and a batch may make at most 20: 9 trips commit on the emulator, 10 are rejected. A rejected
+  /// batch failed on every sync and retried forever (functions/test/sync_v2_rules.test.ts).
+  static const maxTripsPerBatch = 9;
+
+  /// K2: the open batch must commit before the next write (op cap or trip cap reached).
+  @visibleForTesting
+  static bool batchFull(int ops, int trips) =>
+      ops >= 450 || trips >= maxTripsPerBatch;
+
+  /// K7: shared trips that ended more than this long ago get no live listeners (5 per trip);
+  /// the regular delta sync still updates them.
+  static const liveListenWindow = Duration(days: 7);
+
+  /// Trips open on screen (TripDetailScreen) stay live whatever their dates.
+  final Set<String> _openTripIds = {};
+
+  /// K7: ongoing, upcoming, or ended at most [liveListenWindow] before today (calendar days,
+  /// so a DST switch does not move the boundary).
+  @visibleForTesting
+  static bool inLiveWindow(Trip trip, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final end = trip.endDate;
+    return !DateTime(
+      end.year,
+      end.month,
+      end.day,
+    ).isBefore(DateTime(n.year, n.month, n.day - liveListenWindow.inDays));
+  }
+
+  /// Starts the live listeners of a shared [trip] inside the window (or open on screen) and
+  /// stops them once it falls outside.
+  void listenIfLive(Trip trip) {
+    if (!trip.isCollaborative) return;
+    if (_openTripIds.contains(trip.id) || inLiveWindow(trip)) {
+      listenToSharedTrip(trip.id);
+    } else {
+      cancelSharedTripListener(trip.id);
+    }
+  }
+
+  /// The user opened [trip]: keep it live while it is on screen.
+  void openTrip(Trip trip) {
+    _openTripIds.add(trip.id);
+    listenIfLive(trip);
+  }
+
+  /// The user left [trip]: an old shared trip goes back to delta sync only.
+  void closeTrip(Trip trip) {
+    _openTripIds.remove(trip.id);
+    listenIfLive(trip);
+  }
+
   final Set<String> _leavingTripIds = {};
   Timer? _debounceTimer;
   Timer? _heartbeatTimer;
@@ -395,7 +452,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   );
 
                   final title =
-                      data['title']?.toString() ?? 'PackBuddy Fırsatı 🚀';
+                      data['title']?.toString() ??
+                      appL10nFor().broadcastDefaultTitle;
                   final body =
                       data['message']?.toString() ??
                       data['body']?.toString() ??
@@ -1307,26 +1365,42 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       final pendingBases = <(String, String), Map<String, dynamic>>{};
       final confirmedBases = <(String, String), Map<String, dynamic>>{};
 
+      // K2: trips (or parent vault documents) the open batch writes under; see [batchFull].
+      final batchTrips = <String>{};
+
       Future<void> commitPendingBatch() async {
         if (batchOpCount == 0) return;
         try {
           await batch.commit();
           confirmedBases.addAll(pendingBases);
-        } catch (e) {
+        } catch (e, stack) {
           batchCommitFailed = true;
           debugPrint(
             '[SyncEngine] Batch commit FAILED (cursors will not advance): $e',
+          );
+          CrashReporter.recordNonFatal(
+            e,
+            stack,
+            stage: 'sync_batch_commit',
+            keys: {
+              'sync_stage': 'batch_commit',
+              'sync_batch_ops': batchOpCount,
+              'sync_batch_trips': batchTrips.length,
+            },
           );
         } finally {
           pendingBases.clear();
           batch = firestore.batch();
           batchOpCount = 0;
+          batchTrips.clear();
         }
       }
 
-      Future<void> queueBatchOp() async {
+      /// Call after adding a write to [batch]; [tripId] is the trip the rules check it against.
+      Future<void> queueBatchOp([String? tripId]) async {
         batchOpCount++;
-        if (batchOpCount >= 450) {
+        if (tripId != null && tripId.isNotEmpty) batchTrips.add(tripId);
+        if (batchFull(batchOpCount, batchTrips.length)) {
           await commitPendingBatch();
         }
       }
@@ -1396,7 +1470,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               debugPrint('[SyncEngine] parse remote trip notice: $e');
             }
             batch.delete(firestore.collection('trips').doc(trip.id));
-            await queueBatchOp();
+            await queueBatchOp(trip.id);
           }
           tripIdsToHardDelete.add(trip.id);
           processedItems++;
@@ -1436,7 +1510,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               debugPrint('[SyncEngine] parse remote expense notice: $e');
             }
             batch.delete(firestore.collection('expenses').doc(expense.id));
-            await queueBatchOp();
+            await queueBatchOp(expense.tripId);
           }
           expenseIdsToHardDelete.add(expense.id);
           processedItems++;
@@ -1479,7 +1553,8 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                   .get();
               for (final c in chunksSnap.docs) {
                 batch.delete(c.reference);
-                await queueBatchOp();
+                // Chunk rules read the parent document, which counts like a trip.
+                await queueBatchOp('documents/${doc.id}');
               }
             } catch (_) {}
 
@@ -1496,7 +1571,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             }
 
             batch.delete(firestore.collection('documents').doc(doc.id));
-            await queueBatchOp();
+            await queueBatchOp('documents/${doc.id}');
           }
           docIdsToHardDelete.add(doc.id);
           processedItems++;
@@ -1544,7 +1619,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               debugPrint('[SyncEngine] parse remote item notice: $e');
             }
             batch.delete(firestore.collection('checklist_items').doc(item.id));
-            await queueBatchOp();
+            await queueBatchOp(item.tripId);
           }
           itemIdsToHardDelete.add(item.id);
           processedItems++;
@@ -1560,7 +1635,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           final id = raw['id'] as String;
           try {
             batch.delete(firestore.collection('itinerary_items').doc(id));
-            await queueBatchOp();
+            await queueBatchOp(raw['trip_id'] as String?);
           } catch (_) {}
           itinIdsToHardDelete.add(id);
           processedItems++;
@@ -1571,7 +1646,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       for (final settlement in await _dbHelper.getDeletedSettlements()) {
         if (writable(settlement.tripId)) {
           batch.delete(firestore.collection('settlements').doc(settlement.id));
-          await queueBatchOp();
+          await queueBatchOp(settlement.tripId);
         }
         settlementIdsToHardDelete.add(settlement.id);
         processedItems++;
@@ -1710,7 +1785,11 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
                 key: reference[key],
           };
           batchOpCount += writes.length - 1;
-          await queueBatchOp();
+          await queueBatchOp(
+            collection == 'trips'
+                ? id
+                : (target['trip_id'] ?? reference?['trip_id']) as String?,
+          );
         }
         if (toStore != null || writes.isNotEmpty) processedItems++;
         return toStore;
@@ -2078,7 +2157,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
           // User deleted this canonical item locally and remote is not newer!
           // Purge duplicate remote doc from Firestore and skip upsert
           batch.delete(firestore.collection('checklist_items').doc(rItem.id));
-          await queueBatchOp();
+          await queueBatchOp(rItem.tripId);
           continue;
         }
 
@@ -2101,7 +2180,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
             batch.delete(
               firestore.collection('checklist_items').doc(group[i].id),
             );
-            await queueBatchOp();
+            await queueBatchOp(group[i].tripId);
           }
         }
         sanitizedRemoteMap[group.first.id] = group.first;
@@ -2150,7 +2229,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               !rItem.updatedAt.isAfter(deletedMatch.updatedAt) &&
               writable(rItem.tripId)) {
             batch.delete(firestore.collection('checklist_items').doc(rItem.id));
-            await queueBatchOp();
+            await queueBatchOp(rItem.tripId);
             continue;
           }
 
@@ -2175,7 +2254,7 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
               );
             }
             batch.delete(firestore.collection('checklist_items').doc(rItem.id));
-            await queueBatchOp();
+            await queueBatchOp(rItem.tripId);
           } else {
             final stored = await syncRecord(
               'checklist_items',
@@ -2677,16 +2756,9 @@ class SyncEngine extends StateNotifier<SyncState> with WidgetsBindingObserver {
       _retryCount = 0;
       _retryTimer?.cancel();
 
-      // Ensure real-time live listeners are active for all shared collaborative trips
-      for (final trip in localTrips) {
-        if (trip.isCollaborative) {
-          listenToSharedTrip(trip.id);
-        }
-      }
-      for (final trip in tripsToUpsertLocal) {
-        if (trip.isCollaborative) {
-          listenToSharedTrip(trip.id);
-        }
+      // Live listeners for shared trips in the K7 window; older ones follow the delta sync.
+      for (final trip in [...localTrips, ...tripsToUpsertLocal]) {
+        listenIfLive(trip);
       }
 
       // Refresh active domain UI controllers when remote mutations occurred

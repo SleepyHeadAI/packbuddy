@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:packbuddy/core/services/currency_service.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:packbuddy/core/theme/app_icons.dart';
 import 'package:packbuddy/core/theme/app_theme.dart';
 import 'package:packbuddy/core/theme/theme_provider.dart';
@@ -17,6 +17,7 @@ import 'package:packbuddy/features/settings/data/mock_revenuecat_service.dart';
 import 'package:packbuddy/features/settings/presentation/screens/settings_screen.dart';
 import 'package:packbuddy/features/settings/presentation/screens/widgets/paywall_sheet.dart';
 import 'package:packbuddy/l10n/app_localizations.dart';
+import 'package:packbuddy/shared/widgets/app_button.dart';
 
 class FakeUser extends Fake implements User {
   @override
@@ -39,12 +40,31 @@ class FakeUser extends Fake implements User {
   });
 }
 
-class FakeCurrencyNotifier extends StateNotifier<String>
-    implements CurrencyNotifier {
-  FakeCurrencyNotifier(super.state);
+ProductDetails _product(
+  String id,
+  String price,
+  double rawPrice,
+  String currencyCode,
+  String currencySymbol,
+) => ProductDetails(
+  id: id,
+  title: id,
+  description: '',
+  price: price,
+  rawPrice: rawPrice,
+  currencyCode: currencyCode,
+  currencySymbol: currencySymbol,
+);
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+/// Billing notifier whose store already answered with [products].
+class _StoreNotifier extends BillingSubscriptionNotifier {
+  _StoreNotifier(List<ProductDetails> products) {
+    state = state.copyWith(
+      products: {for (final p in products) p.id: p},
+      storeChecked: true,
+      isAvailable: true,
+    );
+  }
 }
 
 class FakeAuthController extends StateNotifier<AuthState>
@@ -60,121 +80,136 @@ void main() {
   FlutterSecureStorage.setMockInitialValues({});
 
   group('PHASE 1: Subscriptions Pricing, Store Billing Protection & Admin Sandbox', () {
+    // K3: no hard-coded fallback prices; only store prices, else "unavailable" + disabled buy.
     testWidgets(
-      'PaywallSheet displays affordable localized pricing across currencies (USD, TRY, EUR, GBP, JPY)',
+      'PaywallSheet shows no fake price and disables purchase while the store has no products',
       (tester) async {
-        // 1. USD Currency
-        await tester.pumpWidget(
-          ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              currencyProvider.overrideWith(
-                (ref) => FakeCurrencyNotifier('USD'),
+        for (final locale in const [Locale('en'), Locale('tr'), Locale('de')]) {
+          await tester.pumpWidget(
+            ProviderScope(
+              key: UniqueKey(),
+              child: MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: locale,
+                home: const Scaffold(body: PaywallSheet()),
               ),
-            ],
-            child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: Locale('en'),
-              home: Scaffold(body: PaywallSheet()),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
+          );
+          await tester.pumpAndSettle();
+          final l10n = await AppLocalizations.delegate.load(locale);
 
-        expect(find.text('\$0.99 / mo'), findsOneWidget);
-        expect(find.text('\$4.99 / yr'), findsOneWidget);
-        expect(find.text('Save 58%'), findsOneWidget);
+          expect(find.text(l10n.paywallPriceUnavailable), findsNWidgets(2));
+          for (final fake in const [
+            '\$4.99',
+            '₺149,99',
+            '€4,99',
+            '~\$0.41',
+            '₺29,99',
+          ]) {
+            expect(find.textContaining(fake), findsNothing);
+          }
+          expect(
+            find.byKey(const Key('paywall_store_unavailable')),
+            findsOneWidget,
+          );
+          final buy = tester.widget<AppButton>(
+            find.widgetWithText(AppButton, l10n.subscribeNow),
+          );
+          expect(buy.onPressed, isNull);
+          expect(find.text(l10n.annualSave), findsOneWidget);
+        }
+      },
+    );
 
-        // 2. TRY Currency
-        await tester.pumpWidget(
-          ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              currencyProvider.overrideWith(
-                (ref) => FakeCurrencyNotifier('TRY'),
+    testWidgets(
+      'PaywallSheet prices come from the store; the annual per-month price is rawPrice / 12',
+      (tester) async {
+        Future<void> pump(Locale locale, List<ProductDetails> products) async {
+          await tester.pumpWidget(
+            ProviderScope(
+              key: UniqueKey(),
+              overrides: [
+                proSubscriptionProvider.overrideWith(
+                  (ref) => _StoreNotifier(products),
+                ),
+              ],
+              child: MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: locale,
+                home: const Scaffold(body: PaywallSheet()),
               ),
-            ],
-            child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: Locale('tr'),
-              home: Scaffold(body: PaywallSheet()),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
+          );
+          await tester.pumpAndSettle();
+        }
 
+        await pump(const Locale('tr'), [
+          _product(
+            BillingSubscriptionNotifier.productMonthly,
+            '₺29,99',
+            29.99,
+            'TRY',
+            '₺',
+          ),
+          _product(
+            BillingSubscriptionNotifier.productAnnual,
+            '₺149,99',
+            149.99,
+            'TRY',
+            '₺',
+          ),
+        ]);
         expect(find.text('₺29,99 / ay'), findsOneWidget);
         expect(find.text('₺149,99 / yıl'), findsOneWidget);
-        expect(find.text('%58 Tasarruf'), findsOneWidget);
-
-        // 3. EUR Currency
-        await tester.pumpWidget(
-          ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              currencyProvider.overrideWith(
-                (ref) => FakeCurrencyNotifier('EUR'),
-              ),
-            ],
-            child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: Locale('de'),
-              home: Scaffold(body: PaywallSheet()),
-            ),
-          ),
+        expect(find.text('~₺12,50 / ay'), findsOneWidget);
+        expect(
+          find.byKey(const Key('paywall_store_unavailable')),
+          findsNothing,
         );
-        await tester.pumpAndSettle();
-
-        expect(find.text('€0,99 / Monat'), findsOneWidget);
-        expect(find.text('€4,99 / Jahr'), findsOneWidget);
-        expect(find.text('58% Sparen'), findsOneWidget);
-
-        // 4. GBP Currency
-        await tester.pumpWidget(
-          ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              currencyProvider.overrideWith(
-                (ref) => FakeCurrencyNotifier('GBP'),
-              ),
-            ],
-            child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: Locale('en'),
-              home: Scaffold(body: PaywallSheet()),
-            ),
-          ),
+        final trL10n = await AppLocalizations.delegate.load(const Locale('tr'));
+        expect(
+          tester
+              .widget<AppButton>(
+                find.widgetWithText(AppButton, trL10n.subscribeNow),
+              )
+              .onPressed,
+          isNotNull,
         );
-        await tester.pumpAndSettle();
 
-        expect(find.text('£0.89 / mo'), findsOneWidget);
-        expect(find.text('£4.49 / yr'), findsOneWidget);
-
-        // 5. JPY Currency
-        await tester.pumpWidget(
-          ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              currencyProvider.overrideWith(
-                (ref) => FakeCurrencyNotifier('JPY'),
-              ),
-            ],
-            child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: Locale('ja'),
-              home: Scaffold(body: PaywallSheet()),
-            ),
+        await pump(const Locale('en'), [
+          _product(
+            BillingSubscriptionNotifier.productMonthly,
+            '\$0.99',
+            0.99,
+            'USD',
+            '\$',
           ),
-        );
-        await tester.pumpAndSettle();
+          _product(
+            BillingSubscriptionNotifier.productAnnual,
+            '\$4.99',
+            4.99,
+            'USD',
+            '\$',
+          ),
+        ]);
+        expect(find.text('\$4.99 / yr'), findsOneWidget);
+        expect(find.text('~\$0.42 / mo'), findsOneWidget);
 
-        expect(find.text('¥150 /月'), findsOneWidget);
-        expect(find.text('¥750 /年'), findsOneWidget);
+        await pump(const Locale('ja'), [
+          _product(
+            BillingSubscriptionNotifier.productAnnual,
+            '¥750',
+            750,
+            'JPY',
+            '¥',
+          ),
+        ]);
+        expect(find.text('~¥63 /月'), findsOneWidget);
+        // The monthly product is missing: its card says so and the annual plan stays buyable.
+        final jaL10n = await AppLocalizations.delegate.load(const Locale('ja'));
+        expect(find.text(jaL10n.paywallPriceUnavailable), findsOneWidget);
       },
     );
 
