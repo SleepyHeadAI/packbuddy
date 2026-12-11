@@ -31,13 +31,25 @@ export function usersQuery(filter: UserFilter): Query {
     case 'play': return query(users(), where('playSubscription.active', '==', true));
     case 'adminPro': return query(users(), where('adminGrantedPro', '==', true));
     case 'banned': return query(users(), where('banStatus', 'in', ['temporary', 'permanent']));
-    case 'restricted': return query(users(), where('restrictedFeatures', '!=', []));
+    // Restrictions are a custom claim; user_moderation/{uid} is its server-written copy.
+    case 'restricted': return query(collection(db, 'user_moderation'), orderBy('updatedAt', 'desc'));
     case 'deletion': return query(users(), where('deletionStatus', '==', 'pending_deletion'));
     default: return query(users(), orderBy('lastLoginAt', 'desc'));
   }
 }
 
 const row = (s: { id: string; data(): DocumentData | undefined }): UserRow => ({ id: s.id, ...s.data() });
+
+/**
+ * Profile plus `restrictedFeatures` from user_moderation/{uid} (the claim's admin copy). A profile
+ * field from older panels counts until the nightly migration moves it into the claim.
+ */
+export async function loadUser(uid: string): Promise<UserRow | null> {
+  const [snap, mod] = await Promise.all([getOne(doc(db, 'users', uid)), getOne(doc(db, 'user_moderation', uid))]);
+  if (!snap.exists()) return null;
+  const restrictedFeatures = mod.exists() ? mod.get('restrictedFeatures') : snap.get('restrictedFeatures');
+  return { ...row(snap), restrictedFeatures: Array.isArray(restrictedFeatures) ? restrictedFeatures : [] };
+}
 
 /** Search by e-mail, `@username` (usernames/{handle}.uid) or uid. */
 export async function searchUsers(term: string): Promise<UserRow[]> {
@@ -95,8 +107,9 @@ export async function revokePro(u: UserRow): Promise<void> {
 export interface Moderation { banStatus: 'none' | 'temporary' | 'permanent'; banExpiresAt: string | null; banReason: string | null; restrictedFeatures: string[] }
 
 /**
- * Ban / unban through the `adminSetUserBan` callable (O9): it sets the `banned` custom claim the
- * rules check, the profile fields, the audit entry, and revokes the user's refresh tokens on a ban.
+ * Ban / unban through the `adminSetUserBan` callable (O9): it sets the `banned` and
+ * `restrictedFeatures` custom claims, the profile ban fields, user_moderation, the audit entry,
+ * and revokes the user's refresh tokens on a ban.
  */
 export async function moderate(u: UserRow, m: Moderation): Promise<void> {
   await callAdmin<{ banned: boolean }>('adminSetUserBan', { uid: u.id, ...m });

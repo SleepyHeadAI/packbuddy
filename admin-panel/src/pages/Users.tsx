@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Avatar, Empty, ErrorNotice, Icon, Pager } from '../components/ui';
-import { proStatus, searchUsers, USER_FILTERS, UserFilter, UserRow, usersQuery } from '../data/users';
+import { loadUser, proStatus, searchUsers, USER_FILTERS, UserFilter, UserRow, usersQuery } from '../data/users';
 import { exportRows } from '../lib/export';
 import { fmtDate } from '../lib/format';
 import { useAsync } from '../lib/reads';
@@ -60,7 +60,13 @@ export function UsersPage() {
   const [search, setSearch] = useState('');
   const list = usePager(search ? null : usersQuery(filter), `users:${filter}`);
   const found = useAsync(() => (search ? searchUsers(search) : Promise.resolve([])), [search]);
-  const rows: UserRow[] = search ? found.data ?? [] : list.docs.map((d) => ({ id: d.id, ...d.data() }));
+  // The restricted filter pages user_moderation; each row is joined with its profile (if any is left).
+  const restrictedIds = filter === 'restricted' && !search ? list.docs.map((d) => d.id) : [];
+  const restricted = useAsync(() => Promise.all(restrictedIds.map(async (id, i) => (await loadUser(id)) ?? { id, ...list.docs[i].data() })),
+    [restrictedIds.join()]);
+  const rows: UserRow[] = search ? found.data ?? []
+    : filter === 'restricted' ? restricted.data ?? []
+    : list.docs.map((d) => ({ id: d.id, ...d.data() }));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
@@ -14,6 +15,13 @@ export const app = initializeApp({
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
   appId: env.VITE_FIREBASE_APP_ID,
 });
+
+// App Check (reCAPTCHA Enterprise) before any other service, so every request carries a token and
+// the panel keeps working once App Check is enforced in the console.
+// shortcut: without VITE_RECAPTCHA_SITE_KEY no token is sent; set it before enforcing App Check.
+if (env.VITE_RECAPTCHA_SITE_KEY) {
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+}
 
 export const auth = getAuth(app);
 // Default web cache is memory-only: nothing the admin reads is persisted in the browser.

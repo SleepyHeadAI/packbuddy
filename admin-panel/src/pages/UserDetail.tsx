@@ -1,16 +1,16 @@
-import { collection, doc, DocumentData, orderBy, query, where } from 'firebase/firestore';
+import { collection, DocumentData, orderBy, query, where } from 'firebase/firestore';
 import { FormEvent, ReactNode, useState } from 'react';
 import { Avatar, Empty, ErrorNotice, Icon, Modal, Pager } from '../components/ui';
 import { VaultViewer } from '../components/VaultViewer';
 import { STATE_LABELS } from '../config/featureRegistry';
 import { evalLive, labelFor } from '../data/metrics';
 import {
-  cancelDeletion, deleteNotice, deleteVaultDocument, grantPro, moderate, Moderation, Notice, NOTICE_LIMIT, noticeStatus, proStatus, purgeUser,
+  cancelDeletion, deleteNotice, deleteVaultDocument, grantPro, loadUser, moderate, Moderation, Notice, NOTICE_LIMIT, noticeStatus, proStatus, purgeUser,
   recentNotices, removeFriendship, RESTRICTABLE, revokePro, sendNotice, UserRow,
 } from '../data/users';
 import { db, reasonOf } from '../firebase';
 import { fmtBytes, fmtDate, fmtNumber, str } from '../lib/format';
-import { getOne, invalidate, useAsync } from '../lib/reads';
+import { invalidate, useAsync } from '../lib/reads';
 import { navigate } from '../lib/route';
 import { usePager } from '../lib/usePager';
 import { PLATFORMS, UserBadges } from './Users';
@@ -283,10 +283,7 @@ function DataList({ u, tab, act, onView }: { u: UserRow; tab: DataTab; act: Retu
 }
 
 export function UserDetailPage({ uid }: { uid: string }) {
-  const { data: u, error, loading, reload } = useAsync(async () => {
-    const snap = await getOne(doc(db, 'users', uid));
-    return snap.exists() ? ({ id: snap.id, ...snap.data() } as UserRow) : null;
-  }, [uid]);
+  const { data: u, error, loading, reload } = useAsync(() => loadUser(uid), [uid]);
   const counts = useAsync(() => Promise.all(OWNED.map(([c]) => evalLive({ live: c, where: [['user_id', '==', uid]] }))), [uid]);
   const act = useAction(() => {
     invalidate(`live:`);
