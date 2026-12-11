@@ -774,9 +774,7 @@ void main() {
       'both link formats parse; foreign or malformed codes are rejected',
       () {
         expect(
-          BuddyLink.parseHandle(
-            'https://packbuddy-1.web.app/buddy/@Alice_1',
-          ),
+          BuddyLink.parseHandle('https://packbuddy-1.web.app/buddy/@Alice_1'),
           'alice_1',
         );
         expect(
