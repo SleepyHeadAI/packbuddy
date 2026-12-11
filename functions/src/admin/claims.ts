@@ -33,3 +33,22 @@ export async function listAdmins(auth: Auth): Promise<UserRecord[]> {
   } while (pageToken);
   return admins;
 }
+
+/**
+ * `banned: true` custom claim read by `isUserBanned()` in firestore.rules (no profile read per
+ * write). Other claims are kept; a missing Auth user is ignored (nothing left to sign in).
+ */
+export async function setBanClaim(auth: Auth, uid: string, banned: boolean): Promise<void> {
+  let user: UserRecord;
+  try {
+    user = await auth.getUser(uid);
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'auth/user-not-found') return;
+    throw err;
+  }
+  const claims: Record<string, unknown> = { ...(user.customClaims ?? {}) };
+  if ((claims.banned === true) === banned) return;
+  if (banned) claims.banned = true;
+  else delete claims.banned;
+  await auth.setCustomUserClaims(uid, Object.keys(claims).length ? claims : null);
+}

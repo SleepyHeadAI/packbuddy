@@ -133,17 +133,17 @@ class _FakeExpenseController extends StateNotifier<ExpenseState>
   Future<Settlement?> recordSettlement({
     required String fromId,
     required String toId,
-    required double amount,
+    required int amountMinor,
     required String currency,
   }) async {
-    settled.add((fromId, toId, amount));
+    settled.add((fromId, toId, amountMinor / 100));
     final settlement = Settlement(
       id: 's${settled.length}',
       userId: 'owner-uid',
       tripId: 'shared',
       fromUid: fromId,
       toUid: toId,
-      amount: amount,
+      amountMinor: amountMinor,
       currency: currency,
       createdAt: _now,
       updatedAt: _now,

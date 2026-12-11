@@ -259,6 +259,33 @@ class CurrencyService {
     return CurrencyFormatter.getCleanName(currencyCode.toUpperCase().trim());
   }
 
+  // ISO 4217 minor-unit exponents other than the default 2.
+  static const Set<String> zeroDecimalCurrencies = {
+    'BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', //
+    'RWF', 'UGX', 'UYI', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
+  };
+  static const Set<String> threeDecimalCurrencies = {
+    'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND', //
+  };
+
+  /// Minor units per major unit of [currencyCode]: 100 for TRY/USD/EUR, 1 for JPY/KRW,
+  /// 1000 for KWD/BHD (ISO 4217).
+  static int minorFactor(String currencyCode) {
+    final code = currencyCode.toUpperCase().trim();
+    if (zeroDecimalCurrencies.contains(code)) return 1;
+    if (threeDecimalCurrencies.contains(code)) return 1000;
+    return 100;
+  }
+
+  /// [amount] in integer minor units (cents/kuruş) of [currencyCode], rounded half away
+  /// from zero. Non-finite input becomes 0 so a malformed value never breaks a total.
+  static int toMinor(num amount, String currencyCode) =>
+      amount.isFinite ? (amount * minorFactor(currencyCode)).round() : 0;
+
+  /// Major-unit value of [minor] units of [currencyCode].
+  static double fromMinor(int minor, String currencyCode) =>
+      minor / minorFactor(currencyCode);
+
   /// Formats amount with proper symbol and decimal places
   static String format(double amount, String currencyCode) {
     final symbol = getCurrencySymbol(currencyCode);

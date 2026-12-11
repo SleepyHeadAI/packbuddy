@@ -6,7 +6,12 @@ class UserFeedback {
   final String userId;
   final String userEmail;
   final String message;
+
+  /// Legacy inline screenshot (read only: new entries use [imageStoragePath]).
   final String? imageBase64;
+
+  /// Firebase Storage object `feedback_images/{uid}/{feedbackId}.jpg`.
+  final String? imageStoragePath;
   final String? localImagePath;
   final DateTime createdAt;
   final String status; // 'new', 'reviewed', 'archived'
@@ -17,10 +22,15 @@ class UserFeedback {
     required this.userEmail,
     required this.message,
     this.imageBase64,
+    this.imageStoragePath,
     this.localImagePath,
     required this.createdAt,
     this.status = 'new',
   });
+
+  /// Storage path of a screenshot for [feedbackId] of [uid] (mirrored in storage.rules).
+  static String storagePathFor(String uid, String feedbackId) =>
+      'feedback_images/$uid/$feedbackId.jpg';
 
   Map<String, dynamic> toMap() {
     return {
@@ -29,6 +39,7 @@ class UserFeedback {
       'user_email': userEmail,
       'message': message,
       if (imageBase64 != null) 'image_base64': imageBase64,
+      if (imageStoragePath != null) 'imageStoragePath': imageStoragePath,
       if (localImagePath != null) 'local_image_path': localImagePath,
       'created_at': createdAt.toIso8601String(),
       'status': status,
@@ -52,6 +63,7 @@ class UserFeedback {
       userEmail: map['user_email'] ?? map['userEmail'] ?? 'Anonim',
       message: map['message'] ?? '',
       imageBase64: map['image_base64'] ?? map['imageBase64'],
+      imageStoragePath: map['imageStoragePath'] as String?,
       localImagePath: map['local_image_path'] ?? map['localImagePath'],
       createdAt: parsedDate,
       status: map['status'] ?? 'new',
@@ -64,6 +76,7 @@ class UserFeedback {
     String? userEmail,
     String? message,
     String? imageBase64,
+    String? imageStoragePath,
     String? localImagePath,
     DateTime? createdAt,
     String? status,
@@ -74,6 +87,7 @@ class UserFeedback {
       userEmail: userEmail ?? this.userEmail,
       message: message ?? this.message,
       imageBase64: imageBase64 ?? this.imageBase64,
+      imageStoragePath: imageStoragePath ?? this.imageStoragePath,
       localImagePath: localImagePath ?? this.localImagePath,
       createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,

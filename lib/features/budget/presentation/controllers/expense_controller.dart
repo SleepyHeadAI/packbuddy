@@ -65,7 +65,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
   }
 
   static double _sumIn(List<Expense> expenses, String currency) =>
-      expenses.fold<double>(0.0, (sum, e) => sum + e.amountIn(currency));
+      Expense.totalIn(expenses, currency);
 
   /// 80 % / 100 % budget alerts on the expense-only total ([totalSpent] never includes
   /// settlements). A notification failure never fails the expense write.
@@ -317,10 +317,10 @@ class ExpenseController extends StateNotifier<ExpenseState> {
   Future<Settlement?> recordSettlement({
     required String fromId,
     required String toId,
-    required double amount,
+    required int amountMinor,
     required String currency,
   }) async {
-    if (amount <= 0 || fromId == toId) return null;
+    if (amountMinor <= 0 || fromId == toId) return null;
     try {
       final now = DateTime.now();
       final settlement = Settlement(
@@ -329,7 +329,7 @@ class ExpenseController extends StateNotifier<ExpenseState> {
         tripId: _tripId,
         fromUid: fromId,
         toUid: toId,
-        amount: amount,
+        amountMinor: amountMinor,
         currency: currency,
         createdAt: now,
         updatedAt: now,

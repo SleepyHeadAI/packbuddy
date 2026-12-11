@@ -43,7 +43,7 @@ class SettleUpCard extends ConsumerWidget {
     final settlement = await notifier.recordSettlement(
       fromId: transfer.fromId,
       toId: transfer.toId,
-      amount: transfer.amount,
+      amountMinor: transfer.cents,
       currency: trip.defaultCurrency,
     );
     if (settlement == null) return;
@@ -168,7 +168,10 @@ class SettleUpCard extends ConsumerWidget {
                 key: ValueKey('settle-${t.fromId}-${t.toId}'),
                 from: directory.labelOf(t.fromId),
                 to: directory.labelOf(t.toId),
-                amount: CurrencyFormatter.format(t.amount, currency: currency),
+                amount: CurrencyFormatter.format(
+                  t.amountIn(currency),
+                  currency: currency,
+                ),
                 onMarkPaid: canMark(t)
                     ? () => _markPaid(context, ref, t)
                     : null,

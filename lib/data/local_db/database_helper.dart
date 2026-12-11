@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/services/currency_service.dart';
 import '../../features/budget/domain/trip.dart';
 import '../../features/budget/domain/expense.dart';
 import '../../features/budget/domain/settlement.dart';
@@ -325,6 +326,7 @@ class DatabaseHelper {
         trip_id TEXT NOT NULL,
         title TEXT NOT NULL,
         amount REAL NOT NULL,
+        amount_minor INTEGER,
         currency TEXT NOT NULL,
         category TEXT NOT NULL,
         date TEXT NOT NULL,
@@ -671,6 +673,42 @@ class DatabaseHelper {
       await _addMissingV17Schema(db);
       await _moveLegacyCollabNotes(db);
     }
+
+    // Version 18: money as integer minor units (`amount_minor`), backfilled from `amount`.
+    if (oldVersion < 18 && newVersion >= 18) {
+      await _addAmountMinor(db);
+    }
+  }
+
+  static const List<String> _moneyTables = [
+    AppConstants.tableExpenses,
+    AppConstants.tableSettlements,
+  ];
+
+  /// SQL for the minor-unit factor of a row's `currency` (mirrors [CurrencyService.minorFactor]).
+  static String _minorFactorSql() {
+    String list(Set<String> codes) => codes.map((c) => "'$c'").join(',');
+    return 'CASE WHEN UPPER(TRIM(currency)) IN (${list(CurrencyService.zeroDecimalCurrencies)}) THEN 1 '
+        'WHEN UPPER(TRIM(currency)) IN (${list(CurrencyService.threeDecimalCurrencies)}) THEN 1000 ELSE 100 END';
+  }
+
+  /// Adds `amount_minor` and fills it from the legacy REAL `amount` (half away from zero,
+  /// like [CurrencyService.toMinor]). `updated_at` is untouched, so nothing re-syncs. Idempotent.
+  static Future<void> _addAmountMinor(DatabaseExecutor db) async {
+    for (final table in _moneyTables) {
+      final info = await db.rawQuery('PRAGMA table_info($table)');
+      if (info.isEmpty) continue;
+      final hasColumn = info.any(
+        (row) => (row['name'] as String?)?.toLowerCase() == 'amount_minor',
+      );
+      if (!hasColumn) {
+        await db.execute('ALTER TABLE $table ADD COLUMN amount_minor INTEGER');
+      }
+      await db.execute(
+        'UPDATE $table SET amount_minor = CAST(ROUND(amount * (${_minorFactorSql()})) AS INTEGER) '
+        'WHERE amount_minor IS NULL',
+      );
+    }
   }
 
   static const Map<String, String> _v16ExpenseColumns = {
@@ -704,6 +742,7 @@ class DatabaseHelper {
       from_uid TEXT NOT NULL,
       to_uid TEXT NOT NULL,
       amount REAL NOT NULL,
+      amount_minor INTEGER,
       currency TEXT NOT NULL,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,

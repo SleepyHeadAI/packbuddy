@@ -1,7 +1,9 @@
+import '../../../core/services/currency_service.dart';
 import 'expense.dart';
 import 'settlement.dart';
 
-/// One "who pays whom" transfer, in cents of the settle-up currency.
+/// One "who pays whom" transfer, in integer minor units ("cents") of the settle-up currency
+/// (yen for JPY, so a JPY trip never rounds to fractions of a yen).
 class DebtTransfer {
   final String fromId;
   final String toId;
@@ -9,7 +11,8 @@ class DebtTransfer {
 
   const DebtTransfer(this.fromId, this.toId, this.cents);
 
-  double get amount => cents / 100;
+  double amountIn(String currency) =>
+      CurrencyService.fromMinor(cents, currency);
 
   @override
   bool operator ==(Object other) =>
@@ -25,8 +28,8 @@ class DebtTransfer {
   String toString() => '$fromId → $toId: $cents';
 }
 
-/// Splitwise-style "who owes whom" for a shared trip. Everything is computed in integer cents
-/// of one currency (the trip currency), so balances always sum to exactly zero and rounding
+/// Splitwise-style "who owes whom" for a shared trip. Everything is computed in integer minor
+/// units of one currency (the trip currency), so balances always sum to exactly zero and rounding
 /// leftovers go to deterministic members instead of disappearing.
 class SettleUp {
   SettleUp._();
@@ -64,7 +67,7 @@ class SettleUp {
     required List<String> members,
     required String currency,
   }) {
-    final total = (e.amountIn(currency) * 100).round();
+    final total = e.minorIn(currency);
     final custom = e.splitAmounts;
     if (custom != null && custom.values.any((v) => v > 0)) {
       return allocate(total, {
@@ -134,7 +137,7 @@ class SettleUp {
       shares.forEach((id, cents) => add(id, -cents));
     }
     for (final s in settlements.where((s) => !s.isDeleted)) {
-      final cents = (s.amountIn(currency) * 100).round();
+      final cents = s.minorIn(currency);
       add(s.fromUid, cents);
       add(s.toUid, -cents);
     }

@@ -419,7 +419,7 @@ void main() {
     test(
       'databaseVersion is 17 and the schema has every v17 column and index',
       () async {
-        expect(AppConstants.databaseVersion, 17);
+        expect(AppConstants.databaseVersion, greaterThanOrEqualTo(17));
         expect(
           await _columns(fresh, 'trips'),
           containsAll(['collaborators', 'member_roles']),

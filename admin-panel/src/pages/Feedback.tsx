@@ -1,8 +1,9 @@
 import { collection, orderBy, query, where, writeBatch } from 'firebase/firestore';
+import { getBlob, ref } from 'firebase/storage';
 import { useState } from 'react';
 import { Avatar, Empty, ErrorNotice, Icon, Modal, Pager, Seg } from '../components/ui';
 import { auditInBatch } from '../data/audit';
-import { db } from '../firebase';
+import { db, storage } from '../firebase';
 import { fmtDate, str } from '../lib/format';
 import { usePager } from '../lib/usePager';
 
@@ -10,6 +11,9 @@ const STATUS: Record<string, string> = { new: 'Yeni', reviewed: 'İncelendi', ar
 const TONE: Record<string, string> = { new: 'accent', reviewed: 'success', archived: '' };
 /** Only base64 image payloads are rendered (no arbitrary data: URLs). */
 const IMAGE_B64 = /^[A-Za-z0-9+/=\s]+$/;
+/** New entries keep only the Storage path (O12b); anything else is ignored. */
+const FEEDBACK_IMAGE_PATH = /^feedback_images\/[A-Za-z0-9_-]{1,128}\/fb_[A-Za-z0-9_-]{1,80}\.jpg$/;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export function FeedbackPage() {
   const [status, setStatus] = useState<'all' | 'new' | 'reviewed' | 'archived'>('new');
@@ -18,6 +22,20 @@ export function FeedbackPage() {
   const pager = usePager(q, `feedback:${status}`);
   const [image, setImage] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
+
+  const showStored = async (path: string) => {
+    setError(null);
+    try {
+      const blob = await getBlob(ref(storage, path), MAX_IMAGE_BYTES);
+      setImage(URL.createObjectURL(blob));
+    } catch (err) {
+      setError(err);
+    }
+  };
+  const closeImage = () => {
+    if (image?.startsWith('blob:')) URL.revokeObjectURL(image);
+    setImage(null);
+  };
 
   const change = async (id: string, uid: string, next: string | null) => {
     setError(null);
@@ -47,6 +65,7 @@ export function FeedbackPage() {
             {pager.docs.map((d) => {
               const f = d.data();
               const img = str(f.image_base64);
+              const stored = str(f.imageStoragePath);
               return (
                 <article key={d.id} className="card fb">
                   <div className="fb-head">
@@ -59,7 +78,9 @@ export function FeedbackPage() {
                   </div>
                   <p className="fb-msg">{str(f.message)}</p>
                   <div className="fb-actions">
-                    {img && IMAGE_B64.test(img) && <button className="btn sm" onClick={() => setImage(img)}><Icon name="file" />Ekran görüntüsü</button>}
+                    {FEEDBACK_IMAGE_PATH.test(stored)
+                      ? <button className="btn sm" onClick={() => showStored(stored)}><Icon name="file" />Ekran görüntüsü</button>
+                      : img && IMAGE_B64.test(img) && <button className="btn sm" onClick={() => setImage(`data:image/jpeg;base64,${img.replace(/\s/g, '')}`)}><Icon name="file" />Ekran görüntüsü</button>}
                     {f.status !== 'reviewed' && <button className="btn sm" onClick={() => change(d.id, str(f.user_id), 'reviewed')}>İncelendi</button>}
                     {f.status !== 'archived' && <button className="btn sm" onClick={() => change(d.id, str(f.user_id), 'archived')}>Arşivle</button>}
                     {f.status !== 'new' && <button className="btn sm" onClick={() => change(d.id, str(f.user_id), 'new')}>Yeni olarak işaretle</button>}
@@ -72,8 +93,8 @@ export function FeedbackPage() {
         )}
         <Pager page={pager.page} hasMore={pager.hasMore} onPrev={pager.prev} onNext={pager.next} loading={pager.loading} />
       </div>
-      <Modal open={!!image} title="Ekran görüntüsü" wide onClose={() => setImage(null)}>
-        {image && <div className="viewer"><img src={`data:image/jpeg;base64,${image.replace(/\s/g, '')}`} alt="Geri bildirim ekran görüntüsü" /></div>}
+      <Modal open={!!image} title="Ekran görüntüsü" wide onClose={closeImage}>
+        {image && <div className="viewer"><img src={image} alt="Geri bildirim ekran görüntüsü" /></div>}
       </Modal>
     </>
   );

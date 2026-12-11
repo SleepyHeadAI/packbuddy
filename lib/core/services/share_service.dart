@@ -23,9 +23,10 @@ class ShareService {
   }) async {
     final t = l10n ?? appL10nFor();
     final title = trip.title.isNotEmpty ? trip.title : trip.destination;
-    final totalSpent = expenses
-        .where((e) => !e.isDeleted)
-        .fold<double>(0.0, (sum, e) => sum + e.amountIn(trip.defaultCurrency));
+    final totalSpent = Expense.totalIn(
+      expenses.where((e) => !e.isDeleted),
+      trip.defaultCurrency,
+    );
     final packedCount = items.where((i) => i.isPacked && !i.isDeleted).length;
     final totalItems = items.where((i) => !i.isDeleted).length;
 

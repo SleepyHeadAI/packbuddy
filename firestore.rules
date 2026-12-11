@@ -33,10 +33,10 @@ service cloud.firestore {
         request.auth.token.get('email_verified', false) == true;
     }
 
-    // Helper: checks whether a user is currently banned (temporary or permanent)
-    function isUserBanned(userId) {
-      return exists(/databases/$(database)/documents/users/$(userId)) &&
-        get(/databases/$(database)/documents/users/$(userId)).data.get('banStatus', 'none') in ['permanent', 'temporary'];
+    // O9: a ban is the `banned: true` custom claim set by the adminSetUserBan Cloud Function
+    // (refresh tokens revoked on ban; the nightly job clears expired ones). No profile read per write.
+    function isUserBanned() {
+      return request.auth != null && request.auth.token.get('banned', false) == true;
     }
 
     // ---------------------------------------------------------------------
@@ -225,10 +225,10 @@ service cloud.firestore {
       allow create: if (isAuthenticated() && request.auth.uid == userId &&
         hasValidInitialProFields() && hasValidInitialModerationFields() &&
         !request.resource.data.keys().hasAny(['playSubscription', 'vaultUsage'])) || isAdmin();
-      allow update: if (isAuthenticated() && request.auth.uid == userId && !isUserBanned(userId) &&
+      allow update: if (isAuthenticated() && request.auth.uid == userId && !isUserBanned() &&
         !isElevatingProFields() && moderationFieldsUnchanged() &&
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedUserKeys())) || isAdmin();
-      allow delete: if (isAuthenticated() && request.auth.uid == userId && !isUserBanned(userId)) || isAdmin();
+      allow delete: if (isAuthenticated() && request.auth.uid == userId && !isUserBanned()) || isAdmin();
 
       // In-app notifications subcollection: allows user to read/clear their alerts & admin to dispatch
       match /notifications/{notifId} {
@@ -299,9 +299,9 @@ service cloud.firestore {
     // Owner: everything, incl. members, roles and delete. Editor: trip details, never
     // membership or roles. Viewer: read and leave only.
     match /trips/{docId} {
-      allow create: if ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) && stampIsServerTime() || isAdmin();
+      allow create: if ownsAllPresent(request.resource.data) && !isUserBanned() && stampIsServerTime() || isAdmin();
       allow read: if isDocOwner(resource.data) || isTripCollaborator(resource.data) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() && stampIsServerTime() && (
+      allow update: if (isAuthenticated() && !isUserBanned() && ownerFieldsImmutable() && stampIsServerTime() && (
         isDocOwner(resource.data) ||
         (canEditTripData(resource.data) &&
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['collaborators', 'memberRoles'])) ||
@@ -310,31 +310,31 @@ service cloud.firestore {
       allow delete: if (isAuthenticated() && (
         resource == null ||
         isDocOwner(resource.data)
-      ) && !isUserBanned(request.auth.uid)) || isAdmin();
+      ) && !isUserBanned()) || isAdmin();
     }
 
     // Expenses collection: supports collaborative shared trip expense tracking
     match /expenses/{docId} {
-      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned() &&
         canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() &&
+      allow update: if (isAuthenticated() && !isUserBanned() && ownerFieldsImmutable() &&
         canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+      allow delete: if (isAuthenticated() && !isUserBanned() &&
         canWriteTripRecord(resource.data)) || isAdmin();
     }
 
     // User document vault collection: private documents strictly protected per user
     match /documents/{docId} {
-      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) && stampIsServerTime()) || isAdmin();
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned() && stampIsServerTime()) || isAdmin();
       allow read: if isDocOwner(resource.data) || isAdmin();
-      allow update: if (isDocOwner(resource.data) && ownerFieldsImmutable() && !isUserBanned(request.auth.uid) &&
+      allow update: if (isDocOwner(resource.data) && ownerFieldsImmutable() && !isUserBanned() &&
         stampIsServerTime()) || isAdmin();
       allow delete: if (isAuthenticated() && (
         resource == null ||
         isDocOwner(resource.data)
-      ) && !isUserBanned(request.auth.uid)) || isAdmin();
+      ) && !isUserBanned()) || isAdmin();
 
       // Large document chunks subcollection (backward compatibility fallback)
       match /chunks/{chunkId} {
@@ -362,43 +362,43 @@ service cloud.firestore {
     match /vault_keys/{userId} {
       allow get: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
       allow list: if false;
-      allow create: if isAuthenticated() && request.auth.uid == userId && !isUserBanned(userId);
+      allow create: if isAuthenticated() && request.auth.uid == userId && !isUserBanned();
       allow update: if false;
       allow delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
     }
 
     // Checklist items collection: supports collaborative shared packing lists
     match /checklist_items/{docId} {
-      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned() &&
         canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() &&
+      allow update: if (isAuthenticated() && !isUserBanned() && ownerFieldsImmutable() &&
         canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+      allow delete: if (isAuthenticated() && !isUserBanned() &&
         canWriteTripRecord(resource.data)) || isAdmin();
     }
 
     // World Travel Map marked countries collection: multi-device synchronization & backup
     match /travel_map/{docId} {
-      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid)) || isAdmin();
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned()) || isAdmin();
       allow read: if isDocOwner(resource.data) || isAdmin();
-      allow update: if (isDocOwner(resource.data) && ownerFieldsImmutable() && !isUserBanned(request.auth.uid)) || isAdmin();
+      allow update: if (isDocOwner(resource.data) && ownerFieldsImmutable() && !isUserBanned()) || isAdmin();
       allow delete: if (isAuthenticated() && (
         resource == null ||
         isDocOwner(resource.data)
-      ) && !isUserBanned(request.auth.uid)) || isAdmin();
+      ) && !isUserBanned()) || isAdmin();
     }
 
     // Itinerary items collection: supports collaborative shared day-by-day travel planning
     match /itinerary_items/{docId} {
-      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned() &&
         canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) && ownerFieldsImmutable() &&
+      allow update: if (isAuthenticated() && !isUserBanned() && ownerFieldsImmutable() &&
         canWriteTripRecord(resource.data) && canWriteTripRecord(request.resource.data) && stampIsServerTime()) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+      allow delete: if (isAuthenticated() && !isUserBanned() &&
         canWriteTripRecord(resource.data)) || isAdmin();
     }
 
@@ -418,17 +418,19 @@ service cloud.firestore {
     match /settlements/{docId} {
       allow read: if isDocOwner(resource.data) ||
         isTripOwnerOrCollaborator(resource.data.get('trip_id', '')) || isAdmin();
-      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned(request.auth.uid) &&
+      allow create: if (ownsAllPresent(request.resource.data) && !isUserBanned() &&
         request.resource.data.get('amount', 0) is number &&
         request.resource.data.get('amount', 0) > 0 &&
+        (!('amount_minor' in request.resource.data) ||
+          (request.resource.data.amount_minor is int && request.resource.data.amount_minor > 0)) &&
         request.resource.data.get('from_uid', '') is string &&
         request.resource.data.get('to_uid', '') is string &&
         request.resource.data.get('from_uid', '') != request.resource.data.get('to_uid', '') &&
         canSettle(request.resource.data) && stampIsServerTime()) || isAdmin();
-      allow update: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+      allow update: if (isAuthenticated() && !isUserBanned() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_deleted', 'isDeleted', 'updated_at', 'updatedAt', 'server_updated_at']) &&
         canSettle(resource.data) && stampIsServerTime()) || isAdmin();
-      allow delete: if (isAuthenticated() && !isUserBanned(request.auth.uid) &&
+      allow delete: if (isAuthenticated() && !isUserBanned() &&
         (resource == null || canSettle(resource.data))) || isAdmin();
     }
 
@@ -436,15 +438,17 @@ service cloud.firestore {
     match /user_feedback/{feedbackId} {
       allow create: if (isAuthenticated() &&
         request.resource.data.user_id == request.auth.uid &&
-        request.resource.data.keys().hasOnly(['id', 'user_id', 'user_email', 'message', 'image_base64', 'local_image_path', 'created_at', 'status']) &&
+        // `image_base64` is no longer accepted (O12b): screenshots go to Storage and only their
+        // path is stored. Admins still read legacy `image_base64` entries.
+        request.resource.data.keys().hasOnly(['id', 'user_id', 'user_email', 'message', 'imageStoragePath', 'local_image_path', 'created_at', 'status']) &&
         request.resource.data.message is string &&
         request.resource.data.message.size() > 0 &&
         request.resource.data.message.size() <= 5000 &&
         request.resource.data.get('user_email', '') is string &&
         request.resource.data.get('user_email', '').size() <= 320 &&
         request.resource.data.get('status', 'new') == 'new' &&
-        (!('image_base64' in request.resource.data) ||
-          (request.resource.data.image_base64 is string && request.resource.data.image_base64.size() <= 700000)) &&
+        (!('imageStoragePath' in request.resource.data) ||
+          request.resource.data.imageStoragePath == 'feedback_images/' + request.auth.uid + '/' + feedbackId + '.jpg') &&
         (!('local_image_path' in request.resource.data) ||
           (request.resource.data.local_image_path is string && request.resource.data.local_image_path.size() <= 1024))) || isAdmin();
       // Owners may read/delete their own entries (account deletion, E1); only admins review/update.

@@ -71,6 +71,7 @@ export async function purgeUserData(uid: string, email?: string): Promise<string
   await step('play_purchases', async () => deleteAll(await refsOf(col('play_purchases').where('uid', '==', uid))));
   await step('trip_invites', async () => deleteAll(await refsOf(col('trip_invites').where('ownerUid', '==', uid))));
   await step('storage', () => getStorage().bucket().deleteFiles({ prefix: `users/${uid}/` }));
+  await step('feedback_images', () => getStorage().bucket().deleteFiles({ prefix: `feedback_images/${uid}/` }));
 
   // Profile (with notifications/sessions) last among data, so a failed run is still discoverable.
   if (failures.length === 0) await step('users', () => db().recursiveDelete(col('users').doc(uid)));

@@ -626,10 +626,7 @@ class CategoryGroupCard extends StatelessWidget {
     );
     final targetCurrency = activeCurrency ?? currentTrip.defaultCurrency;
 
-    final categoryTotal = expenses.fold<double>(
-      0.0,
-      (sum, e) => sum + e.amountIn(targetCurrency),
-    );
+    final categoryTotal = Expense.totalIn(expenses, targetCurrency);
 
     final percentage = totalSpent > 0
         ? ((categoryTotal / totalSpent) * 100).toStringAsFixed(0)
@@ -821,10 +818,7 @@ class PaymentMethodGroupCard extends StatelessWidget {
     final methodName = formatPaymentMethod(methodKey, l10n);
     final targetCurrency = activeCurrency ?? currentTrip.defaultCurrency;
 
-    final methodTotal = expenses.fold<double>(
-      0.0,
-      (sum, e) => sum + e.amountIn(targetCurrency),
-    );
+    final methodTotal = Expense.totalIn(expenses, targetCurrency);
 
     final percentage = totalSpent > 0
         ? ((methodTotal / totalSpent) * 100).toStringAsFixed(0)

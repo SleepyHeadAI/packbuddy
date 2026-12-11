@@ -9,6 +9,7 @@ import { deps } from '../core/deps';
 import { LEGACY_PRO_KEYS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, fail, requireAdmin, requireObject, requireString } from '../core/guard';
 import { writeAudit } from './audit';
+import { setBanClaim } from './claims';
 import { adminNoticeEmail, inactivityWarningEmail, purgedEmail } from './emails';
 
 const DAY = 86_400_000;
@@ -60,6 +61,59 @@ export async function purgeUser(uid: string, actor: AuthContext | 'system', reas
   });
   return { email, name, language };
 }
+
+export const BAN_STATUSES = ['none', 'temporary', 'permanent'] as const;
+const FEATURE_KEY = /^[A-Za-z0-9_]{1,40}$/;
+
+/**
+ * Callable (web admin panel, O9): ban / unban plus feature restrictions. Writes the `banned`
+ * custom claim (what firestore.rules checks), the profile moderation fields (what the app shows)
+ * and an audit entry; a ban also revokes the refresh tokens so no new ID token is issued.
+ */
+export const adminSetUserBan = onCall(async (req) => {
+  const admin = requireAdmin(req);
+  const data = requireObject(req.data);
+  const uid = requireString(data, 'uid', UID, 128);
+  const status = data.banStatus as (typeof BAN_STATUSES)[number];
+  if (!BAN_STATUSES.includes(status)) fail('invalid-argument', 'invalid_banStatus');
+  const banned = status !== 'none';
+  let expiresAt: string | null = null;
+  if (status === 'temporary') {
+    const at = toMillis(data.banExpiresAt);
+    if (!(at > Date.now())) fail('invalid-argument', 'invalid_banExpiresAt');
+    expiresAt = new Date(at).toISOString();
+  }
+  const reason = banned && typeof data.banReason === 'string' ? data.banReason.trim().slice(0, 300) || null : null;
+  const restricted = Array.isArray(data.restrictedFeatures)
+    ? [...new Set(data.restrictedFeatures.filter((k): k is string => typeof k === 'string' && FEATURE_KEY.test(k)))].slice(0, 20)
+    : [];
+  if (banned && uid === admin.uid) fail('failed-precondition', 'cannot_ban_self');
+  await enforceRateLimit(admin.uid, 'admin_ban', 60, 3600);
+
+  const authUser = await authUserOrNull(uid);
+  if (banned && authUser?.customClaims?.admin === true) fail('failed-precondition', 'target_is_admin');
+  const auth = getAuth();
+  // Claim first: if it fails nothing changed; the rules never see a ban the profile does not show.
+  await setBanClaim(auth, uid, banned);
+  await db().collection('users').doc(uid).set({
+    banStatus: status, banExpiresAt: expiresAt, banReason: reason, restrictedFeatures: restricted,
+    updatedAt: new Date().toISOString(),
+  }, { merge: true });
+  if (banned && authUser) await auth.revokeRefreshTokens(uid);
+  const action = banned ? 'ban_user' : restricted.length ? 'restrict_feature' : 'unban_user';
+  await writeAudit(admin, {
+    action,
+    actionTitle: {
+      ban_user: status === 'permanent' ? 'Kullanıcı kalıcı olarak engellendi' : 'Kullanıcı geçici olarak engellendi',
+      restrict_feature: 'Özellik kısıtlamaları güncellendi',
+      unban_user: 'Engel / kısıtlar kaldırıldı',
+    }[action],
+    targetUid: uid,
+    targetUserEmail: authUser?.email,
+    details: { banStatus: status, banExpiresAt: expiresAt, banReason: reason, restrictedFeatures: restricted, tokensRevoked: banned && !!authUser },
+  });
+  return { banned };
+});
 
 /** Callable (web admin panel): permanent purge. `confirm` must repeat the target's uid. */
 export const adminPurgeUser = onCall({ timeoutSeconds: 300 }, async (req) => {

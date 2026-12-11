@@ -67,6 +67,18 @@ service firebase.storage {
       allow delete: if isOwner(userId) || isAdmin();
     }
 
+    // Feedback screenshots (O12b): the signed-in user uploads once to their own folder
+    // (feedback_images/{uid}/{feedbackId}.jpg, image ≤ 2 MB); only a verified admin reads them.
+    match /feedback_images/{userId}/{fileName} {
+      allow create: if isOwner(userId) &&
+        fileName.matches('^fb_[A-Za-z0-9_-]{1,80}[.]jpg$') &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)') &&
+        request.resource.size > 0 &&
+        request.resource.size <= 2 * 1024 * 1024;
+      allow read: if isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
     // Default deny for all other paths unless verified Super Admin.
     // Vault paths (users/{uid}/vault/**) are excluded here: their access is defined explicitly above
     // (admin may read/delete but never write vault blobs).

@@ -184,3 +184,41 @@ describe('storage.rules: vault quota from server-side usage', () => {
     await assertFails(upload(env.authenticatedContext('boss', ADMIN_TOKEN), path('u1', 'a')));
   });
 });
+
+describe('O9: ban is the `banned` custom claim (no profile read)', () => {
+  const trip = { user_id: 'u1', title: 'Roma', server_updated_at: serverTimestamp() };
+
+  it('a banned claim blocks writes; a banStatus field alone no longer does', async () => {
+    await assertFails(setDoc(doc(env.authenticatedContext('u1', { banned: true }).firestore(), 'trips/t1'), trip));
+    await seed('users/u1', { banStatus: 'permanent' });
+    await assertFails(updateDoc(doc(env.authenticatedContext('u1', { banned: true }).firestore(), 'users/u1'), { displayName: 'x' }));
+    await assertSucceeds(setDoc(doc(env.authenticatedContext('u1').firestore(), 'trips/t1'), trip));
+  });
+});
+
+describe('O12b: feedback screenshots live in Storage', () => {
+  const entry = (uid: string, id: string, extra: object = {}) =>
+    ({ id, user_id: uid, user_email: 'a@b.c', message: 'hi', created_at: new Date().toISOString(), status: 'new', ...extra });
+  const jpg = (ctx: RulesTestContext, path: string, size = 100, contentType = 'image/jpeg') =>
+    uploadBytes(ref(ctx.storage(), path), new Uint8Array(size), { contentType });
+
+  it('new entries may not carry image_base64, only their own Storage path', async () => {
+    const db = env.authenticatedContext('u1').firestore();
+    await assertFails(setDoc(doc(db, 'user_feedback/fb_1'), entry('u1', 'fb_1', { image_base64: 'AAAA' })));
+    await assertFails(setDoc(doc(db, 'user_feedback/fb_2'), entry('u1', 'fb_2', { imageStoragePath: 'feedback_images/u2/fb_2.jpg' })));
+    await assertSucceeds(setDoc(doc(db, 'user_feedback/fb_3'), entry('u1', 'fb_3', { imageStoragePath: 'feedback_images/u1/fb_3.jpg' })));
+    await seed('user_feedback/legacy', entry('u1', 'legacy', { image_base64: 'AAAA' }));
+    await assertSucceeds(getDoc(doc(env.authenticatedContext('boss', ADMIN_TOKEN).firestore(), 'user_feedback/legacy')));
+  });
+
+  it('own folder, image type, 2 MB; only an admin reads', async () => {
+    const u1 = env.authenticatedContext('u1');
+    await assertSucceeds(jpg(u1, 'feedback_images/u1/fb_1.jpg'));
+    await assertFails(jpg(u1, 'feedback_images/u2/fb_1.jpg'));
+    await assertFails(jpg(u1, 'feedback_images/u1/fb_2.jpg', 100, 'application/pdf'));
+    await assertFails(jpg(u1, 'feedback_images/u1/fb_3.jpg', 2 * 1024 * 1024 + 1));
+    await assertFails(jpg(u1, 'feedback_images/u1/other.png'));
+    await assertFails(getBytes(ref(u1.storage(), 'feedback_images/u1/fb_1.jpg')));
+    await assertSucceeds(getBytes(ref(env.authenticatedContext('boss', ADMIN_TOKEN).storage(), 'feedback_images/u1/fb_1.jpg')));
+  });
+});

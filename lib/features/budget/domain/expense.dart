@@ -8,7 +8,10 @@ class Expense {
   final String userId;
   final String tripId;
   final String title;
-  final double amount;
+
+  /// Amount in integer minor units of [currency] (cents/kuruş; yen for JPY). Source of truth
+  /// for every total, so sums never drift by a rounding cent.
+  final int amountMinor;
   final String currency;
   final String category;
   final DateTime date;
@@ -37,12 +40,14 @@ class Expense {
   /// Custom share per member id, in [currency] (v17). NULL → equal split of [splitAmong].
   final Map<String, double>? splitAmounts;
 
-  const Expense({
+  /// Give either [amountMinor] or the major-unit [amount] (rounded to the currency's minor unit).
+  Expense({
     required this.id,
     this.userId = '',
     required this.tripId,
     required this.title,
-    required this.amount,
+    double? amount,
+    int? amountMinor,
     required this.currency,
     required this.category,
     required this.date,
@@ -58,7 +63,37 @@ class Expense {
     this.paidByUid,
     this.splitAmong,
     this.splitAmounts,
-  });
+  }) : amountMinor =
+           amountMinor ?? CurrencyService.toMinor(amount ?? 0, currency);
+
+  /// Major-unit value (e.g. 12.34 USD) derived from [amountMinor].
+  double get amount => CurrencyService.fromMinor(amountMinor, currency);
+
+  /// [amountIn] as integer minor units of [target]; exact when [target] is [currency].
+  int minorIn(String target) =>
+      currency.toUpperCase().trim() == target.toUpperCase().trim()
+      ? amountMinor
+      : CurrencyService.toMinor(amountIn(target), target);
+
+  /// Total of [expenses] in [target], summed in integer minor units (no float drift).
+  static double totalIn(Iterable<Expense> expenses, String target) =>
+      CurrencyService.fromMinor(
+        expenses.fold<int>(0, (sum, e) => sum + e.minorIn(target)),
+        target,
+      );
+
+  /// Reads a stored amount: integer [minor] wins unless a legacy client (which only knows the
+  /// double [amount]) changed the amount afterwards, so no edit and no precision is lost.
+  static int minorFrom(dynamic minor, dynamic amount, String currency) {
+    final fromAmount = amount is num && amount.isFinite
+        ? CurrencyService.toMinor(amount, currency)
+        : null;
+    if (minor is num && minor.isFinite) {
+      final stored = minor.round();
+      if (fromAmount == null || fromAmount == stored) return stored;
+    }
+    return fromAmount ?? 0;
+  }
 
   /// Payer shown in the UI: explicit payer, else the creator, else empty.
   String get effectivePayer {
@@ -154,6 +189,7 @@ class Expense {
     String? tripId,
     String? title,
     double? amount,
+    int? amountMinor,
     String? currency,
     String? category,
     DateTime? date,
@@ -178,6 +214,10 @@ class Expense {
       userId: userId ?? this.userId,
       tripId: tripId ?? this.tripId,
       title: title ?? this.title,
+      // A currency change without a new amount keeps the major value, not the minor count.
+      amountMinor:
+          amountMinor ??
+          (amount == null && currency == null ? this.amountMinor : null),
       amount: amount ?? this.amount,
       currency: currency ?? this.currency,
       category: category ?? this.category,
@@ -212,7 +252,9 @@ class Expense {
       'tripId': tripId,
       'trip_id': tripId,
       'title': title,
+      // `amount` stays for app versions before the integer migration.
       'amount': amount,
+      'amountMinor': amountMinor,
       'currency': currency,
       'category': category,
       'date': date.toIso8601String(),
@@ -251,13 +293,18 @@ class Expense {
       return DateTime.now();
     }
 
+    final currency = (json['currency'] as String?) ?? 'USD';
     return Expense(
       id: (json['id'] ?? '') as String,
       userId: (json['user_id'] ?? json['userId'] ?? '') as String,
       tripId: (json['tripId'] ?? json['trip_id'] ?? '') as String,
       title: (json['title'] ?? '') as String,
-      amount: ((json['amount'] as num?) ?? 0.0).toDouble(),
-      currency: (json['currency'] as String?) ?? 'USD',
+      amountMinor: minorFrom(
+        json['amountMinor'] ?? json['amount_minor'],
+        json['amount'],
+        currency,
+      ),
+      currency: currency,
       category: json['category'] as String? ?? 'General',
       date: parseDate(json['date']),
       paymentMethod: json['paymentMethod'] as String?,
@@ -294,6 +341,7 @@ class Expense {
       'trip_id': tripId,
       'title': title,
       'amount': amount,
+      'amount_minor': amountMinor,
       'currency': currency,
       'category': category,
       'date': date.toIso8601String(),
@@ -320,13 +368,18 @@ class Expense {
       return DateTime.now();
     }
 
+    final currency = (map['currency'] as String?) ?? 'USD';
     return Expense(
       id: (map['id'] ?? '') as String,
       userId: (map['user_id'] ?? map['userId'] ?? '') as String,
       tripId: (map['trip_id'] ?? map['tripId'] ?? '') as String,
       title: (map['title'] ?? '') as String,
-      amount: ((map['amount'] as num?) ?? 0).toDouble(),
-      currency: (map['currency'] as String?) ?? 'USD',
+      amountMinor: minorFrom(
+        map['amount_minor'] ?? map['amountMinor'],
+        map['amount'],
+        currency,
+      ),
+      currency: currency,
       category: (map['category'] as String?) ?? 'General',
       date: parseDate(map['date']),
       paymentMethod: (map['payment_method'] ?? map['paymentMethod']) as String?,

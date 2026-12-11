@@ -1,3 +1,4 @@
+import { getAuth } from 'firebase-admin/auth';
 import { DocumentData, FieldPath, FieldValue, QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import * as logger from 'firebase-functions/logger';
 import { onCall } from 'firebase-functions/v2/https';
@@ -6,6 +7,7 @@ import { db } from '../core/app';
 import { deps } from '../core/deps';
 import { isProUser, LIMITS, toMillis } from '../core/entitlement';
 import { AuthContext, enforceRateLimit, requireAdmin } from '../core/guard';
+import { setBanClaim } from './claims';
 
 /**
  * Nightly summary for the web admin panel: one document (`admin_stats/latest`) holds every
@@ -247,9 +249,9 @@ export const adminRunStatsRollup = onCall({ timeoutSeconds: 540, memory: '1GiB' 
 });
 
 /**
- * Lifts temporary bans whose `banExpiresAt` has passed. Rules and `assertNotBanned` treat any
- * `temporary` status as banned, so an expired one would otherwise lock the user out for good.
- * A temporary ban without a readable expiry is left alone (never lift a ban by accident).
+ * Lifts temporary bans whose `banExpiresAt` has passed: the `banned` claim first (what the rules
+ * check), then the profile, so a failed claim update is retried the next night. A temporary ban
+ * without a readable expiry is left alone (never lift a ban by accident).
  */
 export async function clearExpiredBans(now = Date.now()): Promise<number> {
   const snap = await db().collection('users').where('banStatus', '==', 'temporary').get();
@@ -258,12 +260,39 @@ export async function clearExpiredBans(now = Date.now()): Promise<number> {
     return at > 0 && at <= now;
   });
   const writer = db().bulkWriter();
+  let cleared = 0;
   for (const d of expired) {
+    try {
+      await setBanClaim(getAuth(), d.id, false);
+    } catch (err) {
+      logger.warn('Ban claim cleanup failed', { uid: d.id, err });
+      continue;
+    }
+    cleared++;
     void writer.update(d.ref, { banStatus: 'none', banExpiresAt: null, banReason: null, updatedAt: new Date(now).toISOString() });
   }
   await writer.close();
-  if (expired.length) logger.info('Expired temporary bans cleared', { count: expired.length });
-  return expired.length;
+  if (cleared) logger.info('Expired temporary bans cleared', { count: cleared });
+  return cleared;
+}
+
+/**
+ * Bans written before the `banned` claim existed (or by an older panel) get the claim, so the
+ * claim-only rule never lets them write. Banned users are few: one small query a night.
+ */
+export async function backfillBanClaims(now = Date.now()): Promise<number> {
+  const snap = await db().collection('users').where('banStatus', 'in', ['temporary', 'permanent']).get();
+  let added = 0;
+  for (const d of snap.docs) {
+    const at = toMillis(d.get('banExpiresAt'));
+    if (d.get('banStatus') === 'temporary' && at > 0 && at <= now) continue; // clearExpiredBans
+    const user = await getAuth().getUser(d.id).catch(() => null);
+    if (!user || user.customClaims?.banned === true) continue;
+    await setBanClaim(getAuth(), d.id, true);
+    added++;
+  }
+  if (added) logger.info('Ban claims backfilled', { count: added });
+  return added;
 }
 
 export const adminStatsNightly = onSchedule(
@@ -271,6 +300,7 @@ export const adminStatsNightly = onSchedule(
   async () => {
     // A failed cleanup must not skip the rollup; the next night retries it.
     await clearExpiredBans().catch((err) => logger.error('Expired ban cleanup failed', err));
+    await backfillBanClaims().catch((err) => logger.error('Ban claim backfill failed', err));
     await runStatsRollup('system');
   },
 );

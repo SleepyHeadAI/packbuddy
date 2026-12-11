@@ -708,14 +708,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     }
     final sortedCategoryEntries = categoryGroups.entries.toList()
       ..sort((a, b) {
-        final totalA = a.value.fold<double>(
-          0.0,
-          (sum, e) => sum + e.amountIn(currentTrip.defaultCurrency),
-        );
-        final totalB = b.value.fold<double>(
-          0.0,
-          (sum, e) => sum + e.amountIn(currentTrip.defaultCurrency),
-        );
+        final totalA = Expense.totalIn(a.value, currentTrip.defaultCurrency);
+        final totalB = Expense.totalIn(b.value, currentTrip.defaultCurrency);
         return totalB.compareTo(totalA);
       });
 
@@ -727,14 +721,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     }
     final sortedPaymentEntries = paymentGroups.entries.toList()
       ..sort((a, b) {
-        final totalA = a.value.fold<double>(
-          0.0,
-          (sum, e) => sum + e.amountIn(currentTrip.defaultCurrency),
-        );
-        final totalB = b.value.fold<double>(
-          0.0,
-          (sum, e) => sum + e.amountIn(currentTrip.defaultCurrency),
-        );
+        final totalA = Expense.totalIn(a.value, currentTrip.defaultCurrency);
+        final totalB = Expense.totalIn(b.value, currentTrip.defaultCurrency);
         return totalB.compareTo(totalA);
       });
 

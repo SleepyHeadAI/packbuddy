@@ -94,13 +94,12 @@ export async function revokePro(u: UserRow): Promise<void> {
 
 export interface Moderation { banStatus: 'none' | 'temporary' | 'permanent'; banExpiresAt: string | null; banReason: string | null; restrictedFeatures: string[] }
 
+/**
+ * Ban / unban through the `adminSetUserBan` callable (O9): it sets the `banned` custom claim the
+ * rules check, the profile fields, the audit entry, and revokes the user's refresh tokens on a ban.
+ */
 export async function moderate(u: UserRow, m: Moderation): Promise<void> {
-  const b = writeBatch(db);
-  b.set(doc(db, 'users', u.id), { ...m, updatedAt: new Date().toISOString() }, { merge: true });
-  const action = m.banStatus !== 'none' ? 'ban_user' : m.restrictedFeatures.length ? 'restrict_feature' : 'unban_user';
-  const title = { ban_user: m.banStatus === 'permanent' ? 'Kullanıcı kalıcı olarak engellendi' : 'Kullanıcı geçici olarak engellendi', restrict_feature: 'Özellik kısıtlamaları güncellendi', unban_user: 'Engel / kısıtlar kaldırıldı' }[action];
-  auditInBatch(b, { action, actionTitle: title, ...who(u), details: { ...m } });
-  await b.commit();
+  await callAdmin<{ banned: boolean }>('adminSetUserBan', { uid: u.id, ...m });
 }
 
 export async function cancelDeletion(u: UserRow): Promise<void> {

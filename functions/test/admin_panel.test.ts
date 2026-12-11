@@ -13,8 +13,8 @@ import {
   isConfigured, parseActivity, parseDurations, parseFunnel, parseGeo, pct1, PERIODS, periodsQuery, recentQuery, seriesQuery, timeline,
 } from '../src/admin/funnel';
 import { adminGetRemoteConfig, adminPublishRemoteConfig, rcValueError } from '../src/admin/remoteConfig';
-import { clearExpiredBans, computeAdminStats, runStatsRollup } from '../src/admin/stats';
-import { adminPurgeUser, adminSendUserNotice, inactivityExempt, runInactivityScan } from '../src/admin/users';
+import { backfillBanClaims, clearExpiredBans, computeAdminStats, runStatsRollup } from '../src/admin/stats';
+import { adminPurgeUser, adminSendUserNotice, adminSetUserBan, inactivityExempt, runInactivityScan } from '../src/admin/users';
 
 const DAY = 86_400_000;
 const ADMIN: TestAuth = { uid: 'boss', email: 'boss@example.com', email_verified: true };
@@ -219,6 +219,59 @@ describe('stats rollup', () => {
     assert.equal((await status('active')).banStatus, 'temporary');
     assert.equal((await status('noExpiry')).banStatus, 'temporary');
     assert.equal((await status('perm')).banStatus, 'permanent');
+  });
+
+  it('clears the banned claim of an expired ban and backfills it for older bans', async () => {
+    const now = Date.now();
+    await getAuth().createUser({ uid: 'old', email: 'old@example.com' });
+    await getAuth().setCustomUserClaims('old', { banned: true, beta: true });
+    await db().doc('users/old').set({ banStatus: 'temporary', banExpiresAt: new Date(now - DAY).toISOString() });
+    await getAuth().createUser({ uid: 'legacy', email: 'legacy@example.com' });
+    await db().doc('users/legacy').set({ banStatus: 'permanent' });
+
+    assert.equal(await clearExpiredBans(now), 1);
+    assert.deepEqual((await getAuth().getUser('old')).customClaims, { beta: true });
+    assert.equal(await backfillBanClaims(now), 1);
+    assert.equal((await getAuth().getUser('legacy')).customClaims?.banned, true);
+    assert.equal(await backfillBanClaims(now), 0); // idempotent
+  });
+});
+
+describe('O9: adminSetUserBan', () => {
+  const ban = (data: Record<string, unknown>) => adminCall(adminSetUserBan, data);
+
+  it('bans via claim + profile + audit and revokes refresh tokens; unban clears the claim', async () => {
+    await getAuth().createUser({ uid: 'bad', email: 'bad@example.com' });
+    const before = (await getAuth().getUser('bad')).tokensValidAfterTime;
+    await new Promise((r) => setTimeout(r, 1100)); // tokensValidAfterTime has 1 s resolution
+    const expires = new Date(Date.now() + 7 * DAY).toISOString();
+    await ban({ uid: 'bad', banStatus: 'temporary', banExpiresAt: expires, banReason: ' spam ', restrictedFeatures: ['vault', 'x y'] });
+
+    const user = await getAuth().getUser('bad');
+    assert.equal(user.customClaims?.banned, true);
+    assert.notEqual(user.tokensValidAfterTime, before);
+    const profile = (await db().doc('users/bad').get()).data()!;
+    assert.equal(profile.banStatus, 'temporary');
+    assert.equal(profile.banExpiresAt, expires);
+    assert.equal(profile.banReason, 'spam');
+    assert.deepEqual(profile.restrictedFeatures, ['vault']);
+    const logs = await db().collection('admin_audit_logs').where('targetUid', '==', 'bad').get();
+    assert.equal(logs.docs[0].get('action'), 'ban_user');
+    assert.equal(logs.docs[0].get('adminUid'), 'boss');
+
+    await ban({ uid: 'bad', banStatus: 'none', restrictedFeatures: [] });
+    assert.equal((await getAuth().getUser('bad')).customClaims?.banned, undefined);
+    assert.equal((await db().doc('users/bad').get()).get('banStatus'), 'none');
+  });
+
+  it('validates input and refuses non-admins, self-bans and admin targets', async () => {
+    await getAuth().createUser({ uid: 'other-admin', email: 'oa@example.com' });
+    await getAuth().setCustomUserClaims('other-admin', { admin: true });
+    await rejectsWith(call(adminSetUserBan, { uid: 'x', banStatus: 'permanent' }, { uid: 'u1' }), 'permission-denied', 'admin_required');
+    await rejectsWith(ban({ uid: 'x', banStatus: 'forever' }), 'invalid-argument', 'invalid_banStatus');
+    await rejectsWith(ban({ uid: 'x', banStatus: 'temporary', banExpiresAt: iso(DAY) }), 'invalid-argument', 'invalid_banExpiresAt');
+    await rejectsWith(ban({ uid: 'boss', banStatus: 'permanent' }), 'failed-precondition', 'cannot_ban_self');
+    await rejectsWith(ban({ uid: 'other-admin', banStatus: 'permanent' }), 'failed-precondition', 'target_is_admin');
   });
 });
 

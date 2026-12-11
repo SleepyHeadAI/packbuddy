@@ -51,7 +51,7 @@ export function requireString(data: Record<string, unknown>, key: string, patter
   return value;
 }
 
-/** Mirrors `isUserBanned()` in firestore.rules. */
+/** Profile-based ban check for callables (the rules read the `banned` claim set with it). */
 export async function assertNotBanned(uid: string): Promise<void> {
   const snap = await db().collection('users').doc(uid).get();
   const status = snap.get('banStatus');
