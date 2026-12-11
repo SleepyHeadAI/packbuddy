@@ -22,11 +22,27 @@
           }
         },
         {
+          "client_id": "719651073535-69h3dhmuj0pcmouo9f5st0r81evf9drq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sleepyhead.packbuddy",
+            "certificate_hash": "7a92e100374d646756a32bd9eb132fe048db0ee6"
+          }
+        },
+        {
           "client_id": "719651073535-6vhfj0c6gu72qsh5653p0pj4epdpi8rq.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.sleepyhead.packbuddy",
             "certificate_hash": "c573d755fe08313583692cb37f7f142f6212b47a"
+          }
+        },
+        {
+          "client_id": "719651073535-ij2e83u5ag4l7mpntclctcf03ftk4iah.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sleepyhead.packbuddy",
+            "certificate_hash": "c3cdbc53913a714a53b3a248214c8250cf1c32f7"
           }
         },
         {
